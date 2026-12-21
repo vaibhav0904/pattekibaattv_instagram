@@ -1,0 +1,21 @@
+# Making files: heavy, and deleted once a reel is live
+studio/
+
+# Secrets never enter the repo
+.env
+*.env
+*token*
+*secret*
+credentials*
+
+# Caches and temporary files
+__pycache__/
+*.pyc
+.cache/
+.remotion/
+node_modules/
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini

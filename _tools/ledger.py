@@ -1,0 +1,336 @@
+"""The ledger: one row per reel. Add, fill and check rows.
+
+Usage (from the folder root, or with --root for a sandbox copy):
+  python -I _tools/ledger.py add  --film S190 --title "..." --kind money ... [--release-at "2026-12-24 12:00"]
+  python -I _tools/ledger.py fill [--today 2026-12-24]     numbers from pulls and readings
+  python -I _tools/ledger.py set  --film S190 --col founder_note --value "..."
+  python -I _tools/ledger.py check                          every row against reels/TAGS.md and data/COLUMNS.md
+
+Columns and their owners: data/COLUMNS.md. Allowed tag values: reels/TAGS.md (read from that page,
+so the rules live in one place). Never edit data/ledger.csv by hand.
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+COLUMNS = [
+    "film", "title", "status",
+    "kind", "viewer", "profile_line", "test", "pair", "story", "joke", "joke_style", "side_character",
+    "opening", "look", "motions", "camera", "pace", "why_now", "length_s", "tags_source",
+    "topic_id", "topic_score", "gate1", "gate2", "forecast_followers", "forecast_reason",
+    "release_at", "slot", "instagram_id", "link", "confirmed_on",
+    "views_48h", "skip_48h", "pull_48h",
+    "views_7d", "reach_7d", "skip_7d", "watch_avg_s_7d", "likes_7d", "comments_7d", "shares_7d", "saves_7d", "pull_7d",
+    "views_28d", "pull_28d",
+    "follows", "profile_visits", "non_follower_pct", "men_18_24_pct", "men_25_34_pct", "reading_on", "reading_source",
+    "hold_hook", "hold_worry", "hold_joke", "hold_answer", "hold_end", "drop_second", "drop_beat", "graph_weak",
+    "hit", "verdict", "verdict_on", "beliefs", "founder_note", "files_deleted_on",
+]
+TAG_COLS = ["kind", "viewer", "profile_line", "test", "pair", "story", "joke", "joke_style", "side_character",
+            "opening", "look", "motions", "camera", "pace", "why_now", "length_s"]
+STATUSES = ["making", "shelf", "scheduled", "released", "confirmed", "dropped", "refused"]
+TEXT_FILES = ["script.txt", "shots.md", "research.md", "beats.csv"]
+AGES = {"48h": 48, "7d": 168, "28d": 672}
+# A number counts for an age only if the pull came soon enough after it (a missed day moves it, a month does not).
+LATEST = {"48h": 96, "7d": 240, "28d": 840}
+DEFAULT_PULL_HOUR = 8
+DEFAULT_READING_HOUR = 10
+
+
+def die(msg):
+    print("ledger: " + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+class Ledger:
+    def __init__(self, root):
+        self.root = root
+        self.path = os.path.join(root, "data", "ledger.csv")
+        self.rows = []
+        if os.path.exists(self.path):
+            with open(self.path, encoding="utf-8", newline="") as f:
+                self.rows = list(csv.DictReader(f))
+        for r in self.rows:
+            for c in COLUMNS:
+                r.setdefault(c, "")
+
+    def save(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        tmp = self.path + ".new"
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(sorted(self.rows, key=lambda r: (r["release_at"] or "9999", r["film"])))
+        os.replace(tmp, self.path)
+
+    def get(self, film):
+        return next((r for r in self.rows if r["film"] == film), None)
+
+
+# ------------------------------------------------------------------ allowed values, read from the pages
+def allowed_values(root):
+    """Parse reels/TAGS.md into {tag: checker}. Each checker returns True for an allowed value."""
+    text = open(os.path.join(root, "reels", "TAGS.md"), encoding="utf-8").read()
+    rules = {}
+    for tag, values in re.findall(r"^\| `(\w+)` \| ([^|]+) \|", text, re.M):
+        values = values.strip()
+        if values == "a number":
+            rules[tag] = lambda v: re.fullmatch(r"\d+(\.\d+)?", v) is not None
+        elif "viewer/VIEWER.md" in values:
+            lines = profile_lines(root)
+            rules[tag] = lambda v, lines=lines: v in lines
+        elif "visuals/styles/" in values:
+            rules[tag] = lambda v: skill_exists(root, "styles", v)
+        elif "visuals/motion/" in values:
+            rules[tag] = lambda v: all(skill_exists(root, "motion", x.strip()) for x in v.split(";") if x.strip())
+        else:
+            plain, patterns = [], []
+            for item in [x.strip() for x in values.split(",")]:
+                if "<" in item:
+                    patterns.append("^" + re.sub(r"<[^>]+>", r"[a-z0-9-]+", re.escape(item).replace(r"\<", "<").replace(r"\>", ">")) + "$")
+                else:
+                    plain.append(item)
+            rules[tag] = lambda v, plain=plain, patterns=patterns: v in plain or any(re.match(p, v) for p in patterns)
+    return rules
+
+
+def profile_lines(root):
+    text = open(os.path.join(root, "viewer", "VIEWER.md"), encoding="utf-8").read()
+    part = text.split("## His profile", 1)[-1].split("\n## ", 1)[0]
+    return {m.strip() for m in re.findall(r"^\| ([^|]+?) \|", part, re.M)} - {"Line", "---"}
+
+
+def skill_exists(root, kind, name):
+    return os.path.isfile(os.path.join(root, "visuals", kind, name, "SKILL.md"))
+
+
+def check_row(r, rules, root):
+    """Return a list of problems with one row."""
+    problems = []
+    old = r.get("tags_source") in ("script", "judgement")
+    for c in TAG_COLS:
+        v = r.get(c, "")
+        if not v:
+            problems.append(f"{c} is empty")
+        elif old and v == "unknown":
+            continue
+        elif old and c == "viewer" and v == "other":
+            continue
+        elif old and c == "profile_line" and v == "none":
+            continue
+        elif c in rules and not rules[c](v):
+            problems.append(f"{c} = {v!r} is not allowed by reels/TAGS.md")
+    if r.get("status") not in STATUSES:
+        problems.append(f"status = {r.get('status')!r} is not one of {STATUSES}")
+    if not old:
+        for c in ("forecast_followers", "forecast_reason", "topic_score"):
+            if not r.get(c):
+                problems.append(f"{c} is empty")
+        folder = os.path.join(root, "reels", "scripts", r["film"])
+        for fn in TEXT_FILES:
+            if not os.path.isfile(os.path.join(folder, fn)):
+                problems.append(f"reels/scripts/{r['film']}/{fn} is missing")
+    if r.get("files_deleted_on") and r.get("status") != "confirmed":
+        problems.append("files were deleted but the reel is not confirmed live")
+    return problems
+
+
+# ------------------------------------------------------------------ pulls and readings
+def parse_time(s):
+    return dt.datetime.strptime(s.strip()[:16], "%Y-%m-%d %H:%M")
+
+
+def load_pulls(root, today):
+    """[(pulled_at, {ig_id: row}, account)] for every pull folder up to `today`, oldest first."""
+    base = os.path.join(root, "data", "pulls")
+    out = []
+    if not os.path.isdir(base):
+        return out
+    for name in sorted(os.listdir(base)):
+        folder = os.path.join(base, name)
+        media = os.path.join(folder, "instagram_media.csv")
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", name) or not os.path.isfile(media):
+            continue
+        if dt.date.fromisoformat(name) > today:
+            continue
+        meta = os.path.join(folder, "pull.json")
+        if os.path.isfile(meta):
+            pulled = parse_time(json.load(open(meta, encoding="utf-8"))["pulled_at"])
+        else:
+            d = dt.date.fromisoformat(name)
+            pulled = dt.datetime(d.year, d.month, d.day, DEFAULT_PULL_HOUR)
+        with open(media, encoding="utf-8-sig", newline="") as f:
+            rows = {r["ig_id"]: r for r in csv.DictReader(f)}
+        acct_path = os.path.join(folder, "account.json")
+        acct = json.load(open(acct_path, encoding="utf-8")) if os.path.isfile(acct_path) else {}
+        out.append((pulled, rows, acct))
+    return out
+
+
+def load_readings(root, today):
+    base = os.path.join(root, "data", "readings")
+    out = []
+    if not os.path.isdir(base):
+        return out
+    for fn in sorted(os.listdir(base)):
+        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)\.csv", fn)
+        if not m or dt.date.fromisoformat(m.group(1)) > today:
+            continue
+        d = dt.date.fromisoformat(m.group(1))
+        with open(os.path.join(base, fn), encoding="utf-8-sig", newline="") as f:
+            out.append((dt.datetime(d.year, d.month, d.day, DEFAULT_READING_HOUR),
+                        {r["ig_id"]: r for r in csv.DictReader(f)}))
+    return out
+
+
+def fill(led, today):
+    pulls = load_pulls(led.root, today)
+    readings = load_readings(led.root, today)
+    changed = []
+    for r in led.rows:
+        if not r["release_at"] or r["status"] in ("making", "shelf", "dropped", "refused"):
+            continue
+        posted = parse_time(r["release_at"])
+        # Find the reel in the pulls: by its ID, or by its posting time.
+        if not r["instagram_id"] and r["status"] in ("scheduled", "released"):
+            # Match by posting time only when this is the one ledger row planned for that slot,
+            # and the post is not already some other row's. A reel moved off a slot must not inherit its post.
+            same_slot = [x for x in led.rows if x["release_at"][:16] == r["release_at"][:16]
+                         and x["status"] in ("scheduled", "released", "confirmed")]
+            used = {x["instagram_id"] for x in led.rows if x["instagram_id"]}
+            for _, rows, _ in pulls:
+                hit = [x for x in rows.values() if x.get("posted_ist", "")[:16] == r["release_at"][:16]
+                       and x["ig_id"] not in used]
+                if len(hit) == 1 and len(same_slot) == 1:
+                    r["instagram_id"] = hit[0]["ig_id"]
+                    break
+        if not r["instagram_id"]:
+            continue
+        seen = [(t, rows[r["instagram_id"]]) for t, rows, _ in pulls if r["instagram_id"] in rows]
+        if not seen:
+            continue
+        first_live = next(((t, x) for t, x in seen if num(x.get("views")) > 0), None)
+        if first_live and not r["confirmed_on"]:
+            r["confirmed_on"] = first_live[0].date().isoformat()
+            if r["status"] in ("scheduled", "released"):
+                r["status"] = "confirmed"
+            changed.append(f"{r['film']} confirmed live")
+        r["link"] = r["link"] or seen[-1][1].get("permalink", "")
+        for age, hours in AGES.items():
+            at = next(((t, x) for t, x in seen if (t - posted).total_seconds() >= hours * 3600), None)
+            if not at or r[f"pull_{age}"]:
+                continue
+            t, x = at
+            if (t - posted).total_seconds() > LATEST[age] * 3600:
+                continue  # the first pull came too late to stand for this age; left blank
+            r[f"views_{age}"] = x.get("views", "")
+            r[f"pull_{age}"] = t.strftime("%Y-%m-%d %H:%M")
+            if age == "48h":
+                r["skip_48h"] = x.get("reels_skip_rate", "")
+            if age == "7d":
+                r["reach_7d"] = x.get("reach", "")
+                r["skip_7d"] = x.get("reels_skip_rate", "")
+                ms = num(x.get("ig_reels_avg_watch_time"))
+                r["watch_avg_s_7d"] = f"{ms / 1000:.1f}" if ms else ""
+                for src, dst in (("likes", "likes_7d"), ("comments", "comments_7d"),
+                                 ("shares", "shares_7d"), ("saved", "saves_7d")):
+                    r[dst] = x.get(src, "")
+            changed.append(f"{r['film']} {age} numbers")
+        # The latest reading at or after 7 days (or the latest at all, if none is that old).
+        reads = [(t, rows[r["instagram_id"]]) for t, rows in readings if r["instagram_id"] in rows]
+        if reads:
+            late = [(t, x) for t, x in reads if (t - posted).total_seconds() >= 168 * 3600]
+            t, x = (late or reads)[-1]
+            r["follows"] = x.get("follows", "")
+            r["profile_visits"] = x.get("profile_visits", "")
+            r["non_follower_pct"] = x.get("non_follower_pct", "")
+            r["men_18_24_pct"] = x.get("men_18-24", "")
+            r["men_25_34_pct"] = x.get("men_25-34", "")
+            r["reading_on"] = t.date().isoformat()
+            r["reading_source"] = r["reading_source"] or "hand reading"
+    return changed
+
+
+def num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def usual_reel(rows, n=28):
+    """Median 7-day views of the last n reels that have 7-day numbers."""
+    done = sorted([r for r in rows if r["views_7d"]], key=lambda r: r["release_at"])[-n:]
+    vals = sorted(num(r["views_7d"]) for r in done)
+    if not vals:
+        return None
+    k = len(vals)
+    return vals[k // 2] if k % 2 else (vals[k // 2 - 1] + vals[k // 2]) / 2
+
+
+# ------------------------------------------------------------------ commands
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("add")
+    for c in COLUMNS:
+        a.add_argument("--" + c.replace("_", "-"), dest=c, default="")
+    f = sub.add_parser("fill")
+    f.add_argument("--today", default=dt.date.today().isoformat())
+    s = sub.add_parser("set")
+    s.add_argument("--film", required=True)
+    s.add_argument("--col", required=True)
+    s.add_argument("--value", required=True)
+    sub.add_parser("check")
+    args = ap.parse_args(argv)
+    led = Ledger(args.root)
+
+    if args.cmd == "add":
+        row = {c: getattr(args, c) for c in COLUMNS}
+        if not row["film"]:
+            die("--film is required")
+        if led.get(row["film"]):
+            die(f"{row['film']} is already in the ledger")
+        row["status"] = row["status"] or "making"
+        row["tags_source"] = row["tags_source"] or "made"
+        problems = check_row(row, allowed_values(args.root), args.root)
+        if problems:
+            die(f"refused {row['film']}:\n  - " + "\n  - ".join(problems))
+        led.rows.append(row)
+        led.save()
+        print(f"added {row['film']}")
+    elif args.cmd == "fill":
+        changed = fill(led, dt.date.fromisoformat(args.today))
+        led.save()
+        print(f"filled {len(changed)} items" + ("".join(f"\n  {c}" for c in changed[:40])))
+    elif args.cmd == "set":
+        r = led.get(args.film)
+        if not r:
+            die(f"{args.film} is not in the ledger")
+        if args.col not in COLUMNS:
+            die(f"{args.col} is not a ledger column (data/COLUMNS.md)")
+        r[args.col] = args.value
+        led.save()
+        print(f"{args.film}.{args.col} = {args.value}")
+    elif args.cmd == "check":
+        rules = allowed_values(args.root)
+        bad = 0
+        for r in led.rows:
+            p = check_row(r, rules, args.root)
+            if p:
+                bad += 1
+                print(f"{r['film']}: " + "; ".join(p))
+        print(f"{len(led.rows)} rows, {bad} with problems")
+        sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

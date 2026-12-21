@@ -1,0 +1,26 @@
+# Data
+
+Last updated: 21 Dec 2026 · first version
+
+Every number, with where it came from.
+
+## Pages
+
+| Page | Holds | Owner |
+|---|---|---|
+| `ledger.csv` | One row per reel: tags, forecast, numbers at each age, graph reading, verdict, link | Shared by column (see `COLUMNS.md`) |
+| `COLUMNS.md` | What each ledger column means, who fills it, allowed values | Founder |
+| `READING_GUIDE.md` | How the twice-weekly reading is done, and the graph reading | Founder |
+| `followers_history.csv` | Instagram followers by date | `_tools/pull_instagram.py` |
+| `pulls/<date>/` | The raw daily API pull | `_tools/pull_instagram.py` |
+| `readings/<date>.csv` | The Monday and Thursday readings | Agent, or Claude on the founder's computer |
+| `graphs/<film>.csv` | Each reel's retention graph as points | Agent (`agent/jobs/graph.md`) |
+
+## Read first
+
+Read `COLUMNS.md` before writing to `ledger.csv`. Use `_tools/ledger.py` to write; never edit the CSV by hand.
+
+## Rules for this folder
+
+- Raw pulls and readings are never edited after they are written.
+- Every number carries its date and its source.

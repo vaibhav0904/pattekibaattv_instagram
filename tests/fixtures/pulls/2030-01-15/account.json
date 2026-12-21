@@ -1,0 +1,17 @@
+{
+ "username": "pkb_rehearsal_fake",
+ "followers": 141,
+ "media": 44,
+ "note": "MADE-UP ACCOUNT FOR TESTS",
+ "insights": {
+  "profile_views": [
+   {
+    "name": "profile_views",
+    "period": "day",
+    "total_value": {
+     "value": 56
+    }
+   }
+  ]
+ }
+}

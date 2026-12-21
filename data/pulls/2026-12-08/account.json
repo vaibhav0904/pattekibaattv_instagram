@@ -1,0 +1,150 @@
+{
+ "username": "pattekibaattv",
+ "followers": 14,
+ "media": 30,
+ "bio": "Economics, explained by street dogs 🍃\nMoney, markets and how the world works.\nIn Hinglish. Education only, not advice.\nMade with AI",
+ "insights": {
+  "follower_count": [],
+  "reach": [
+   {
+    "id": "17841459437605749/insights/reach/day",
+    "name": "reach",
+    "period": "day",
+    "values": [
+     {
+      "value": 0,
+      "end_time": "2026-11-10T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-11T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-12T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-13T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-14T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-15T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-16T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-17T08:00:00+0000"
+     },
+     {
+      "value": 0,
+      "end_time": "2026-11-18T08:00:00+0000"
+     },
+     {
+      "value": 1299,
+      "end_time": "2026-11-19T08:00:00+0000"
+     },
+     {
+      "value": 1124,
+      "end_time": "2026-11-20T08:00:00+0000"
+     },
+     {
+      "value": 1345,
+      "end_time": "2026-11-21T08:00:00+0000"
+     },
+     {
+      "value": 1480,
+      "end_time": "2026-11-22T08:00:00+0000"
+     },
+     {
+      "value": 1360,
+      "end_time": "2026-11-23T08:00:00+0000"
+     },
+     {
+      "value": 1491,
+      "end_time": "2026-11-24T08:00:00+0000"
+     },
+     {
+      "value": 1088,
+      "end_time": "2026-11-25T08:00:00+0000"
+     },
+     {
+      "value": 1168,
+      "end_time": "2026-11-26T08:00:00+0000"
+     },
+     {
+      "value": 2376,
+      "end_time": "2026-11-27T08:00:00+0000"
+     },
+     {
+      "value": 2429,
+      "end_time": "2026-11-28T08:00:00+0000"
+     },
+     {
+      "value": 1267,
+      "end_time": "2026-11-29T08:00:00+0000"
+     },
+     {
+      "value": 2566,
+      "end_time": "2026-11-30T08:00:00+0000"
+     },
+     {
+      "value": 1652,
+      "end_time": "2026-12-01T08:00:00+0000"
+     },
+     {
+      "value": 2843,
+      "end_time": "2026-12-02T08:00:00+0000"
+     },
+     {
+      "value": 3812,
+      "end_time": "2026-12-03T08:00:00+0000"
+     },
+     {
+      "value": 2255,
+      "end_time": "2026-12-04T08:00:00+0000"
+     },
+     {
+      "value": 12366,
+      "end_time": "2026-12-05T08:00:00+0000"
+     },
+     {
+      "value": 6785,
+      "end_time": "2026-12-06T08:00:00+0000"
+     },
+     {
+      "value": 1834,
+      "end_time": "2026-12-07T08:00:00+0000"
+     },
+     {
+      "value": 27,
+      "end_time": "2026-12-08T08:00:00+0000"
+     }
+    ],
+    "title": "Reach",
+    "description": "The total number of times that the business account's media objects have been uniquely viewed."
+   }
+  ],
+  "online_followers": [],
+  "profile_views": [
+   {
+    "id": "17841459437605749/insights/profile_views/day",
+    "name": "profile_views",
+    "period": "day",
+    "title": "Profile visits",
+    "description": "The number of times that your profile was visited.",
+    "total_value": {
+     "value": 44
+    }
+   }
+  ],
+  "follows_and_unfollows": []
+ }
+}

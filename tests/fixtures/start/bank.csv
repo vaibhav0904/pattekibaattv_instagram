@@ -1,0 +1,13 @@
+id,topic,kind,profile_line,added_on,last_scored,in_his_month,fear_widely_held,gap_surprises,named_person,worth_saving,why_now,follow_for_more,total,evidence,forecast_followers,forecast_reason,status
+TB-01,"Form 16 aane se pehle: in-hand aur CTC ka farak",money,His money,2029-12-20,2030-01-06,5,5,4,5,5,3,5,32,"search trend 'in hand salary' up 40% (made-up); P-01; comment on H003",3,"P-01 proven; salary-slip reels follow at 1.0 per 1,000",bank
+TB-02,"PF nikaalna ya rehne dena: job switch par",money,What worries him,2029-12-20,2030-01-06,4,5,5,5,5,3,5,32,"P-01; 3 comments asking (made-up)",3,"P-01",bank
+TB-03,"Pehli salary: 50-30-20 ka hisaab apne number se",money,His money,2029-12-22,2030-01-06,5,4,3,4,5,3,4,28,"search trend 'first salary' flat (made-up); P-01",2,"P-01; weaker gap",bank
+TB-04,"Appraisal: 10% raise ka in-hand mein kitna",money,His year,2029-12-22,2030-01-06,3,5,5,5,4,2,5,29,"his year: appraisal March-April; P-01",3,"P-01",bank
+TB-05,"Chai thela se cloud kitchen: ek idea kaise bada hota hai",ambition,What he wants,2029-12-23,2030-01-06,3,3,4,4,3,2,5,24,"S134-style story; ambition untested",1,"ambition lane is a guess",rework
+TB-06,"Tax-saving proofs: January mein HR kyun pareshan karta hai",money,His year,2029-12-23,2030-01-06,5,5,4,5,4,5,4,32,"his year: tax-proof season January; P-01",3,"P-01; season now",bank
+TB-07,"CIBIL score: credit card na ho toh kya score banega?",money,What worries him,2029-12-27,2030-01-06,3,4,5,4,4,2,4,26,"comments (made-up); not a debt topic: no borrowing advice",2,"P-01 partly",rework
+TB-08,"Startup ka 'burn rate': chai wale ki misaal",ambition,What he wants,2029-12-27,2030-01-06,2,3,5,4,3,2,5,24,"look-smart reason; ambition untested",1,"guess",rework
+TB-09,"Bonus aaya: tax kitna katega",money,His year,2029-12-28,2030-01-06,4,5,4,5,4,3,5,30,"his year: bonus March; P-01",3,"P-01",bank
+TB-10,"Freelance side income par tax",money,His money,2029-12-30,2030-01-06,3,3,4,4,4,2,4,24,"weak search evidence (made-up)",1,"no belief backs it",rework
+TB-11,"Rent receipt aur HRA: kitna bachta hai",money,His money,2029-12-30,2030-01-06,4,4,4,5,5,4,4,30,"his year: proof season; P-01",3,"P-01",bank
+TB-12,"Gratuity: 5 saal se pehle naukri chhodi toh?",money,What worries him,2029-11-26,2029-11-26,3,4,4,4,4,2,4,25,"P-01 (scored 26 Nov 2029, never picked)",2,"P-01",rework

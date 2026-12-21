@@ -1,0 +1,35 @@
+# The reading
+
+Last updated: 21 Dec 2026 · first version · owner: the founder
+
+The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
+
+**Who reads:** Claude on the founder's computer, in the founder's logged-in browser, until the agent's insights-only login is proven (build plan, Decision 4). Then the agent (`agent/jobs/readings.md`). The method is the same.
+
+## What is read, for every reel posted in the last 28 days
+
+| Number | Where in the insights |
+|---|---|
+| Follows from the reel | Reel insights: "Follows" |
+| Profile visits from the reel | Reel insights: "Profile activity" |
+| Share of viewers who do not follow | Reel insights: "Views" split by followers and non-followers |
+| Age and gender | Reel insights: "Audience" |
+| The retention graph | Reel insights: the watch graph |
+
+## How it is written
+
+- One file per reading: `data/readings/<date>.csv`, with the same columns as the old readings plus `non_follower_pct` and `profile_visits`.
+- The graph: points every second, as the share still watching, into `data/graphs/<film>.csv`. The picture itself is not kept.
+- Then `python -I _tools/ledger.py fill` copies the latest reading into the ledger.
+
+## Reading the graph against the beats
+
+Done at 7 days, for every reel (`agent/jobs/graph.md`).
+
+1. Record the graph as points: second, share still watching.
+2. Join them to the reel's `reels/scripts/<film>/beats.csv`.
+3. For each beat: the share watching at its start and end, and the loss across it.
+4. Name the biggest single drop: the second, the beat, the line and the shot.
+5. Write it in plain words in the verdict: "lost 31% in the hook, held through the worry, lost 9% at the joke, 38% watched to the end".
+
+**Check before trusting:** the agent's reading of a picture is good to about one second and a few percent. It is checked against a careful reading on three reels before it is used for beliefs. A reading from under 500 views is marked weak.

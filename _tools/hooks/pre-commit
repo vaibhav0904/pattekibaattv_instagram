@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs before every commit: the staged files are checked for secrets and size.
+root="$(git rev-parse --show-toplevel)"
+py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
+[ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
+files="$(git diff --cached --name-only --diff-filter=ACM)"
+[ -z "$files" ] && exit 0
+"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --files $files || {
+  echo "commit blocked: a staged file looks like it holds a secret, or is over 1 MB" >&2
+  exit 1
+}

@@ -1,0 +1,162 @@
+"""Check the folder rules (_tools/CONTEXT.md, "How the folder is kept in shape"). Runs before every push.
+
+Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c]
+  --files: check only these files for secrets and size (for example, the files about to be pushed).
+Exit 0 if every rule holds, 1 if not. Prints one line per problem.
+"""
+import argparse
+import os
+import re
+import sys
+
+SKIP_DIRS = {"studio", ".git", "__pycache__", "node_modules", ".claude"}
+PAGE_LIMIT, CONTEXT_LIMIT, MAP_LIMIT = 170, 70, 70  # about 150 / 60 / 60, with a little room
+LONG_OK = {"decisions/PROPOSAL_v4.md", "decisions/BUILD_PLAN.md", "decisions/LOG.md",  # records
+           "tests/STORIES.md", "tests/cases/rehearsal.md", "tests/cases/unit.md"}       # test books
+NO_DATE_OK = ("tests/fixtures/", "reels/scripts/", "data/", "visuals/styles/", "visuals/motion/", "visuals/openings/",
+              "_archive/", "tests/runs/")
+TOP_FILES = {"AGENTS.md", "CLAUDE.md", ".gitignore", ".gitattributes"}
+# A fake token planted for test R28. It is allowed only at this one path.
+SECRET_OK = {"tests/fixtures/leak/notes.md"}
+SECRET = re.compile(r"(IGAA[A-Za-z0-9]{20,}|EAA[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
+                    r"|sk-ant-[A-Za-z0-9-]{20,}|(?i:(access_token|password|secret)\s*[=:]\s*['\"]?[A-Za-z0-9_\-]{16,}))")
+DATED = {
+    "reports/daily": r"\d{4}-\d\d-\d\d\.md",
+    "reports/weekly": r"\d{4}-W\d\d\.md",
+    "learning/weekly": r"\d{4}-W\d\d\.md",
+    "learning/monthly": r"\d{4}-\d\d\.md",
+    "learning/verdicts": r"S\d{3}[a-z-]*\.md",
+    "week/weeks": r"\d{4}-W\d\d\.md",
+    "data/readings": r"\d{4}-\d\d-\d\d\.csv",
+    "data/graphs": r"S\d{3}[a-z-]*\.csv",
+    "data/pulls": r"\d{4}-\d\d-\d\d|FAILED-\d{4}-\d\d-\d\d\.txt",
+    "tests/runs": r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.md",
+}
+
+
+def rel(root, p):
+    return os.path.relpath(p, root).replace(os.sep, "/")
+
+
+def walk(root):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (d == root and x == "studio")]
+        for f in files:
+            yield os.path.join(d, f)
+
+
+def check(root, only=None):
+    p = []
+    claude = os.path.join(root, "CLAUDE.md")
+    if not os.path.isfile(claude) or len(open(claude, encoding="utf-8").read().strip().splitlines()) != 1:
+        p.append("CLAUDE.md must be exactly one line")
+    amap = open(os.path.join(root, "AGENTS.md"), encoding="utf-8").read()
+    if len(amap.splitlines()) > MAP_LIMIT:
+        p.append(f"AGENTS.md has {len(amap.splitlines())} lines; the limit is about 60")
+    if re.search(r"\b\d{1,3}(,\d{3})+\b|\b\d+%", re.sub(r"\d{1,2} \w{3} \d{4}", "", amap)):
+        p.append("AGENTS.md holds a number; numbers belong on pages, the map only points to them")
+
+    top = sorted(x for x in os.listdir(root) if not x.startswith(".") or x in (".gitignore", ".gitattributes"))
+    for x in top:
+        full = os.path.join(root, x)
+        if os.path.isdir(full):
+            if x in SKIP_DIRS - {"studio"}:
+                continue
+            if f"`{x}/`" not in amap:
+                p.append(f"folder {x}/ is not in the AGENTS.md map")
+            ctx = os.path.join(full, "CONTEXT.md")
+            if x != "studio" and not os.path.isfile(ctx):
+                p.append(f"{x}/ has no CONTEXT.md")
+                continue
+            if x == "studio":
+                continue
+            text = open(ctx, encoding="utf-8").read()
+            for child in os.listdir(full):
+                if child in ("CONTEXT.md", "__pycache__", ".gitkeep") or x == "_archive":
+                    continue
+                name = child + "/" if os.path.isdir(os.path.join(full, child)) else child
+                if name not in text:
+                    p.append(f"{x}/{name} is not listed in {x}/CONTEXT.md")
+        elif x not in TOP_FILES:
+            p.append(f"{x}: only AGENTS.md, CLAUDE.md and .gitignore belong at the top")
+
+    files = [os.path.join(root, f) for f in only] if only else list(walk(root))
+    for f in files:
+        r = rel(root, f)
+        if not os.path.isfile(f):
+            continue
+        if r.startswith("studio/"):
+            continue
+        size = os.path.getsize(f)
+        if size > 1_000_000:
+            p.append(f"{r} is {size / 1e6:.1f} MB; nothing over 1 MB outside studio/")
+        if r.endswith((".md", ".py", ".csv", ".json", ".txt", ".jsx", ".js", ".yml", ".yaml", ".env")) or "." not in os.path.basename(r):
+            try:
+                text = open(f, encoding="utf-8").read()
+            except UnicodeDecodeError:
+                continue
+            if r not in SECRET_OK and SECRET.search(text):
+                p.append(f"{r} looks like it holds a secret (token or password); secrets never enter the folder")
+            if r.endswith(".md") and not only:
+                lines = text.count("\n") + 1
+                limit = CONTEXT_LIMIT if r.endswith("CONTEXT.md") else PAGE_LIMIT
+                if r not in LONG_OK and not r.startswith(("tests/fixtures/", "_archive/", "reports/", "tests/runs/")) and lines > limit:
+                    p.append(f"{r} has {lines} lines; the limit is about {limit - 20}")
+                if r not in ("AGENTS.md", "CLAUDE.md") and not r.startswith(NO_DATE_OK) and "Last updated:" not in text[:600]:
+                    p.append(f"{r} has no 'Last updated' line near the top")
+    if only:
+        return p
+
+    for d, pattern in DATED.items():
+        full = os.path.join(root, d)
+        if os.path.isdir(full):
+            for x in os.listdir(full):
+                if x not in ("CONTEXT.md", ".gitkeep") and not re.fullmatch(pattern, x):
+                    p.append(f"{d}/{x} is not named by date, week or film")
+
+    for kind in ("styles", "motion", "openings"):
+        base = os.path.join(root, "visuals", kind)
+        if not os.path.isdir(base):
+            continue
+        for name in os.listdir(base):
+            sk = os.path.join(base, name)
+            if not os.path.isdir(sk):
+                continue
+            s = os.path.join(sk, "SKILL.md")
+            if not os.path.isfile(s):
+                p.append(f"visuals/{kind}/{name}/ has no SKILL.md")
+                continue
+            head = open(s, encoding="utf-8").read(800)
+            if not re.match(r"---\nname: " + re.escape(name) + r"\ndescription: .+\n", head):
+                p.append(f"visuals/{kind}/{name}/SKILL.md must start with name: {name} and a description")
+            if not os.path.isfile(os.path.join(sk, "RESULTS.md")):
+                p.append(f"visuals/{kind}/{name}/ has no RESULTS.md")
+
+    scripts = os.path.join(root, "reels", "scripts")
+    if os.path.isdir(scripts):
+        for film in os.listdir(scripts):
+            rs = os.path.join(scripts, film, "research.md")
+            if os.path.isfile(rs):
+                part = open(rs, encoding="utf-8").read().split("## Numbers", 1)
+                for line in (part[1].splitlines() if len(part) > 1 else []):
+                    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                    if line.startswith("|") and len(cells) >= 1 and not set(cells[0]) <= set("-: ") and cells[0] != "Number":
+                        if len(cells) < 3 or not cells[1] or not cells[2]:
+                            p.append(f"reels/scripts/{film}/research.md: '{cells[0]}' has fewer than two sources")
+    return p
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--files", nargs="*")
+    a = ap.parse_args()
+    problems = check(a.root, a.files)
+    for x in problems:
+        print("FAIL", x)
+    print(f"check_folder: {len(problems)} problems")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

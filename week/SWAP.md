@@ -1,0 +1,30 @@
+# The swap rule
+
+Last updated: 21 Dec 2026 · first version, from the proposal (section 7) and the founder's answers of 21 Dec 2026 · owner: the founder
+
+## Trending reels
+
+1. **A trending reel bumps an evergreen reel.** The bumped reel goes back on the shelf and is posted later.
+2. **If nothing trends, nothing happens.** Nobody has to decide to release a slot.
+3. **At most two bumps a week** (Monday to Sunday).
+4. **48 hours.** If the reel cannot be made, approved and posted within 48 hours of passing the gate, it is dropped.
+5. **Which reel is bumped:** among the slots from the founder's yes until the 48-hour deadline, the evergreen reel with the **lowest topic score**. (Founder, 21 Dec 2026.)
+6. **What cannot be bumped:** a follow-up to a hit, or either half of a running look pair.
+
+The founder's yes on the trending reel is also the yes for the swap.
+
+## Follow-ups to a hit
+
+- A reel at **3 times the usual reel** at its 48-hour read is a hit (`agent/jobs/early-read.md`).
+- Its follow-up is posted within **48 hours of the flag.**
+- It takes the earliest slot it is ready for, whatever that slot's kind. The reel it displaces goes to the shelf. This does not count as a trending bump, and it does not change the split, which moves only at the Monday review (`PLAN.md`).
+
+## When two urgent things want the same slot
+
+1. A follow-up to a hit takes the earliest slot first.
+2. Then the trending reel takes its slot by rule 5.
+3. Then evergreen.
+
+## When a slot loses its reel
+
+If a reel fails a check, is refused, or is not ready, its slot is filled from the shelf: **the highest-scored finished reel of the same kind.** (Founder, 21 Dec 2026.) If the shelf has none of that kind, the highest-scored reel of any kind, and the founder is told.

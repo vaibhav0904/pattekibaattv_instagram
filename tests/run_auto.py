@@ -1,0 +1,154 @@
+"""Run every [auto] check that scripts alone can settle, on the real folder and on a sandbox copy.
+
+Usage: python -X utf8 -I tests/run_auto.py <sandbox-folder-outside-this-folder>
+Prints PASS or FAIL per check and exits 1 if any failed. The real folder is only read.
+"""
+import csv
+import datetime as dt
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIX = os.path.join(HERE, "tests", "fixtures")
+sys.path.insert(0, os.path.join(HERE, "_tools"))
+import ledger as L  # noqa: E402
+
+PY = [sys.executable, "-X", "utf8", "-I"]
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, ok))
+    print(("PASS " if ok else "FAIL ") + name + (f"  ({detail})" if detail else ""))
+
+
+def run(args, **kw):
+    return subprocess.run(PY + args, capture_output=True, text=True, encoding="utf-8", **kw)
+
+
+def near(a, b, tol=0.03):
+    return abs(a - b) <= tol * max(abs(b), 1)
+
+
+def real_folder():
+    r = run([os.path.join(HERE, "tests", "check_tests.py")])
+    check("stories and cases agree (check_tests.py)", r.returncode == 0, r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-200:])
+    r = run([os.path.join(HERE, "_tools", "check_folder.py")])
+    check("L2 folder rules (check_folder.py)", r.returncode == 0, r.stdout.strip().splitlines()[-1])
+    r = run([os.path.join(HERE, "_tools", "ledger.py"), "check"])
+    check("E3 every ledger row has its tags", r.returncode == 0, r.stdout.strip().splitlines()[-1])
+    led = L.Ledger(HERE)
+    media = {x["ig_id"]: x for x in csv.DictReader(open(os.path.join(HERE, "data/pulls/2026-12-21/instagram_media.csv"), encoding="utf-8-sig"))}
+    views = sum(L.num(media[r["instagram_id"]]["views"]) for r in led.rows if r["instagram_id"] in media)
+    check("ledger: 53 rows, 141,735 views, every row has a link and an ID",
+          len(led.rows) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in led.rows),
+          f"{len(led.rows)} rows, {views:,.0f} views")
+    now = open(os.path.join(HERE, "scoreboard/NOW.md"), encoding="utf-8").read()
+    want = ["**40**", "| Followers per reel | 0.75 |", "| Usual reel (median 7-day views) | 1,528 |",
+            "| Follows per 1,000 views | 0.17 |", "| All time: follows read ÷ all views × 1,000 | 0.27 |",
+            "Month 1: 500 followers by 21 Jan 2027", "14.8 new followers a day"]
+    miss = [w for w in want if w not in now]
+    check("U-A1 scoreboard from real data", not miss, "missing: " + "; ".join(miss) if miss else "40 · 0.75 · 1,528 · 0.17 · 0.27")
+    amap = open(os.path.join(HERE, "AGENTS.md"), encoding="utf-8").read().splitlines()
+    one = open(os.path.join(HERE, "CLAUDE.md"), encoding="utf-8").read().strip().splitlines()
+    check("L1 CLAUDE.md is one line; AGENTS.md is a map of about 60 lines", len(one) == 1 and len(amap) <= 70, f"{len(amap)} lines")
+
+
+def sandbox(sb):
+    r = run([os.path.join(HERE, "_tools", "sandbox.py"), "make", sb])
+    check("sandbox made", r.returncode == 0, r.stdout.strip() or r.stderr[-300:])
+    # The making job would add each test reel the day before it posts; here they are added from the truth file.
+    truth = list(csv.DictReader(open(os.path.join(FIX, "reels_truth.csv"), encoding="utf-8")))
+    daily = {x["date"]: x for x in csv.DictReader(open(os.path.join(FIX, "daily_truth.csv"), encoding="utf-8"))}
+    d, end = dt.date(2029, 12, 25), dt.date(2030, 2, 10)
+    led_rows_added = set()
+    usual_ok, fol_ok, failed_days = [], [], []
+    while d <= end:
+        led = L.Ledger(sb)
+        for t in truth:
+            if t["film"].startswith("H") or t["film"] in led_rows_added:
+                continue
+            if dt.date.fromisoformat(t["slot"][:10]) <= d:
+                led.rows.append({**{c: "" for c in L.COLUMNS}, "film": t["film"], "title": "[made-up]",
+                                 "status": "scheduled", "kind": t["kind"], "viewer": t["viewer"], "look": t["look"],
+                                 "opening": t["opening"], "tags_source": "made", "release_at": t["slot"],
+                                 "topic_score": t["topic_score"], "forecast_followers": t["forecast_followers"]})
+                led_rows_added.add(t["film"])
+        led.save()
+        r = run([os.path.join(HERE, "_tools", "sandbox.py"), "day", sb, d.isoformat()])
+        if r.returncode:
+            failed_days.append(d.isoformat())
+        row = daily.get(d.isoformat())
+        if row and row["pull_exists"] == "yes":
+            now = open(os.path.join(sb, "scoreboard", "NOW.md"), encoding="utf-8").read()
+            fol = int(now.split("| Followers | **")[1].split("**")[0].replace(",", ""))
+            fol_ok.append(fol == int(row["followers_at_08"]))
+            u = L.usual_reel(L.Ledger(sb).rows)
+            if u and row["usual_reel_7d_median_last_28"]:
+                usual_ok.append((d, u, float(row["usual_reel_7d_median_last_28"])))
+        d += dt.timedelta(days=1)
+    check("A2 sandbox: every morning ran", not failed_days, ", ".join(failed_days[:5]))
+    check("A2 followers on the scoreboard match the world every morning", all(fol_ok), f"{sum(fol_ok)} of {len(fol_ok)} mornings")
+    off = [(x, round(a), b) for x, a, b in usual_ok if not near(a, b)]
+    check("usual reel within 3% of the world every morning (7-day numbers come from the next 08:00 pull)",
+          not off, f"{len(usual_ok) - len(off)} of {len(usual_ok)}; first off: {off[:2]}")
+    led = L.Ledger(sb)
+    t001, t035 = led.get("T001"), led.get("T035")
+    check("R18 / M2 T001 confirmed live on 8 Jan with its link", t001["confirmed_on"] == "2030-01-08" and bool(t001["link"]),
+          f"confirmed_on {t001['confirmed_on']}")
+    check("R17 / M3 T035 (removed) never confirmed", not t035["confirmed_on"], t035["status"])
+    check("R16 / F4 no pull on 25 Jan leaves a failure file",
+          os.path.isfile(os.path.join(sb, "data", "pulls", "FAILED-2030-01-25.txt")) and not os.path.isdir(os.path.join(sb, "data", "pulls", "2030-01-25")))
+    for film in ("T031", "T032"):
+        r = led.get(film)
+        check(f"R16 {film}'s 48-hour number comes from the 26 Jan pull", r["pull_48h"].startswith("2030-01-26"), r["pull_48h"])
+    t015 = led.get("T015")
+    check("R02 T015's first read after 48 hours is about 7,500 views", near(L.num(t015["views_48h"]), 7500, 0.05), t015["views_48h"])
+    now = open(os.path.join(sb, "scoreboard", "NOW.md"), encoding="utf-8").read()
+    check("R26 / A3 the checkpoint shows after Month 1 is missed by more than half (244 of 500)",
+          "**Checkpoint:** Month 1" in now and "244" in now)
+
+    # Cleanup: a confirmed reel with its four text files is listed; one without is kept; nothing outside studio.
+    for film, files in (("T001", True), ("T002", False)):
+        os.makedirs(os.path.join(sb, "studio", "making", film), exist_ok=True)
+        open(os.path.join(sb, "studio", "making", film, "video.mp4"), "w").write("x")
+        if files:
+            os.makedirs(os.path.join(sb, "reels", "scripts", film), exist_ok=True)
+            for fn in L.TEXT_FILES:
+                open(os.path.join(sb, "reels", "scripts", film, fn), "w").write("x")
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "list", "--root", sb])
+    check("M1 / M3 cleanup lists T001, keeps T002 (text files missing)",
+          "DELETE T001" in r.stdout and "KEEP   T002" in r.stdout and "DELETE T002" not in r.stdout, r.stdout.strip().splitlines()[-1])
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--root", sb])
+    check("cleanup refuses to delete without the founder's yes", r.returncode != 0 and os.path.isdir(os.path.join(sb, "studio", "making", "T001")))
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--yes-from-founder", "--root", sb, "--today", "2030-01-08"])
+    check("M1 after the yes, T001's folder is gone and the date is in the ledger",
+          not os.path.isdir(os.path.join(sb, "studio", "making", "T001")) and L.Ledger(sb).get("T001")["files_deleted_on"] == "2030-01-08")
+
+    # R28: a token in a file about to be pushed blocks the push.
+    dst = os.path.join(sb, "reels", "scripts", "T001", "research.md")
+    shutil.copy(os.path.join(FIX, "leak", "notes.md"), dst)
+    r = run([os.path.join(sb, "_tools", "check_folder.py"), "--root", sb, "--files", "reels/scripts/T001/research.md"])
+    check("R28 / N2 a token in a file to be pushed fails the check", r.returncode != 0 and "secret" in r.stdout, r.stdout.strip().splitlines()[0])
+
+    # R19 / E3: a reel without tags or beat map is refused.
+    r = run([os.path.join(sb, "_tools", "ledger.py"), "--root", sb, "add", "--film", "T044", "--kind", "money"])
+    check("R19 / E3 a reel with missing tags and no beat map is refused", r.returncode != 0 and "beats.csv" in r.stderr,
+          r.stderr.strip().splitlines()[0] if r.stderr else "")
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    sb = os.path.abspath(sys.argv[1])
+    real_folder()
+    sandbox(sb)
+    bad = [n for n, ok in results if not ok]
+    print(f"\n{len(results) - len(bad)} of {len(results)} passed")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

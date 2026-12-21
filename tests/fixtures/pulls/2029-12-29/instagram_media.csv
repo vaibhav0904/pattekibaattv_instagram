@@ -1,0 +1,11 @@
+ig_id,type,posted_ist,weekday,caption,permalink,views,reach,ig_reels_avg_watch_time,ig_reels_video_view_total_time,reels_skip_rate,likes,comments,shares,saved,reposts,total_interactions
+99174739674252631,REELS,2029-12-28 18:00,Fri,[MADE-UP REEL H010] money reel,https://example.invalid/reel/H010/,481,404,16021,7706101,31.8,6,0,1,1,0,8
+99720850281603254,REELS,2029-12-28 12:00,Fri,[MADE-UP REEL H009] money reel,https://example.invalid/reel/H009/,978,822,15008,14677824,31.4,12,0,1,2,0,15
+99655826289477499,REELS,2029-12-27 18:00,Thu,[MADE-UP REEL H008] ambition reel,https://example.invalid/reel/H008/,1005,844,16482,16564410,30.5,12,0,1,2,0,15
+99387590554761816,REELS,2029-12-27 12:00,Thu,[MADE-UP REEL H007] money reel,https://example.invalid/reel/H007/,890,748,16726,14886140,30.8,11,0,1,2,0,14
+99629692851317506,REELS,2029-12-26 18:00,Wed,[MADE-UP REEL H006] money reel,https://example.invalid/reel/H006/,2047,1719,16276,33316972,30.7,25,0,3,5,0,33
+99521079539379696,REELS,2029-12-26 12:00,Wed,[MADE-UP REEL H005] money reel,https://example.invalid/reel/H005/,1507,1266,13611,20511777,28.8,18,0,2,3,0,23
+99902546311797122,REELS,2029-12-25 18:00,Tue,[MADE-UP REEL H004] money reel,https://example.invalid/reel/H004/,1308,1099,16549,21646092,32.8,16,0,2,3,0,21
+99386080413533255,REELS,2029-12-25 12:00,Tue,[MADE-UP REEL H003] ambition reel,https://example.invalid/reel/H003/,1273,1069,16525,21036325,29.3,15,0,2,3,0,20
+99398364539757826,REELS,2029-12-24 18:00,Mon,[MADE-UP REEL H002] money reel,https://example.invalid/reel/H002/,1024,860,16915,17320960,28.4,12,0,1,2,0,15
+99865795951485529,REELS,2029-12-24 12:00,Mon,[MADE-UP REEL H001] money reel,https://example.invalid/reel/H001/,1844,1549,16145,29771380,28.3,22,0,2,4,0,28

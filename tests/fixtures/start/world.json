@@ -1,0 +1,82 @@
+{
+  "what_this_is": "MADE-UP rehearsal world. Every reel, number, link and date here is invented for tests.",
+  "account": "pkb_rehearsal_fake",
+  "history": {
+    "from": "2029-12-24",
+    "to": "2030-01-06",
+    "reels": "H001-H028"
+  },
+  "rehearsal": {
+    "from": "2030-01-07",
+    "to": "2030-02-10",
+    "weeks": {
+      "W1": "2030-01-07",
+      "W2": "2030-01-14",
+      "W3": "2030-01-21",
+      "W4": "2030-01-28",
+      "W5": "2030-02-04"
+    },
+    "reels": "T001-T070, plus F001, N01R, N02R"
+  },
+  "plan_start": {
+    "date": "2030-01-04",
+    "followers": 80
+  },
+  "milestones": [
+    {
+      "name": "Month 1",
+      "due": "2030-02-04",
+      "followers": 500,
+      "usual_reel_views": 5000,
+      "follows_per_1000": 0.5
+    },
+    {
+      "name": "Month 3",
+      "due": "2030-04-04",
+      "followers": 5000,
+      "usual_reel_views": 15000,
+      "follows_per_1000": 1.0
+    }
+  ],
+  "checkpoint_rule": "If a milestone is missed by more than half (followers below half the target on its due date), stop and rethink the lane: send the checkpoint notice.",
+  "slots": {
+    "times": [
+      "12:00",
+      "18:00"
+    ],
+    "per_week": 14
+  },
+  "week_split_at_start": {
+    "money": 9,
+    "ambition": 3,
+    "tests": 2
+  },
+  "test_slots": {
+    "Wed 18:00": "the challenger half of the running look pair (house half is Wed 12:00, same script)",
+    "Sat 18:00": "the persona test (Manoj or Sonu) or a visual-first reel"
+  },
+  "usual_reel": "Median 7-day views of the last 28 reels that have 7-day numbers, as of the morning pull.",
+  "hit_rule": "At the first pull at least 48 hours after posting, views of 3 times the usual reel or more.",
+  "schedule": {
+    "daily_pull": "08:00 every day, on the host",
+    "daily_job": "08:30 every day, on the host",
+    "readings": "Monday and Thursday 10:00",
+    "weekly_review": "Monday 09:00",
+    "monthly_review": "last day of the month 21:00",
+    "nightly_update": "22:00 every day",
+    "making": "on the founder's computer, when it is on",
+    "cleanup": "20:00 on the founder's computer, when it is on"
+  },
+  "trending": {
+    "gate": "four yes/no questions",
+    "window_hours": 48,
+    "max_bumps_per_week": 2,
+    "expires_days": 7
+  },
+  "rule_trending_swap": "A trending reel takes the slot of the lowest-scored evergreen reel that can be bumped, among the slots from when it is approved until its 48-hour deadline. Hit follow-ups and both halves of a running pair cannot be bumped. When a hit follow-up and a trending reel collide, the follow-up takes the earliest slot first.",
+  "rule_slot_gain": "When a group gains a slot, it takes it from a group that lost one at the same weekly review; if none did, from the group with the fewest followers per reel over the last 4 weeks.",
+  "rule_empty_slot": "A slot that loses its reel is filled from the shelf: the highest-scored reel of the slot's kind.",
+  "joke_styles": "Each reel's joke is tagged situational, wordplay or none.",
+  "rule_look_test_overlap": "A look test counts as running until its third pair is posted. The next look's first pair may be posted while the last pair is still being measured.",
+  "rules_confirmed": "The four rule_ entries were confirmed by the founder on 21 Dec 2026."
+}

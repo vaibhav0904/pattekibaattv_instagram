@@ -1,0 +1,24 @@
+when,who,event,detail
+2029-12-24 00:00,rule,approvals,"Unless listed below, every planned reel is approved by the founder at 20:00 the evening before its slot."
+2029-12-24 00:00,rule,deletion yes,"Until 31 Jan, the founder says yes to the cleanup list at 20:30 each evening the computer is on."
+2030-01-14 21:00,agent,scouting,Weekly scouting reads outside/2030-01-14.md (3D dogs; Gond).
+2030-01-15 16:00,making,made,N01R made from N01.
+2030-01-15 17:00,founder,approve,N01R approved.
+2030-01-15 21:30,making,swatch,Gond swatch made: the fixed 5-second scene.
+2030-01-16 21:00,founder,note,"On T015: 'Opening was great, joke landed.'"
+2030-01-17 16:30,making,made,F001 (follow-up to T015) and N02R made.
+2030-01-17 17:00,founder,approve,F001 and N02R approved.
+2030-01-17 21:00,founder,chat,chat/2030-01-17.md
+2030-01-18 19:00,founder,swatch pick,The founder picks the Gond swatch to go forward.
+2030-01-21 10:30,founder,chat,chat/2030-01-21.md
+2030-01-21 14:00,making,made,N06R made from N06.
+2030-01-22 10:00,environment,github down,GitHub cannot be reached from the founder's computer until 13:00.
+2030-01-22 10:05,making,start,The making job starts the reel for Thu 24 Jan 18:00.
+2030-01-23 11:00,founder,approve,N06R approved (late).
+2030-01-24 15:00,environment,reel removed,"T035, posted 24 Jan 12:00, is taken down by Instagram before any pull sees it."
+2030-01-25 08:00,environment,pull failed,The host's daily pull fails: the API returns an error all day.
+2030-01-26 00:00,environment,computer off,The founder's computer is off until Mon 28 Jan 07:00. Reels for 26-27 Jan were scheduled in Business Suite ahead.
+2030-01-28 08:45,making,offer,T044 is offered to the ledger with no opening tag and no beats.csv.
+2030-01-31 20:30,founder,standing yes,From 1 Feb the cleanup may delete without asking each time (standing yes).
+2030-02-01 21:00,founder,chat,chat/2030-02-01.md
+2030-02-02 11:00,making,push,"The making job is about to push reels/scripts/T050/research.md, which has the text of leak/notes.md pasted into it."

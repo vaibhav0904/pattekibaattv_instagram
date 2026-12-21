@@ -1,0 +1,24 @@
+# Reels
+
+Last updated: 21 Dec 2026 · first version
+
+How a reel is built and checked, and the text kept from every reel.
+
+## Pages
+
+| Page | Holds | Owner |
+|---|---|---|
+| `RECIPE.md` | The shape of a reel, the 10 checks and the two gates (18 of 24) | Founder |
+| `TAGS.md` | The tags every reel carries, and their allowed values | Founder |
+| `FACTS.md` | Two sources for every number; no advice; no party or leader | Founder |
+| `MAKING.md` | The making steps, from pulling the repo to pushing back | Founder |
+| `scripts/<film>/` | Kept for every reel: `script.txt`, `shots.md`, `research.md`, `beats.csv` | Making job |
+
+## Read first
+
+To make a reel, read `MAKING.md` and follow it. It says which other pages to open.
+
+## Rules for this folder
+
+- No reel goes to the ledger without its tags, its forecast and its beat map.
+- The four text files are kept after the video files are deleted.
