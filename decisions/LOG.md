@@ -1,8 +1,15 @@
 # Decision log
 
-Last updated: 21 Dec 2026 · first version: every decision of the planning discussion · owner: the founder and the agent
+Last updated: 22 Dec 2026 · Phase B (GitHub) recorded · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
+
+## 22 Dec 2026
+
+- **Phase B done (founder: "Start Phase B").** A private GitHub repo, `vaibhav0904/pattekibaattv_instagram`, holds everything but `studio/` and secrets. Commits carry the GitHub no-reply address, not a personal email.
+- **Every commit and push runs the folder check** (`_tools/hooks/`, switched on with `git config core.hooksPath _tools/hooks`; a fresh clone, such as the host's, must run that line once). A commit holding a token is blocked: tested on 22 Dec.
+- **From now on, rule changes go by pull request,** for the founder to merge. Records, data and reports are pushed directly.
+- **Line endings are fixed to Unix style** (`.gitattributes`), so the scripts run on the Linux host.
 
 ## 21 Dec 2026
 
