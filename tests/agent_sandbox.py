@@ -180,7 +180,7 @@ def main():
     graph_state(target, moment, truth)
     write_week_page(target, moment, plan, down)
     history_state(target, moment, down)
-    bank_page(target)
+    bank_page(target, moment)
     looks_state(target, moment, events)
     write_shelf(target, shelf_rows)
 
@@ -575,6 +575,9 @@ def agent_state(target, moment, truth, down=()):
 def write_week_page(target, moment, plan, down=()):
     """Every week page the Monday reviews have written by the moment (batch 2: the agents missed the earlier ones)."""
     for monday in [r for r in REVIEWS if dt.datetime.combine(r, dt.time(9)) < moment and r not in down]:
+        nxt = monday + dt.timedelta(days=7)  # each review also writes next week's page (agent/jobs/weekly.md step 5)
+        if any(monday + dt.timedelta(days=7) <= T(s).date() < monday + dt.timedelta(days=14) for s in plan):
+            one_week_page(target, moment, plan, nxt)
         one_week_page(target, moment, plan, monday)
 
 
@@ -713,12 +716,17 @@ def looks_state(target, moment, events):
         open(p, "w", encoding="utf-8").write(s)
 
 
-def bank_page(target):
-    """topics/BANK.md as the made-up world's own bank (batch 2: agents rebuilt it from bank_start.csv each run)."""
+def bank_page(target, moment):
+    """topics/BANK.md as the made-up world's own bank (batch 2: agents rebuilt it from bank_start.csv each run).
+    A topic 8 weeks unpicked leaves at the first daily run (08:30) on or after that day, as R22 expects (batch 6:
+    the 4 Feb world still had TB-12)."""
     p = os.path.join(target, "topics", "bank_start.csv")
     if not os.path.exists(p):
         return
     rows = sorted(csv.DictReader(open(p, encoding="utf-8")), key=lambda r: -int(r["total"]))
+    last_daily = (moment - dt.timedelta(minutes=1)).date() if moment.time() > dt.time(8, 30) else (moment - dt.timedelta(days=1)).date()
+    gone = [r for r in rows if r.get("last_scored") and dt.date.fromisoformat(r["last_scored"]) + dt.timedelta(days=56) <= last_daily]
+    rows = [r for r in rows if r not in gone]
     keys = ("in_his_month", "fear_widely_held", "gap_surprises", "named_person", "worth_saving", "why_now", "follow_for_more")
     lines = ["# The evergreen bank", "", "Last updated: 7 Jan 2030 · the made-up world's bank at the start (sandbox only)", "",
              "Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person "
@@ -729,7 +737,11 @@ def bank_page(target):
         lines.append(f"| {i} | {r['id']} | {r['topic']} | {r['kind']} | {r['profile_line']} | "
                      + " | ".join(r[k] for k in keys) + f" | **{r['total']}** | {r['last_scored']} | {r['evidence']} | "
                      f"{r['forecast_followers']}: {r['forecast_reason']} |")
-    lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|", "| | | |"]
+    lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|"]
+    lines += [f"| {r['id']} | {r['topic']} | dropped {(dt.date.fromisoformat(r['last_scored']) + dt.timedelta(days=56)):%d %b %Y}: "
+              f"8 weeks unpicked since it was scored on {r['last_scored']}, no fresh evidence (`topics/RULES.md`) |" for r in gone]
+    if not gone:
+        lines.append("| | | |")
     open(os.path.join(target, "topics", "BANK.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 

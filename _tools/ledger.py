@@ -5,6 +5,7 @@ Usage (from the folder root, or with --root for a sandbox copy):
   python -I _tools/ledger.py fill [--today 2026-12-24]     numbers from pulls and readings
   python -I _tools/ledger.py set  --film S190 --col founder_note --value "..."
   python -I _tools/ledger.py apply-events [--now "2030-01-11 08:00"]   the computer's and the desk's events (agent/SYNC.md)
+  python -I _tools/ledger.py precheck --film T044            the making job's check before a reel is offered
   python -I _tools/ledger.py check                          every row against reels/TAGS.md and data/COLUMNS.md
 
 Columns and their owners: data/COLUMNS.md. Allowed tag values: reels/TAGS.md (read from that page,
@@ -277,6 +278,18 @@ def usual_reel(rows, n=28):
 
 
 # ------------------------------------------------------------------ events (agent/SYNC.md section 4)
+def row_from_made(root, f):
+    """A new row as the making job's files describe it: reels/scripts/<film>/tags.json (reels/MAKING.md step 10)."""
+    r = {c: "" for c in COLUMNS}
+    r.update({"film": f, "status": "shelf", "tags_source": "made"})
+    tags = os.path.join(root, "reels", "scripts", f, "tags.json")
+    if os.path.isfile(tags):
+        for k, v in json.load(open(tags, encoding="utf-8")).items():
+            if k in COLUMNS and k not in ("film", "status"):
+                r[k] = str(v)
+    return r
+
+
 def apply_events(led, root, now):
     """Apply the computer's and the desk's events to the ledger. Safe to run twice: the ledger columns are worked
     out from the whole event history each time (events.state), so a second run changes nothing; APPLIED.csv lists
@@ -293,20 +306,31 @@ def apply_events(led, root, now):
         lines.append(f"void {y['film']}: its yes {yid} is for an older cut ({name})")
     if st["stale_yes"]:
         st = E.state(root, known)
+    refused = {}
     for f, s in sorted(st["films"].items()):
         r = led.get(f)
-        if not r:
+        if not r or (r["status"] == "refused" and s["made"]):
             if not s["made"]:
                 continue
-            r = {c: "" for c in COLUMNS}
-            r.update({"film": f, "status": "shelf", "tags_source": "made"})
-            tags = os.path.join(root, "reels", "scripts", f, "tags.json")
-            if os.path.isfile(tags):
-                for k, v in json.load(open(tags, encoding="utf-8")).items():
-                    if k in COLUMNS and k not in ("film", "status"):
-                        r[k] = str(v)
-            led.rows.append(r)
-            lines.append(f"new row {f} from its made event")
+            new_row = row_from_made(root, f)
+            problems = check_row(new_row, allowed_values(root), root)
+            if r:  # refused before: tried again from its files, in case the computer has fixed them
+                if problems:
+                    refused[f] = problems
+                    continue
+                r.update(new_row)
+                lines.append(f"{f}: no longer refused; its files now pass, it waits at the desk")
+            else:
+                if problems:  # E3: a reel with tags or its beat map missing never reaches the desk
+                    new_row["status"] = "refused"
+                    refused[f] = problems
+                    lines.append(f"refused {f}: " + "; ".join(problems))
+                led.rows.append(new_row)
+                r = new_row
+                if not problems:
+                    lines.append(f"new row {f} from its made event")
+            if r["status"] == "refused":
+                continue
         before = dict(r)
         r["yes_at"] = s["yes"]["at"] if s["yes"] else ""
         e = s["status_event"]
@@ -350,7 +374,7 @@ def apply_events(led, root, now):
         lines.append(f"ignored {i}: {why}")
     for b in st["broken"]:
         lines.append(f"broken {b}: does not read as an event")
-    summary = {"approved": {f: s["yes"]["at"] for f, s in st["films"].items() if s["yes"]},
+    summary = {"refused": refused, "approved": {f: s["yes"]["at"] for f, s in st["films"].items() if s["yes"]},
                "held": st["held"], "ignored": st["ignored"], "broken": st["broken"],
                "away": [{"from": (e.get("detail") or {}).get("from"), "to": (e.get("detail") or {}).get("to"), "id": e["id"]} for e in st["away"]],
                "failed": [{"film": e["film"], "at": e["at"], "detail": e.get("detail"), "id": e["id"]} for e in st["failed"]],
@@ -377,6 +401,8 @@ def main(argv=None):
     s.add_argument("--col", required=True)
     s.add_argument("--value", required=True)
     sub.add_parser("check")
+    pc = sub.add_parser("precheck")
+    pc.add_argument("--film", required=True)
     e = sub.add_parser("apply-events")
     e.add_argument("--now", default=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
     args = ap.parse_args(argv)
@@ -414,10 +440,18 @@ def main(argv=None):
         lines = apply_events(led, args.root, parse_time(args.now))
         led.save()
         print("apply-events: " + ("\n  ".join([""] + lines) if lines else "nothing new"))
+    elif args.cmd == "precheck":
+        problems = check_row(row_from_made(args.root, args.film), allowed_values(args.root), args.root)
+        if problems:
+            die(f"refused {args.film} (fix these before its made event):\n  - " + "\n  - ".join(problems))
+        print(f"{args.film}: tags and text files complete; it may be offered")
     elif args.cmd == "check":
         rules = allowed_values(args.root)
         bad = 0
         for r in led.rows:
+            if r["status"] == "refused":
+                print(f"{r['film']}: refused (never reached the desk); waits for its files to be fixed")
+                continue
             p = check_row(r, rules, args.root)
             if p:
                 bad += 1

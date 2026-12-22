@@ -1,6 +1,6 @@
 # Topic rules
 
-Last updated: 22 Dec 2026 · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
+Last updated: 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
 
 ## The three kinds of reel
 
@@ -61,7 +61,7 @@ Each line is scored 1 to 5. **Each score cites evidence:** a search trend, a rea
 
 - When it is made.
 - When two similar reels have failed: the belief behind it is dropped.
-- After 8 weeks without being picked: it is re-scored with fresh evidence, or dropped with the reason.
+- After 8 weeks without being picked: it is re-scored with fresh evidence, or dropped with the reason. **Fresh evidence** is at least one new source, reel or belief dated inside those 8 weeks that changes or confirms a score line; a calendar date alone is not fresh evidence. Without it, the topic is dropped (it may come back later as a new candidate).
 
 ## Inside and outside
 

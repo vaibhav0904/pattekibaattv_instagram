@@ -132,7 +132,9 @@ def main():
     for x in os.listdir(os.path.join(box, "week", "weeks")):
         y, w = int(x[:4]), int(x[6:8])
         monday = dt.date.fromisocalendar(y, w, 1)
-        if dt.datetime.combine(monday, dt.time(9)) >= moment:
+        # a review writes its own week's page and next week's (agent/jobs/weekly.md step 5), so a page may exist from
+        # the Monday 09:00 a week before its own Monday
+        if dt.datetime.combine(monday - dt.timedelta(days=7), dt.time(9)) >= moment:
             bad.append(f"week page from a later review: {x}")
     r = subprocess.run([sys.executable, "-X", "utf8", "-I", os.path.join(box, "_tools", "ledger.py"), "--root", box,
                         "check"], capture_output=True, text=True)
