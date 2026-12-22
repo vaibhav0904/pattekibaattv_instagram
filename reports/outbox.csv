@@ -1,2 +1,10 @@
 id,when,kind,channel,text
 2026-12-23T00:51-0001,2026-12-23 00:51,alarm,ping,"The shelf has 0 approved reel(s), under 4."
+2026-12-22T19:38-0002,2026-12-22 19:38,update,whatsapp,"Nightly update — 2026-12-23 01:06 IST
+1. Today's reels: S140, S182, S119, S187 released 2026-12-21; no 48h or 7d numbers yet. S186 (2026-12-18) has 48h: 6,893 views, 23.8% skip.
+2. The page: 40 followers, +3.4/day (7d), 53 reels, 141,735 total views, 0.75 per reel. Next milestone 500 by 21 Jan 2027 (29 days), need 15.9/day. Pace behind 3.4 vs 15.9.
+3. Reels that crossed a mark: 48h read S186 6,893 views. 7d reads: S124 13,072 views (hit, 8.6x usual), S129 1,323 views, S133 1,314 views, S121 1,614 views. 28d: S001-b 1,803, S001-a 1,624, S010 1,663, S007 1,953. No belief status moved today.
+4. What the agent did today: 21 Dec 09:58 pull filled numbers; ledger updated with yes_at column; no topics added or dropped; no pages rewritten.
+5. What it needs from you: shelf has 0 approved reels (alarm); no reels held at the desk for yes.
+6. Tomorrow (Thu 24 Dec): 12:00 money — empty, no approved shelf reel of that kind; 6 PM ambition — empty, no approved shelf reel of that kind. Default from PLAN.md.
+7. What failed: no pull today (newest pull 21 Dec 09:58). Computer looks off since no event recorded (last_computer_event null). No reels refused. No outbox rows on nightly channel. Instruction from LOG.md 22 Dec: ""Whether to stop the old folder's scheduled jobs is open, for the founder"" — did not follow, decision is open."
