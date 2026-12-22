@@ -1,11 +1,13 @@
 # Decision log
 
-Last updated: 22 Dec 2026 · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
+Last updated: 22 Dec 2026 · host always on, Sarvam AI · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
 ## 22 Dec 2026
 
+- **The host is an always-on Agent37 machine, no plan (founder).** He wants to reach the agent at any time; a sleeping machine cannot answer WhatsApp or run its own timers, and a Claude scheduled task cannot be messaged between runs. About $4.72 a month from his Agent37 balance; the machine is created only after his yes.
+- **The host's AI is Sarvam, any model (founder).** He is good with any model; Claude tests sarvam-105b and deepseekv4.1-flash-1214 on one rehearsal day and keeps the one with the lower cost and fewer mistakes, showing him the cost first.
 - **Yes to Phase D, the studio (founder).** Claude builds it after the tests: the engine is copied from the old folder (which is only read), and one test reel is made. Any paid step is shown with its price first.
 - **If Agent37's WhatsApp cannot message first, pings and alarms also go by email (founder).** The address goes in the host's private settings, never in the repo.
 - **Any trend may be the hook of a trending reel, if its idea lands on his own money or ambition (founder: "any trend as hook").** In `topics/TRENDING.md` question 2.
