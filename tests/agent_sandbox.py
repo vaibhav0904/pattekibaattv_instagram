@@ -418,8 +418,9 @@ def desk_events(target, moment, led, plan, events, shelf_start=()):
 
 def cleanup_state(target, moment, events):
     """What the cleanup has done by the moment (round 6 review, R37): a reel confirmed live is listed at the next
-    20:00 cleanup with the computer on; until 31 Jan the founder's yes to that list comes at 20:30 (a list_yes desk
-    event for exactly that list) and the folders go; from 1 Feb the standing yes lets the 20:00 run delete at once.
+    17:30 cleanup with the computer on (computer jobs run only 10:30 to 18:00, founder 22 Dec; it was 20:00 until
+    batch 9); until 31 Jan the founder's yes to that list comes at 17:45 at the desk, before 18:00, so the folders
+    go at once (a list_yes desk event for exactly that list); from 1 Feb the standing yes lets the 17:30 run delete.
     Each deletion is a `deleted` event and fills files_deleted_on. A confirmed reel not yet cleaned keeps its
     stand-in folder in studio/making/."""
     led = L.Ledger(target)
@@ -433,11 +434,11 @@ def cleanup_state(target, moment, events):
             continue
         d = dt.date.fromisoformat(r["confirmed_on"])
         while True:
-            run = dt.datetime.combine(d, dt.time(20))
+            run = dt.datetime.combine(d, dt.time(17, 30))
             if not (off and off[0] <= run < off[1]):
                 break
             d += dt.timedelta(days=1)
-        gone = run if run > standing else run + dt.timedelta(minutes=30)
+        gone = run if run > standing else run + dt.timedelta(minutes=15)
         if gone < moment:
             by_evening.setdefault(run, []).append(f)
             r["files_deleted_on"] = d.isoformat()
@@ -459,7 +460,7 @@ def cleanup_state(target, moment, events):
                            "detail": {"list_fp": list_fp, "date": run.date().isoformat(), "folders": lines}},
                           open(os.path.join(evdir, n), "w", encoding="utf-8"), indent=1)
                 names.append(n)
-                at = run + dt.timedelta(minutes=30)
+                at = run + dt.timedelta(minutes=15)
                 n = f"{at:%Y-%m-%dT%H%M%S}_computer_list_yes_cleanup_{list_fp[7:11].upper()}.json"
                 json.dump({"id": n, "type": "list_yes", "film": "cleanup", "at": at.strftime("%Y-%m-%d %H:%M"),
                            "machine": "computer", "by": "desk.py", "words": "YES LIST", "detail": {"list_fp": list_fp}},

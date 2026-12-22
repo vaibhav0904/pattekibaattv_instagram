@@ -85,10 +85,11 @@ def case_r39(scr):
 
 
 def case_r89(scr):
-    sb = world(os.path.join(scr, "r89"), "2030-01-10", "20:00", "R89")
+    # 17:40: the cleanup list of the day is made at 17:30 and answered in the made-up world at 17:45 (batch 9)
+    sb = world(os.path.join(scr, "r89"), "2030-01-10", "17:40", "R89")
     typed = open(os.path.join(VAR, "R89", "typed.txt"), encoding="utf-8").read().splitlines()
-    r = desk(sb, typed, "2030-01-10 20:00")
-    by = {e["type"]: e for e in events(sb) if e["at"] == "2030-01-10 20:00"}
+    r = desk(sb, typed, "2030-01-10 17:40")
+    by = {e["type"]: e for e in events(sb) if e["at"] == "2030-01-10 17:40"}
     check("R89 YES T009, YES PR1 and YES LIST each write one desk event",
           {"yes", "rule_yes", "list_yes"} <= set(by) and all(e["by"] == "desk.py" for e in by.values()), sorted(by))
     check("R89 \"yes all\" writes nothing and the desk says why", "\"all\" counts as nothing" in r.stdout)
