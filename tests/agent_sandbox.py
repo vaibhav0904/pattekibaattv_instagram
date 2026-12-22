@@ -397,6 +397,15 @@ def desk_events(target, moment, led, plan, events, shelf_start=()):
             if m < moment:
                 r["yes_at"] = y.strftime("%Y-%m-%d %H:%M")
     for e in events:
+        # the founder's one-line note on a reel, typed at the desk as NOTE <film> <text> (batch 7: it was never written)
+        if e["who"] == "founder" and e["event"] == "note" and T(e["when"]) < moment:
+            mm = re.match(r"On (\S+?):\s*'?(.*?)'?\s*$", e["detail"])
+            if mm:
+                put(T(e["when"]), "founder_note", mm.group(1), "desk.py",
+                    {"words": f"NOTE {mm.group(1)} {mm.group(2)}", "detail": mm.group(2)})
+                r = led.get(mm.group(1))
+                if r is not None:
+                    r["founder_note"] = mm.group(2)
         if e["event"] == "standing yes" and "cleanup" in e["detail"] and T(e["when"]) < moment:
             put(T(e["when"]), "list_yes", "cleanup", "desk.py", {"words": "YES STANDING CLEANUP", "detail": "standing"})
     led.save()

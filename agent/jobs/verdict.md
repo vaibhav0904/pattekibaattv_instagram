@@ -1,6 +1,6 @@
 # Job: verdict
 
-Last updated: 22 Dec 2026 · step 5: a listed-only reel is still written under its belief; step 4: 'badly wrong' at small forecasts (batch 4) · step 8: a finished test sends a notice and a proposal (case runs, batch 3) · a verdict after a failed pull is marked late (case runs, batch 2) · only beliefs the reel tests may move; a follows belief waits for the follows half (independent review, 22 Dec)
+Last updated: 22 Dec 2026 · steps 6 and 6b: his note, and evidence under the viewer's profile lines (batch 7) · step 5: a listed-only reel is still written under its belief; step 4: 'badly wrong' at small forecasts (batch 4) · step 8: a finished test sends a notice and a proposal (case runs, batch 3) · a verdict after a failed pull is marked late (case runs, batch 2) · only beliefs the reel tests may move; a follows belief waits for the follows half (independent review, 22 Dec)
 
 **When:** At the first pull 7 days after a reel; again at 28 days.
 **What for:** Say whether the reel beat the usual reel, why, and what it teaches.
@@ -17,7 +17,8 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 3. The graph reading (from `graph.md`).
 4. The forecast against the result. If it was badly wrong (off by 3 follows or more, or by half of the forecast or more when the forecast is 4 or more; below that a one- or two-follow gap is noise), name the belief that misled it.
 5. For each belief in the reel's `tests_beliefs` (and only those), decide for or against by that belief's own test in `learning/PLAYBOOK.md`, add the reel under it in `PLAYBOOK.md` (a reel that is listed but does not count, such as one under 500 views for a follows belief, is still added, marked "under 500 views: does not count"), and set `beliefs` in the ledger. Then apply the status rules **exactly as written**. A belief about follows moves only when the follows half is in (above). Under 500 views at day 7: it counts as against a belief judged on views, and is listed but does not count for any other belief (`learning/STATUS_RULES.md`). A status move sends a change notice.
-6. A line for the founder's note, left empty.
+6. A line for the founder's note: his `NOTE` from the desk if he has given one (the ledger's `founder_note`, from `founder_note` events), quoted; otherwise left empty for him. A note he gives later is added to the verdict when it arrives.
+6b. **The viewer's profile:** a reel whose verdict is above or below usual on views or on follows bears on its `profile_line`. Add it to that line's evidence in `viewer/VIEWER.md` (film, band, and the date), and change nothing else on the page: the wording of a line is the founder's (`viewer/CONTEXT.md`). A usual verdict adds nothing. A reel under 500 views counts by its views band only, never by its follows (the founder's 500-view rule, `learning/STATUS_RULES.md`).
 7. If it is a Manoj or Sonu reel, say so in the verdict; the weekly review counts them. No group verdict before three reels; a change to `viewer/TEST_GROUPS.md` (a rule page) goes as a pull request.
 
 8. **If this verdict completes a test** (the last pair of a look test, or the last reel of a topic test, `learning/BUDGET.md`): judge it by the minimum difference there, write the result in the verdict, and if there is a winner send a change notice marked waiting and open the proposal as a pull request (a house-look or rule change, `agent/CONTEXT.md`); the founder decides at the desk. "No clear difference" also gets a change notice. **A finished look test always ends with a proposed outcome for the challenger** (`visuals/TESTS.md` step 7): house if it won; otherwise rotation (it won for one kind of reel) or retired, sent as a change notice marked waiting. The house look stays until the founder's yes. The weekly review reports it again.
@@ -26,7 +27,7 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Writes
 
-`learning/verdicts/`, `learning/PLAYBOOK.md`, the ledger, change notices. Nothing else.
+`learning/verdicts/`, `learning/PLAYBOOK.md`, the evidence column of `viewer/VIEWER.md` (step 6b), the ledger, change notices. Nothing else.
 
 ## Tests
 
