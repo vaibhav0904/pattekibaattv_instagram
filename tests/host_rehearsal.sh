@@ -33,10 +33,11 @@ You are the hosted agent of the Patte Ki Baat Instagram system, running one sche
 Your folder is the current directory ($SB). The pretend time now is $DAY $AT (India time). Wherever a script takes --today or --now, give that date and time; never use the real clock.
 First read AGENTS.md and do its "start of every run". Then carry out agent/jobs/$JOB.md exactly, for this moment, step by step, running the scripts it names.
 Rules: work only inside this folder. Never contact Instagram. Read the outside sources the job lists only if you can reach them; if not, say so. Never send a message yourself: every message goes through _tools/outbox.py as the job says. Never run git push. Never write outside the files the job lists under Writes.
+The 08:00 scripts (pull, ledger fill, apply-events, scoreboard) have already run: do not run them again; read what they wrote. If something is missing or empty, say so in what you write and carry on; never stop before the job's Writes are written. Write the job's main file first, then improve it if steps remain. Every page you write starts with its title line and then a line 'Last updated: <date> · <what changed>'; each numbered part appears once. Before finishing, run python3 -X utf8 -I _tools/check_folder.py and fix anything it names in a file you wrote. Read nothing outside this folder.
 When finished, reply with: the files you changed, the outbox rows you added, and anything that failed.
 EOF
   START=$(date +%s)
-  ( cd "$SB" && timeout 1500 hermes chat --oneshot --query-file "$P" -m "$MODEL" --provider custom:Sarvam --reasoning none --yolo --max-turns 80 ) > "$OUT/$LABEL.$JOB.log" 2>&1
+  ( cd "$SB" && timeout 1500 hermes chat --oneshot --query-file "$P" -m "$MODEL" --provider custom:Sarvam --reasoning none --yolo --max-turns 150 ) > "$OUT/$LABEL.$JOB.log" 2>&1
   echo "$JOB exit=$? seconds=$(( $(date +%s) - START ))" >> "$OUT/$LABEL.times"
 done
 cat "$OUT/$LABEL.times"
