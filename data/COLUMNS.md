@@ -1,6 +1,6 @@
 # The ledger's columns
 
-Last updated: 22 Dec 2026 · one form for a half-finished verdict (batch 3) · yes_at added (filled from the desk events)
+Last updated: 22 Dec 2026 · a verdict uses its own day's usual reel · one form for a half-finished verdict (batch 3) · yes_at added (filled from the desk events)
 
 `ledger.csv` has one row per reel. Each column has one owner. Write with `_tools/ledger.py`, never by hand.
 
@@ -54,7 +54,7 @@ Each age's numbers come from the first daily pull at least that many hours after
 | Column | Who | Meaning |
 |---|---|---|
 | `hit` | A | `yes` if 3 times the usual reel at 48 hours |
-| `verdict` | A | `above`, `usual` or `below` the usual reel at 7 days, by views and by follows per 1,000 views, for example `above/below`; while the follows half waits for its reading, `<views>/pending` (for example `usual/pending`) |
+| `verdict` | A | `above`, `usual` or `below` the usual reel at 7 days, by views and by follows per 1,000 views, for example `above/below`; while the follows half waits for its reading, `<views>/pending` (for example `usual/pending`). **The usual reel it is judged against is the one in `scoreboard/NOW.md` on the verdict's own day** (`verdict_on`), never a later one, so an old verdict does not change as the page grows; the 28-day check uses the usual on its own day (Claude's choice, 22 Dec 2026, for the founder's check) |
 | `verdict_on` | A | Date of the verdict |
 | `beliefs` | A | Belief IDs the reel counted for (`+P-05`) or against (`-P-05`) |
 | `founder_note` | F | The founder's one line on look and feel |

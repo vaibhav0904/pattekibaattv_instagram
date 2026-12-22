@@ -88,6 +88,28 @@ def desk_yes(root, fp):
     return yes
 
 
+def approved_part(root, todo):
+    """A yes given after the computer's 18:00 stop (agent/local/cleanup.md): the list has grown by the next run, so
+    the folders he said yes to that are still listed may go; the rest wait for a new yes. Uses the latest yes to a
+    dated list (desk.py stores its folders), unless a later no or void cancelled it."""
+    yes = None
+    for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
+        try:
+            e = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if e.get("by") != "desk.py" or e.get("film") != "cleanup":
+            continue
+        if e.get("type") == "list_yes" and isinstance(e.get("detail"), dict) and e["detail"].get("folders"):
+            yes = e
+        elif e.get("type") in ("void", "no"):
+            yes = None
+    if not yes:
+        return []
+    ok = set(yes["detail"]["folders"])
+    return [t for t in todo if f"{t[0]} {os.path.relpath(t[1], root).replace(os.sep, '/')}" in ok]
+
+
 def write_event(root, now, kind, film, detail):
     t = dt.datetime.strptime(now, "%Y-%m-%d %H:%M")
     name = f"{t:%Y-%m-%dT%H%M%S}_computer_{kind}_{film}_{''.join(random.choices(string.ascii_uppercase, k=4))}.json"
@@ -113,9 +135,13 @@ def main():
         if not todo:
             print("nothing to delete")
             return
-        if not desk_yes(a.root, fp):
-            sys.exit("cleanup: refusing to delete: no yes from the desk for exactly this list")
+        go = todo if desk_yes(a.root, fp) else approved_part(a.root, todo)
+        if not go:
+            sys.exit("cleanup: refusing to delete: no yes from the desk for this list")
         for film, path, _, _ in todo:
+            if (film, path) not in {(f, p) for f, p, _, _ in go}:
+                print(f"WAIT   {film}  (not on the list he said yes to; it goes on today's list for a new yes)")
+        for film, path, _, _ in go:
             shutil.rmtree(path)
             write_event(a.root, a.now, "deleted", film, {"folder": os.path.relpath(path, a.root).replace(os.sep, "/")})
         print("deleted; one `deleted` event per reel written to data/events/")

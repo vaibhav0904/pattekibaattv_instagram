@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 22 Dec 2026 · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 22 Dec 2026 · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -56,6 +56,6 @@ One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>
 | `cut_fp`, `caption_fp`, `cover_fp` | SHA-256 of the exact upload file, the caption text and the cover image |
 | `detail` | Anything else (for example the slot, the error) |
 
-**Applying events.** At the start of each run the host applies new events oldest first (by `at`, then `id`), and records each applied `id` in `data/events/APPLIED.csv`. An event already listed there is skipped, so applying twice changes nothing.
+**Applying events.** At the start of each run the host applies new events oldest first (by `at`, then `id`), and records each applied `id` in `data/events/APPLIED.csv`. An event already listed there is skipped, so applying twice changes nothing. **A yes for a follow-up or a trending reel is placed at once:** the hourly alarm check that first sees it starts the agent on `agent/jobs/daily.md` step 6 alone, which applies the events and chooses the slot by `week/SWAP.md` from the yes's own time, so the reel does not wait for the next 08:30 daily run.
 
 **When events disagree:** a later `no`, `change` or `void` cancels an earlier `yes` for the same film; a `yes` counts only if its fingerprints match the film's latest `made` event; two `yes` events for the same cut count once. An event for a film the host does not know yet is held and reported, not dropped.

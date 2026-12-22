@@ -1,6 +1,6 @@
 # The week
 
-Last updated: 22 Dec 2026 · a miss is under 1,500 views or under usual, whichever is higher; low-view reels count as misses (founder, 22 Dec)
+Last updated: 22 Dec 2026 · the Saturday persona goes to the group with fewer reels · a miss is under 1,500 views or under usual, whichever is higher; low-view reels count as misses (founder, 22 Dec)
 
 ## Slots
 
@@ -23,7 +23,7 @@ The default layout (the agent may move reels inside it):
 
 Founder's yes to the exact rule, 22 Dec 2026. Checked at the Monday review.
 
-- **The groups that hold slots:** money, ambition, Manoj and Sonu. A persona (Manoj or Sonu) starts in the Saturday test slot; a gained slot makes one regular slot its own. The Wednesday test slot always holds the running look pair's challenger and is not a group. Trending reels, follow-ups and look pairs are not groups.
+- **The groups that hold slots:** money, ambition, Manoj and Sonu. A persona (Manoj or Sonu) starts in the Saturday test slot. **Which persona gets it:** the one with fewer reels posted since the plan began; on a tie, the one not posted in the Saturday slot last week (founder, 22 Dec 2026: "fewer reels"; the tie-break is Claude's, for his check). A gained slot makes one regular slot its own. The Wednesday test slot always holds the running look pair's challenger and is not a group. Trending reels, follow-ups and look pairs are not groups.
 - **Which reels count:** every reel of a group posted since its last slot change (or since the plan began), once its 7-day verdict exists. A reel with very few views counts too: it is a miss (founder, 22 Dec 2026).
 - **A win** is a reel at 1.5 times the usual reel or more at day 7 (the verdict band "above"). **A miss** is a reel under 1,500 views at day 7, or under the usual reel, whichever bar is higher (founder, 22 Dec 2026: "any reel reaching below 1,500 should be marked as a miss"). This is not the verdict band "below", which starts at 0.67 times usual.
 - **Gain a slot:** 3 wins among its last 4 counted reels (with at least 3 counted). **Lose a slot:** 4 misses in a row.

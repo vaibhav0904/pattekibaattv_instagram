@@ -1,6 +1,7 @@
 """The outbox: every message for the founder is one row in reports/outbox.csv, written here and nowhere else.
 
-Usage (from the folder root, or with --root for a sandbox copy; --now is the pretend time in tests):
+Usage (from the folder root; --root <folder> and --now "YYYY-MM-DD HH:MM" go BEFORE the command, for example
+`python -I _tools/outbox.py --root <sandbox> --now "2030-01-15 10:00" ping`):
   python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting
   python -I _tools/outbox.py ping [--now "2030-01-15 10:00"]      the collated ping (agent/jobs/pings.md)
   python -I _tools/outbox.py add --kind reply|update|summary|alarm|ping --channel whatsapp|email|ping|nightly --text "..."

@@ -114,11 +114,28 @@ def found_yes(root, film):
     return out
 
 
-def cleanup_list_fp(root):
+def cleanup_list(root):
+    """Today's cleanup list: (fingerprint, the folders as "<film> <path>", the printed list), or (None, [], "")."""
     r = subprocess.run([sys.executable, "-X", "utf8", "-I", "-B", os.path.join(root, "_tools", "cleanup.py"), "list",
                         "--root", root], capture_output=True, text=True)
     m = re.search(r"list (sha256:[0-9a-f]{64})", r.stdout)
-    return m.group(1) if m else None
+    folders = sorted(f"{x.group(1)} {x.group(2).replace(os.sep, '/')}"
+                     for x in re.finditer(r"^DELETE (\S+)\s+(\S+)", r.stdout, re.M))
+    return (m.group(1) if m and folders else None), folders, r.stdout
+
+
+def cleanup_list_fp(root):
+    return cleanup_list(root)[0]
+
+
+def show_cleanup(root, now):
+    fp, folders, text = cleanup_list(root)
+    if not fp:
+        return
+    print(f"\nCleanup list of {now.date()}: {len(folders)} folder(s) to delete (answer YES LIST {now.date()} or NO LIST {now.date()})")
+    for line in text.splitlines():
+        if line.startswith("DELETE"):
+            print("    " + line)
 
 
 def git(root, *a, env=None):
@@ -175,11 +192,11 @@ def answer(root, line, now, items, opened, st):
     if kw in ("YES", "NO") and len(words) == 3 and words[1].upper() == "LIST":
         if words[2] != now.date().isoformat():
             return [], f"the cleanup list on the desk is today's ({now.date()}); {words[2]} is not waiting", None
-        fp = cleanup_list_fp(root)
+        fp, folders, _ = cleanup_list(root)
         if not fp:
             return [], "there is no cleanup list to answer", None
         kind = "list_yes" if kw == "YES" else "no"
-        return [(kind, "cleanup", {"detail": {"list_fp": fp, "date": words[2]}})], f"{kw.lower()} to the cleanup list of {words[2]}", None
+        return [(kind, "cleanup", {"detail": {"list_fp": fp, "date": words[2], "folders": folders}})], f"{kw.lower()} to the cleanup list of {words[2]}", None
     if kw == "YES" and [w.upper() for w in words[1:]] == ["STANDING", "CLEANUP"]:
         return [("list_yes", "cleanup", {"detail": "standing"})], "standing yes: the cleanup deletes without asking from now on", None
     if kw == "AWAY" and len(words) == 4 and words[2].upper() == "TO":
@@ -239,6 +256,7 @@ def main():
     items, st = waiting(a.root)
     opened = {}
     show(a.root, items, opened, a.no_open)
+    show_cleanup(a.root, now)
     print("\nType one answer per line; DONE to finish.")
     for raw in sys.stdin:
         line = raw.strip()
