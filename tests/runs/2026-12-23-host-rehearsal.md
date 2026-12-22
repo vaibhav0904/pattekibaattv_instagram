@@ -1,6 +1,6 @@
 # Run: the rehearsal on the host
 
-Last updated: 23 Dec 2026 · first version
+Last updated: 23 Dec 2026 · the first live runs on the host · first version
 
 **What ran:** Phase C step 7 on the Agent37 machine, overnight 22–23 Dec 2026 (founder's go-ahead: "take all the decisions"). Two cases, each with both Sarvam models, by `tests/host_rehearsal.sh`: a fresh sandbox (`agent_sandbox.py`), the 08:00 cron replayed (held pull, `ledger.py fill`, scoreboard), then one fresh Hermes run per job, told the pretend time and the job file.
 
@@ -24,6 +24,13 @@ Last updated: 23 Dec 2026 · first version
 - **The hooks did not run on the host**: git ignored them as not executable. They and the host scripts are now marked executable in git.
 - **The agent's one rule named the live folder**, so a test agent could read outside its sandbox. Reworded: read `AGENTS.md` in the folder the task names, never outside a test's folder.
 - **Tools the host does not need were on**: image and video making, speech, computer use, the browser, skills, memory, delegation, its own cron, Agent37's Brave plugin and two outside tool servers (Composio, Perflo). All off (backups of the settings kept).
+
+## The first live runs (real folder, 23 Dec 00:51–01:09)
+
+- **Alarm check, 00:51:** worked; one true alarm (the shelf has 0 approved reels, under 4), committed and pushed by the host.
+- **Night update, try 1 (00:58):** ran out of its 80 steps. The events step crashed because `data/events/` did not exist on a fresh copy; the agent worked around it, re-ran the morning scripts and never wrote the report. Fixed: `ledger.py` makes the folder; the host's prompt says the 08:00 scripts have already run, to write the job's main file first, and to carry on when something is missing; 150 steps.
+- **Night update, try 2 (01:06):** done in 2 min 23 s. `reports/daily/2026-12-23.md` has all seven parts and true numbers (40 followers, 0.75 per reel, pace 3.4 a day against 15.9 needed); tomorrow's slots are named "empty, no approved reel"; part 7 says no pull today and the computer looks off. **The push was blocked** by the folder check (the report had no "Last updated" line): the guard worked. Fixed by hand on the host, and the prompt now asks for the date line and a folder check before finishing; a blocked push now sends an email alarm.
+- **CSV line endings:** the tools wrote Windows line endings, so every save showed as a whole-file change on the host. They now write plain ones.
 
 ## Open
 
