@@ -1,0 +1,19 @@
+S193 · "Proof nahi diye, TDS kat gaya" (TB-04) · Madhubani · test reel of build Phase D, 23 Dec 2026 · not offered, not posted
+Beliefs used: P-01 (salary-slip topic), P-03 (overturn the fear with a big gap: ₹31,200 "gone" → ₹31,200 back), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi. The fixed ending (Darr vs Asal show line) is cut in after the last line.
+
+s01_kalu: [panicked] अरे! सैलरी दस हज़ार चार सौ कम!
+s02_kalu: [worried] प्रूफ़ नहीं दिए, तो इकतीस हज़ार का टीडीएस कट गया!
+s03_chinki: रुक। तू ओल्ड रिजीम में है?
+s04_kalu: हाँ। आठ लाख सैलरी, डेढ़ लाख की बचत।
+s05_chinki: [teasing] गए? जैसे बचपन में मम्मी ने शगुन के पैसे रख लिए थे?
+s06_kalu: [sad] वो तो सच में गए!
+s07_nana: पर ये नहीं जाते। ज़्यादा कटा टीडीएस, आपके पैन पर जमा एडवांस है।
+s08_chinki: जुलाई तक रिटर्न भर, उसमें डेढ़ लाख की बचत दिखा। पूरे इकतीस हज़ार दो सौ वापस!
+s09_kalu: [curious] और न्यू रिजीम वाले?
+s10_nana: उनका टीडीएस प्रूफ़ से बढ़ता ही नहीं।
+s11_kalu: [happy] मतलब कटा नहीं, रिफ़ंड बनकर लौटेगा!
+
+Tags (for the ledger row; values from reels/TAGS.md):
+kind money · viewer salaried · profile_line What worries him · test none · pair none · story yes · joke yes · joke_style situational · side_character no · opening number-in-your-face · look madhubani · motions camera-always-moves;leaf-flight;leaf-rain;lip-sync-acting;number-card-reveal · camera mixed · pace fast · why_now yes (tax-proof season, January) · length_s from the finished reel
+Forecast: 2 followers by day 7, because P-01 and S123 (TDS refund, 3,178 views, 1 follow); TB-04's bank forecast is 2.
