@@ -181,7 +181,7 @@ def main():
             r["last_sent"] = now_s
             send.append((r["channel"], f"FIXED (no longer true): {r['text'].replace('ALARM: ', '')}"))
     with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rec.values())
     if a.send_log:

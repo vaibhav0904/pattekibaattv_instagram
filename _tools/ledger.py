@@ -122,7 +122,7 @@ class Ledger:
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         tmp = self.path + ".new"
         with open(tmp, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+            w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
             w.writeheader()
             w.writerows(sorted(self.rows, key=lambda r: (r["release_at"] or "9999", r["film"])))
         os.replace(tmp, self.path)
@@ -430,7 +430,7 @@ def apply_events(led, root, now):
     if new:
         first = not os.path.exists(ap)
         with open(ap, "a", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
+            w = csv.writer(fh, lineterminator="\n")
             if first:
                 w.writerow(["id", "applied_at", "result"])
             for e in new:
@@ -449,6 +449,7 @@ def apply_events(led, root, now):
                "rule_yes": [e["film"] for e in st["rule_yes"]], "rule_no": [e["film"] for e in st["rule_no"]],
                "list_yes": [{"at": e["at"], "detail": e.get("detail")} for e in st["list_yes"]],
                "last_computer_event": st["last_computer_at"]}
+    os.makedirs(E.folder(root), exist_ok=True)
     with open(os.path.join(E.folder(root), "STATE.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=1, ensure_ascii=False)
     return lines

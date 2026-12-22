@@ -116,7 +116,7 @@ def pull(root, now):
     folder = os.path.join(root, "data", "pulls", now.strftime("%Y-%m-%d"))
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "instagram_media.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     json.dump({"username": acct["username"], "followers": acct.get("followers_count"),
@@ -141,7 +141,7 @@ def finish(root, folder, now, source):
     rows = list(csv.DictReader(open(hist, encoding="utf-8"))) if os.path.exists(hist) else []
     rows = [r for r in rows if r["date"] != day] + [{"date": day, "followers": acct["followers"]}]
     with open(hist, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "followers"])
+        w = csv.DictWriter(f, fieldnames=["date", "followers"], lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(rows, key=lambda r: r["date"]))
 

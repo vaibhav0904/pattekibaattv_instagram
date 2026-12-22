@@ -38,7 +38,7 @@ def record(root, rid, now, via):
     sp = os.path.join(root, "reports", "sent.csv")
     new = not os.path.exists(sp)
     with open(sp, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=SENT_FIELDS)
+        w = csv.DictWriter(f, fieldnames=SENT_FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow({"id": rid, "sent_at": now.strftime("%Y-%m-%d %H:%M"), "via": via})

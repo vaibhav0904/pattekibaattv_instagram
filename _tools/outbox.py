@@ -49,7 +49,7 @@ def add(root, now, kind, channel, text):
     rid = f"{when.replace(' ', 'T')}-{len(have) + 1:04d}"
     new = not os.path.exists(p)
     with open(p, "a", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow({"id": rid, "when": when, "kind": kind, "channel": channel, "text": text})
