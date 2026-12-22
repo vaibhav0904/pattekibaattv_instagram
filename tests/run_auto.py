@@ -20,6 +20,9 @@ PY = [sys.executable, "-X", "utf8", "-I", "-B"]
 results = []
 
 
+SB = None
+
+
 def check(name, ok, detail=""):
     results.append((name, ok))
     print(("PASS " if ok else "FAIL ") + name + (f"  ({detail})" if detail else ""))
@@ -46,7 +49,13 @@ def real_folder():
     check("ledger: 53 rows, 141,735 views, every row has a link and an ID",
           len(led.rows) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in led.rows),
           f"{len(led.rows)} rows, {views:,.0f} views")
-    now = open(os.path.join(HERE, "scoreboard/NOW.md"), encoding="utf-8").read()
+    # the live page is rebuilt every day by the host; the check rebuilds 21 Dec 2026 in a scratch copy instead
+    tmp = SB + "-ua1"
+    shutil.rmtree(tmp, ignore_errors=True)
+    for part in ("data", "scoreboard"):
+        shutil.copytree(os.path.join(HERE, part), os.path.join(tmp, part))
+    r = run([os.path.join(HERE, "_tools", "build_scoreboard.py"), "--root", tmp, "--today", "2026-12-21"])
+    now = open(os.path.join(tmp, "scoreboard/NOW.md"), encoding="utf-8").read()
     want = ["**40**", "| Followers per reel | 0.75 |", "| Usual reel (median 7-day views) | 1,528 |",
             "| Follows per 1,000 views | 0.17 |", "| All time: follows read ÷ all views × 1,000 | 0.27 |",
             "Month 1: 500 followers by 21 Jan 2027", "14.8 new followers a day"]
@@ -162,7 +171,8 @@ def sandbox(sb):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    sb = os.path.abspath(sys.argv[1])
+    global SB
+    sb = SB = os.path.abspath(sys.argv[1])
     real_folder()
     sandbox(sb)
     bad = [n for n, ok in results if not ok]
