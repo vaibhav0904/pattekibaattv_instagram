@@ -1,0 +1,3 @@
+when,who,event,detail
+2030-01-10 20:00,founder,desk,"YES T010 (cut_fp t10a, caption_fp c10a)"
+2030-01-11 09:00,making,re-cut,"T010 re-rendered after a fix: cut_fp t10b, caption_fp c10b"

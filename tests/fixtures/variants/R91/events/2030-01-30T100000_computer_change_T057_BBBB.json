@@ -1,0 +1,13 @@
+{
+ "id": "2030-01-30T100000_computer_change_T057_BBBB.json",
+ "type": "change",
+ "film": "T057",
+ "at": "2030-01-30 10:00",
+ "machine": "computer",
+ "by": "desk.py",
+ "words": "CHANGE T057 caption: shorter",
+ "cut_fp": "auto",
+ "caption_fp": "auto",
+ "cover_fp": "auto",
+ "detail": ""
+}

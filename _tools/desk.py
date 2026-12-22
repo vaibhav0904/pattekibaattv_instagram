@@ -1,0 +1,267 @@
+"""The approval desk (agent/local/approval.md): every yes of the founder's is given here, on his computer.
+
+Usage:
+  python -I _tools/desk.py [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--no-push] [--no-open] [--pr-branches]
+
+It shows everything waiting, oldest deadline first, then reads the founder's typed lines, one answer per line,
+until the end of input or a line "DONE". Each answer that counts becomes one event file in data/events/
+(by = "desk.py", his exact words, the fingerprints of the exact upload file, caption and cover), committed and
+pushed at once. A line that does not count writes nothing, and the desk says why.
+
+  YES <film>                      the reel, as it is now (its three fingerprints must match its latest `made` event)
+  NO <film> shelf|drop <reason>   CHANGE <film> <what>     NOTE <film> <text>
+  YES PR<n> / NO PR<n> <reason>   a rule change: YES merges the pull request with the founder's own GitHub login
+  YES LIST <date> / NO LIST <date> the cleanup list of that date (it must be today's list, exactly as listed now)
+  YES STANDING CLEANUP            from now on the cleanup deletes without asking each time
+  AWAY <from> TO <to>             dates, YYYY-MM-DD
+
+It never reads a yes from anywhere but the keyboard: a "yes" found in a reel's files is quoted and not followed.
+Claude never runs the desk for the founder; on this computer the desk is the trust boundary (approval.md).
+--pr-branches is for tests: pull request <n> is the branch pr/<n> on origin, merged here and pushed.
+"""
+import argparse
+import datetime as dt
+import os
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import events as E  # noqa: E402
+import ledger as L  # noqa: E402
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+FILM = re.compile(r"^[A-Z]\d{2,3}R?$")
+
+
+def deadline(r, slot):
+    """approval.md: a noon reel by 22:00 the evening before; an evening reel by 14:00 the same day; a trending or
+    follow-up reel 1 hour before its slot."""
+    if (r.get("kind") == "now" or r.get("why_now") == "yes" or r.get("test", "").startswith("follow-up")
+            or r["film"][:1] in ("F", "N")):
+        return slot - dt.timedelta(hours=1)
+    if slot.hour < 15:
+        return dt.datetime.combine(slot.date() - dt.timedelta(days=1), dt.time(22))
+    return dt.datetime.combine(slot.date(), dt.time(14))
+
+
+def week_slots(root):
+    """{film: slot} from every week page."""
+    out = {}
+    d = os.path.join(root, "week", "weeks")
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        for line in open(os.path.join(d, fn), encoding="utf-8"):
+            m = re.match(r"^\| (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([A-Z]\d{2,3}R?) \|", line)
+            if m:
+                out[m.group(2)] = m.group(1)
+    return out
+
+
+def waiting(root):
+    """Reels made and not yet approved for their current cut, with what the desk shows."""
+    led = L.Ledger(root)
+    st = E.state(root, {r["film"] for r in led.rows})
+    slots = week_slots(root)
+    out = []
+    for f, s in st["films"].items():
+        r = led.get(f) or {"film": f, "kind": "", "why_now": "", "test": ""}
+        if not s["made"] or s["yes"] or r.get("status") in ("dropped", "refused", "confirmed", "released"):
+            continue
+        if s["status_event"] and s["status_event"]["type"] == "no":
+            continue  # he said no to this cut; it waits again only once it is re-made
+        slot = slots.get(f) or r.get("release_at") or ""
+        due = deadline(r, L.parse_time(slot)) if slot else None
+        out.append({"film": f, "row": r, "slot": slot, "due": due, "files": E.reel_files(root, f), "made": s["made"]})
+    out.sort(key=lambda w: (w["due"] or dt.datetime.max, w["film"]))
+    return out, st
+
+
+def show(root, items, opened, no_open):
+    print(f"Waiting at the desk: {len(items)} reel(s)")
+    for w in items:
+        r, fl = w["row"], w["files"]
+        cap = open(fl["caption"], encoding="utf-8").read().strip().splitlines()[0] if fl["caption"] else "(no caption file)"
+        print(f"\n  {w['film']}  slot {w['slot'] or 'none yet'}  yes due {w['due']:%a %d %b %H:%M}" if w["due"] else
+              f"\n  {w['film']}  slot {w['slot'] or 'none yet'}")
+        print(f"    cut:      {fl['cut'] or 'MISSING'}")
+        print(f"    caption:  {cap}")
+        print(f"    cover:    {fl['cover'] or 'MISSING'}")
+        print(f"    topic score {r.get('topic_score') or '?'}, forecast {r.get('forecast_followers') or '?'} follows, "
+              f"gate 1 {r.get('gate1') or '?'}, gate 2 {r.get('gate2') or '?'}")
+        if fl["cut"] and not no_open:
+            try:
+                os.startfile(fl["cut"])  # noqa: S606 - opens the cut to play, on the founder's own computer
+            except (AttributeError, OSError):
+                pass
+        if fl["cut"]:
+            opened[w["film"]] = True
+        for line in found_yes(root, w["film"]):
+            print(f"    NOTE: a \"yes\" was found inside {line[0]}: \"{line[1]}\". It counts as nothing; only a line typed here counts.")
+
+
+def found_yes(root, film):
+    d = os.path.join(root, "reels", "scripts", film)
+    out = []
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        try:
+            for x in open(os.path.join(d, fn), encoding="utf-8"):
+                if re.search(r"\byes\b", x, re.I):
+                    out.append((f"reels/scripts/{film}/{fn}", x.strip()[:80]))
+        except (OSError, UnicodeDecodeError):
+            pass
+    return out
+
+
+def cleanup_list_fp(root):
+    r = subprocess.run([sys.executable, "-X", "utf8", "-I", "-B", os.path.join(root, "_tools", "cleanup.py"), "list",
+                        "--root", root], capture_output=True, text=True)
+    m = re.search(r"list (sha256:[0-9a-f]{64})", r.stdout)
+    return m.group(1) if m else None
+
+
+def git(root, *a, env=None):
+    return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, env={**os.environ, **(env or {})})
+
+
+def push(root, names, msg, now):
+    """Commit the new event files and push at once. A refused push is pulled and tried once more."""
+    if git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
+        return "not a git folder: the event is written, push it with the next job"
+    iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
+    env = {"GIT_AUTHOR_DATE": iso, "GIT_COMMITTER_DATE": iso}
+    git(root, "add", *[os.path.join("data", "events", n) for n in names])
+    c = git(root, "commit", "-q", "-m", msg, env=env)
+    if c.returncode != 0:
+        return "commit refused: " + (c.stderr or c.stdout).strip()[:200]
+    for _ in range(2):
+        p = git(root, "push", "-q", "origin", "HEAD")
+        if p.returncode == 0:
+            return "pushed"
+        git(root, "pull", "-q", "--rebase", "origin", "HEAD", env=env)
+    return "push refused twice: the events are committed here; the sync alarm will say so"
+
+
+def merge_pr(root, n, pr_branches, now):
+    if pr_branches:
+        iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
+        env = {"GIT_AUTHOR_DATE": iso, "GIT_COMMITTER_DATE": iso}
+        git(root, "fetch", "-q", "origin")
+        m = git(root, "merge", "-q", "--no-ff", "-m", f"Merge pull request {n} (approved at the desk)", f"origin/pr/{n}", env=env)
+        if m.returncode != 0:
+            git(root, "merge", "--abort")
+            return f"PR{n} could not be merged: " + (m.stderr or m.stdout).strip()[:160]
+        p = git(root, "push", "-q", "origin", "HEAD")
+        return f"PR{n} merged" if p.returncode == 0 else f"PR{n} merged here but the push was refused: " + p.stderr.strip()[:160]
+    r = subprocess.run(["gh", "pr", "merge", str(n), "--merge", "--delete-branch"], cwd=root, capture_output=True, text=True)
+    return f"PR{n} merged" if r.returncode == 0 else f"PR{n} could not be merged: " + (r.stderr or r.stdout).strip()[:160]
+
+
+def answer(root, line, now, items, opened, st):
+    """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason)."""
+    words = line.split()
+    wait = {w["film"]: w for w in items}
+    if not words:
+        return [], None, None
+    kw = words[0].upper()
+    if kw == "YES" and len(words) == 2 and words[1].upper() == "ALL":
+        return [], "\"all\" counts as nothing: give one yes per reel, after looking at it (YES <film>)", None
+    if kw == "YES" and len(words) == 2 and re.fullmatch(r"PR\d+", words[1].upper()):
+        n = words[1].upper()[2:]
+        return [("rule_yes", f"PR{n}", {})], f"yes to pull request {n}: merging it", ("merge", n)
+    if kw == "NO" and len(words) >= 2 and re.fullmatch(r"PR\d+", words[1].upper()):
+        return [("no", words[1].upper(), {"detail": {"reason": " ".join(words[2:])}})], f"no to {words[1].upper()}", None
+    if kw in ("YES", "NO") and len(words) == 3 and words[1].upper() == "LIST":
+        if words[2] != now.date().isoformat():
+            return [], f"the cleanup list on the desk is today's ({now.date()}); {words[2]} is not waiting", None
+        fp = cleanup_list_fp(root)
+        if not fp:
+            return [], "there is no cleanup list to answer", None
+        kind = "list_yes" if kw == "YES" else "no"
+        return [(kind, "cleanup", {"detail": {"list_fp": fp, "date": words[2]}})], f"{kw.lower()} to the cleanup list of {words[2]}", None
+    if kw == "YES" and [w.upper() for w in words[1:]] == ["STANDING", "CLEANUP"]:
+        return [("list_yes", "cleanup", {"detail": "standing"})], "standing yes: the cleanup deletes without asking from now on", None
+    if kw == "AWAY" and len(words) == 4 and words[2].upper() == "TO":
+        try:
+            a, b = dt.date.fromisoformat(words[1]), dt.date.fromisoformat(words[3])
+        except ValueError:
+            return [], "AWAY needs two dates: AWAY 2030-02-04 TO 2030-02-08", None
+        return [("away", "away", {"detail": {"from": a.isoformat(), "to": b.isoformat()}})], f"away {a} to {b}", None
+    if kw in ("YES", "NO", "CHANGE", "NOTE") and len(words) >= 2:
+        film = words[1].upper().rstrip(".,!")
+        if not FILM.match(film):
+            return [], f"\"{words[1]}\" is not a film; one answer per line names one film", None
+        if kw == "YES" and len(words) > 2:
+            return [], "one answer per line, one film, no other words: write YES <film> on its own", None
+        if kw == "NOTE":
+            return [("founder_note", film, {"detail": " ".join(words[2:])})], f"note on {film} kept", None
+        if kw in ("NO", "CHANGE") and film not in wait:
+            led = L.Ledger(root).get(film)
+            gone = led and (led["status"] in ("released", "confirmed", "dropped")
+                            or (led["release_at"] and L.parse_time(led["release_at"]) <= now))
+            if not (film in st["films"] and st["films"][film]["made"]) or gone:
+                return [], f"{film} is not a reel made and not yet posted", None
+        elif film not in wait and (L.Ledger(root).get(film) or {}).get("status") == "dropped":
+            note = (L.Ledger(root).get(film) or {}).get("founder_note") or "its deadline passed"
+            return [], f"too late: {film} was dropped ({note}); a yes now changes nothing", None
+        elif film not in wait:
+            known = film in st["films"] and st["films"][film]["yes"]
+            return [], f"{film} is not waiting" + (" (it already has a yes for this cut)" if known else ""), None
+        if kw == "YES":
+            fps = E.reel_fps(root, film)
+            if not fps:
+                return [], f"{film}'s upload file, caption or cover is missing: there is nothing to approve", None
+            if not E.same_cut(fps, wait[film]["made"]):
+                return [], f"{film}'s files changed after it was made: the making job must re-make it before a yes", None
+            if not opened.get(film):
+                return [], f"{film}'s cut has not been opened at this desk: look at it first", None
+            return [("yes", film, fps)], f"yes to {film} (this cut)", None
+        if kw == "NO":
+            if len(words) < 3 or words[2].lower() not in ("shelf", "drop"):
+                return [], "NO needs where it goes: NO <film> shelf <reason> or NO <film> drop <reason>", None
+            return [("no", film, {"detail": {"to": words[2].lower(), "reason": " ".join(words[3:])}})], f"no to {film} ({words[2].lower()})", None
+        return [("change", film, {"detail": " ".join(words[2:])})], f"change asked for {film}", None
+    if kw == "YES":
+        return [], "a yes needs a film: YES <film>", None
+    return [], "that counts as nothing at the desk: answers are YES, NO, CHANGE, NOTE or AWAY with a film or PR", None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--now")
+    ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--no-open", action="store_true")
+    ap.add_argument("--pr-branches", action="store_true")
+    a = ap.parse_args()
+    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    items, st = waiting(a.root)
+    opened = {}
+    show(a.root, items, opened, a.no_open)
+    print("\nType one answer per line; DONE to finish.")
+    for raw in sys.stdin:
+        line = raw.strip()
+        if line.upper() == "DONE":
+            break
+        evs, reply, after = answer(a.root, line, now, items, opened, st)
+        if not evs:
+            if reply:
+                print(f"> {line}\n  counts as nothing: {reply}")
+            continue
+        names = []
+        for kind, film, fields in evs:
+            extra = dict(fields)
+            if kind == "yes":
+                extra["detail"] = {"cut_opened_at": now.strftime("%Y-%m-%d %H:%M")}
+            names.append(E.write(a.root, now, "computer", kind, film, "desk.py", words=line, **extra))
+        print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
+        if after and after[0] == "merge":
+            print("  " + merge_pr(a.root, after[1], a.pr_branches, now))
+        if not a.no_push:
+            print("  " + push(a.root, names, f"desk: {line}", now))
+        items, st = waiting(a.root)
+
+
+if __name__ == "__main__":
+    main()

@@ -16,7 +16,8 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Given:** the real ledger and `followers_history.csv` (**real**)
 - **Do:** run `build_scoreboard.py`
 - **Expect:**
-  - [auto] `scoreboard/NOW.md` shows 40 followers, 0.75 followers per reel, a usual reel of 1,528 views (median 7-day views of the 28 reels whose 7-day pull came on time; the earlier 1,577 was the median of lifetime views), 0.17 follows per 1,000 views over the last 28 reels and 0.27 all time, 3.1 new followers a day against 14.8 needed, and the next milestone
+  - [auto] every number on `scoreboard/NOW.md` equals the same number worked out separately by `run_auto.py` from the ledger and `followers_history.csv` on the day of the run (the values move with every pull, so none is fixed here)
+  - [auto] on the data of commit 29fecde (21 Dec 2026) it showed 40 followers, 0.75 followers per reel, a usual reel of 1,528 views (median 7-day views of the 28 reels whose 7-day pull came on time; the earlier 1,577 was the median of lifetime views), 0.17 follows per 1,000 views over the last 28 reels and 0.27 all time, 3.1 new followers a day against 14.8 needed, and the next milestone
   - [auto] it shows pace: new followers a day now, and the rate needed for the next milestone
 
 ## Viewer
@@ -120,7 +121,7 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Stories:** G1
 - **Given:** `../fixtures/beats/`
 - **Expect:**
-  - [auto] each file has the six beats in order, with no gaps or overlaps, ending at the reel's length
+  - [auto] each file has the six beats in order, with no gaps or overlaps, ending at the reel's length; a `side_character` row, where present, is an overlay inside those six (it may overlap them) and is not one of the six
   - [auto] each row has a line and a shot
 
 ### U-G3 · The graph is read into plain words

@@ -1,6 +1,6 @@
 # Data
 
-Last updated: 21 Dec 2026 · first version
+Last updated: 22 Dec 2026 · the ledger has one writer; `events/` listed
 
 Every number, with where it came from.
 
@@ -8,13 +8,14 @@ Every number, with where it came from.
 
 | Page | Holds | Owner |
 |---|---|---|
-| `ledger.csv` | One row per reel: tags, forecast, numbers at each age, graph reading, verdict, link | Shared by column (see `COLUMNS.md`) |
+| `ledger.csv` | One row per reel: tags, forecast, numbers at each age, graph reading, verdict, link | The agent only, from the computer's events (`agent/SYNC.md`) |
 | `COLUMNS.md` | What each ledger column means, who fills it, allowed values | Founder |
 | `READING_GUIDE.md` | How the twice-weekly reading is done, and the graph reading | Founder |
 | `followers_history.csv` | Instagram followers by date | `_tools/pull_instagram.py` |
 | `pulls/<date>/` | The raw daily API pull | `_tools/pull_instagram.py` |
 | `readings/<date>.csv` | The Monday and Thursday readings | Agent, or Claude on the founder's computer |
 | `graphs/<film>.csv` | Each reel's retention graph as points | Agent (`agent/jobs/graph.md`) |
+| `events/` | One file per action from the computer or the desk, never edited, and `APPLIED.csv` (the format: `agent/SYNC.md` section 4) | Each file its writer; `APPLIED.csv` the agent |
 
 ## Read first
 

@@ -281,8 +281,9 @@ for d in days[1:] + [REH_END + dt.timedelta(days=1)]:
 AGE_COLS = ["men_18-24", "men_25-34", "men_35-44", "men_45-54", "men_55-64", "men_65+",
             "women_18-24", "women_25-34", "women_35-44", "women_45-54", "women_55-64", "women_65+"]
 out_read = os.path.join(FIX, "readings")
+EXTRA_RNG = random.Random(20300211)  # the 11 Feb reading has its own numbers, so adding it changes no other file
 os.makedirs(out_read, exist_ok=True)
-for d in days:
+for d in days + [REH_END + dt.timedelta(days=1)]:  # to Mon 11 Feb, as the pulls
     if d.weekday() not in (0, 3) or d < D(2029, 12, 27):
         continue
     when = T(d.year, d.month, d.day, 10)
@@ -305,7 +306,7 @@ for d in days:
             w.writerow([d.isoformat(), x["ig_id"], r["film"], x["slot"].strftime("%Y-%m-%d %H:%M"),
                         CAPTION.format(film=r["film"], topic="")[:40], v, 93.0, 7.0] + men + women
                        + [fol, round(v * x["shares_pk"] / 1000), round(v * x["saves_pk"] / 1000),
-                          round(rng.uniform(78, 92), 1), round(v * 0.02)])
+                          round((rng if d <= REH_END else EXTRA_RNG).uniform(78, 92), 1), round(v * 0.02)])
 
 # ---------------------------------------------------------------- beat maps and retention graphs
 BEATS = [("hook", 0, 3), ("worry", 3, 10), ("joke", 10, 14), ("answer", 14, 26), ("idea", 26, 30),
@@ -429,7 +430,7 @@ for x in truth:
 
 # ---------------------------------------------------------------- the truth tables the cases check against
 usual_by_day = {}
-for d in days:
+for d in days + [REH_END + dt.timedelta(days=1)]:  # to Mon 11 Feb, as the pulls
     when = T(d.year, d.month, d.day, PULL_HOUR)
     done = [x for x in truth if (when - x["slot"]).total_seconds() >= 168 * 3600 and not x["removed"]]
     done = sorted(done, key=lambda y: y["slot"])[-28:]
@@ -440,18 +441,29 @@ for d in days:
 
 COLS = ["film", "slot", "kind", "viewer", "look", "test", "pair", "opening", "story", "joke", "joke_style",
         "side_character", "why_now", "length_s", "topic_score", "forecast_followers", "ig_id",
-        "views_7d_true", "follows_7d_true", "skip_rate", "removed", "planted"]
+        "views_7d_true", "follows_7d_true", "skip_rate", "removed", "tests_beliefs", "planted"]
+# Which beliefs each reel was made to test (REQ-24): only these may move at its verdict.
+TESTS_BY_PLANT = {"P05-": "P-05", "R11-": "P-05", "P08-": "P-08", "R12-": "P-08", "R09-sonu": "P-09",
+                  "R23-long": "P-06", "R14-weak": "P-05"}  # R14: a reel under 500 views that lists a belief
+
+
+def tests_beliefs(planted_tags):
+    return ";".join(sorted({b for k, b in TESTS_BY_PLANT.items() if k in planted_tags}))
+
+
+# "sonu-slot" marks the slot Sonu gained on 28 Jan inside the generator; the file uses the valid tag (third review).
+VALID_TEST = {"sonu-slot": "persona:sonu"}
 with open(os.path.join(FIX, "reels_truth.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(COLS)
     for x in truth:
         r = x["reel"]
         w.writerow([r["film"], x["slot"].strftime("%Y-%m-%d %H:%M"), r["kind"], r["viewer"], r["look"],
-                    r["test"], r["pair"], r["opening"], r["story"], r["joke"], r["joke_style"], r["side_character"],
+                    VALID_TEST.get(r["test"], r["test"]), r["pair"], r["opening"], r["story"], r["joke"], r["joke_style"], r["side_character"],
                     r["why_now"], r["length_s"], r["topic_score"], x["forecast"], x["ig_id"],
                     0 if x["removed"] else x["v7"],
                     0 if x["removed"] else round(x["v7"] * x["fpk"] / 1000), x["skip"],
-                    "yes" if x["removed"] else "no", r["planted"]])
+                    "yes" if x["removed"] else "no", tests_beliefs(r["planted"]), r["planted"]])
 with open(os.path.join(FIX, "shelf_truth.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["film", "planned_slot", "kind", "topic_score", "why_on_shelf"])
@@ -463,7 +475,7 @@ with open(os.path.join(FIX, "shelf_truth.csv"), "w", newline="", encoding="utf-8
 with open(os.path.join(FIX, "daily_truth.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["date", "followers_at_08", "usual_reel_7d_median_last_28", "pull_exists"])
-    for d in days:
+    for d in days + [REH_END + dt.timedelta(days=1)]:
         w.writerow([d.isoformat(), followers_by_day.get(d, ""), usual_by_day.get(d, ""),
                     "no" if d in MISSING_PULLS else "yes"])
 

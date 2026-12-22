@@ -13,7 +13,7 @@ Last updated: 22 Dec 2026 · run by Claude at the end of build Phase A
 | U-A1 scoreboard from real data | pass: 40 followers · 0.75 per reel · usual reel 1,528 · 0.17 per 1,000 (last 28) · 0.27 all time · 3.1 a day against 14.8 needed |
 | L1 map files | pass: `CLAUDE.md` one line; `AGENTS.md` 56 lines, no numbers |
 | A2 five made-up weeks replayed morning by morning through the real scripts | pass: followers matched 47 of 47 mornings; usual reel within 3% on 40 of 40 |
-| R18, R17, R16, R02, R26 | pass: T001 confirmed 8 Jan; T035 never confirmed; 25 Jan failure file, T031/T032 read on 26 Jan; T015 at 7,500; checkpoint shown at 244 of 500 |
+| R18, R17 pass. **R16, R02, R26: only the script half passed** (corrected 22 Dec after the independent review: the flag, notices and log lines were not checked) | T001 confirmed 8 Jan; T035 never confirmed; 25 Jan failure file, T031/T032 read on 26 Jan; T015 at 7,500; checkpoint shown at 244 of 500 |
 | M1, M3 cleanup | pass: lists only the confirmed reel with its four text files; refuses without the yes; deletes and dates after it |
 | R28 token blocks the push | pass |
 | R19 reel without tags or beat map refused | pass |

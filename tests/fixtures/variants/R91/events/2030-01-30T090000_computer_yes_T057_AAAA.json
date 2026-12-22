@@ -1,0 +1,13 @@
+{
+ "id": "2030-01-30T090000_computer_yes_T057_AAAA.json",
+ "type": "yes",
+ "film": "T057",
+ "at": "2030-01-30 09:00",
+ "machine": "computer",
+ "by": "desk.py",
+ "words": "YES T057",
+ "cut_fp": "auto",
+ "caption_fp": "auto",
+ "cover_fp": "auto",
+ "detail": ""
+}

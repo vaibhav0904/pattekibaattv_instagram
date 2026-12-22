@@ -1,0 +1,60 @@
+# How the host and the computer share GitHub
+
+Last updated: 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+
+GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
+
+## 1. Every job: pull first, push last
+
+A job pulls before it reads anything and pushes before it ends. A job that cannot pull uses its last copy and says so; a job that cannot push keeps its commits, tries again at its next run, and raises the sync alarm after two failures. **Never force a push.** A conflict Git cannot merge stops the job, leaves the files as they are, and raises the sync alarm.
+
+| Job | Runs on | When | Pushes |
+|---|---|---|---|
+| pull, `ledger.py apply-events`, `ledger.py fill`, scoreboard | Host | 08:00 | `data/pulls/`, ledger, `scoreboard/NOW.md` |
+| `daily.md` | Host | 08:30 | bank, trending, week page, shelf, make requests |
+| alarm check | Host | every hour, 07:00–23:00 | alarm records |
+| pings (`jobs/pings.md`) | Host | 10:00 and 20:00 | the ping, in `reports/outbox.csv` |
+| `readings.md`, `graph.md` | Host | Mon and Thu 10:00 (on the computer's files until Phase C step 7) | ledger, verdicts (from `data/readings/` and `data/graphs/`) |
+| verdicts, early read | Host | after the pull that makes them due | verdicts, playbook, ledger |
+| `nightly.md` | Host | 22:00 | `reports/daily/` |
+| `weekly.md`, `monthly.md` | Host | Monday 09:00; month end | reviews, week page, proposals as pull requests |
+| making | Computer | each hour 10:30–17:30 while it is on (local runner) | `reels/scripts/<film>/`, events |
+| the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
+| posting | Computer | each hour 10:30–17:30 while it is on | events |
+| cleanup | Computer | 17:30 while it is on | events |
+| hand reading (until Phase C) | Computer | Mon and Thu 10:00 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
+
+## 2. Who writes what
+
+- **The host is the only writer** of the ledger, `week/` (week pages and shelf), `topics/BANK.md`, `topics/TRENDING.md`, `learning/`, `reports/` and `scoreboard/NOW.md`.
+- **The computer writes only:** new files in `data/events/`; new files in `data/readings/` and `data/graphs/` (until Phase C); and `reels/scripts/<film>/` (the host never writes there).
+- **The hook refuses** a commit on the computer, to `main`, that touches anything else.
+- **The founder's own changes, and build sessions like the one that built this folder,** go on a branch as a pull request. The hook allows any file on a branch. Nothing on the branch counts until the founder types `YES PR<n>` at the desk; `desk.py` then merges it at once, on his computer, with his own GitHub login (the host's identity can never merge). `NO PR<n>` closes it.
+
+## 3. Rule pages
+
+These change only by pull request, approved by the founder at the desk: `AGENTS.md`, every `CONTEXT.md`, `scoreboard/GOAL.md`, `viewer/`, `topics/RULES.md`, `topics/SOURCES.md` (its rules section), `topics/CALENDAR.md`, `reels/RECIPE.md`, `reels/TAGS.md`, `reels/FACTS.md`, `reels/MAKING.md`, `reels/PACKAGING.md`, `visuals/SHOW.md`, `visuals/TESTS.md`, every `SKILL.md`, `week/PLAN.md`, `week/SWAP.md`, `week/PROFILE.md`, `learning/STATUS_RULES.md`, `learning/BUDGET.md`, `data/COLUMNS.md`, `agent/` and `_tools/`.
+
+A rule page holds no data the agent changes every day: the current slot split lives on the week page, and the belief rows in `learning/PLAYBOOK.md` are data, while their status rules live in `learning/STATUS_RULES.md` (to split out of `PLAYBOOK.md`).
+
+**Enforcement:** the host's GitHub identity is its own (a bot account or GitHub App, chosen in Phase C) and has no right to merge. Where the founder's GitHub plan cannot protect paths, a GitHub Action raises an alarm on any direct commit to a rule page.
+
+## 4. Event files
+
+One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>T<HHMMSS>_<machine>_<type>_<film>_<4 random letters>.json`, India time. The name is its ID.
+
+| Field | Meaning |
+|---|---|
+| `id` | The file name |
+| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes` |
+| `film` | The reel (or the pull request number for `rule_yes`) |
+| `at` | India time of the action |
+| `machine` | `computer` or `host` |
+| `by` | `desk.py` for every founder answer (only events written by `_tools/desk.py` count as his), else the job's name |
+| `words` | The founder's exact typed words (desk events) |
+| `cut_fp`, `caption_fp`, `cover_fp` | SHA-256 of the exact upload file, the caption text and the cover image |
+| `detail` | Anything else (for example the slot, the error) |
+
+**Applying events.** At the start of each run the host applies new events oldest first (by `at`, then `id`), and records each applied `id` in `data/events/APPLIED.csv`. An event already listed there is skipped, so applying twice changes nothing.
+
+**When events disagree:** a later `no`, `change` or `void` cancels an earlier `yes` for the same film; a `yes` counts only if its fingerprints match the film's latest `made` event; two `yes` events for the same cut count once. An event for a film the host does not know yet is held and reported, not dropped.

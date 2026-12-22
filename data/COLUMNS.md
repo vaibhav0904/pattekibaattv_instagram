@@ -1,10 +1,10 @@
 # The ledger's columns
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · yes_at added (filled from the desk events)
 
 `ledger.csv` has one row per reel. Each column has one owner. Write with `_tools/ledger.py`, never by hand.
 
-**Who fills it:** M = the making job, P = the daily pull (`ledger.py fill`), R = the reading (agent or Claude locally), A = the agent's verdict jobs, F = the founder, C = the cleanup.
+**Who fills it:** only the host writes the ledger. The letters say where each value comes from: M = the computer's `made` event (and `reels/scripts/<film>/tags.json`), D = a desk event (the founder's yes, no, note), S = a `scheduled` event, P = the daily pull (`ledger.py fill`), R = a reading, A = the agent's verdict jobs, C = a `deleted` event.
 
 ## The reel
 
@@ -12,19 +12,20 @@ Last updated: 21 Dec 2026 · first version · owner: the founder
 |---|---|---|
 | `film` | M | Film number, for example S190 |
 | `title` | M | Short title |
-| `status` | M, P, C | making, shelf, scheduled, released, confirmed, dropped, refused |
+| `status` | M, D, S, P, C | making, shelf, scheduled, released, confirmed, dropped, refused |
 | `kind`, `viewer`, `profile_line`, `test`, `pair`, `story`, `joke`, `joke_style`, `side_character`, `opening`, `look`, `motions`, `camera`, `pace`, `why_now`, `length_s` | M | The tags (`reels/TAGS.md`) |
 | `tags_source` | M | `made` (tagged when made), `script` (read later from the script), `judgement` (no script; inferred) |
 | `topic_id`, `topic_score` | M | The topic's ID and score (`topics/BANK.md`) |
 | `gate1`, `gate2` | M | The two recipe scores, out of 24 |
 | `forecast_followers`, `forecast_reason` | M (from the topic) | Expected follows from the reel by day 7, and why |
+| `tests_beliefs` | M | The playbook beliefs this reel was made to test (`P-05;P-13`); only these may move at its verdict |
 
 ## Posting
 
 | Column | Who | Meaning |
 |---|---|---|
-| `release_at` | M | Date and time posted, India time, `YYYY-MM-DD HH:MM` |
-| `slot` | M | `noon` or `evening` |
+| `release_at` | S | Date and time posted, India time, `YYYY-MM-DD HH:MM` |
+| `slot` | S | `noon` or `evening` |
 | `instagram_id` | P | Instagram's own ID for the reel |
 | `link` | P | The reel's Instagram link |
 | `confirmed_on` | P | Date of the first pull that found it live with views above zero |
@@ -58,3 +59,4 @@ Each age's numbers come from the first daily pull at least that many hours after
 | `beliefs` | A | Belief IDs the reel counted for (`+P-05`) or against (`-P-05`) |
 | `founder_note` | F | The founder's one line on look and feel |
 | `files_deleted_on` | C | Date the reel's video files were deleted |
+| `yes_at` | C | When the founder's desk yes for the reel's current cut was given; empty if none counts (`ledger.py apply-events`) |

@@ -1,0 +1,187 @@
+"""Event files (agent/SYNC.md section 4): write them, read them, fingerprint a reel, and work out what they add up to.
+
+Used by desk.py (the founder's answers), ledger.py apply-events (the host applies them) and alarms.py.
+
+A reel's three files, as making leaves them (reels/MAKING.md steps 10 and 11):
+  the upload file  studio/shelf/<film>/upload.<ext>   (or studio/making/<film>/ before it moves)
+  the cover        studio/shelf/<film>/cover.<ext>
+  the caption      reels/scripts/<film>/caption.txt  (kept after the video files go)
+A fingerprint is "sha256:" and the SHA-256 of the file's exact bytes.
+
+What the events add up to (state()):
+  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes) counts only if `by` is "desk.py";
+    any other is ignored and reported;
+  - a yes counts only if its three fingerprints match the film's latest `made` event; a later no, change or void
+    cancels it; a later `made` with other fingerprints (a re-cut) makes it stale, and the host voids it;
+  - two yeses for the same cut count once (the first);
+  - an event for a film not known yet (no ledger row and no `made` event) is held, and applied once it is known.
+"""
+import datetime as dt
+import glob
+import hashlib
+import json
+import os
+import random
+import string
+
+FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes"}
+FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
+NOT_FILMS = {"cleanup", "away", ""}
+
+
+def fingerprint(path):
+    if not path or not os.path.isfile(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return "sha256:" + h.hexdigest()
+
+
+def reel_files(root, film):
+    """The upload file, caption and cover of a reel (paths; None where missing)."""
+    out = {"cut": None, "caption": None, "cover": None}
+    for part in ("shelf", "making"):
+        d = os.path.join(root, "studio", part, film)
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            stem = fn.rsplit(".", 1)[0].lower()
+            if stem == "upload" and not out["cut"]:
+                out["cut"] = os.path.join(d, fn)
+            elif stem == "cover" and not out["cover"]:
+                out["cover"] = os.path.join(d, fn)
+    cap = os.path.join(root, "reels", "scripts", film, "caption.txt")
+    out["caption"] = cap if os.path.isfile(cap) else None
+    return out
+
+
+def reel_fps(root, film):
+    """The three fingerprints, or None if any file is missing."""
+    f = reel_files(root, film)
+    fps = {"cut_fp": fingerprint(f["cut"]), "caption_fp": fingerprint(f["caption"]), "cover_fp": fingerprint(f["cover"])}
+    return fps if all(fps.values()) else None
+
+
+def same_cut(a, b):
+    return bool(a and b) and all(a.get(k) and a.get(k) == b.get(k) for k in ("cut_fp", "caption_fp", "cover_fp"))
+
+
+def folder(root):
+    return os.path.join(root, "data", "events")
+
+
+def write(root, at, machine, kind, film, by, **fields):
+    """Write one event file (never edited afterwards) and return its name."""
+    os.makedirs(folder(root), exist_ok=True)
+    while True:
+        tail = "".join(random.choices(string.ascii_uppercase, k=4))
+        name = f"{at:%Y-%m-%dT%H%M%S}_{machine}_{kind}_{film or 'none'}_{tail}.json"
+        if not os.path.exists(os.path.join(folder(root), name)):
+            break
+    body = {"id": name, "type": kind, "film": film, "at": at.strftime("%Y-%m-%d %H:%M"), "machine": machine, "by": by}
+    body.update(fields)
+    with open(os.path.join(folder(root), name), "w", encoding="utf-8") as f:
+        json.dump(body, f, indent=1, ensure_ascii=False)
+    return name
+
+
+def read_all(root):
+    """Every event, oldest first (by `at`, then id). A file that does not parse is returned as broken."""
+    good, broken = [], []
+    for p in glob.glob(os.path.join(folder(root), "*.json")):
+        name = os.path.basename(p)
+        if name == "STATE.json":
+            continue
+        try:
+            e = json.load(open(p, encoding="utf-8"))
+            e["id"] = name  # the name is the ID, whatever the file says
+            dt.datetime.strptime(e["at"], "%Y-%m-%d %H:%M")
+            good.append(e)
+        except (OSError, ValueError, KeyError, TypeError):
+            broken.append(name)
+    good.sort(key=lambda e: (e["at"], e["id"]))
+    return good, sorted(broken)
+
+
+def state(root, known_films=()):
+    """Replay every event, oldest first, into the state the host works from. Pure: the same files give the same state."""
+    events, broken = read_all(root)
+    known = set(known_films) | {e["film"] for e in events if e["type"] == "made" and e.get("film")}
+    st = {"films": {}, "ignored": [], "held": [], "broken": broken, "away": [], "failed": [], "rule_yes": [],
+          "rule_no": [], "list_yes": [], "list_no": [], "stale_yes": [], "last_computer_at": None, "events": events}
+
+    pending = {}
+
+    def film(f):
+        return st["films"].setdefault(f, {"made": None, "yes": None, "status_event": None, "deleted": None,
+                                         "notes": [], "voided": set(), "last_failed": None, "last_good": None})
+    for e in events:
+        kind, f, by = e.get("type"), e.get("film") or "", e.get("by")
+        if e.get("machine") == "computer":
+            st["last_computer_at"] = e["at"]
+        if kind in FOUNDER_TYPES and by != "desk.py":
+            st["ignored"].append((e["id"], f"a founder answer not written by desk.py (by {by!r})"))
+            continue
+        if kind == "away":
+            st["away"].append(e)
+            continue
+        if kind in ("rule_yes",):
+            st["rule_yes"].append(e)
+            continue
+        if kind == "list_yes":
+            st["list_yes"].append(e)
+            continue
+        if kind == "no" and f.upper().startswith("PR"):
+            st["rule_no"].append(e)
+            continue
+        if kind == "no" and f == "cleanup":
+            st["list_no"].append(e)
+            continue
+        if kind not in FILM_TYPES:
+            st["ignored"].append((e["id"], f"unknown type {kind!r}"))
+            continue
+        if kind == "failed":
+            st["failed"].append(e)  # a failure is reported whether or not the host knows the film yet
+            if f in known:
+                film(f)["last_failed"] = e
+            continue
+        r = film(f) if f in known else None
+        if f not in known or (kind == "yes" and not r["made"]):
+            st["held"].append(e["id"])  # its film (or its cut) is not known yet: kept, and tried again when it is
+            pending.setdefault(f, []).append(e)
+            continue
+        if kind == "made":
+            if r["status_event"] and r["status_event"]["type"] == "no":
+                r["status_event"] = None  # a re-made reel waits at the desk again
+            if r["yes"] and not same_cut(r["yes"], e):
+                st["stale_yes"].append(r["yes"]["id"])  # a re-cut after the yes (R40)
+                r["yes"] = None
+            r["made"] = e
+            for y in pending.pop(f, []):  # a yes held for this cut now counts (R91)
+                if y["type"] == "yes" and same_cut(y, e) and not r["yes"]:
+                    r["yes"] = y
+                    st["held"].remove(y["id"])
+        elif kind == "yes":
+            if not same_cut(e, r["made"]):
+                st["ignored"].append((e["id"], "its fingerprints do not match the latest cut"))
+            elif not (r["yes"] and same_cut(r["yes"], e)):
+                r["yes"] = e  # two yeses for the same cut count once: the first stays
+        elif kind in ("no", "change", "void"):
+            if kind == "void":
+                r["voided"].add((e.get("detail") or {}).get("voids", ""))
+            r["yes"] = None
+            if kind == "no":
+                r["status_event"] = e
+        elif kind in ("scheduled", "unscheduled"):
+            r["status_event"] = e
+            r["last_good"] = e
+        elif kind == "deleted":
+            r["deleted"] = e
+            r["last_good"] = e
+        elif kind == "founder_note":
+            r["notes"].append(e.get("words") or (e.get("detail") or ""))
+    st["stale_yes"] = [y for y in st["stale_yes"]
+                       if not any(y in st["films"][f]["voided"] for f in st["films"])]
+    return st

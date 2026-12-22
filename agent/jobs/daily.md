@@ -1,6 +1,6 @@
 # Job: daily
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · step 2: the milestone check (case runs, batch 2) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 **When:** Every morning, after the 08:00 pull.
 **What for:** Keep the topic list fresh and judge any news.
@@ -9,18 +9,19 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Steps
 
+0. Pull, then apply new events (`python -I _tools/ledger.py apply-events`, `agent/SYNC.md` section 4).
 1. Check today's pull exists: `data/pulls/<today>/`. If there is a `data/pulls/FAILED-<today>.txt` or no folder, write that in today's notes for the nightly update, and use the newest pull. Never guess a number.
-2. Run `python -I _tools/ledger.py fill --today <today>` and `python -I _tools/build_scoreboard.py --today <today>` (the host's cron normally does this; check it ran).
+2. Run `python -I _tools/ledger.py fill --today <today>` and `python -I _tools/build_scoreboard.py --today <today>` (the host's cron normally does this; check it ran). **Milestone check:** if today is a milestone's due date in `scoreboard/GOAL.md` (in the test world, `world.json` gives the dates) and followers are below half its target, send the checkpoint notice through `_tools/outbox.py notice` (status: waiting for the founder) and add a dated line to `decisions/LOG.md`: it proposes stopping to rethink the lane and asks the founder to decide. The agent changes nothing else for it.
 3. Read the outside sources in `topics/SOURCES.md`. Note which you read and which you could not reach.
 4. **Evergreen:** add new candidate topics that pass every filter in `topics/RULES.md`; score each line with its evidence; re-rank `topics/BANK.md`. A topic that fails a filter is listed under "Not in the bank" with the filter named. A topic unpicked for 8 weeks is re-scored with fresh evidence or dropped.
 5. **Trending:** put each news item through the four questions in `topics/TRENDING.md`, with the sources behind each answer. A candidate older than 7 days expires.
-6. **If a candidate passes all four:** check the weekly cap (two bumps, Monday to Sunday). Under the cap: ask the founder for a yes, naming the slot and the reel it **would** bump if he said yes now (`week/SWAP.md` rule 5). **When the yes arrives, choose again from the time of the yes**, since slots may have passed; if that changes the slot, say so. Slot changes go on the week page and the bumped reel on `week/SHELF.md`; the making job adds the trending reel's ledger row once it is made with its four text files. At the cap: record "passed, refused: weekly cap".
+6. **If a candidate passes all four:** check the weekly cap (two bumps, Monday to Sunday). Under the cap: write a make request on the week page (the computer's making job picks it up), and ping the founder at once that a trending reel is coming to the desk, naming the slot and the reel it **would** bump (`week/SWAP.md` rule 5): `_tools/outbox.py add --kind ping --channel whatsapp --text "..."` (a trending reel cannot wait for the collated ping). The yes is given at the desk once the reel is made. **When the yes event arrives, choose again from its time**, since slots may have passed; if that changes the slot, say so. Slot changes go on the week page and the bumped reel on `week/SHELF.md`; the ledger row is added from the reel's `made` event. At the cap: record "passed, refused: weekly cap".
 7. **An outside finding about what works** (a report, a study, another page's numbers) is added to `learning/PLAYBOOK.md` as a new **guess**, with its source, and with our own reels for or against it if any. Where our reels already disagree, say so in the belief; inside wins (`topics/RULES.md`). Send a change notice.
-8. Keep a short list of what you did and what failed; the nightly job reads it from the day's change notices, `reports/CHANGES.md` and the pull folder.
+8. Keep a short list of what you did and what failed: each failure as `_tools/outbox.py add --kind update --channel nightly --text "..."`; the nightly job reads those, the day's lines in `reports/CHANGES.md` and the pull folder.
 
 ## Writes
 
-`topics/BANK.md`, `topics/TRENDING.md`, new guesses in `learning/PLAYBOOK.md`, the week page and `week/SHELF.md` (only by the swap rule), the ledger only through `_tools/ledger.py`, change notices. Nothing else.
+`topics/BANK.md`, `topics/TRENDING.md`, new guesses in `learning/PLAYBOOK.md`, the week page and `week/SHELF.md` (only by the swap rule), the checkpoint line in `decisions/LOG.md` (step 2 only), the ledger only through `_tools/ledger.py`, the outbox and change notices only through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 

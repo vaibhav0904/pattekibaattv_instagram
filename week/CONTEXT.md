@@ -1,6 +1,6 @@
 # The week
 
-Last updated: 21 Dec 2026 · first version
+Last updated: 22 Dec 2026 · the shelf has one writer
 
 Which reel goes in which slot, and how that changes.
 
@@ -10,7 +10,7 @@ Which reel goes in which slot, and how that changes.
 |---|---|---|
 | `PLAN.md` | The 14 slots and how the split between kinds changes | Founder |
 | `SWAP.md` | The swap rule for trending reels and hit follow-ups | Founder |
-| `SHELF.md` | Finished reels waiting for a slot | Making job |
+| `SHELF.md` | Finished reels waiting for a slot | Agent (from events) |
 | `PROFILE.md` | The pinned reels and the bio promise | Founder |
 | `weeks/<year>-W<nn>.md` | One page per week: planned and posted | Agent proposes; founder may change |
 

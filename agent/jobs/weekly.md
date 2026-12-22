@@ -1,6 +1,6 @@
 # Job: weekly
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · step 2: test-group evidence goes to `viewer/TEST_GROUPS.md` (case runs, batch 2) · messages go through the one outbox, `_tools/outbox.py` · step 5: the review rewrites the current week's page too (round 3 review)
 
 **When:** Monday, after the daily job.
 **What for:** Review the week, move slots by the fixed rules, propose one test, and send the summary.
@@ -10,16 +10,16 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 ## Steps
 
 1. Followers per reel by kind, viewer, look, opening, joke style; and the beat table (the usual loss in each beat, by kind and opening).
-2. **Slots** by `week/PLAN.md`: three wins add a slot, four misses in a row remove one; show the reels counted. Each move sends a change notice.
+2. **Slots** by `week/PLAN.md`: three wins add a slot, four misses in a row remove one; show the reels counted. Each move sends a change notice. Every Manoj or Sonu reel counted is added, with its 7-day views and win or miss, under its group in `viewer/TEST_GROUPS.md` (evidence lines only; who the groups are stays the founder's).
 3. **Tests** by `learning/BUDGET.md`: report the running tests; propose the next one only if a place is free (one topic test, one look pair).
 4. **A beat losing more than usual in three reels** becomes a new guess in the playbook (and, for a kind of shot, a rule proposed for that look's skill).
-5. Write `learning/weekly/<year>-W<nn>.md` and next week's page `week/weeks/<year>-W<nn>.md`.
+5. Write `learning/weekly/<year>-W<nn>.md`, and rewrite the current week's page `week/weeks/<year>-W<nn>.md` (the review runs Monday 09:00, so this week's slots follow the split it just set) and next week's page.
 6. Run `python -I _tools/check_folder.py` and report what failed.
-7. Send the weekly summary (`reports/FORMATS.md`) and save it in `reports/weekly/`.
+7. Save the weekly summary (`reports/FORMATS.md`) in `reports/weekly/`, then send it: `_tools/outbox.py add --kind summary --channel whatsapp --text "<the summary>"`. Each slot move's change notice goes through `_tools/outbox.py notice`.
 
 ## Writes
 
-`learning/weekly/`, `week/weeks/`, `reports/weekly/`, change notices. Nothing else.
+`learning/weekly/`, `week/weeks/`, evidence lines in `viewer/TEST_GROUPS.md` (step 2), `learning/PLAYBOOK.md` (new guesses only, step 4), `reports/weekly/`, change notices; a skill rule only as a pull request. Nothing else.
 
 ## Tests
 

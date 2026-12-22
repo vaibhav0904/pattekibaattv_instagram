@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 21 Dec 2026 · first version
+Last updated: 22 Dec 2026 · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -12,6 +12,10 @@ The small scripts.
 | `ledger.py` | Adds and updates ledger rows; validates | Founder |
 | `build_scoreboard.py` | Rebuilds `scoreboard/NOW.md` | Founder |
 | `cleanup.py` | Lists, then deletes, released reels' video files in `studio/` | Founder |
+| `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
+| `desk.py` | The approval desk (`agent/local/approval.md`): shows what waits; the founder's typed answers become event files, pushed at once | Founder |
+| `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
+| `alarms.py` | The hourly alarm check on the host (`decisions/PRD.md` 5.17): sends each alarm once, again the next day if still true, and a "fixed" line | Founder |
 | `check_folder.py` | Checks the folder rules; runs before every push | Founder |
 | `sandbox.py` | Makes a sandbox copy of the folder with made-up data, for tests | Founder |
 | `hooks/` | `pre-commit` and `pre-push`: run `check_folder.py` before every commit and push (`git config core.hooksPath _tools/hooks`) | Founder |

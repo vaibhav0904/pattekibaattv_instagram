@@ -1,0 +1,21 @@
+{
+ "reels_waiting_for_yes": [
+  {
+   "film": "T020",
+   "slot": "2030-01-16 18:00",
+   "deadline": "2030-01-16 14:00"
+  }
+ ],
+ "lists_waiting": [
+  {
+   "what": "cleanup list (2 reels)",
+   "deadline": "none"
+  }
+ ],
+ "rule_pull_requests": [
+  {
+   "title": "Proposal: retire warli",
+   "opened": "2030-01-14"
+  }
+ ]
+}

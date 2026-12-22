@@ -39,19 +39,38 @@ def make(target):
         p = os.path.join(target, d)
         shutil.rmtree(p, ignore_errors=True)
         os.makedirs(p)
+    # The made-up world tests a warli look (start/visuals_and_tests.md); give it a skill folder so its tag is valid.
+    wa = os.path.join(target, "visuals", "styles", "warli")
+    os.makedirs(wa, exist_ok=True)
+    open(os.path.join(wa, "SKILL.md"), "w", encoding="utf-8").write(
+        "---\nname: warli\ndescription: made-up pilot look for the rehearsal\n---\n\n# Warli (made-up)\n\n"
+        "Last updated: 22 Dec 2026 · sandbox only\n")
+    open(os.path.join(wa, "RESULTS.md"), "w", encoding="utf-8").write(
+        "# Warli: results (made-up)\n\nLast updated: 22 Dec 2026 · sandbox only\n\nStatus: pilot. No reels yet.\n")
     os.makedirs(os.path.join(target, "studio", "making"))
     os.makedirs(os.path.join(target, "studio", "shelf"))
+    import re
     st = os.path.join(FIX, "start")
     shutil.copy(os.path.join(st, "playbook.md"), os.path.join(target, "learning", "PLAYBOOK.md"))
     shutil.copy(os.path.join(st, "bank.csv"), os.path.join(target, "topics", "bank_start.csv"))
-    shutil.copy(os.path.join(st, "visuals_and_tests.md"), os.path.join(target, "visuals", "TESTS_start.md"))
+    vt = open(os.path.join(st, "visuals_and_tests.md"), encoding="utf-8").read().split("\n", 1)
+    open(os.path.join(target, "visuals", "TESTS_start.md"), "w", encoding="utf-8").write(
+        vt[0] + "\n\nLast updated: 7 Jan 2030 · the made-up world's looks and tests at the start (sandbox only)\n" + vt[1])
+    # The two start pages are listed in their folders' rules pages, so the folder check (and the push hooks) pass in a
+    # sandbox as they do in the real folder (round 5 review).
+    for folder, page, holds in (("topics", "bank_start.csv", "The made-up world's topic bank at the start (sandbox only)"),
+                                ("visuals", "TESTS_start.md", "The made-up world's looks and tests at the start (sandbox only)")):
+        cp = os.path.join(target, folder, "CONTEXT.md")
+        txt = open(cp, encoding="utf-8").read()
+        txt = re.sub(r"(\n\|---\|---\|(?:---\|)*\n(?:\|.*\n)*)", lambda m: m.group(1) + f"| `{page}` | {holds} | Sandbox |\n", txt, count=1)
+        open(cp, "w", encoding="utf-8").write(txt)
     # The real pages describe the real page's tests; in the made-up world the starting state is TESTS_start.md.
     for page in (os.path.join("learning", "BUDGET.md"), os.path.join("visuals", "TESTS.md"), os.path.join("topics", "BANK.md")):
         txt = open(os.path.join(target, page), encoding="utf-8").read()
         open(os.path.join(target, page), "w", encoding="utf-8").write(
             "> **Sandbox:** in this made-up world the tests and looks are in `visuals/TESTS_start.md` and the topic bank is `topics/bank_start.csv`; "
-            "that page wins where this one differs. The rules below still hold.\n\n" + txt)
-    shutil.copy(os.path.join(st, "world.json"), os.path.join(target, "world.json"))
+            "that page wins where this one differs; the world's settings (slots, schedules, rules confirmed) are in "
+            "`tests/fixtures/start/world.json`. The rules below still hold.\n\n" + txt)
     open(os.path.join(target, "data", "followers_history.csv"), "w", encoding="utf-8").write("date,followers\n")
     # The made-up world has its own start date and milestones; write them into the sandbox's GOAL.md.
     import json
@@ -83,9 +102,12 @@ def make(target):
     print("sandbox made at", target, "with", len(led.rows), "history reels")
 
 
-def day(target, date):
+def day(target, date, fix=None, no_reading=False):
+    """fix: the fixtures folder to replay from (an agent sandbox passes its own copy, with any variant laid
+    over it); no_reading: leave out the day's 10:00 reading (a sandbox shown at a moment before 10:00)."""
+    fix = fix or FIX
     d = dt.date.fromisoformat(date)
-    src = os.path.join(FIX, "pulls", date)
+    src = os.path.join(fix, "pulls", date)
     py = [sys.executable, "-I"]
     if os.path.isdir(src):
         subprocess.run(py + [os.path.join(target, "_tools", "pull_instagram.py"), "--root", target,
@@ -97,13 +119,13 @@ def day(target, date):
     # The making job keeps each reel's beat map in reels/scripts/<film>/; copy those of reels posted by today.
     led = L.Ledger(target)
     for r in led.rows:
-        src_b = os.path.join(FIX, "beats", r["film"] + ".csv")
+        src_b = os.path.join(fix, "beats", r["film"] + ".csv")
         if r["release_at"] and r["release_at"][:10] <= date and os.path.isfile(src_b):
             dst = os.path.join(target, "reels", "scripts", r["film"])
             os.makedirs(dst, exist_ok=True)
             shutil.copy(src_b, os.path.join(dst, "beats.csv"))
-    rd = os.path.join(FIX, "readings", f"{date}.csv")
-    if os.path.isfile(rd):
+    rd = os.path.join(fix, "readings", f"{date}.csv")
+    if os.path.isfile(rd) and not no_reading:
         shutil.copy(rd, os.path.join(target, "data", "readings", f"{date}.csv"))
     subprocess.run(py + [os.path.join(target, "_tools", "ledger.py"), "--root", target, "fill", "--today", date], check=True)
     subprocess.run(py + [os.path.join(target, "_tools", "build_scoreboard.py"), "--root", target, "--today", date],
@@ -115,8 +137,10 @@ def main():
     ap.add_argument("cmd", choices=["make", "day"])
     ap.add_argument("target")
     ap.add_argument("date", nargs="?")
+    ap.add_argument("--fixtures", help="replay from this fixtures folder instead of tests/fixtures")
+    ap.add_argument("--no-reading", action="store_true", help="leave out the day's 10:00 reading")
     a = ap.parse_args()
-    make(a.target) if a.cmd == "make" else day(os.path.abspath(a.target), a.date)
+    make(a.target) if a.cmd == "make" else day(os.path.abspath(a.target), a.date, a.fixtures, a.no_reading)
 
 
 if __name__ == "__main__":

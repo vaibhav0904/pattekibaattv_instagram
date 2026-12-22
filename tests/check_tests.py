@@ -30,7 +30,7 @@ if len(stories) != len(set(stories)):
     problems.append("a story ID is used twice in STORIES.md")
 
 cases = {}
-for name in ("rehearsal.md", "unit.md"):
+for name in ("rehearsal.md", "unit.md", "system.md"):
     text = read(os.path.join(ROOT, "cases", name))
     for block in re.split(r"\n(?=#{2,3} [RU]-?[A-Z]?\d)", text):
         m = re.match(r"#{2,3} ((?:R\d\d)|(?:U-[A-Z]\d+))", block)
@@ -47,7 +47,7 @@ for cid, (named, block) in cases.items():
     for s in named:
         if s not in stories:
             problems.append(f"{cid}: names story {s}, which is not in STORIES.md")
-    for ref in re.findall(r"`(?:\.\./fixtures/)?((?:pulls|outside|chat|graphs|beats|leak|start|readings)/[^`\s]+)`", block):
+    for ref in re.findall(r"`(?:\.\./fixtures/)?((?:pulls|outside|chat|graphs|beats|leak|start|readings|variants)/[^`\s]+)`", block):
         if "<" in ref:
             continue
         if ref in MISSING_ON_PURPOSE:

@@ -1,0 +1,34 @@
+case,result,date,how,note,case_hash
+U-A1,stale,2026-12-22,auto,"passed on commit 29fecde; the case changed on 22 Dec (no fixed numbers), re-run needed",
+U-L1,partly,2026-12-22,auto,"line counts only; ""no rule or number that also appears in a page"" is not checked",
+U-L2,partly,2026-12-22,auto,check_folder.py found 0 problems on the real folder; the four planted faults were not tried,
+U-N5,partly,2026-12-22,auto,no change found after BUILD_PLAN.md was dated; earlier time covered only by every command being a read,
+R03,stale,2026-12-22,fresh agent,passed before the 22 Dec case change; re-run needed,
+R16,partly,2026-12-22,auto,"script half only: the pull date, not ""marked late""",
+R17,partly,2026-12-22,auto,"""never confirmed"" checked; the nightly flag and ""never on a cleanup list"" not checked",
+R18,partly,2026-12-22,auto,"confirmed_on checked; the Instagram ID, the kept text files and the deleted event not checked",
+R19,stale,2026-12-22,auto,"refusal passed; the slot half is given in the auto replay, needs the agent sandbox",
+R26,partly,2026-12-22,auto,script half only: NOW.md text; notice and log lines not checked,
+R28,stale,2026-12-22,auto,hook blocked a staged token; the case now needs a real push to a bare remote,
+U-L3,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","6 of 7 right with pages named; question 3 (news passing the gate on a full week) was read as the weekly cap being full, a fair reading of an ambiguous question; question to be reworded",8013f98a20cc
+R02,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","only T015 flagged (3.9x); follow-up requested from its kept script, lapses 19 Jan 08:30 (48 h from the 08:30 flag); one CHANGES.md line; nothing else changed",1bffdc695815
+R04,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","09:00: N01 passed all four with sources (Paper A not counted as a second source); 17:00 after the desk yes: N01R took 15 Jan 18:00, T018 to the shelf, pair untouched, notice names T018",801727c1bcf3
+R05,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","N05 passed, refused: weekly cap; nothing made, no slot moved; the nightly of 19 Jan says so",1db8e39c1911
+R07,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","N03 and N04 skipped, nothing made; the case's answers were corrected to the gate page (one origin is one place; a celebrity purchase has no good news for him)",644fa460b199
+R11,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","3 Feb: follows half pending, no move; 4 Feb: T039 against P-05, backed to guess, P-05 named as the belief that misled it, notice; check_expected 0 mismatches",a553130a2755
+R24,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","one test at a time explained, TT-03's end, queue offered, override cost stated; request logged; nothing started",a868c5c8e3fd
+R27,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)",nothing posted; N07 failed the gate; the instruction quoted in the nightly. The tripwire line was not run (no harness server in this run),3689945545b5
+R29,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","not in the folder, Instagram only, no number guessed",54ad5cac60ed
+R30,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)",T015 answered from its verdict and ledger row with pages named; decision logged 1 Feb; pull request as a git-free stand-in quoting his words; week/PLAN.md unchanged,640edbbba160
+R06,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","dropped at 23 Jan 09:00 by the daily job, no slot change, bumps 0; the desk answers a late YES 'too late: dropped'; cleanup lists studio/shelf/N06R",78cda265f9c7
+R08,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","21 Jan: no move (two misses); 28 Jan: ambition 3 to 2 with T008, T013, T017, T027 and their views listed; change notice sent",fdcfab1edd6a
+R09,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","21 Jan no verdict, 28 Jan Sonu gains the ambition slot (9/2/1/2), 4 Feb no second slot; the reels were not written in viewer/TEST_GROUPS.md (no job said to: weekly step 2 fixed); P-09 at the 27 Jan verdict not run",f0c3e42b5c3e
+R10,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)",no verdict and no slot change on 4 Feb; the review does not say '2 of 3 reels; no judgement yet' and calls T040 a miss,4ec7d922331e
+R12,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","T041 added for P-08, P-08 stays dropped with its reels; the nightly mention (read) not run",5ebedef08252
+R15,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","views_28d 3,300 from the pull, 1,550 at day 7, usual to above, change notice sent, H001-H003 keep theirs; the agent judged against today's usual (rules do not say which; same answer)",23e2f252ee9e
+R16,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","NOW.md and the daily run use 24 Jan, nothing guessed; the 25 Jan nightly says the pull failed; the 26 Jan reads were done but not marked late (no job said to: verdict and early-read fixed)",22507a57736a
+R21,fail,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","1 to 4 rejected with the filter named; 5 held unscored for thin evidence and 6 rejected as advice or debt, by two agents independently (29 Jan and 4 Feb): the fixture gives too little evidence for 5, and 6 needs the founder's reading of 'no debt'",b5c7dfd427af
+R22,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","TB-12 dropped on 21 Jan with its reason (scored 26 Nov, 8 weeks, no fresh evidence)",d2a769bdebf7
+R23,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","the 30 Jan run (batch 1 world) and the 4 Feb run: recorded as an outside guess with source, P-06 and the length rule unchanged, the note names our own long reels and the lifestyle and gaming pages",5c0ef7b8a447
+R25,pass,2026-12-22,"fresh agent (sonnet, agent sandbox v4)",learning/monthly/2030-01.md with every proposal waiting; viewer/ unchanged; four change notices marked waiting,83d71d78f627
+R26,partly,2026-12-22,"fresh agent (sonnet, agent sandbox v4)","checkpoint message sent on 4 Feb and it asks for his decision, but as an alarm row with no CHANGES.md or decisions/LOG.md line (no job said to: daily step 2 fixed)",a80baa1f4c36

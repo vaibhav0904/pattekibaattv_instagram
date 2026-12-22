@@ -1,6 +1,6 @@
 # The agent
 
-Last updated: 21 Dec 2026 · first version
+Last updated: 22 Dec 2026 · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 What the agent does, when, and what it may never do.
 
@@ -8,8 +8,9 @@ What the agent does, when, and what it may never do.
 
 | Page | Holds | Owner |
 |---|---|---|
-| `jobs/<job>.md` | One file per hosted job: daily, early-read, readings, graph, verdict, weekly, monthly, nightly, change-notice, questions | Founder |
-| `local/<job>.md` | Jobs on the founder's computer: making, posting, cleanup, hand reading | Founder |
+| `jobs/<job>.md` | One file per hosted job: daily, early-read, readings, graph, verdict, weekly, monthly, nightly, change-notice, pings, questions | Founder |
+| `local/<job>.md` | Jobs on the founder's computer: making, the approval desk, posting, cleanup, hand reading | Founder |
+| `SYNC.md` | How the host and the computer share GitHub: who writes what, events, rule pages | Founder |
 | `HOSTING.md` | How the agent is set up on Agent37 (no secrets) | Founder |
 
 ## Read first
@@ -21,20 +22,26 @@ Read this page, then the one job file for the task.
 - Forecasts and verdicts in the ledger and `learning/verdicts/`.
 - The ranked topic list (`topics/BANK.md`) and trending candidates (`topics/TRENDING.md`).
 - The evidence under each belief, and a belief's status, by the status rules in `learning/PLAYBOOK.md`; a new belief, always as a guess.
-- A change the founder decided in chat, on the page it changes (`agent/jobs/questions.md`).
+- The ledger, the week page and the shelf, from the computer's events (`agent/SYNC.md`): the agent is the only writer of shared files.
 - Slot moves that follow the fixed rules in `week/PLAN.md` and `week/SWAP.md`.
 - Reports and change notices.
 
 Each of these sends a change notice (`reports/FORMATS.md`), except routine re-ranking of the bank, which is summed up in the nightly update.
 
+**Every message to the founder goes through one tool, `_tools/outbox.py`, into one file, `reports/outbox.csv`:** a change notice is `outbox.py notice` (it also writes the `reports/CHANGES.md` line), the collated ping is `outbox.py ping` (`jobs/pings.md`), anything else is `outbox.py add`. No job writes a message anywhere else.
+
 ## What needs the founder's yes
+
+**Every yes is given at the desk on his computer (`agent/local/approval.md`), never on WhatsApp.** WhatsApp only tells him something is waiting.
+
 
 - **Anything that touches Instagram:** posting, scheduling, replying, captions, the bio, pinned reels.
 - **Each reel before it is posted,** including trending reels and hit follow-ups. The yes on a trending reel is also the yes for its swap.
-- **Any rule change:** the viewer, the topic rules or score weights, the recipe, the slot split rules, the status rules, the house look. The agent proposes; on GitHub that is a pull request.
+- **Any rule change:** the viewer, the topic rules or score weights, the recipe, the slot split rules, the status rules, the house look. The agent proposes; on GitHub that is a pull request, approved at the desk. A decision he states on WhatsApp becomes such a pull request, quoting his words.
 - **A look moving forward:** swatch to pilot, test to house, house to retired.
 - **The cleanup list,** until the founder gives a standing yes.
 - **A new folder,** or a change to `AGENTS.md`.
+- **Anything that costs money:** a paid plan, a paid API or model, a paid tool. Proposed at the desk with its price and what it is for; never started before his yes (founder, 22 Dec 2026). Free options (for example his free Sarvam API access) are named beside it.
 
 ## What the agent never does
 

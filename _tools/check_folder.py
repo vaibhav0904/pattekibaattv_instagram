@@ -11,8 +11,9 @@ import sys
 
 SKIP_DIRS = {"studio", ".git", "__pycache__", "node_modules", ".claude"}
 PAGE_LIMIT, CONTEXT_LIMIT, MAP_LIMIT = 170, 70, 70  # about 150 / 60 / 60, with a little room
-LONG_OK = {"decisions/PROPOSAL_v4.md", "decisions/BUILD_PLAN.md", "decisions/LOG.md",  # records
-           "tests/STORIES.md", "tests/cases/rehearsal.md", "tests/cases/unit.md"}       # test books
+LONG_OK = {"decisions/PROPOSAL_v4.md", "decisions/BUILD_PLAN.md", "decisions/LOG.md", "decisions/PRD.md",  # records
+           "tests/STORIES.md", "tests/cases/rehearsal.md", "tests/cases/unit.md", "tests/cases/system.md",
+           "tests/TRACE.md"}       # test books
 NO_DATE_OK = ("tests/fixtures/", "reels/scripts/", "data/", "visuals/styles/", "visuals/motion/", "visuals/openings/",
               "_archive/", "tests/runs/")
 TOP_FILES = {"AGENTS.md", "CLAUDE.md", ".gitignore", ".gitattributes"}
@@ -25,7 +26,7 @@ DATED = {
     "reports/weekly": r"\d{4}-W\d\d\.md",
     "learning/weekly": r"\d{4}-W\d\d\.md",
     "learning/monthly": r"\d{4}-\d\d\.md",
-    "learning/verdicts": r"S\d{3}[a-z-]*\.md",
+    "learning/verdicts": r"(S\d{3}|[A-Z]\d{2,3}R?)[a-z-]*\.md",  # S-numbers; the made-up world's T/H/F/N films
     "week/weeks": r"\d{4}-W\d\d\.md",
     "data/readings": r"\d{4}-\d\d-\d\d\.csv",
     "data/graphs": r"S\d{3}[a-z-]*\.csv",

@@ -1,9 +1,13 @@
 # Local job: posting
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
-**When:** Only after the founder's yes for that reel.
+**When:** each hour from 10:30 to 17:30 while the computer is on, for reels with a yes from the desk. Never before 10:30 or after 18:00 (founder, 22 Dec 2026).
 
-Schedule the reel ahead in Business Suite from the founder's computer, at its slot, with the approved caption. Then set `status` = scheduled and `release_at` in the ledger. Nothing is posted without that yes; a yes for one reel is not a yes for another.
+1. Pull. For each slot of the next 7 days on the week page, take its reel if it has a `yes` event from `desk.py` whose fingerprints match the file, caption and cover about to be uploaded (`agent/SYNC.md` section 4). No match: do not schedule it.
+2. Schedule it in Business Suite at its slot, then read the schedule back (time, file, caption). If it does not match, unschedule it, try once more, and if it still does not match write a `failed` event.
+3. Write a `scheduled` event and push at once. A reel already scheduled whose yes was cancelled (a NO, CHANGE or void at the desk) or whose slot the week page moved is unscheduled at this same run, with an `unscheduled` event.
+
+In Business Suite the session may only schedule, unschedule or reschedule **reels this system scheduled**, and read insights. Anything else is refused and written as a `failed` event. Never a third reel on one day. Nothing is posted without the yes; a yes for one reel is not a yes for another.
 
 The limits in `agent/CONTEXT.md` apply.

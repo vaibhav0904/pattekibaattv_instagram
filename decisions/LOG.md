@@ -1,11 +1,26 @@
 # Decision log
 
-Last updated: 22 Dec 2026 · Phase B (GitHub) recorded · owner: the founder and the agent
+Last updated: 22 Dec 2026 · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
 ## 22 Dec 2026
 
+- **Answers to the PRD's open questions (founder, 22 Dec):**
+  - The insights-only login does show the retention graph; to be confirmed in Phase C.
+  - Outside sources are decided together in Phase C; X must be checked for trends and news. He wants non-money trends (his example: GTA 5) used as the way in to an economic idea; the rule for that is to be settled then.
+  - No fixed cost limit: anything that costs money is proposed with its price and waits for his yes; he has free Sarvam API access.
+  - Host jobs may run at any time. Jobs on his computer run only from 10:30 to 18:00 ("I would strongly advise running it after 10:30 am. And before 6 pm"). Making and posting now run hourly 10:30 to 17:30, the cleanup at 17:30, the hand reading at 10:30.
+  - The old folder's jobs stop once the whole pipeline is set up end to end and one or two real reels have gone through it; the old folder may be removed later, with his yes.
+  - Still open: whether WhatsApp may message him first outside its 24-hour window (checked in Phase C).
+- **A test or look verdict also needs the winner to win at least 2 of the 3 pairs (founder: "Yes, add 2 of 3").** Why: one lucky reel could otherwise carry the totals (6-1, 1-2, 1-2 is 60% more but loses 2 pairs). Written in `learning/BUDGET.md`; PRD REQ-94.
+- **A down payment on something usually bought with a loan is a debt topic (founder: "the earlier reel you have asked was a debt reel", of "first car or first house: the down payment at 25").** Written under "No debt topics" in `topics/RULES.md`.
+- **TB-14 (saving for a bike's ₹40,000 down payment) is dropped from the bank as debt (founder: "You may drop TB 14 now").**
+- **A miss is a reel under 1,500 views at day 7, or under the usual reel, whichever is higher; reels under 500 views count (founder: "a real end of 500 views should be counted as a miss… any reel reaching below 1,500 should be marked as a miss").** Claude kept the "under usual" part beside it, so the bar still rises as the page grows (a fixed 1,500 would stop meaning anything once the usual reel is 10,000). For beliefs, under 500 counts against a views belief; for follows, skip and graph beliefs it does not count. In `week/PLAN.md` and `learning/STATUS_RULES.md`.
+- **Every yes is given on the system, never on WhatsApp (founder: "I should approve on the system itself… Primarily, I think everything should be reviewed on the system").** Reels, rule changes, cleanup lists, look picks and every other ask wait at the approval desk on his computer (`agent/local/approval.md`). WhatsApp only tells him something is waiting.
+- **The four proposals are approved (founder: "I approve the four fixes you suggested"):** the one-writer GitHub sync (`agent/SYNC.md`); the exact slot rule (`week/PLAN.md`); the minimum difference (REQ-94); rule changes decided on the system.
+- **Never more than two reels a day, no extra slot, ever (founder, 16 Dec 2026), restored.** Version 2 of the PRD had wrongly allowed a third with his yes; Claude's error, corrected.
+- **From the second independent review (Claude, applied the same day):** each belief has its own written test for "for" and "against", and only beliefs a reel was made to test can move; the status rules moved to `learning/STATUS_RULES.md`; `drop_beat` is judged against each beat's usual loss; approved reels are scheduled at once, up to 7 days ahead.
 - **Phase B done (founder: "Start Phase B").** A private GitHub repo, `vaibhav0904/pattekibaattv_instagram`, holds everything but `studio/` and secrets. Commits carry the GitHub no-reply address, not a personal email.
 - **Every commit and push runs the folder check** (`_tools/hooks/`, switched on with `git config core.hooksPath _tools/hooks`; a fresh clone, such as the host's, must run that line once). A commit holding a token is blocked: tested on 22 Dec.
 - **From now on, rule changes go by pull request,** for the founder to merge. Records, data and reports are pushed directly.

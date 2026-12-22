@@ -1,6 +1,6 @@
 # The swap rule
 
-Last updated: 21 Dec 2026 · first version, from the proposal (section 7) and the founder's answers of 21 Dec 2026 · owner: the founder
+Last updated: 22 Dec 2026 · empty slots take approved reels only
 
 ## Trending reels
 
@@ -27,4 +27,4 @@ The founder's yes on the trending reel is also the yes for the swap.
 
 ## When a slot loses its reel
 
-If a reel fails a check, is refused, or is not ready, its slot is filled from the shelf: **the highest-scored finished reel of the same kind.** (Founder, 21 Dec 2026.) If the shelf has none of that kind, the highest-scored reel of any kind, and the founder is told.
+If a reel fails a check, is refused, or is not ready, its slot is filled from the shelf: **the highest-scored approved reel of the same kind** (with a yes at the desk). (Founder, 21 Dec 2026.) If the shelf has none of that kind, the highest-scored reel of any kind, and the founder is told.

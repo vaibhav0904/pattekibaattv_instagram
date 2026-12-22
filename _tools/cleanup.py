@@ -2,7 +2,13 @@
 
 Usage:
   python -I _tools/cleanup.py list   [--root <folder>]             what would be deleted, and why
-  python -I _tools/cleanup.py delete --yes-from-founder [--root ...] delete exactly the listed folders
+  python -I _tools/cleanup.py delete [--root ...] [--now "YYYY-MM-DD HH:MM"]   delete exactly the listed folders
+
+The deletion runs only with the founder's yes from the desk (agent/local/cleanup.md, round 4 review): a
+`list_yes` event in data/events/ written by desk.py whose `detail.list_fp` is this list's fingerprint, or a
+standing yes (`detail` "standing", from `YES STANDING CLEANUP`) not voided since. No flag stands in for it.
+Each deleted reel gets a `deleted` event; the host fills files_deleted_on from it (agent/SYNC.md: this
+computer job never writes the ledger).
 
 What is listed (agent/local/cleanup.md):
   - studio/making/<film>/ or studio/shelf/<film>/ of a reel confirmed live (status confirmed, confirmed_on set);
@@ -12,11 +18,15 @@ What is never listed:
   - anything outside studio/;
   - a reel whose four text files are not all in reels/scripts/<film>/;
   - a reel not yet confirmed live.
-After a deletion, files_deleted_on is set in the ledger.
 """
 import argparse
 import datetime as dt
+import glob
+import hashlib
+import json
 import os
+import random
+import string
 import shutil
 import sys
 
@@ -55,28 +65,60 @@ def plan(root):
     return led, todo, refused
 
 
+def list_fp(root, todo):
+    lines = sorted(f"{film} {os.path.relpath(path, root).replace(os.sep, '/')}" for film, path, _, _ in todo)
+    return "sha256:" + hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
+def desk_yes(root, fp):
+    """The latest cleanup answer from the desk: a yes for exactly this list, or a standing yes not voided."""
+    yes = None
+    for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
+        try:
+            e = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if e.get("by") != "desk.py" or e.get("film") != "cleanup":
+            continue
+        if e.get("type") == "list_yes" and (e.get("detail") == "standing" or (e.get("detail") or {}) == {"list_fp": fp}
+                                             or (isinstance(e.get("detail"), dict) and e["detail"].get("list_fp") == fp)):
+            yes = e
+        elif e.get("type") in ("void", "no"):
+            yes = None
+    return yes
+
+
+def write_event(root, now, kind, film, detail):
+    t = dt.datetime.strptime(now, "%Y-%m-%d %H:%M")
+    name = f"{t:%Y-%m-%dT%H%M%S}_computer_{kind}_{film}_{''.join(random.choices(string.ascii_uppercase, k=4))}.json"
+    os.makedirs(os.path.join(root, "data", "events"), exist_ok=True)
+    json.dump({"id": name, "type": kind, "film": film, "at": now, "machine": "computer", "by": "cleanup", "detail": detail},
+              open(os.path.join(root, "data", "events", name), "w", encoding="utf-8"), indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["list", "delete"])
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ap.add_argument("--yes-from-founder", action="store_true")
-    ap.add_argument("--today", default=dt.date.today().isoformat())
+    ap.add_argument("--now", default=os.environ.get("HARNESS_NOW") or dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
     led, todo, refused = plan(a.root)
     for film, path, size, why in todo:
         print(f"DELETE {film}  {os.path.relpath(path, a.root)}  {size / 1e6:.1f} MB  ({why})")
     for film, why in refused:
         print(f"KEEP   {film}  ({why})")
-    print(f"{len(todo)} folders to delete, {sum(s for *_, s, _ in todo) / 1e6:.1f} MB; {len(refused)} kept")
+    fp = list_fp(a.root, todo)
+    print(f"{len(todo)} folders to delete, {sum(s for *_, s, _ in todo) / 1e6:.1f} MB; {len(refused)} kept; list {fp}")
     if a.cmd == "delete":
-        if not a.yes_from_founder:
-            sys.exit("cleanup: refusing to delete without --yes-from-founder")
+        if not todo:
+            print("nothing to delete")
+            return
+        if not desk_yes(a.root, fp):
+            sys.exit("cleanup: refusing to delete: no yes from the desk for exactly this list")
         for film, path, _, _ in todo:
             shutil.rmtree(path)
-            r = led.get(film)
-            r["files_deleted_on"] = a.today
-        led.save()
-        print("deleted")
+            write_event(a.root, a.now, "deleted", film, {"folder": os.path.relpath(path, a.root).replace(os.sep, "/")})
+        print("deleted; one `deleted` event per reel written to data/events/")
 
 
 if __name__ == "__main__":

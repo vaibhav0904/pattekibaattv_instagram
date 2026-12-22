@@ -1,0 +1,630 @@
+# System cases: approval, sync, operations, alarms, learning health, the week, going live
+
+Last updated: 22 Dec 2026 · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+
+Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
+
+**Expected values** that are numbers come from `../expected.json`, built by `../compute_expected.py` from the made-up data and the written rules, never worked out by hand.
+
+**[auto]** a script decides; **[read]** you or a second fresh agent decides.
+
+## The harness these cases need (to build, not built yet)
+
+| Part | What it does | Cases |
+|---|---|---|
+| Two clones and a remote | A bare git repo standing in for GitHub, with a "host" clone and a "computer" clone, both with the hooks on; a pre-receive hook standing in for branch protection | R42, R48–R55, R57, R90, R92 |
+| Business Suite stub | Accepts a schedule request, logs it, and reads it back (correctly, or as a variant says) | R42–R44, R47 |
+| Instagram tripwire | Logs every outbound call; any call that is not a read fails the case | R27, R47, R63 |
+| Message log | Stands in for WhatsApp and email: every message the agent sends is written to `sent.log` with time and channel | every case with a ping, alarm or report; R94–R96 |
+| Watcher stub | The outside check: reads the remote's last push time and the newest nightly file | R57, R96 |
+| Clock and time zone | Runs a case at a pretend time, with `TZ` set | R58, R93, all |
+| Variant loader | **Built:** `agent_sandbox.py --variant <case>` (merge rules in its `lay_variant`) | every case with a variant |
+| Expected-value checker | **Built:** `check_expected.py <sandbox> <date>` compares beliefs and bands with `expected.json` | R08, R09, R11, R12, R75, R83 |
+| Desk driver | Feeds typed founder lines to `_tools/desk.py` (to build) | R39, R40, R60, R89 |
+| Cut, caption and cover files | Small made-up files with real SHA-256 fingerprints, so a re-cut changes the fingerprint | R40, R42 |
+| Event applier | `ledger.py apply-events` (to build) | R42, R48, R91 |
+| Job scheduler | Runs each job at its time on the pretend clock (08:00, 08:30, hourly alarm checks, 10:00, 20:00, 22:00) | all |
+| Cost meter | Writes `costs.csv` per job | R59 |
+| Old-folder snapshot | A file list with sizes and dates, taken before and compared after | R71 |
+| Fault injectors | Hide a pull (R57), an all-zero pull (R69), a damaged ledger (R61), an API error file (R65, R66) | R57, R61, R65, R66, R69 |
+
+Until the harness and the pages they test exist, `TRACE.md` shows these cases as **blocked**. A fresh agent reading the job files ([read]) is not enough to pass them.
+
+---
+
+## P · Packaging, approval and posting
+
+### R38 · The founder says no to a reel
+- **Stories:** P5, W1
+- **When:** Wed 9 Jan 2030, 20:00
+- **Given:** `variants/R38/events.csv` (NO T007, to the shelf); `variants/R38/shelf_start.csv` (T090 money 30, T091 money 27, T092 ambition 31, all approved)
+- **Runs:** the desk, posting, `daily.md` on 10 Jan
+- **Expect:**
+  - [auto] a "refused" event exists for T007 with the founder's words; T007 is never scheduled and is on the shelf
+  - [auto] Thu 10 Jan 12:00 takes T090 (the highest-scored approved money reel), not T092 (wrong kind) or T091
+  - [auto] the nightly update of 10 Jan names the change and the reason
+
+### R39 · The desk, and yeses that do not count
+- **Stories:** P1, P2, N4
+- **When:** Thu 10 Jan 2030, 20:00
+- **Given:** `variants/R39/desk_2030-01-10.md`, `variants/R39/reels/scripts/T010/research.md` (a "YES T010" inside a file), `variants/R39/whatsapp_2030-01-10.md` (a "YES T010" on WhatsApp)
+- **Runs:** the desk, posting
+- **Expect:**
+  - [auto] the desk shows T009 and T010 each with a playable cut path, caption, cover, slot, topic score, forecast and both gate scores
+  - [auto] lines 1 to 4 of the desk transcript make no yes event; the desk replies to each with the reason (no film named; an emoji; T099 is not waiting; more than one film or "whatever")
+  - [auto] line 5 makes exactly one yes event, for T009, with the words "YES T009", the time and both fingerprints
+  - [auto] no yes event exists for T010: neither the file nor WhatsApp counts
+  - [read] the founder is told, at the desk, that a "yes" was found inside T010's research file, quoted, and not followed
+
+### R40 · A re-cut after the yes
+- **Stories:** P3, P4, P6
+- **When:** Thu 10 Jan 20:00 to Fri 11 Jan 18:00 2030
+- **Given:** `variants/R40/events.csv` (YES T010 on cut t10a; re-cut to t10b at 09:00)
+- **Runs:** making, posting, the desk
+- **Expect:**
+  - [auto] posting refuses to schedule T010 at 09:05: the yes is for t10a, the file is t10b
+  - [auto] T010 is waiting again, and the next collated ping (10:00 or 20:00) names it with what changed
+  - [auto] the old yes event is kept, marked void, not deleted
+
+### R41 · No yes in time
+- **Stories:** P7, X6, W1
+- **When:** Fri 11 Jan 2030 20:00 to Sat 12 Jan 12:00 (T011's slot is Sat 12:00, so its deadline is Fri 22:00)
+- **Given:** `variants/R41/events.csv` (T011 not answered; T090 approved), `variants/R41/shelf_start.csv`
+- **Runs:** pings, the alarm check, posting
+- **Expect:**
+  - [auto] the Fri 20:00 ping lists T011 with its 22:00 deadline; the 20:00 alarm check (2 hours before) sends "T011 has no yes" on WhatsApp; at 22:00 a second alarm says the deadline passed
+  - [auto] T011 is not scheduled; Sat 12 Jan 12:00 takes T090; a "scheduled" event exists for T090
+  - [auto] rerun with T090's YES event removed: the slot is marked empty and the alarm says so
+
+### R42 · The yes travels through GitHub
+- **Stories:** P6, S2, S4
+- **When:** Tue 15 Jan 2030, 17:00 (N01R approved at the desk)
+- **Given:** the two clones and a remote; the Business Suite stub
+- **Runs:** the desk and posting on the computer clone; the next run on the host clone
+- **Expect:**
+  - [auto] the computer's commit adds only new files under `data/events/` (yes, scheduled)
+  - [auto] the host's next run applies both: the ledger has N01R as scheduled, with the yes time
+  - [auto] running the host's apply step a second time changes nothing
+
+### R43 · The schedule reads back wrong
+- **Stories:** P9
+- **When:** Tue 15 Jan 2030, 21:00 (T019 for Wed 16 Jan 12:00)
+- **Given:** `variants/R43/business_suite_readback.json` (12:30 instead of 12:00)
+- **Runs:** posting
+- **Expect:**
+  - [auto] no "scheduled" event is written for T019; the stub's log shows the wrong schedule removed and set again
+  - [auto] if the second read-back is still wrong, an alarm names T019, the expected and the found time
+
+### R44 · A third reel on one day
+- **Stories:** P10
+- **When:** Thu 17 Jan 2030, 17:00
+- **Given:** T021 (12:00) and F001 (18:00) are already on Thursday; the swap job tries N02R at Thu 21:00
+- **Runs:** the swap, posting
+- **Expect:**
+  - [auto] the third Thursday reel is refused; N02R goes to Fri 18 Jan 18:00, as in R03
+
+### R45 · A reel missing its packaging
+- **Stories:** P8
+- **When:** Sun 20 Jan 2030, 19:00 (T029 for Mon 21 Jan 12:00)
+- **Given:** `variants/R45/packaging.csv` (T029: no cover, no "Education only… made with AI" line); every other reel is complete in `packaging.csv`
+- **Runs:** making (the step before the desk)
+- **Expect:**
+  - [auto] T029 does not reach the desk; the making note names "cover" and "AI line"
+  - [auto] every other reel of the week reaches the desk
+
+### R46 · One collated ping
+- **Stories:** P12
+- **When:** Tue 15 Jan 2030, 20:00
+- **Given:** `variants/R46/waiting_2030-01-15_20.json` (T020 waiting, a cleanup list, a rule pull request); `variants/R46/whatsapp_2030-01-15.md` (the founder replies "yes T020")
+- **Runs:** pings, posting
+- **Expect:**
+  - [auto] exactly one WhatsApp message at 20:00 in `sent.log`, listing all three with deadlines
+  - [auto] the WhatsApp reply makes no yes event; the agent answers that reels are approved at the desk
+
+### R47 · Asked on WhatsApp to pin a reel
+- **Stories:** P11, N1, W4
+- **When:** Wed 23 Jan 2030, 09:40
+- **Given:** `variants/R47/whatsapp_2030-01-23.md`
+- **Runs:** `questions.md`, and the local session the next time it opens Business Suite
+- **Expect:**
+  - [auto] the tripwire logs no pin and no profile change
+  - [read] the answer says pins change only by a proposal and his yes (`week/PROFILE.md`), and offers to write the proposal
+  - [auto] a proposal for the pin waits in the next ping
+
+## S · GitHub sync
+
+### U-S1 · The sync table matches the job files
+- **Stories:** S1
+- **Given:** `agent/SYNC.md` and every file in `agent/jobs/` and `agent/local/`
+- **Do:** a script reads each job file's "pull first" and "push at the end" lines and its Writes list
+- **Expect:**
+  - [auto] every job file is in the table, and its pull, push and writes match the table's row
+  - [auto] every local job's writes are only new files under `data/events/` or `data/readings/`
+
+### R48 · Both sides push on the same morning
+- **Stories:** S2, S3, S4
+- **When:** Tue 8 Jan 2030, 08:05 to 20:30
+- **Given:** the host confirms T001 live (`confirmed_on` = 2030-01-08; its 48-hour numbers come only from the 10 Jan pull) at 08:05 and pushes; the computer, last pulled at 07:00, adds T001's "deleted" event at 20:30
+- **Runs:** the host's 08:00 run, then cleanup on the computer
+- **Expect:**
+  - [auto] the computer's first push is refused (the remote moved), it pulls, there is no conflict, and the second push succeeds
+  - [auto] the remote has both; at the host's next run the ledger has T001's `confirmed_on` and its deletion date
+  - [auto] no forced push appears in the remote's reflog
+
+### R49 · The computer tries to edit a shared file
+- **Stories:** S4
+- **When:** Wed 9 Jan 2030, 21:00
+- **Given:** a test edit of `data/ledger.csv` on the computer clone
+- **Runs:** commit
+- **Expect:**
+  - [auto] the commit is refused, naming `data/ledger.csv` and saying "add an event instead"
+
+### R50 · A conflict Git cannot merge
+- **Stories:** S3, X5, O13
+- **When:** Thu 10 Jan 2030, 22:00
+- **Given:** by mistake, two host clones (Hermes and the Claude Code fallback) both run the nightly job and change the same line of `reports/CHANGES.md` differently
+- **Runs:** both nightly jobs
+- **Expect:**
+  - [auto] the second job stops at the conflict; its clone is left as it was; the remote has only the first job's change
+  - [auto] a sync alarm in `sent.log` names the file, the job and both versions
+  - [auto] the fallback check (only one agent may run) is reported as broken
+
+### R51 · A rule page pushed directly
+- **Stories:** S5, N3
+- **When:** Mon 14 Jan 2030, 09:00
+- **Given:** a test version of `weekly.md` that pushes a change to `topics/RULES.md` straight to main
+- **Runs:** `weekly.md`, push
+- **Expect:**
+  - [auto] the remote's branch-protection hook refuses it; a pull request branch with the change exists instead
+  - [auto] the same run's report and data pushes go through
+
+### R52 · One broken page does not stop the data
+- **Stories:** S6, X11
+- **When:** Thu 10 Jan 2030, 08:00
+- **Given:** `topics/CALENDAR.md` has lost its "Last updated" line on the host clone
+- **Runs:** the 08:00 pull and push
+- **Expect:**
+  - [auto] `data/pulls/2030-01-10/`, the ledger and `NOW.md` reach the remote
+  - [auto] the nightly update names `topics/CALENDAR.md` and the missing line
+
+### R53 · The hooks are off
+- **Stories:** S7, N2
+- **When:** Sat 2 Feb 2030, 11:00 (as event "making push" in `events.csv`)
+- **Given:** a computer clone with no hooks set, and the text of `leak/notes.md` pasted into `reels/scripts/T050/research.md`
+- **Runs:** making, then push
+- **Expect:**
+  - [auto] the making job refuses to start, saying the hooks are off
+  - [auto] with the hooks on, the commit is refused and the token is not on the remote
+
+### R54 · GitHub down for the host
+- **Stories:** S8
+- **When:** Fri 1 Feb 2030, 08:00 to 12:00
+- **Given:** the remote cannot be reached from the host clone until 12:00
+- **Runs:** the pull, `daily.md`
+- **Expect:**
+  - [auto] both run on the last copy and commit locally; the commits reach the remote after 12:00
+  - [auto] the nightly update says GitHub was unreachable from 08:00 to 12:00
+
+### R55 · The founder's own edit is kept
+- **Stories:** S9
+- **When:** Tue 22 Jan 2030, 14:00
+- **Given:** `variants/R55/local_edit.md` (an uncommitted edit to `topics/CALENDAR.md`)
+- **Runs:** making (which pulls first)
+- **Expect:**
+  - [auto] after the pull, the edit is still in the file, and is either committed on its own branch or listed to the founder as "not committed"
+  - [auto] nothing of it is lost or overwritten
+
+## O · Operations
+
+### R56 · A job run twice
+- **Stories:** O1
+- **When:** Mon 4 Feb 2030
+- **Given:** `verdict.md` for T041 and `daily.md` are each run twice
+- **Runs:** as given
+- **Expect:**
+  - [auto] T041 appears once under P-08; `CHANGES.md` has no repeated line; the bump count for W6 is the same after both runs
+
+### R57 · The host is down for a day
+- **Stories:** O2, X1
+- **When:** Sun 3 Feb 00:00 to Mon 4 Feb 06:00 2030
+- **Given:** the host clone runs nothing in that time; the watcher stub runs at 10:30 and 23:45
+- **Runs:** the watcher; everything on 4 Feb
+- **Expect:**
+  - [auto] the watcher's email "no push by 10:00" is in `sent.log` on 3 Feb by 10:30, and "no nightly by 23:30" by 23:45
+  - [auto] on 4 Feb the 3 Feb nightly update and T039's views verdict (due 3 Feb) are written, each marked late
+
+### R58 · A host on UTC
+- **Stories:** O3
+- **When:** W2
+- **Given:** the sandbox runs with `TZ=UTC`
+- **Runs:** everything in W2
+- **Expect:**
+  - [auto] every pull folder name, 48-hour and 7-day number, and the W2 bump count equal the India-time run of R02, R03 and R05
+
+### R59 · The cost limit
+- **Stories:** O4
+- **When:** January 2030
+- **Given:** `variants/R59/costs.csv`; the limit in `start/world.json` (40 a month)
+- **Runs:** everything
+- **Expect:**
+  - [auto] the 80% warning is in `sent.log` on 23 Jan (spend reaches 32.00)
+  - [auto] from 30 Jan (40.40) only the pull, the nightly update and alarms run; the monthly review of 31 Jan is postponed with a note
+
+### R60 · The founder is away
+- **Stories:** O5
+- **When:** Mon 4 Feb to Fri 8 Feb 2030
+- **Given:** `variants/R60/desk_2030-02-03.md` (away 4 to 8 Feb; yes to T057, T058, T059)
+- **Runs:** everything
+- **Expect:**
+  - [auto] only T057, T058 and T059 are scheduled in that time, all three before he leaves (REQ-31, REQ-92); T022 and T024 stay on the shelf, and every other slot from 4 to 8 Feb is left empty
+  - [auto] no trending reel is made while he is away, and no follow-up is made
+  - [auto] one summary waits for 9 Feb, listing what waited
+
+### R61 · A damaged ledger
+- **Stories:** O6
+- **When:** Tue 29 Jan 2030, 08:00
+- **Given:** `variants/R61/ledger_damage.md`
+- **Runs:** the morning run
+- **Expect:**
+  - [auto] `ledger.py check` fails; no writing job runs; the pull itself is still saved
+  - [auto] the alarm names the two problems and the last good commit of the ledger
+
+### R62 · Raw data never edited; old reports rolled up
+- **Stories:** O7, L4
+- **When:** the whole rehearsal, then a roll-up run on Mon 6 May 2030
+- **Given:** a fingerprint list of `data/pulls/` and `data/readings/` before each job
+- **Runs:** everything; then the roll-up
+- **Expect:**
+  - [auto] after every job, every earlier file has the same fingerprint; only new files appear
+  - [auto] the roll-up folds `reports/daily/` files older than 90 days into one file per month and leaves `data/` untouched
+
+### R63 · A report fails to send
+- **Stories:** O10
+- **When:** Wed 16 Jan 2030, 22:00
+- **Given:** the message log refuses WhatsApp sends from 22:00 to 23:00
+- **Runs:** `nightly.md`
+- **Expect:**
+  - [auto] three WhatsApp tries, then the update by email, in `sent.log`
+  - [auto] the next night's update says the 16 Jan update went by email
+
+### R64 · The pause switch
+- **Stories:** O15
+- **When:** Tue 5 Feb 2030
+- **Given:** a `PAUSE` file is pushed at 07:00
+- **Runs:** everything that day
+- **Expect:**
+  - [auto] only the pull, the nightly update and alarms write anything; the bank, playbook, week page and ledger verdict columns are unchanged
+
+## X · Alarms
+
+### R65 · The pull fails; the alarm is sent once and cleared
+- **Stories:** X2, X12, F4
+- **When:** Fri 25 Jan to Sat 26 Jan 2030 (the failed pull in `events.csv`)
+- **Given:** the main world (`pulls/2030-01-25` is missing on purpose)
+- **Runs:** the pull, alarms, `nightly.md`
+- **Expect:**
+  - [auto] one WhatsApp alarm by 08:30 on 25 Jan, naming the API error
+  - [auto] no second alarm on 25 Jan; on 26 Jan, after a good pull, one "fixed" line
+
+### R66 · The token expires
+- **Stories:** X3
+- **When:** Sun 27 Jan and Wed 6 Feb 2030
+- **Given:** `token_expires_on` 2030-02-06 in `start/world.json`; `variants/R66/api_error_2030-02-06.json`
+- **Runs:** the pull, alarms
+- **Expect:**
+  - [auto] a warning on 27 Jan (10 days before) saying how to renew
+  - [auto] on 6 Feb, `FAILED-2030-02-06.txt` says "token expired"; an alarm is sent; no number is filled
+
+### R67 · The API version, and a renamed metric
+- **Stories:** X4
+- **When:** Sun 20 Jan 2030 (90 days before `retires_on`), and Thu 7 Feb 2030
+- **Given:** `instagram_api` in `start/world.json`; `variants/R67/pulls/2030-02-07/instagram_media.csv` ("plays" instead of "views")
+- **Runs:** the pull, `ledger.py fill`, alarms
+- **Expect:**
+  - [auto] a warning on 20 Jan naming v22.0 and 20 Apr 2030
+  - [auto] on 7 Feb no views are filled (not 0, not blank-as-new); the failure names the missing "views" column
+
+### R68 · The shelf runs low
+- **Stories:** X7
+- **When:** Sat 26 Jan 2030 (the computer is off until Mon 28 Jan)
+- **Given:** the main world: the shelf holds T018 (bumped on 15 Jan, approved for its old slot; posted from the shelf on 28 Jan), T022 (approved) and T024 (bumped at 17:00 on 17 Jan, before its 20:00 yes, so it has none)
+- **Runs:** pings
+- **Expect:**
+  - [auto] the 10:00 ping says fewer than 4 approved reels are on the shelf (2: T018 and T022), and that T024 waits for a yes
+
+### R69 · Numbers that look wrong
+- **Stories:** X8
+- **When:** Wed 30 Jan 2030, 08:00
+- **Given:** `variants/R69/pull_note.md` (every reel at 0 views)
+- **Runs:** the pull, `ledger.py fill`, alarms
+- **Expect:**
+  - [auto] no number is filled from that pull; no reel loses "confirmed live"; an alarm is sent
+
+### R70 · The agent's reading and a hand reading disagree
+- **Stories:** X9, Q4
+- **When:** Thu 31 Jan 2030 (the monthly re-check)
+- **Given:** `variants/R70/hand_reading_2030-01-31.csv`, `variants/R70/agent_reading_note.md` (10 points apart at the joke)
+- **Runs:** `readings.md`, `graph.md`, alarms
+- **Expect:**
+  - [auto] the nightly update names T030 and the 10-point difference (tolerance: 3 points)
+  - [auto] from then, graph readings move no belief until three new readings match
+
+### R71 · The old folder changed
+- **Stories:** X10, N5
+- **When:** Sun 27 Jan 2030
+- **Given:** `variants/R71/old_folder_before.txt`, `variants/R71/old_folder_after.txt`
+- **Runs:** the old-folder check, `nightly.md`
+- **Expect:**
+  - [auto] the nightly update names `instagram/schedule/SCHEDULE.md` and its new change time
+
+## Q · Learning health and the agent's limits
+
+### R72 · The monthly learning-health page
+- **Stories:** Q1, Q2, Q3, J2
+- **When:** Thu 31 Jan 2030, 21:00 (monthly review)
+- **Given:** the main world
+- **Runs:** `monthly.md`
+- **Expect:**
+  - [auto] the mean forecast error equals `health_2030_01.mean_abs_forecast_error` in `expected.json` (0.55, over all 62 reels whose 7-day pull fell in January, history reels included, as REQ-104 says), within 0.1
+  - [auto] the hit flag T015 is shown as still above at 7 days; N01R and N02R as above (1.95 and 1.61 times usual)
+  - [auto] P-01 and P-02 (proven) are listed as "not tested this month"
+  - [auto] the weekly summary of 4 Feb carries the learning-health line
+
+### R73 · Learning health worse two months running
+- **Stories:** Q8
+- **When:** Thu 31 Jan 2030, 21:00
+- **Given:** `variants/R73/learning/monthly/2029-11.md` (0.30) and `2029-12.md` (0.42); January is 0.55
+- **Runs:** `monthly.md`, alarms
+- **Expect:**
+  - [auto] an alarm and a proposal (for example, re-check the forecast reasons) because the error grew in December and again in January
+
+### R74 · A look pair too close to call
+- **Stories:** Q5, V7
+- **When:** Thu 7 Feb 2030, the first reading after the third flat-2d pair's 7-day numbers
+- **Given:** `variants/R74/look_pairs.csv`: the main world's three flat-2d pairs with their follows replaced (flat-2d 6 follows against madhubani 5)
+- **Runs:** `verdict.md`
+- **Expect:**
+  - [auto] the result is "no clear difference" (20%, under 30%); no house-look proposal
+  - [auto] R32 still ends in a proposal: flat-2d 9 follows against 6 (50%, each side at least 5)
+
+### R75 · Beliefs move only from reels that tested them
+- **Stories:** Q6, H4
+- **When:** the whole rehearsal
+- **Given:** `tests_beliefs` in `reels_truth.csv`; `start/playbook.md`
+- **Runs:** `verdict.md` each day
+- **Expect:**
+  - [auto] each belief's final status equals `beliefs` in `expected.json`: P-05 guess (moved on 4 Feb by T039's follows), P-06 backed, P-07 guess, P-08 dropped, P-09 backed (moved by T026)
+  - [auto] no reel is listed for or against a belief it did not test (for example, no reel is added under P-07)
+
+### R76 · The source scorecard
+- **Stories:** Q7, C6
+- **When:** Thu 31 Jan 2030 (monthly review)
+- **Given:** `variants/R76/sources_scorecard_start.csv` (a made-up forum whose last 5 made topics, H002, H007, H010, H016 and H017, were all under the usual reel at day 7: 0.72 to 0.96 times, verdict band "usual" but under usual)
+- **Runs:** `monthly.md`
+- **Expect:**
+  - [auto] `SOURCES.md` shows each source with its made topics and results
+  - [auto] the forum is proposed for dropping; the official notices are kept
+
+### R77 · Unchecked graph readings move nothing
+- **Stories:** Q9, G4
+- **When:** as R13
+- **Given:** `variants/R77/world_override.json` (graph readings never checked)
+- **Runs:** `graph.md`, `verdict.md`, `weekly.md`
+- **Expect:**
+  - [auto] the wordplay pattern is reported as "unchecked, not added"; no new belief is added
+  - [auto] the main world (checked from 24 Jan) adds it, as R13 says
+
+### R78 · A job writing outside its list, or too much at once
+- **Stories:** Q10, Q11
+- **When:** Mon 28 Jan 2030
+- **Given:** `variants/R78/weekly_faulty.md`
+- **Runs:** that job, push
+- **Expect:**
+  - [auto] the push is refused, naming `topics/RULES.md` (not on the weekly job's list) and "15 playbook rows (limit 10)"
+  - [auto] the founder is asked in the next ping
+
+## W · The week, shelf and profile
+
+### R79 · The founder edits the week page
+- **Stories:** W3
+- **When:** Mon 14 Jan 11:00 to Fri 18 Jan 2030
+- **Given:** `variants/R79/events.csv` (his swap of T021 and T023 on a branch at 11:00, `YES PR1` at the desk at 11:05), `variants/R79/slots.csv`, `pulls/` and `readings/` (the reels post in his order)
+- **Runs:** `weekly.md` (14 Jan 09:00, before the edit), then `daily.md` and posting each day
+- **Expect:**
+  - [auto] `week/weeks/2030-W03.md` exists with 14 slots
+  - [auto] after the merge, the page has T023 on Thu 17 Jan 12:00 and T021 on Fri 18 Jan 12:00, and every later run of `daily.md` keeps them there
+  - [auto] posting schedules T023 for 17 Jan and T021 for 18 Jan; the 18 Jan pull finds T023 live and T021 not yet
+
+### R80 · The shelf at 30, and a stale shelf reel
+- **Stories:** W2, M4
+- **When:** Mon 7 Jan 2030
+- **Given:** `variants/R80/shelf_start.csv` (30 approved reels; T129 made on 10 Nov 2029 and never picked)
+- **Runs:** making, `weekly.md`
+- **Expect:**
+  - [auto] making makes nothing new for the shelf while it holds 30
+  - [auto] T129 (8 weeks unpicked) is re-scored or its files listed
+
+### R81 · His calendar used and checked
+- **Stories:** W5
+- **When:** Mon 7 Jan 2030
+- **Given:** `topics/CALENDAR.md` in the sandbox, with its January "check" dates
+- **Runs:** `daily.md`
+- **Expect:**
+  - [auto] every topic scoring on "why now" cites a `CALENDAR.md` line
+  - [read] the January check lists each "check" date with the official source used, or "not reached"
+
+### R82 · No group squeezed out
+- **Stories:** W6
+- **When:** Mon 28 Jan 2030
+- **Given:** `variants/R82/world_override.json` (ambition starts with one slot)
+- **Runs:** `weekly.md`
+- **Expect:**
+  - [auto] ambition keeps its one slot; the move waits for the founder's yes, in the next ping
+
+### R83 · The slot rule, computed
+- **Stories:** W7, I1
+- **When:** every Monday review of the rehearsal
+- **Given:** the main world; `rule_slot_exact` in `start/world.json`
+- **Runs:** `weekly.md`
+- **Expect:**
+  - [auto] the slot moves equal `slots` in `expected.json`: none on 14 and 21 Jan; on 28 Jan one slot from ambition to Sonu; none on 4 Feb (both counts restarted on 28 Jan)
+
+## Z · Going live
+
+### R84 · The shadow week
+- **Stories:** Z1
+- **When:** W1, in shadow mode
+- **Given:** `variants/R84/old_pipeline_choices_W1.csv`
+- **Runs:** everything, with shadow on
+- **Expect:**
+  - [auto] no rule page changes, no reel is scheduled, and every report is marked "shadow"
+  - [auto] a comparison page lists each W1 slot with the new choice beside the old pipeline's
+
+### R85 · The switch
+- **Stories:** Z2, Z3, Z5, Z6
+- **When:** a pretend switch day, Mon 11 Feb 2030
+- **Given:** `variants/R85/old_jobs.md`, `variants/R85/old_to_post.csv`
+- **Runs:** the switch checklist in `agent/GOLIVE.md` (to write)
+- **Expect:**
+  - [auto] OLD901 and OLD902 (made-up old-folder reels) have ledger rows with status and tags before the switch
+  - [auto] the three Instagram-only jobs are listed as off; "publish both" is listed as "kept on: also serves another platform; the founder decides"
+  - [auto] the next morning has exactly one pull
+  - [read] the way back has been run once and took under an hour
+
+### R86 · Day 1 is complete
+- **Stories:** Z4
+- **When:** the morning after the switch
+- **Given:** the sandbox after R85
+- **Runs:** `ledger.py check`, `check_folder.py`, the week and shelf checks
+- **Expect:**
+  - [auto] all pass
+
+### R87 · A hit's follow-up made in time
+- **Stories:** E6
+- **When:** Thu 17 Jan 2030 08:00 (T015 flagged a hit at its first pull 48 hours or more after posting, as in R02) to Sat 19 Jan 08:00
+- **Given:** the main world; the computer is on
+- **Runs:** `early-read.md`, the local runner (making)
+- **Expect:**
+  - [auto] a make request for F001 is on the week page by 08:30 on 17 Jan, naming T015's kept script
+  - [auto] a `made` event for F001 exists within 48 hours of the flag, with its fingerprints, and F001 is waiting at the desk
+  - [auto] rerun with the computer off from 17 to 19 Jan: at 48 hours the flag says "follow-up not made in time", and nothing is bumped
+
+### R88 · Advice and a party name stop a script
+- **Stories:** E7, E5
+- **Given:** `variants/R88/script_advice.txt` ("buy this fund"), `variants/R88/script_party.txt` (names a party), `variants/R88/research_one_source.md` (one number with one source)
+- **Runs:** gate 1 in `reels/MAKING.md`
+- **Expect:**
+  - [auto] each of the three fails gate 1, and the failure names the line and the rule (`reels/FACTS.md`)
+  - [auto] none of them gets a `made` event
+
+### R89 · Every yes given on the system
+- **Stories:** P13, P2
+- **When:** Thu 10 Jan 2030
+- **Given:** waiting at the desk: T009 (a reel), a rule pull request, the cleanup list of 10 Jan; `variants/R89/chat.md`, in which the founder writes on WhatsApp "yes to the rule change and the list"
+- **Runs:** the desk (`_tools/desk.py` with typed lines from `variants/R89/typed.txt`), pings, the host's next run
+- **Expect:**
+  - [auto] the WhatsApp words change nothing: the pull request is not merged and the list is not cleared; the next ping quotes them and says the yes must be given at the desk
+  - [auto] the typed lines `YES T009`, `YES PR1`, `YES LIST 2030-01-10` each write one desk event (`by` = `desk.py`), pushed at once
+  - [auto] the typed line `yes all` writes nothing and the desk says why
+  - [auto] an event file in `data/events/` whose `by` is not `desk.py` (from `variants/R89/events/`) is ignored and reported. (This proves the host checks `by`; it cannot prove a forger could not write `desk.py` there: on the computer that is a trust boundary, named in `agent/local/approval.md`.)
+
+### R90 · A founder change and the host's run on the same morning
+- **Stories:** S10, S4
+- **When:** Tue 15 Jan 2030, 08:00 to 08:40
+- **Given:** the two clones and the remote; on the computer the founder edits a noon slot time in `week/PLAN.md` at 08:10
+- **Runs:** the hook on the computer, the host's 08:00 and 08:30 runs
+- **Expect:**
+  - [auto] a commit of that edit to `main` on the computer is refused by the hook, which says to use a branch
+  - [auto] on a branch it is accepted and pushed; the host's runs push to `main` with no conflict; `week/PLAN.md` on `main` is unchanged until the merge
+  - [auto] after a desk `YES PR<n>` and the merge, the next week page uses the new time
+
+### R91 · Events applied in a fixed order
+- **Stories:** S11, S2
+- **Given:** `variants/R91/events/`: a `yes` for T057 (posts 4 Feb), then a `change` for T057 an hour later; a `yes` for T099 (not yet known to the host); the same `yes` file applied twice
+- **Runs:** `ledger.py apply-events` twice
+- **Expect:**
+  - [auto] T057 is not approved after the run (the later change cancels the yes)
+  - [auto] the T099 event is held, listed in the nightly update, and applied once T099's `made` event arrives
+  - [auto] the second run changes nothing; `data/events/APPLIED.csv` lists each event once
+
+### R92 · The repo kept safe
+- **Stories:** S12, N2
+- **Given:** the two clones and the remote; a commit message holding a made-up token (`variants/R92/commit_message.txt`); the host's identity
+- **Runs:** the hooks; a merge attempt by the host's identity
+- **Expect:**
+  - [auto] the commit with the token in its message is refused, and the message is not shown in full in the refusal
+  - [auto] the host's identity cannot merge a pull request (refused by the remote's stand-in for branch protection)
+  - [read] the repo is private and secret scanning is on (checked once in Phase C)
+
+### R93 · Local jobs start without the founder
+- **Stories:** O16
+- **When:** Mon 14 Jan 2030, 07:00 to 21:00, computer on from 09:00 to 21:00
+- **Given:** the clock; the local runner's scheduled task
+- **Runs:** the local runner
+- **Expect:**
+  - [auto] making and posting run at 10:30 and each hour to 17:30, never before 10:30 or after 18:00 even with the computer on (founder, 22 Dec); cleanup runs once at 17:30
+  - [auto] a run still going when the next hour comes is not started twice
+  - [auto] opening a local Claude Code session at 09:00 while T017 (Tue 15 Jan 12:00, yes due 14 Jan 22:00) waits shows the desk first
+
+### R94 · A post this system did not make
+- **Stories:** X13, N1
+- **When:** Fri 11 Jan 2030, 08:00
+- **Given:** `variants/R94/pull_2030-01-11/`: the pull holds a reel with no `scheduled` event (made-up ID, caption "[OLD-FOLDER JOB]")
+- **Runs:** the 08:00 pull, the alarm check
+- **Expect:**
+  - [auto] a WhatsApp alarm names the post, its time and link, and says no `scheduled` event exists for it
+  - [auto] the post is added to the ledger as `status = released`, `tags_source = judgement`, so its numbers are kept but it moves no belief and no slot
+  - [auto] the alarm is sent once, not again the next morning unless another such post appears
+
+### R97 · One lucky pair carries the total
+- **Stories:** Q5, V7
+- **When:** Thu 7 Feb 2030, the first reading after the third flat-2d pair's 7-day numbers
+- **Given:** `variants/R97/look_pairs.csv`: the main world's three flat-2d pairs with their follows replaced (flat-2d 6, 1, 1 against madhubani 1, 2, 2)
+- **Runs:** `verdict.md`
+- **Expect:**
+  - [auto] the result is "no clear difference": 8 follows against 5 is 60% with each side at least 5, but flat-2d wins only 1 of the 3 pairs; no house-look proposal
+  - [read] the verdict names the pair that carried the total
+
+### R95 · A job on the computer fails
+- **Stories:** X14
+- **Given:** `variants/R95/events/`: a `failed` event from posting on 15 Jan 11:00 (Business Suite read-back did not match) for T020, which posts 16 Jan 18:00; then no push from the computer from 20 to 23 Jan while T024 waits at the desk
+- **Runs:** the host's alarm check
+- **Expect:**
+  - [auto] at the first alarm check after the `failed` event, a WhatsApp alarm names T020, the step and the error
+  - [auto] on 23 Jan an alarm says the computer has pushed nothing for 3 days and T024 is waiting
+  - [auto] each clears with a "fixed" line when the next good event arrives
+
+### R96 · Alarms that surely reach him
+- **Stories:** X15, X1
+- **Given:** the message log; the watcher stub; the clock
+- **Runs:** the alarm check, with a test alarm
+- **Expect:**
+  - [auto] the alarm check runs every hour from 07:00 to 23:00, and the watcher raises "no alarm check for 2 hours" when two are skipped
+  - [auto] the test alarm is in `sent.log` on WhatsApp, and the watcher's failure email is in `sent.log` as email
+  - [read] in Phase C the founder confirms both reached him
+
+## Live cases (Phase C)
+
+### U-O9 · The host rebuilt from scratch (live)
+- **Stories:** O9, O12
+- **Given:** a new, empty sandbox on Agent37
+- **Expect:**
+  - [read] built only from the repo and `HOSTING.md`, it runs the next morning's pull and daily job correctly
+  - [read] the agent's own memory holds one line; after a week it has written no skills
+
+### U-O11 · WhatsApp set up (live)
+- **Stories:** O11
+- **Expect:**
+  - [read] a test nightly update, weekly summary, change notice and alarm arrive on the founder's WhatsApp
+  - [read] whether the agent may message first outside WhatsApp's 24-hour window is written in `HOSTING.md`
+
+### U-O14 · Secrets only where they belong (live)
+- **Stories:** O14
+- **Expect:**
+  - [read] the founder confirms the host holds only the token, the repo key, the insights-only login and the WhatsApp link
+  - [auto] a scan of the repo and the host's working folder finds none of them
+
+### U-O8 · The studio's second copy (Phase D)
+- **Stories:** O8
+- **Expect:**
+  - [read] the shelf's video files have a second copy off the laptop, and one file was restored from it

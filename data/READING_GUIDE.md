@@ -1,6 +1,6 @@
 # The reading
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
@@ -20,7 +20,7 @@ The API does not give some numbers. They are read from each reel's insights, on 
 
 - One file per reading: `data/readings/<date>.csv`, with the same columns as the old readings plus `non_follower_pct` and `profile_visits`.
 - The graph: points every second, as the share still watching, into `data/graphs/<film>.csv`. The picture itself is not kept.
-- Then `python -I _tools/ledger.py fill` copies the latest reading into the ledger.
+- Push the two files and stop. The host's next run (`ledger.py fill`) copies the reading into the ledger; the computer never writes the ledger (`agent/SYNC.md`).
 
 ## Reading the graph against the beats
 

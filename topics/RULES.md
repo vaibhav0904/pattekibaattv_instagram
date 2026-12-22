@@ -1,6 +1,6 @@
 # Topic rules
 
-Last updated: 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
+Last updated: 22 Dec 2026 · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
 
 ## The three kinds of reel
 
@@ -13,7 +13,7 @@ Last updated: 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4
 ## Rules for all three
 
 - **Good news only.** Of the four reels where the fear turned out true, three stayed below the usual reel and the fourth (S131) only reached it (`learning/PLAYBOOK.md`, P-02).
-- **No debt topics.** They are embarrassing to send, and none has travelled.
+- **No debt topics.** They are embarrassing to send, and none has travelled. A purchase usually made with a loan counts as debt, even when the topic is only its down payment (founder, 22 Dec 2026: "first car or first house: the down payment at 25" is a debt reel).
 - **His own money or his own ambition,** never an abstract example with no link to his life.
 
 ## Two tracks, never ranked against each other

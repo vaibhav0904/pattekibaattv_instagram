@@ -1,6 +1,6 @@
 # Job: change-notice
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · messages go through the one outbox, `_tools/outbox.py` · first version · owner: the founder
 
 **When:** Whenever the agent rewrites a page, moves a belief, changes a score or rank outside the daily re-rank, moves a slot, drops a topic, or proposes a rule change.
 **What for:** Tell the founder at once.
@@ -9,11 +9,11 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Steps
 
-Send the notice in the format in `reports/FORMATS.md` (page, before, after, because, status), and add its line at the top of `reports/CHANGES.md`. Routine re-ranking of the bank waits for the nightly update.
+Run `python -I _tools/outbox.py notice --page <path> --before "<what it was>" --after "<what it is now>" --because "<the reels or evidence>" --status done|waiting`. It writes the notice in the format of `reports/FORMATS.md` to the outbox (sent on WhatsApp at once) and its line at the top of `reports/CHANGES.md`. One notice per change; never write either by hand. Routine re-ranking of the bank waits for the nightly update.
 
 ## Writes
 
-`reports/CHANGES.md`. Nothing else.
+`reports/outbox.csv` and `reports/CHANGES.md`, only through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 

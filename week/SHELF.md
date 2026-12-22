@@ -1,8 +1,8 @@
 # The shelf
 
-Last updated: 21 Dec 2026 · first version · owner: the making job
+Last updated: 22 Dec 2026 · the host writes this page, from the computer's events · owner: the agent
 
-Finished reels that have passed gate 2 and are waiting for a slot. The video files are in `studio/shelf/<film>/`.
+Finished reels that have passed gate 2 and are waiting for a slot. The video files move from `studio/making/<film>/` to `studio/shelf/<film>/` when the reel is finished; the cleanup deletes both, and the backup covers `studio/shelf/`.
 
 ## Rules
 

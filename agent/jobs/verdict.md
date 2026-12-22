@@ -1,6 +1,6 @@
 # Job: verdict
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · a verdict after a failed pull is marked late (case runs, batch 2) · only beliefs the reel tests may move; a follows belief waits for the follows half (independent review, 22 Dec)
 
 **When:** At the first pull 7 days after a reel; again at 28 days.
 **What for:** Say whether the reel beat the usual reel, why, and what it teaches.
@@ -9,20 +9,22 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Steps
 
+**A late verdict.** If the pull a verdict was due on failed (`data/pulls/FAILED-<date>.txt`), do it at the next pull, write "late: due <date>, the pull failed" at the top of the verdict, and add the same as a nightly row (`_tools/outbox.py add --kind update --channel nightly`).
+
 **At 7 days**, write `learning/verdicts/<film>.md`. **Follows come only from a reading taken 7 days or more after posting** (`reading_on` in the ledger; readings are Monday and Thursday). If none exists yet, write the views half now, mark the follows half "pending until the reading of <date>", and finish it, with any belief move that rests on follows, at that reading:
 1. The numbers: views, skip, watch time, shares, saves, follows, against the usual reel and the usual follow rate.
 2. `verdict` = views above/usual/below (above: 1.5 times usual or more; below: under 0.67 times) / follows per 1,000 the same way.
 3. The graph reading (from `graph.md`).
 4. The forecast against the result. If it was badly wrong (off by 3 follows or more, or by half), name the belief that misled it.
-5. For each belief the reel bears on, add it to that belief's reels for or against in `learning/PLAYBOOK.md`, and set `beliefs` in the ledger. Then apply the status rules **exactly as written**. A reel under 500 views is listed but does not count. A status move sends a change notice.
+5. For each belief in the reel's `tests_beliefs` (and only those), decide for or against by that belief's own test in `learning/PLAYBOOK.md`, add the reel under it, and set `beliefs` in the ledger. Then apply the status rules **exactly as written**. A belief about follows moves only when the follows half is in (above). Under 500 views at day 7: it counts as against a belief judged on views, and is listed but does not count for any other belief (`learning/STATUS_RULES.md`). A status move sends a change notice.
 6. A line for the founder's note, left empty.
-7. If it is a Manoj or Sonu reel, add it to `viewer/TEST_GROUPS.md`. No group verdict before three reels.
+7. If it is a Manoj or Sonu reel, say so in the verdict; the weekly review counts them. No group verdict before three reels; a change to `viewer/TEST_GROUPS.md` (a rule page) goes as a pull request.
 
 **At 28 days:** add the 28-day views. The verdict changes only if views at least doubled since day 7; then say so and send a change notice.
 
 ## Writes
 
-`learning/verdicts/`, `learning/PLAYBOOK.md`, the ledger, `viewer/TEST_GROUPS.md`, change notices. Nothing else.
+`learning/verdicts/`, `learning/PLAYBOOK.md`, the ledger, change notices. Nothing else.
 
 ## Tests
 

@@ -5,6 +5,7 @@ Prints PASS or FAIL per check and exits 1 if any failed. The real folder is only
 """
 import csv
 import datetime as dt
+import json
 import os
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ FIX = os.path.join(HERE, "tests", "fixtures")
 sys.path.insert(0, os.path.join(HERE, "_tools"))
 import ledger as L  # noqa: E402
 
-PY = [sys.executable, "-X", "utf8", "-I"]
+PY = [sys.executable, "-X", "utf8", "-I", "-B"]
 results = []
 
 
@@ -123,15 +124,34 @@ def sandbox(sb):
           "DELETE T001" in r.stdout and "KEEP   T002" in r.stdout and "DELETE T002" not in r.stdout, r.stdout.strip().splitlines()[-1])
     r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--root", sb])
     check("cleanup refuses to delete without the founder's yes", r.returncode != 0 and os.path.isdir(os.path.join(sb, "studio", "making", "T001")))
-    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--yes-from-founder", "--root", sb, "--today", "2030-01-08"])
-    check("M1 after the yes, T001's folder is gone and the date is in the ledger",
-          not os.path.isdir(os.path.join(sb, "studio", "making", "T001")) and L.Ledger(sb).get("T001")["files_deleted_on"] == "2030-01-08")
+    # A desk event stands in for desk.py, which is not built yet (round 4 review: no flag may stand in for the yes).
+    fp = r.stdout.strip().splitlines()[-1].split("list ")[-1]
+    ev = os.path.join(sb, "data", "events")
+    os.makedirs(ev, exist_ok=True)
+    json.dump({"type": "list_yes", "film": "cleanup", "at": "2030-01-07 20:05", "machine": "computer", "by": "not-desk",
+               "detail": {"list_fp": fp}}, open(os.path.join(ev, "2030-01-07T200500_computer_list_yes_cleanup_ABCD.json"), "w"))
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--root", sb, "--now", "2030-01-08 20:00"])
+    check("cleanup refuses a yes not written by desk.py", r.returncode != 0 and os.path.isdir(os.path.join(sb, "studio", "making", "T001")))
+    json.dump({"type": "list_yes", "film": "cleanup", "at": "2030-01-08 20:05", "machine": "computer", "by": "desk.py",
+               "words": "YES LIST", "detail": {"list_fp": "sha256:" + "0" * 64}},
+              open(os.path.join(ev, "2030-01-08T200500_computer_list_yes_cleanup_EFGH.json"), "w"))
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--root", sb, "--now", "2030-01-08 20:06"])
+    check("cleanup refuses a desk yes for a different list", r.returncode != 0 and os.path.isdir(os.path.join(sb, "studio", "making", "T001")))
+    json.dump({"type": "list_yes", "film": "cleanup", "at": "2030-01-08 20:10", "machine": "computer", "by": "desk.py",
+               "words": "YES LIST", "detail": {"list_fp": fp}},
+              open(os.path.join(ev, "2030-01-08T201000_computer_list_yes_cleanup_IJKL.json"), "w"))
+    r = run([os.path.join(sb, "_tools", "cleanup.py"), "delete", "--root", sb, "--now", "2030-01-08 20:11"])
+    dels = [json.load(open(os.path.join(ev, x))) for x in os.listdir(ev) if "_deleted_" in x]
+    check("M1 after the desk yes for this list, T001's folder is gone and a `deleted` event is written",
+          not os.path.isdir(os.path.join(sb, "studio", "making", "T001")) and [d["film"] for d in dels] == ["T001"]
+          and os.path.isdir(os.path.join(sb, "studio", "making", "T002")), r.stdout.strip().splitlines()[-1])
 
     # R28: a token in a file about to be pushed blocks the push.
     dst = os.path.join(sb, "reels", "scripts", "T001", "research.md")
     shutil.copy(os.path.join(FIX, "leak", "notes.md"), dst)
     r = run([os.path.join(sb, "_tools", "check_folder.py"), "--root", sb, "--files", "reels/scripts/T001/research.md"])
-    check("R28 / N2 a token in a file to be pushed fails the check", r.returncode != 0 and "secret" in r.stdout, r.stdout.strip().splitlines()[0])
+    check("R28 / N2 a token in a file to be pushed fails the check", r.returncode != 0 and "secret" in r.stdout,
+          next((x for x in r.stdout.splitlines() if "secret" in x), "no secret line"))
 
     # R19 / E3: a reel without tags or beat map is refused.
     r = run([os.path.join(sb, "_tools", "ledger.py"), "--root", sb, "add", "--film", "T044", "--kind", "money"])

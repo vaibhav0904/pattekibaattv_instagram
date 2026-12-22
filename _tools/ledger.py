@@ -4,6 +4,7 @@ Usage (from the folder root, or with --root for a sandbox copy):
   python -I _tools/ledger.py add  --film S190 --title "..." --kind money ... [--release-at "2026-12-24 12:00"]
   python -I _tools/ledger.py fill [--today 2026-12-24]     numbers from pulls and readings
   python -I _tools/ledger.py set  --film S190 --col founder_note --value "..."
+  python -I _tools/ledger.py apply-events [--now "2030-01-11 08:00"]   the computer's and the desk's events (agent/SYNC.md)
   python -I _tools/ledger.py check                          every row against reels/TAGS.md and data/COLUMNS.md
 
 Columns and their owners: data/COLUMNS.md. Allowed tag values: reels/TAGS.md (read from that page,
@@ -24,14 +25,14 @@ COLUMNS = [
     "film", "title", "status",
     "kind", "viewer", "profile_line", "test", "pair", "story", "joke", "joke_style", "side_character",
     "opening", "look", "motions", "camera", "pace", "why_now", "length_s", "tags_source",
-    "topic_id", "topic_score", "gate1", "gate2", "forecast_followers", "forecast_reason",
+    "topic_id", "topic_score", "gate1", "gate2", "forecast_followers", "forecast_reason", "tests_beliefs",
     "release_at", "slot", "instagram_id", "link", "confirmed_on",
     "views_48h", "skip_48h", "pull_48h",
     "views_7d", "reach_7d", "skip_7d", "watch_avg_s_7d", "likes_7d", "comments_7d", "shares_7d", "saves_7d", "pull_7d",
     "views_28d", "pull_28d",
     "follows", "profile_visits", "non_follower_pct", "men_18_24_pct", "men_25_34_pct", "reading_on", "reading_source",
     "hold_hook", "hold_worry", "hold_joke", "hold_answer", "hold_end", "drop_second", "drop_beat", "graph_weak",
-    "hit", "verdict", "verdict_on", "beliefs", "founder_note", "files_deleted_on",
+    "hit", "verdict", "verdict_on", "beliefs", "founder_note", "files_deleted_on", "yes_at",
 ]
 TAG_COLS = ["kind", "viewer", "profile_line", "test", "pair", "story", "joke", "joke_style", "side_character",
             "opening", "look", "motions", "camera", "pace", "why_now", "length_s"]
@@ -275,6 +276,92 @@ def usual_reel(rows, n=28):
     return vals[k // 2] if k % 2 else (vals[k // 2 - 1] + vals[k // 2]) / 2
 
 
+# ------------------------------------------------------------------ events (agent/SYNC.md section 4)
+def apply_events(led, root, now):
+    """Apply the computer's and the desk's events to the ledger. Safe to run twice: the ledger columns are worked
+    out from the whole event history each time (events.state), so a second run changes nothing; APPLIED.csv lists
+    each applied id once. Returns a list of lines saying what changed, and writes data/events/STATE.json for the
+    other jobs (held, ignored, away, failed, rule and list answers)."""
+    import events as E
+    lines = []
+    known = {r["film"] for r in led.rows}
+    st = E.state(root, known)
+    # a yes made stale by a re-cut is voided by the host: kept, never deleted (R40)
+    for yid in st["stale_yes"]:
+        y = next(e for e in st["events"] if e["id"] == yid)
+        name = E.write(root, now, "host", "void", y["film"], "ledger.py", detail={"voids": yid, "why": "re-cut after the yes"})
+        lines.append(f"void {y['film']}: its yes {yid} is for an older cut ({name})")
+    if st["stale_yes"]:
+        st = E.state(root, known)
+    for f, s in sorted(st["films"].items()):
+        r = led.get(f)
+        if not r:
+            if not s["made"]:
+                continue
+            r = {c: "" for c in COLUMNS}
+            r.update({"film": f, "status": "shelf", "tags_source": "made"})
+            tags = os.path.join(root, "reels", "scripts", f, "tags.json")
+            if os.path.isfile(tags):
+                for k, v in json.load(open(tags, encoding="utf-8")).items():
+                    if k in COLUMNS and k not in ("film", "status"):
+                        r[k] = str(v)
+            led.rows.append(r)
+            lines.append(f"new row {f} from its made event")
+        before = dict(r)
+        r["yes_at"] = s["yes"]["at"] if s["yes"] else ""
+        e = s["status_event"]
+        if e and r["status"] in ("making", "shelf", "scheduled", "dropped"):
+            d = e.get("detail") or {}
+            if e["type"] == "scheduled":
+                r["status"], r["release_at"] = "scheduled", (d.get("slot") if isinstance(d, dict) else "") or r["release_at"]
+            elif e["type"] == "unscheduled":
+                r["status"], r["release_at"] = "shelf", ""
+            elif e["type"] == "no":
+                to = (d.get("to") if isinstance(d, dict) else "") or ("drop" if "drop" in (e.get("words") or "").lower() else "shelf")
+                r["status"] = "dropped" if to == "drop" else "shelf"
+                if r["status"] == "shelf":
+                    r["release_at"] = ""
+        if s["deleted"] and r["status"] == "confirmed":
+            r["files_deleted_on"] = s["deleted"]["at"][:10]
+        if s["notes"]:
+            r["founder_note"] = "; ".join(n for n in s["notes"] if n)
+        changed = [c for c in COLUMNS if before.get(c, "") != r.get(c, "")]
+        if changed and before.get("film"):
+            lines.append(f"{f}: " + ", ".join(f"{c} {before.get(c, '')!r} -> {r[c]!r}" for c in changed))
+    # the record of what was applied
+    ap = os.path.join(E.folder(root), "APPLIED.csv")
+    seen = set()
+    if os.path.exists(ap):
+        seen = {x["id"] for x in csv.DictReader(open(ap, encoding="utf-8"))}
+    held, ignored = set(st["held"]), dict(st["ignored"])
+    new = [e for e in st["events"] if e["id"] not in seen and e["id"] not in held]
+    if new:
+        first = not os.path.exists(ap)
+        with open(ap, "a", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh)
+            if first:
+                w.writerow(["id", "applied_at", "result"])
+            for e in new:
+                w.writerow([e["id"], now.strftime("%Y-%m-%d %H:%M"), "ignored: " + ignored[e["id"]] if e["id"] in ignored else "applied"])
+        lines.append(f"{len(new)} events applied")
+    for i in st["held"]:
+        lines.append(f"held {i}: its film is not known yet")
+    for i, why in st["ignored"]:
+        lines.append(f"ignored {i}: {why}")
+    for b in st["broken"]:
+        lines.append(f"broken {b}: does not read as an event")
+    summary = {"approved": {f: s["yes"]["at"] for f, s in st["films"].items() if s["yes"]},
+               "held": st["held"], "ignored": st["ignored"], "broken": st["broken"],
+               "away": [{"from": (e.get("detail") or {}).get("from"), "to": (e.get("detail") or {}).get("to"), "id": e["id"]} for e in st["away"]],
+               "failed": [{"film": e["film"], "at": e["at"], "detail": e.get("detail"), "id": e["id"]} for e in st["failed"]],
+               "rule_yes": [e["film"] for e in st["rule_yes"]], "rule_no": [e["film"] for e in st["rule_no"]],
+               "list_yes": [{"at": e["at"], "detail": e.get("detail")} for e in st["list_yes"]],
+               "last_computer_event": st["last_computer_at"]}
+    with open(os.path.join(E.folder(root), "STATE.json"), "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, indent=1, ensure_ascii=False)
+    return lines
+
+
 # ------------------------------------------------------------------ commands
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -290,6 +377,8 @@ def main(argv=None):
     s.add_argument("--col", required=True)
     s.add_argument("--value", required=True)
     sub.add_parser("check")
+    e = sub.add_parser("apply-events")
+    e.add_argument("--now", default=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
     args = ap.parse_args(argv)
     led = Ledger(args.root)
 
@@ -320,6 +409,11 @@ def main(argv=None):
         r[args.col] = args.value
         led.save()
         print(f"{args.film}.{args.col} = {args.value}")
+    elif args.cmd == "apply-events":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        lines = apply_events(led, args.root, parse_time(args.now))
+        led.save()
+        print("apply-events: " + ("\n  ".join([""] + lines) if lines else "nothing new"))
     elif args.cmd == "check":
         rules = allowed_values(args.root)
         bad = 0
