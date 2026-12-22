@@ -1,11 +1,12 @@
 # Decision log
 
-Last updated: 22 Dec 2026 · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
+Last updated: 22 Dec 2026 · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
 ## 22 Dec 2026
 
+- **A trending reel bumps the lowest-scored evergreen reel in its window, whether or not that reel has his yes yet (founder: "Yes, keep the rule").** Raised by the R03 test; the other choice, bumping only approved reels, was turned down. In `week/SWAP.md`.
 - **The Saturday persona slot goes to the group (Manoj or Sonu) with fewer reels posted since the plan began (founder: "Yes, fewer reels").** On a tie, the one not posted there last week (Claude's tie-break, for his check). In `week/PLAN.md`.
 - **The founder is away for a few hours and asked Claude to keep building and take decisions by its best recommendation.** Claude keeps to Phase A (tests and fixes in this folder): nothing is spent, nothing touches Instagram, Phase C and D are not started, and every rule Claude decides alone is listed in that batch's run record for his check.
 - **No browser on the host; insights are read on the computer (founder: "We don't need a browser at this point… the browser-related tasks can still stay on our system").** The host is on the Basic (chat) plan, paid from his Agent37 balance of about $96; there is no insights-only login. Claude reads the insights Monday and Thursday at 10:30 in his own browser (`agent/local/hand-reading.md`) and pushes the files; the host applies them. Reading outside sources in a browser (for example X) would also run on the computer; that is designed with the sources in Phase C.

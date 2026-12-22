@@ -28,5 +28,5 @@ Last updated: 22 Dec 2026 · first version
 
 ## Open
 
-- **R03:** the agent asked a fair question, put to the founder in the report. Should a trending reel bump a planned reel that has no yes yet (T024)? Or take a slot whose planned reel is still unmade, with no one displaced? The rule bumps the lowest-scored reel in its window, yes or not.
+- **R03:** the agent asked a fair question, put to the founder in the report. Should a trending reel bump a planned reel that has no yes yet (T024)? Or take a slot whose planned reel is still unmade, with no one displaced? The rule bumps the lowest-scored reel in its window, yes or not. **Answered 22 Dec: keep the rule** (`decisions/LOG.md`).
 - U-M4 needs its own staged world. R87's making half needs the studio.

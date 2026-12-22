@@ -1,6 +1,6 @@
 # The swap rule
 
-Last updated: 22 Dec 2026 · empty slots take approved reels only
+Last updated: 22 Dec 2026 · a bump may take a reel with no yes yet · empty slots take approved reels only
 
 ## Trending reels
 
@@ -8,7 +8,7 @@ Last updated: 22 Dec 2026 · empty slots take approved reels only
 2. **If nothing trends, nothing happens.** Nobody has to decide to release a slot.
 3. **At most two bumps a week** (Monday to Sunday).
 4. **48 hours.** If the reel cannot be made, approved and posted within 48 hours of passing the gate, it is dropped.
-5. **Which reel is bumped:** among the slots from the founder's yes until the 48-hour deadline, the evergreen reel with the **lowest topic score**. (Founder, 21 Dec 2026.)
+5. **Which reel is bumped:** among the slots from the founder's yes until the 48-hour deadline, the evergreen reel with the **lowest topic score**, whether or not it has his yes yet. (Founder, 21 Dec 2026; "whether or not" confirmed 22 Dec: "Yes, keep the rule".)
 6. **What cannot be bumped:** a follow-up to a hit, or either half of a running look pair.
 
 The founder's yes on the trending reel is also the yes for the swap.
