@@ -1,6 +1,6 @@
 # Decision log
 
-Last updated: 23 Dec 2026 · overnight decisions, sarvam-105b, host jobs on · host always on, Sarvam AI · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
+Last updated: 23 Dec 2026 · studio works, test reel S193 · overnight decisions, sarvam-105b, host jobs on · host always on, Sarvam AI · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
@@ -9,6 +9,7 @@ Newest first. Each line: what was decided, why, and who decided. A decision made
 - **Claude takes the overnight decisions (founder).** Before sleeping he said: take all the decisions on my behalf and complete everything pending, so the first test run of a whole reel is ready when he wakes. He answered four questions first: heavy computer work tonight only (an exception to 10:30–18:00, the computer kept awake); a private `studio/.env` with empty lines that he fills himself (he pasted the ElevenLabs key); email tonight, WhatsApp later; at most ₹200 spent tonight.
 - **The host's AI is sarvam-105b (Claude, by the rehearsal).** Faster (74 s against 249 s for the same morning job), cheaper, and it stayed in its folder; deepseek read the answer keys outside its sandbox and ran out of steps. Thinking is off: with it on, Sarvam refuses Hermes's second request. `tests/runs/2026-12-23-host-rehearsal.md`.
 - **The host's jobs are switched on (Claude).** The scripts (pull, alarms, sender) and the AI jobs, by `_tools/host_schedule.sh`; nothing they do reaches Instagram, messages only go to the outbox, and they work on the PR 1 branch until it is merged. Tools the host does not need are off.
+- **The studio works in this folder (Claude, Phase D).** The making engine was copied into `studio/engine/` (about 1.3 GB, `COPIED.md`) with its paths pointed into `studio/`. The first test reel, S193 (TB-04, "Proof nahi diye, TDS kat gaya"), was made from it: script 21 of 24, finished reel 20 of 24, 39 s, 489 voice characters inside the plan, ₹0 extra. It is a test: not offered, not posted, no ledger row until the founder sees it. The old folder was checked unchanged before and after. `tests/runs/2026-12-23-test-reel.md`.
 - **The night update names each reel in tomorrow's slots (Claude, from the rehearsal).** `reports/FORMATS.md` part 6; the agent had written only the kind.
 
 ## 22 Dec 2026
