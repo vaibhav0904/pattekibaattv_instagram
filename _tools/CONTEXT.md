@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · send_outbox.py and host_run.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -17,6 +17,7 @@ The small scripts.
 | `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
 | `send_outbox.py` | The chat link on the host: sends each outbox row not yet sent (email until WhatsApp is linked) and records it in `reports/sent.csv` | Founder |
 | `host_run.sh` | The host's one entry point for scheduled jobs: India time, secrets from the host's private settings, a lock, pull first, then commit and push | Founder |
+| `host_schedule.sh` | Puts the host's timetable (`agent/SYNC.md` section 1) into Hermes's scheduler; safe to run again (`--scripts-only` leaves the AI jobs out) | Founder |
 | `alarms.py` | The hourly alarm check on the host (`decisions/PRD.md` 5.17): sends each alarm once, again the next day if still true, and a "fixed" line | Founder |
 | `check_folder.py` | Checks the folder rules; runs before every push | Founder |
 | `sandbox.py` | Makes a sandbox copy of the folder with made-up data, for tests | Founder |
