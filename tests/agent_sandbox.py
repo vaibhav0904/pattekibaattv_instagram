@@ -49,7 +49,7 @@ BUMPED = {
     "T018": ("2030-01-15 18:00", "2030-01-15 17:00"),  # by N01R; posted from the shelf on 28 Jan 18:00
     "T022": ("2030-01-17 18:00", "2030-01-17 17:00"),  # by F001
     "T024": ("2030-01-18 18:00", "2030-01-17 17:00"),  # by N02R
-    "T044": ("2030-01-28 18:00", "2030-01-28 08:45"),  # refused (no tags, no beat map); T018 took the slot
+    "T044": ("2030-01-28 18:00", "2030-01-28 10:45"),  # refused (no tags, no beat map); T018 took the slot
 }
 # Made reels the system dropped, and when (R06: N06R's yes did not come by its deadline; its late yes is answered
 # "too late").
@@ -181,6 +181,7 @@ def main():
     write_week_page(target, moment, plan, down)
     history_state(target, moment, down)
     bank_page(target)
+    looks_state(target, moment, events)
     write_shelf(target, shelf_rows)
 
     # 4. remove the answer keys and the future
@@ -638,8 +639,12 @@ def graph_state(target, moment, truth):
             if k in ends:
                 r["hold_end" if k == "ending" else f"hold_{k}"] = f"{ends[k][1]:.0f}"
         worst = max(ends, key=lambda k: (ends[k][0] - ends[k][1]) - usual[k])
+        if (ends[worst][0] - ends[worst][1]) - usual[worst] < 3:  # within the reading's error (graph.md step 3)
+            worst_name, worst = "none", "hook"
+        else:
+            worst_name = worst
         lo, hi = beats[worst]
-        r["drop_beat"] = worst
+        r["drop_beat"] = worst_name
         r["drop_second"] = str(max(range(lo + 1, hi + 1), key=lambda s_: pts.get(s_ - 1, 0) - pts.get(s_, 0)))
     led.save()
 
@@ -649,6 +654,10 @@ def history_state(target, moment, down=()):
     28 Jan slot move from a week page)."""
     os.makedirs(os.path.join(target, "learning", "weekly"), exist_ok=True)
     notices = []
+    # Finished look tests, as verdict.md step 8 would have left them (batch 4: the 21 Jan review found no warli notice).
+    if moment > dt.datetime(2030, 1, 17, 11, 0):
+        notices.append("| 2030-01-17 11:00 | visuals/TESTS.md (warli) | in test → proposed: retired | T006 completes 3 pairs: "
+                       "warli 3 follows against 6 (under the 5-follow floor), more views: no clear difference | waiting |")
     for s_ in CE.slots():
         day = dt.date.fromisoformat(s_["review"])
         if dt.datetime.combine(day, dt.time(9)) >= moment or day in down:
@@ -680,6 +689,28 @@ def history_state(target, moment, down=()):
         for n in notices:  # oldest first, each inserted on top, so the newest ends first
             lines.insert(at, n)
         open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+
+def looks_state(target, moment, events):
+    """visuals/IDEAS.md as the scouting job, the making job and the desk would have left it (batch 4: the 18 Jan
+    swatch pick sat only in TESTS_start.md, so the 21 Jan review never saw it)."""
+    p = os.path.join(target, "visuals", "IDEAS.md")
+    if not os.path.exists(p):
+        return
+    s = open(p, encoding="utf-8").read()
+    done = {e["event"]: e for e in events if e["event"] in ("scouting", "swatch", "swatch pick") and T(e["when"]) < moment}
+    if not done:
+        return
+    stage = ("picked by the founder, 18 Jan 2030: next look pair" if "swatch pick" in done
+             else "swatch made, 15 Jan 2030: waiting for the founder's pick" if "swatch" in done else "swatch queued")
+    old = "| 21 Dec 2026 | Gond | look | none yet | Dense dot-and-line patterns; strong colour at thumbnail size | Medium | idea |"
+    new = ("| 14 Jan 2030 | Gond | look | outside/2030-01-14.md: Gond-style animal paintings, 400,000 views | Dense dot-and-line "
+           f"patterns; strong colour at thumbnail size | Medium | {stage} |\n"
+           "| 14 Jan 2030 | 3D Pixar-style dogs | look | outside/2030-01-14.md, three pages at 1 to 3 million views | "
+           "Big views on money explainers | High | rejected: breaks the show (the dogs are never redrawn or made 3D, `SHOW.md`) |")
+    if old in s:
+        s = s.replace(old, new).replace("Last updated: ", "Last updated: 14 Jan 2030 · scouting: Gond and 3D dogs (sandbox) · ", 1)
+        open(p, "w", encoding="utf-8").write(s)
 
 
 def bank_page(target):

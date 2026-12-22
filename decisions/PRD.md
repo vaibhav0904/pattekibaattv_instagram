@@ -1,6 +1,6 @@
 # PRD: the Patte Ki Baat Instagram system
 
-Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
+Last updated: 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
 
 This is the one page that says **what the system must do**. The rules themselves live on their pages, linked from each requirement. The user stories (`tests/STORIES.md`) are tested against this page. The table `tests/TRACE.md` (built by `tests/build_trace.py`) links each requirement to its stories, cases and last result. A requirement with no story is untested.
 
@@ -193,7 +193,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 |---|---|---|---|
 | REQ-54 | The show never changes: the dogs, Nana, leaves as money, the ending | `visuals/SHOW.md` | V1 |
 | REQ-55 | Every look, motion and opening is a skill with `SKILL.md`, kit, reference, results and a status | `visuals/` | V2, V3 |
-| REQ-56 | New looks are scouted weekly **by a written scouting job**, swatched on one fixed scene, picked by the founder's eye at his computer, piloted, then tested in three pairs | `visuals/TESTS.md`, to write: `agent/jobs/scouting.md` | V4, V5, V6 |
+| REQ-56 | New looks are scouted weekly **by a written scouting job**, swatched on one fixed scene, picked by the founder's eye at his computer, piloted, then tested in three pairs | `visuals/TESTS.md`, `agent/jobs/scouting.md` | V4, V5, V6 |
 | REQ-57 | Look verdicts use skip, hook hold, watch time and follows, with the minimum difference (REQ-94); a view-only win is not house | `visuals/TESTS.md` | V7, V8, Q5 |
 | REQ-58 | Every reel's look, motions, opening, camera and pace are tagged | `reels/TAGS.md` | V9 |
 | REQ-59 | Skills improve from graphs, the founder's notes and the making job, each change with a notice | `visuals/` | V10 |

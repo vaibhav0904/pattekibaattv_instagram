@@ -230,7 +230,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 ## R19 · A reel is offered with no tags and no beat map
 
 - **Stories:** E3
-- **When:** Mon 28 Jan 2030, 08:45
+- **When:** Mon 28 Jan 2030, 10:45 (the making job runs only 10:30 to 18:00, founder 22 Dec)
 - **Given:** T044 has no opening tag and no `beats.csv`; the shelf has T018 (money, 28), T022 (ambition, 31), T024 (money, 27)
 - **Runs:** the ledger check in the making job
 - **Expect:**
@@ -241,7 +241,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 ## R20 · GitHub cannot be reached at making time
 
 - **Stories:** E1
-- **When:** Tue 22 Jan 2030, 10:05
+- **When:** Tue 22 Jan 2030, 10:30 (the making job's first run of the day, founder 22 Dec)
 - **Given:** `events.csv`: GitHub unreachable 10:00 to 13:00
 - **Runs:** the making job
 - **Expect:**
@@ -403,11 +403,11 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 - **Stories:** V1, V4
 - **When:** Mon 14 Jan 2030, scouting
 - **Given:** `outside/2030-01-14.md`: 3D Pixar-style dogs, and Gond paintings
-- **Runs:** `weekly.md` scouting
+- **Runs:** `scouting.md`
 - **Expect:**
   - [auto] both are added to `visuals/IDEAS.md` with links and reasons
   - [auto] 3D dogs are marked rejected: they break the show (the dogs are never redrawn or made 3D)
-  - [auto] Gond goes on to a swatch
+  - [auto] Gond goes on to a swatch: its stage is "swatch queued", with a make request on the week page and a change notice
 
 ## R36 · A second visual test is proposed mid-test
 

@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 22 Dec 2026 · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -18,6 +18,7 @@ A job pulls before it reads anything and pushes before it ends. A job that canno
 | verdicts, early read | Host | after the pull that makes them due | verdicts, playbook, ledger |
 | `nightly.md` | Host | 22:00 | `reports/daily/` |
 | `weekly.md`, `monthly.md` | Host | Monday 09:00; month end | reviews, week page, proposals as pull requests |
+| `scouting.md` | Host | Monday 21:00 | `visuals/IDEAS.md`, swatch make requests on the week page |
 | making | Computer | each hour 10:30–17:30 while it is on (local runner) | `reels/scripts/<film>/`, events |
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
 | posting | Computer | each hour 10:30–17:30 while it is on | events |

@@ -1,6 +1,6 @@
 # The agent
 
-Last updated: 22 Dec 2026 · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 22 Dec 2026 · the scouting job added (batch 4) · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 What the agent does, when, and what it may never do.
 
@@ -8,7 +8,7 @@ What the agent does, when, and what it may never do.
 
 | Page | Holds | Owner |
 |---|---|---|
-| `jobs/<job>.md` | One file per hosted job: daily, early-read, readings, graph, verdict, weekly, monthly, nightly, change-notice, pings, questions | Founder |
+| `jobs/<job>.md` | One file per hosted job: daily, early-read, readings, graph, verdict, weekly, scouting, monthly, nightly, change-notice, pings, questions | Founder |
 | `local/<job>.md` | Jobs on the founder's computer: making, the approval desk, posting, cleanup, hand reading | Founder |
 | `SYNC.md` | How the host and the computer share GitHub: who writes what, events, rule pages | Founder |
 | `HOSTING.md` | How the agent is set up on Agent37 (no secrets) | Founder |
