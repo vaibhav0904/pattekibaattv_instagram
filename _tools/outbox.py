@@ -3,7 +3,7 @@
 Usage (from the folder root; --root <folder> and --now "YYYY-MM-DD HH:MM" go BEFORE the command, for example
 `python -I _tools/outbox.py --root <sandbox> --now "2030-01-15 10:00" ping`):
   python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting
-  python -I _tools/outbox.py ping [--now "2030-01-15 10:00"]      the collated ping (agent/jobs/pings.md)
+  python -I _tools/outbox.py ping [--pr "PR<n> <title>" ...]       the collated ping (agent/jobs/pings.md)
   python -I _tools/outbox.py add --kind reply|update|summary|alarm|ping --channel whatsapp|email|ping|nightly --text "..."
   python -I _tools/outbox.py unsent                                rows not yet sent, for the sender
 
@@ -76,10 +76,26 @@ def notice(root, now, page, before, after, because, status):
     return rid
 
 
-def ping(root, now):
-    """The collated ping (REQ-90): first the new events, then everything waiting at the desk with its deadline, the
-    open alarms meant for the ping, and the rows queued for it since the last ping. Written once; nothing waiting
-    and nothing queued means no ping."""
+def cleanup_waiting(root):
+    """The computer's latest cleanup list (a `listed` event) when no desk answer covers it yet, else None."""
+    import events as E
+    st = E.state(root)
+    if not st["listed"]:
+        return None
+    last = st["listed"][-1]
+    fp = (last.get("detail") or {}).get("list_fp")
+    for e in st["list_yes"] + st["list_no"]:
+        d = e.get("detail")
+        if d == "standing" or (isinstance(d, dict) and d.get("list_fp") == fp) or e["at"] >= last["at"]:
+            return None
+    return last
+
+
+def ping(root, now, prs=()):
+    """The collated ping (REQ-90): first the new events, then everything waiting at the desk with its deadline (reels,
+    the cleanup list, rule pull requests), the open alarms meant for the ping, and the rows queued for it since the
+    last ping. Written once; nothing waiting and nothing queued means no ping. `prs`: the open pull requests, one
+    "PR<n> <title>" each, as the agent lists them (`gh pr list --state open`): the host's script cannot see GitHub."""
     import desk as D
     import ledger as L
     led = L.Ledger(root)
@@ -91,14 +107,22 @@ def ping(root, now):
     items = [w for w in items if not (w["slot"] and L.parse_time(w["slot"]) <= now)]
     last = max((r["when"] for r in rows(root) if r["kind"] == "ping" and r["channel"] == "whatsapp"), default="")
     queued = [r for r in rows(root) if r["channel"] == "ping" and r["when"] > last]
-    if not items and not queued:
+    listed = cleanup_waiting(root)
+    if not items and not queued and not listed and not prs:
         return None
     lines = [f"Waiting at the desk on your computer ({now:%a %d %b %H:%M}):"]
     for w in items:
-        due = f"yes by {w['due']:%a %d %b %H:%M}" if w["due"] else "no slot yet"
-        lines.append(f"- {w['film']}: {w['slot'] or 'no slot'}, {due}")
+        if w["slot"]:
+            lines.append(f"- {w['film']}: {w['slot']}, yes by {w['due']:%a %d %b %H:%M}" if w["due"] else f"- {w['film']}: {w['slot']}")
+        else:
+            lines.append(f"- {w['film']}: on the shelf, no slot yet, so no deadline")
     if not items:
         lines.append("- no reel waits")
+    if listed:
+        d = listed["detail"]
+        lines.append(f"- cleanup list of {d['date']}: {len(d['folders'])} folder(s) to delete (YES LIST {d['date']}), no deadline")
+    for pr in prs:
+        lines.append(f"- rule change {pr} (YES {pr.split()[0]} or NO {pr.split()[0]} <reason>), no deadline")
     for r in queued:
         lines.append(f"- {r['text']}")
     lines.append("Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing.")
@@ -114,7 +138,8 @@ def main():
     for k in ("page", "before", "after", "because"):
         n.add_argument("--" + k, required=True)
     n.add_argument("--status", choices=["done", "waiting"], required=True)
-    sub.add_parser("ping")
+    pg = sub.add_parser("ping")
+    pg.add_argument("--pr", action="append", default=[], help='an open pull request, "PR<n> <title>"; repeat for each')
     a = sub.add_parser("add")
     a.add_argument("--kind", required=True, choices=KINDS)
     a.add_argument("--channel", required=True, choices=CHANNELS)
@@ -125,7 +150,7 @@ def main():
     if args.cmd == "notice":
         print("notice", notice(args.root, now, args.page, args.before, args.after, args.because, args.status))
     elif args.cmd == "ping":
-        rid = ping(args.root, now)
+        rid = ping(args.root, now, args.pr)
         print(f"ping {rid}" if rid else "nothing waiting: no ping")
     elif args.cmd == "add":
         print("added", add(args.root, now, args.kind, args.channel, args.text))

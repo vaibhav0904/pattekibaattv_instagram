@@ -71,16 +71,20 @@ def active(root, now):
                                    f"({exp}). Renew it in the host's private settings.")
     # 103f, 103g: reels waiting for a yes; the shelf
     items, st = D.waiting(root)
+    led = L.Ledger(root)
     for w in items:
         if not w["due"] or L.parse_time(w["slot"]) <= now:
             continue
         if now >= w["due"]:
+            spare = [r["film"] for r in led.rows if r.get("status") == "shelf" and r["film"] != w["film"]
+                     and r["film"] in st["films"] and st["films"][r["film"]]["yes"]]
+            fill = ("an approved reel from the shelf takes it (week/SWAP.md)" if spare else
+                    "no approved reel is on the shelf, so the slot stays empty unless you approve one at the desk")
             out[f"no-yes-passed-{w['film']}"] = ("whatsapp", f"ALARM: {w['film']} has no yes and its deadline "
-                                                 f"({w['due']:%a %d %b %H:%M}) has passed; its slot {w['slot']} goes by the swap rule.")
+                                                 f"({w['due']:%a %d %b %H:%M}) has passed; for its slot {w['slot']}, {fill}.")
         elif now >= w["due"] - dt.timedelta(hours=2):
             out[f"no-yes-{w['film']}"] = ("whatsapp", f"ALARM: {w['film']} has no yes; its deadline is {w['due']:%a %d %b %H:%M}. "
                                           "Give it at the desk on your computer.")
-    led = L.Ledger(root)
     approved_shelf = [r["film"] for r in led.rows if r["film"] in st["films"] and st["films"][r["film"]]["yes"]
                       and (r["status"] == "shelf" or (r["status"] == "scheduled" and r["release_at"]
                                                       and L.parse_time(r["release_at"]) > now))]

@@ -452,6 +452,13 @@ def cleanup_state(target, moment, events):
             list_fp = "sha256:" + hashlib.sha256("\n".join(lines).encode()).hexdigest()
             names = []
             if run <= standing:
+                # the computer's `listed` event, so the host's ping can name the list (batch 8, R46)
+                n = f"{run:%Y-%m-%dT%H%M%S}_computer_listed_cleanup_{list_fp[7:11].upper()}.json"
+                json.dump({"id": n, "type": "listed", "film": "cleanup", "at": run.strftime("%Y-%m-%d %H:%M"),
+                           "machine": "computer", "by": "cleanup",
+                           "detail": {"list_fp": list_fp, "date": run.date().isoformat(), "folders": lines}},
+                          open(os.path.join(evdir, n), "w", encoding="utf-8"), indent=1)
+                names.append(n)
                 at = run + dt.timedelta(minutes=30)
                 n = f"{at:%Y-%m-%dT%H%M%S}_computer_list_yes_cleanup_{list_fp[7:11].upper()}.json"
                 json.dump({"id": n, "type": "list_yes", "film": "cleanup", "at": at.strftime("%Y-%m-%d %H:%M"),

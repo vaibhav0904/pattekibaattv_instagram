@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 
 ## Totals
 
-140 requirements · 161 stories · 132 cases · not run: 95 · partly: 20 · passed: 43 · stale: 3
+140 requirements · 161 stories · 132 cases · not run: 88 · partly: 20 · passed: 50 · stale: 3
 
 ## By requirement
 
@@ -31,10 +31,10 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-17 | D3 | R01, R37 | partly |
 | REQ-18 | I1, W7 | R08, R09, R83, U-I1 | partly |
 | REQ-116 | W6 | R82 | not run |
-| REQ-19 | W1 | R38, R41 | not run |
+| REQ-19 | W1 | R38, R41 | passed |
 | REQ-20 | W2, M4 | R06, R80, U-M4 | partly |
 | REQ-21 | W3 | R79 | not run |
-| REQ-22 | W4 | R47 | not run |
+| REQ-22 | W4 | R47 | passed |
 | REQ-117 | P10 | R44 | not run |
 | REQ-23 | E1 | R20 | passed |
 | REQ-24 | E2, Q6 | R11, R13, R75, U-E2 | partly |
@@ -48,11 +48,11 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-32 | P1 | R39 | not run |
 | REQ-86 | P2, P13, N4 | R27, R39, R89 | partly |
 | REQ-87 | P3, P4 | R40 | not run |
-| REQ-88 | P5 | R38 | not run |
+| REQ-88 | P5 | R38 | passed |
 | REQ-31 | P6, P9 | R40, R42, R43 | not run |
-| REQ-89 | P7 | R41 | not run |
-| REQ-90 | P12 | R46 | not run |
-| REQ-91 | P11 | R47 | not run |
+| REQ-89 | P7 | R41 | passed |
+| REQ-90 | P12 | R46 | passed |
+| REQ-91 | P11 | R47 | passed |
 | REQ-121 | P1, P13, W9 | R24, R39, R89 | partly |
 | REQ-122 | E6, D5 | R06, R87 | partly |
 | REQ-123 | O16 | R93 | not run |
@@ -127,7 +127,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-103c | X3 | R66 | not run |
 | REQ-103d | X4 | R67 | not run |
 | REQ-103e | X5 | R50 | not run |
-| REQ-103f | X6 | R41 | not run |
+| REQ-103f | X6 | R41 | passed |
 | REQ-103g | X7 | R68 | not run |
 | REQ-103h | X8 | R69 | not run |
 | REQ-103i | X9 | R70 | not run |
@@ -230,7 +230,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | V9 | U-V9 | U-V9 pass | passed |
 | V10 | R34 | R34 pass | passed |
 | V11 | R36 | R36 pass | passed |
-| N1 | R27, R47, R94 | R27 partly, R47 not run, R94 not run | partly |
+| N1 | R27, R47, R94 | R27 partly, R47 pass, R94 not run | partly |
 | N2 | R28, R53, R92 | R28 pass, R53 not run, R92 not run | partly |
 | N3 | R25, R51 | R25 pass, R51 not run | partly |
 | N4 | R27, R39 | R27 partly, R39 not run | partly |
@@ -239,14 +239,14 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | P2 | R39, R89 | R39 not run, R89 not run | not run |
 | P3 | R40 | R40 not run | not run |
 | P4 | R40 | R40 not run | not run |
-| P5 | R38 | R38 not run | not run |
+| P5 | R38 | R38 pass | passed |
 | P6 | R40, R42 | R40 not run, R42 not run | not run |
-| P7 | R41 | R41 not run | not run |
+| P7 | R41 | R41 pass | passed |
 | P8 | R45 | R45 not run | not run |
 | P9 | R43 | R43 not run | not run |
 | P10 | R44 | R44 not run | not run |
-| P11 | R47 | R47 not run | not run |
-| P12 | R46 | R46 not run | not run |
+| P11 | R47 | R47 pass | passed |
+| P12 | R46 | R46 pass | passed |
 | P13 | R89 | R89 not run | not run |
 | S1 | U-S1 | U-S1 not run | not run |
 | S2 | R42, R48, R91 | R42 not run, R48 not run, R91 not run | not run |
@@ -281,7 +281,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | X3 | R66 | R66 not run | not run |
 | X4 | R67 | R67 not run | not run |
 | X5 | R50 | R50 not run | not run |
-| X6 | R41 | R41 not run | not run |
+| X6 | R41 | R41 pass | passed |
 | X7 | R68 | R68 not run | not run |
 | X8 | R69 | R69 not run | not run |
 | X9 | R70 | R70 not run | not run |
@@ -302,10 +302,10 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | Q9 | R77 | R77 not run | not run |
 | Q10 | R78 | R78 not run | not run |
 | Q11 | R78 | R78 not run | not run |
-| W1 | R38, R41 | R38 not run, R41 not run | not run |
+| W1 | R38, R41 | R38 pass, R41 pass | passed |
 | W2 | R80 | R80 pass | passed |
 | W3 | R79 | R79 not run | not run |
-| W4 | R47 | R47 not run | not run |
+| W4 | R47 | R47 pass | passed |
 | W5 | R81 | R81 not run | not run |
 | W6 | R82 | R82 not run | not run |
 | W7 | R08, R83 | R08 pass, R83 not run | partly |

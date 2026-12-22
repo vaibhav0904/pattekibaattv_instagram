@@ -110,6 +110,16 @@ def approved_part(root, todo):
     return [t for t in todo if f"{t[0]} {os.path.relpath(t[1], root).replace(os.sep, '/')}" in ok]
 
 
+def listed_before(root, fp):
+    for p in glob.glob(os.path.join(root, "data", "events", "*_listed_cleanup_*.json")):
+        try:
+            if (json.load(open(p, encoding="utf-8")).get("detail") or {}).get("list_fp") == fp:
+                return True
+        except (OSError, ValueError):
+            pass
+    return False
+
+
 def write_event(root, now, kind, film, detail):
     t = dt.datetime.strptime(now, "%Y-%m-%d %H:%M")
     name = f"{t:%Y-%m-%dT%H%M%S}_computer_{kind}_{film}_{''.join(random.choices(string.ascii_uppercase, k=4))}.json"
@@ -121,6 +131,8 @@ def write_event(root, now, kind, film, detail):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["list", "delete"])
+    ap.add_argument("--record", action="store_true",
+                    help="with list: write a `listed` event for a list waiting for a yes, so the host's ping names it")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now", default=os.environ.get("HARNESS_NOW") or dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
@@ -131,6 +143,10 @@ def main():
         print(f"KEEP   {film}  ({why})")
     fp = list_fp(a.root, todo)
     print(f"{len(todo)} folders to delete, {sum(s for *_, s, _ in todo) / 1e6:.1f} MB; {len(refused)} kept; list {fp}")
+    if a.cmd == "list" and a.record and todo and not desk_yes(a.root, fp) and not listed_before(a.root, fp):
+        write_event(a.root, a.now, "listed", "cleanup", {"list_fp": fp, "date": a.now[:10],
+                                                          "folders": sorted(f"{f} {os.path.relpath(p, a.root).replace(os.sep, '/')}" for f, p, _, _ in todo)})
+        print("listed: a `listed` event written, for the host's ping")
     if a.cmd == "delete":
         if not todo:
             print("nothing to delete")

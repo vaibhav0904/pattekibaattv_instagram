@@ -110,7 +110,7 @@ def state(root, known_films=()):
     events, broken = read_all(root)
     known = set(known_films) | {e["film"] for e in events if e["type"] == "made" and e.get("film")}
     st = {"films": {}, "ignored": [], "held": [], "broken": broken, "away": [], "failed": [], "rule_yes": [],
-          "rule_no": [], "list_yes": [], "list_no": [], "stale_yes": [], "last_computer_at": None, "events": events}
+          "rule_no": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events}
 
     pending = {}
 
@@ -132,6 +132,9 @@ def state(root, known_films=()):
             continue
         if kind == "list_yes":
             st["list_yes"].append(e)
+            continue
+        if kind == "listed" and f == "cleanup":  # the computer's cleanup list of the day, so the host can ping it
+            st["listed"].append(e)
             continue
         if kind == "no" and f.upper().startswith("PR"):
             st["rule_no"].append(e)

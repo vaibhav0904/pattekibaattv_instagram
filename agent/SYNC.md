@@ -47,7 +47,7 @@ One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>
 | Field | Meaning |
 |---|---|
 | `id` | The file name |
-| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes` |
+| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes`, `listed` (the computer's cleanup list waiting for a yes, so the host's ping names it) |
 | `film` | The reel (or the pull request number for `rule_yes`) |
 | `at` | India time of the action |
 | `machine` | `computer` or `host` |

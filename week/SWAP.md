@@ -1,6 +1,6 @@
 # The swap rule
 
-Last updated: 22 Dec 2026 · a bump may take a reel with no yes yet · empty slots take approved reels only
+Last updated: 22 Dec 2026 · the host moves slots, posting schedules (case R41) · a bump may take a reel with no yes yet · empty slots take approved reels only
 
 ## Trending reels
 
@@ -28,3 +28,7 @@ The founder's yes on the trending reel is also the yes for the swap.
 ## When a slot loses its reel
 
 If a reel fails a check, is refused, or is not ready, its slot is filled from the shelf: **the highest-scored approved reel of the same kind** (with a yes at the desk). (Founder, 21 Dec 2026.) If the shelf has none of that kind, the highest-scored reel of any kind, and the founder is told.
+
+- **The host only moves the reel on the week page** (and `week/SHELF.md`), and sends a change notice. It never sets a reel's status to `scheduled`: that comes only from the computer's `scheduled` event, once posting has scheduled it in Business Suite (`agent/local/posting.md`).
+- **With no approved reel on the shelf**, the slot is marked empty on the week page and the change notice says so.
+- **A reel that lost its slot for want of a yes** stays on the shelf. A later yes makes it an approved shelf reel, which takes the next slot that loses its reel or that the Monday plan gives it (Claude's choice, 22 Dec 2026, for the founder's check).
