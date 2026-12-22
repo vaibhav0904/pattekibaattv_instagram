@@ -1,6 +1,6 @@
 #!/bin/bash
 # Host rehearsal (Phase C step 7): one case's jobs run by Hermes in a fresh sandbox, with one model.
-# Last updated: 23 Dec 2026 · first version
+# Last updated: 23 Dec 2026 · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash tests/host_rehearsal.sh <label> <YYYY-MM-DD> <HH:MM> <model> <job[@HH:MM]>...
 #   e.g. bash tests/host_rehearsal.sh r01-105b 2030-01-07 08:00 sarvam-105b daily nightly@22:00
@@ -36,7 +36,7 @@ Rules: work only inside this folder. Never contact Instagram. Read the outside s
 When finished, reply with: the files you changed, the outbox rows you added, and anything that failed.
 EOF
   START=$(date +%s)
-  ( cd "$SB" && timeout 1500 hermes chat --oneshot --query-file "$P" -m "$MODEL" --provider custom:Sarvam --yolo --max-turns 80 ) > "$OUT/$LABEL.$JOB.log" 2>&1
+  ( cd "$SB" && timeout 1500 hermes chat --oneshot --query-file "$P" -m "$MODEL" --provider custom:Sarvam --reasoning none --yolo --max-turns 80 ) > "$OUT/$LABEL.$JOB.log" 2>&1
   echo "$JOB exit=$? seconds=$(( $(date +%s) - START ))" >> "$OUT/$LABEL.times"
 done
 cat "$OUT/$LABEL.times"
