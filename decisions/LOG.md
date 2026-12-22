@@ -6,6 +6,7 @@ Newest first. Each line: what was decided, why, and who decided. A decision made
 
 ## 22 Dec 2026
 
+- **No browser on the host; insights are read on the computer (founder: "We don't need a browser at this point… the browser-related tasks can still stay on our system").** The host is on the Basic (chat) plan, paid from his Agent37 balance of about $96; there is no insights-only login. Claude reads the insights Monday and Thursday at 10:30 in his own browser (`agent/local/hand-reading.md`) and pushes the files; the host applies them. Reading outside sources in a browser (for example X) would also run on the computer; that is designed with the sources in Phase C.
 - **Answers to the PRD's open questions (founder, 22 Dec):**
   - The insights-only login does show the retention graph; to be confirmed in Phase C.
   - Outside sources are decided together in Phase C; X must be checked for trends and news. He wants non-money trends (his example: GTA 5) used as the way in to an economic idea; the rule for that is to be settled then.

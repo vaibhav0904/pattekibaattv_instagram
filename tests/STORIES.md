@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 22 Dec 2026 · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -247,7 +247,7 @@ Every piece of the system is built against these stories, and every story agains
 | O11 | WhatsApp set up and tested | A test nightly update, weekly summary, change notice and alarm arrive on WhatsApp, and the link is named in `HOSTING.md` (live) | 63 |
 | O12 | the agent's memory kept to one line | The agent's own memory holds only "read AGENTS.md"; after a week it has written no skills (live) | 77 |
 | O13 | the fallback to be a real swap | Switching from Hermes to Claude Code changes no file in the repo, and only one runs at a time | 80 |
-| O14 | my password kept off the host | The host holds only the token, the repo key, the insights-only login and the WhatsApp link; none is in the repo (live) | 78, 82 |
+| O14 | my password kept off the host | The host holds only the token, the repo key and the WhatsApp link, and no Instagram login; none is in the repo (live) | 78, 82 |
 | O15 | a pause switch | With a `PAUSE` file in the repo, every hosted job does only the pull, the nightly update and the alarms | 101 |
 | O16 | local jobs started without me | While the computer is on, a scheduled task runs making and posting every hour and cleanup at 20:00; the desk is offered at the start of every local session | 123 |
 

@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 21 Dec 2026 · first version, for the founder's review
+Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -93,7 +93,7 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 ### U-F2 · The agent's reading matches a hand reading
 
 - **Stories:** F2
-- **Given:** three real reels, read by hand and by the agent through the insights-only login (**live**, Phase C)
+- **Given:** three real reels, read by the scheduled reading on the computer (`agent/local/hand-reading.md`) and by the founder looking at the same insights himself (**live**, Phase C)
 - **Expect:**
   - [auto] follows, profile visits, non-follower share and age split match exactly
   - [auto] graph points match within 2 seconds and 3 percentage points

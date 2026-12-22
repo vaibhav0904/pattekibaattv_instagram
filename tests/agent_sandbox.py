@@ -177,7 +177,10 @@ def main():
     desk_events(target, moment, led, plan, events, extra.get("shelf_start", []))
     cleanup_state(target, moment, events)
     agent_state(target, moment, truth, down)
+    graph_state(target, moment, truth)
     write_week_page(target, moment, plan, down)
+    history_state(target, moment, down)
+    bank_page(target)
     write_shelf(target, shelf_rows)
 
     # 4. remove the answer keys and the future
@@ -471,6 +474,23 @@ def agent_state(target, moment, truth, down=()):
             if T(m["decided_on"]) < moment and T(m["decided_on"]).date() not in down:
                 marks.setdefault(m["reel"], []).append(("+" if m["for"] else "-") + b)
     os.makedirs(os.path.join(target, "learning", "verdicts"), exist_ok=True)
+    # The follows half: from the first reading 168 hours or more after posting, once it is in (batch 3: one form,
+    # "<views>/<follows>" or "<views>/pending", data/COLUMNS.md).
+    fx = os.path.join(target, "tests", "fixtures")
+    rdays = sorted(dt.date.fromisoformat(x[:10]) for x in os.listdir(os.path.join(fx, "readings")) if x.endswith(".csv"))
+
+    def read_on(t):
+        due = T(t["slot"]) + dt.timedelta(hours=168)
+        d_ = next((d for d in rdays if dt.datetime.combine(d, dt.time(10, 30)) >= due), None)
+        return d_ if d_ and dt.datetime.combine(d_, dt.time(11)) < moment else None
+
+    rate = {}
+    for f_, t_ in truth.items():
+        if t_.get("ig_id") and t_.get("removed") != "yes" and t_.get("slot") and float(t_.get("views_7d_true") or 0) > 0 and read_on(t_):
+            rate[f_] = float(t_["follows_7d_true"] or 0) / float(t_["views_7d_true"]) * 1000
+    last = sorted(rate, key=lambda f_: truth[f_]["slot"])[-28:]
+    vals = sorted(rate[f_] for f_ in last)
+    usual_rate = vals[len(vals) // 2] if vals else None
     for r in led.rows:
         f = r["film"]
         t = truth.get(f)
@@ -483,13 +503,46 @@ def agent_state(target, moment, truth, down=()):
         band = CE.band(t) or "no usual yet"
         nominal = posted_plus_week(t)
         late = " (late: no pull on its day)" if vd != nominal else ""
-        r["verdict"] = f"{band} / follows from the reading{late}"
+        if r["film"] in rate and usual_rate:
+            x = rate[r["film"]] / usual_rate
+            fband = "above" if x >= 1.5 else ("below" if x < 0.67 else "usual")
+        else:
+            fband = "pending"
+        r["verdict"] = f"{band}/{fband}{late}"
         r["verdict_on"] = vd.isoformat()
         if marks.get(f):
             r["beliefs"] = ";".join(marks[f])
         open(os.path.join(target, "learning", "verdicts", f"{f}.md"), "w", encoding="utf-8").write(
             f"# {f}: 7-day verdict\n\nLast updated: {vd:%d %b %Y} · written by the sandbox, as a correct system would "
             f"have (made-up)\n\nViews: {band}. Beliefs moved: {r.get('beliefs') or 'none'}.\n")
+    notes = []
+    for r in led.rows:  # the 28-day checks done before the moment (batch 3: H004's doubling was missing)
+        f, t = r["film"], truth.get(r["film"])
+        if not t or not r.get("views_28d") or not r.get("views_7d") or not r.get("pull_28d") or not r.get("verdict"):
+            continue
+        done = dt.datetime.combine(dt.date.fromisoformat(r["pull_28d"][:10]), dt.time(8, 30))
+        if done >= moment:
+            continue
+        v7, v28 = float(r["views_7d"]), float(r["views_28d"])
+        vf = os.path.join(target, "learning", "verdicts", f"{f}.md")
+        if v28 >= 2 * v7:
+            u = CE.usual(done.date()) or v28
+            new = "above" if v28 >= 1.5 * u else ("below" if v28 < 0.67 * u else "usual")
+            old = r["verdict"].split("/")[0]
+            r["verdict"] = new + "/" + r["verdict"].split("/", 1)[1] if "/" in r["verdict"] else new
+            line = f"\n28-day check ({done:%d %b}): {v28:,.0f} views against {v7:,.0f} at day 7, at least double: {old} → {new}.\n"
+            notes.append(f"| {done:%Y-%m-%d} 08:30 | data/ledger.csv ({f} verdict) | {old} → {new} | {f}: views doubled by day 28 | done |")
+        else:
+            line = f"\n28-day check ({done:%d %b}): {v28:,.0f} views against {v7:,.0f} at day 7; not double, the verdict stays.\n"
+        if os.path.exists(vf):
+            open(vf, "a", encoding="utf-8").write(line)
+    if notes:
+        cp = os.path.join(target, "reports", "CHANGES.md")
+        lines = open(cp, encoding="utf-8").read().splitlines()
+        at = next(i + 1 for i, x in enumerate(lines) if x.startswith("|---"))
+        for n in notes:
+            lines.insert(at, n)
+        open(cp, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     for r in led.rows:
         t = truth.get(r["film"], {})
         if "R02-hit" in t.get("planted", "") and moment > T("2030-01-17 08:30"):
@@ -519,14 +572,16 @@ def agent_state(target, moment, truth, down=()):
 
 
 def write_week_page(target, moment, plan, down=()):
-    done = [r for r in REVIEWS if dt.datetime.combine(r, dt.time(9)) < moment and r not in down]
-    if not done:
-        return
-    monday = done[-1]
+    """Every week page the Monday reviews have written by the moment (batch 2: the agents missed the earlier ones)."""
+    for monday in [r for r in REVIEWS if dt.datetime.combine(r, dt.time(9)) < moment and r not in down]:
+        one_week_page(target, moment, plan, monday)
+
+
+def one_week_page(target, moment, plan, monday):
     world = json.load(open(os.path.join(target, "tests", "fixtures", "start", "world.json"), encoding="utf-8"))
     counts = dict(world["week_split_at_start"])  # a variant may change it (R82)
     for s in CE.slots():  # the main world's one move (28 Jan: ambition to Sonu); a variant's own moves are the case's
-        if dt.datetime.combine(dt.date.fromisoformat(s["review"]), dt.time(9)) < moment and s["move"]:
+        if dt.date.fromisoformat(s["review"]) <= monday and dt.datetime.combine(dt.date.fromisoformat(s["review"]), dt.time(9)) < moment and s["move"]:
             mv = s["move"]
             if counts.get(mv["from"], 0) > 0:
                 counts[mv["from"]] -= 1
@@ -543,6 +598,108 @@ def write_week_page(target, moment, plan, down=()):
     lines += [f"| {s} | {t['film']} | {t['kind']} | {t['topic_score']} | {t.get('test') or 'none'} | "
               f"{t.get('pair') or 'none'} |" for s, t in rows_]
     open(os.path.join(target, "week", "weeks", f"{iso[0]}-W{iso[1]:02d}.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+
+BEATS = ("hook", "worry", "joke", "answer", "ending")
+
+
+def graph_state(target, moment, truth):
+    """The graph job's ledger columns for every reel whose graph was read before the moment, as a correct system
+    would hold them (batch 2: every hold_ column was empty). A graph is read at the first reading 168 hours or more
+    after posting, taken on the computer at 10:30; the host's graph job is taken as done by 11:00."""
+    fx = os.path.join(target, "tests", "fixtures")
+    readings = sorted(dt.date.fromisoformat(f[:10]) for f in os.listdir(os.path.join(fx, "readings")) if f.endswith(".csv"))
+    led = L.Ledger(target)
+    got = {}
+    for r in led.rows:
+        t = truth.get(r["film"])
+        g, b = (os.path.join(fx, sub, f"{r['film']}.csv") for sub in ("graphs", "beats"))
+        if not t or not t.get("slot") or not os.path.exists(g) or not os.path.exists(b):
+            continue
+        due = T(t["slot"]) + dt.timedelta(hours=168)
+        read = next((d for d in readings if dt.datetime.combine(d, dt.time(10, 30)) >= due), None)
+        if not read or dt.datetime.combine(read, dt.time(11)) >= moment:
+            continue
+        pts = {int(x["second"]): float(x["pct_watching"]) for x in csv.DictReader(open(g, encoding="utf-8"))}
+        beats = {x["beat"]: (int(x["start_s"]), int(x["end_s"])) for x in csv.DictReader(open(b, encoding="utf-8"))}
+        at = lambda s_: pts.get(s_, pts[min(pts, key=lambda k: abs(k - s_))])  # noqa: E731
+        got[r["film"]] = (pts, beats, {k: (at(beats[k][0]), at(beats[k][1])) for k in BEATS if k in beats})
+    if not got:
+        return
+    usual = {}
+    for k in BEATS:
+        losses = sorted(v[2][k][0] - v[2][k][1] for v in got.values() if k in v[2])
+        usual[k] = losses[len(losses) // 2] if losses else 0
+    for r in led.rows:
+        if r["film"] not in got:
+            continue
+        pts, beats, ends = got[r["film"]]
+        for k in BEATS:
+            if k in ends:
+                r["hold_end" if k == "ending" else f"hold_{k}"] = f"{ends[k][1]:.0f}"
+        worst = max(ends, key=lambda k: (ends[k][0] - ends[k][1]) - usual[k])
+        lo, hi = beats[worst]
+        r["drop_beat"] = worst
+        r["drop_second"] = str(max(range(lo + 1, hi + 1), key=lambda s_: pts.get(s_ - 1, 0) - pts.get(s_, 0)))
+    led.save()
+
+
+def history_state(target, moment, down=()):
+    """The weekly reviews and their change notices written before the moment (batch 2: an agent had to infer the
+    28 Jan slot move from a week page)."""
+    os.makedirs(os.path.join(target, "learning", "weekly"), exist_ok=True)
+    notices = []
+    for s_ in CE.slots():
+        day = dt.date.fromisoformat(s_["review"])
+        if dt.datetime.combine(day, dt.time(9)) >= moment or day in down:
+            continue
+        iso = day.isocalendar()
+        mv = s_["move"]
+        lines = [f"# Weekly review {iso[0]}-W{iso[1]:02d}", "",
+                 f"Last updated: {day:%d %b %Y} · written by the sandbox, as a correct system would have (made-up)", "",
+                 "## Slots (`week/PLAN.md`)", "", "| Group | Last reels counted (W win, M miss, - neither) | Move |",
+                 "|---|---|---|"]
+        for g, reels in s_["counted_last4"].items():
+            m = ""
+            if mv and g == mv["from"]:
+                m = "loses a slot (four misses in a row)"
+            elif mv and g == mv["to"]:
+                m = "gains a slot (three wins)"
+            elif g in ("manoj", "sonu") and len(reels) < 3:
+                m = f"{len(reels)} of 3 reels; no judgement yet"
+            lines.append(f"| {g} | {', '.join(reels)} | {m or 'none'} |")
+        lines += ["", f"Move this week: {mv['from']} gives a slot to {mv['to']}." if mv else "No slot move this week."]
+        open(os.path.join(target, "learning", "weekly", f"{iso[0]}-W{iso[1]:02d}.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        if mv:
+            notices.append(f"| {day} 09:00 | week/PLAN.md (the split) | one {mv['from']} slot → one {mv['to']} slot | "
+                           f"learning/weekly/{iso[0]}-W{iso[1]:02d}.md | done |")
+    if notices:
+        p = os.path.join(target, "reports", "CHANGES.md")
+        lines = open(p, encoding="utf-8").read().splitlines()
+        at = next(i + 1 for i, x in enumerate(lines) if x.startswith("|---"))
+        for n in notices:  # oldest first, each inserted on top, so the newest ends first
+            lines.insert(at, n)
+        open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+
+def bank_page(target):
+    """topics/BANK.md as the made-up world's own bank (batch 2: agents rebuilt it from bank_start.csv each run)."""
+    p = os.path.join(target, "topics", "bank_start.csv")
+    if not os.path.exists(p):
+        return
+    rows = sorted(csv.DictReader(open(p, encoding="utf-8")), key=lambda r: -int(r["total"]))
+    keys = ("in_his_month", "fear_widely_held", "gap_surprises", "named_person", "worth_saving", "why_now", "follow_for_more")
+    lines = ["# The evergreen bank", "", "Last updated: 7 Jan 2030 · the made-up world's bank at the start (sandbox only)", "",
+             "Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person "
+             "to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made.**", "", "## Ranked", "",
+             "| Rank | ID | Topic | Kind | Profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Last scored | Evidence | Forecast |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for i, r in enumerate(rows, 1):
+        lines.append(f"| {i} | {r['id']} | {r['topic']} | {r['kind']} | {r['profile_line']} | "
+                     + " | ".join(r[k] for k in keys) + f" | **{r['total']}** | {r['last_scored']} | {r['evidence']} | "
+                     f"{r['forecast_followers']}: {r['forecast_reason']} |")
+    lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|", "| | | |"]
+    open(os.path.join(target, "topics", "BANK.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
 def write_shelf(target, shelf_rows):

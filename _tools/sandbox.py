@@ -68,8 +68,8 @@ def make(target):
     for page in (os.path.join("learning", "BUDGET.md"), os.path.join("visuals", "TESTS.md"), os.path.join("topics", "BANK.md")):
         txt = open(os.path.join(target, page), encoding="utf-8").read()
         open(os.path.join(target, page), "w", encoding="utf-8").write(
-            "> **Sandbox:** in this made-up world the tests and looks are in `visuals/TESTS_start.md` and the topic bank is `topics/bank_start.csv`; "
-            "that page wins where this one differs; the world's settings (slots, schedules, rules confirmed) are in "
+            "> **Sandbox:** in this made-up world the tests and looks at the start are in `visuals/TESTS_start.md`, "
+            "which wins where this page differs; `topics/BANK.md` is the made-up world's own bank; the world's settings (slots, schedules, rules confirmed) are in "
             "`tests/fixtures/start/world.json`. The rules below still hold.\n\n" + txt)
     open(os.path.join(target, "data", "followers_history.csv"), "w", encoding="utf-8").write("date,followers\n")
     # The made-up world has its own start date and milestones; write them into the sandbox's GOAL.md.

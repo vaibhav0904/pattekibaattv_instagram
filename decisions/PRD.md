@@ -1,6 +1,6 @@
 # PRD: the Patte Ki Baat Instagram system
 
-Last updated: 22 Dec 2026 · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
+Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
 
 This is the one page that says **what the system must do**. The rules themselves live on their pages, linked from each requirement. The user stories (`tests/STORIES.md`) are tested against this page. The table `tests/TRACE.md` (built by `tests/build_trace.py`) links each requirement to its stories, cases and last result. A requirement with no story is untested.
 
@@ -30,7 +30,7 @@ This is the one page that says **what the system must do**. The rules themselves
 |---|---|---|---|
 | Founder | The channel's owner | Watches and approves each reel on his computer; decides rules; picks looks; writes a note per reel | Operates the daily jobs |
 | Hosted agent | Hermes (fallback: Claude Code) on Agent37 | All hosted jobs in `agent/jobs/`; the only writer of the ledger and shared pages; pings the founder on WhatsApp | Posts, replies, takes a yes for a reel, or holds the founder's login |
-| Local maker | Claude Code on the founder's computer | Making, the approval desk, scheduling after the yes, cleanup, hand readings until Phase C | Posts without the yes; edits shared files (it only adds event files) |
+| Local maker | Claude Code on the founder's computer | Making, the approval desk, scheduling after the yes, cleanup, the Mon and Thu insights reading in his browser | Posts without the yes; edits shared files (it only adds event files) |
 | Scripts | `_tools/` | The pull, the ledger, the scoreboard, the cleanup, the checks, the alarms | Think |
 | Watcher | A scheduled check on GitHub's servers (GitHub Actions) | Raises the alarm when the host goes quiet | Change any file |
 | Instagram | Meta Graph API and Business Suite | The source of numbers; where reels are scheduled | |
@@ -102,7 +102,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | REQ-14 | A passing reel bumps the lowest-scored evergreen reel between the founder's yes and 48 hours after the gate; follow-ups and look pairs are protected; at most two bumps a week (Monday to Sunday, India time); the cap is fixed | `week/SWAP.md`, `week/PLAN.md` | D2, D4 |
 | REQ-15 | A trending reel not posted within 48 hours is dropped and its files listed | `week/SWAP.md` | D5, M4 |
 | REQ-16 | Collisions: hit follow-up, then trending, then evergreen | `week/SWAP.md` | D6 |
-| REQ-17 | A quiet week asks the founder only for: the reel yeses at the desk; the cleanup list until his standing yes; the Mon and Thu hand reading until Phase C step 7; and an optional note per reel | `week/PLAN.md` | D3 |
+| REQ-17 | A quiet week asks the founder only for: the reel yeses at the desk; the cleanup list until his standing yes; and an optional note per reel | `week/PLAN.md` | D3 |
 | REQ-18 | **The slot rule, exact [founder 22 Dec].** 14 slots, 9/3/2. Groups: money, ambition, Manoj, Sonu (the Wednesday test slot is the look challenger's and is not a group). Every reel of a group since its last slot change counts once its 7-day verdict exists. Judged on 7-day views: a win is 1.5 × usual or more; a miss is under 1,500 views or under usual, whichever is higher, so a reel with very few views is a miss [founder 22 Dec]. Gain at 3 wins among its last 4 counted (at least 3 counted); lose at 4 misses in a row. At most one move per Monday review; both counts restart after a move. A gained slot comes from a loser, else the group with the fewest followers per reel over 4 weeks; a lost slot with no gainer goes to the group with the most; of two gainers, the one with more followers per reel wins. The minimum difference (REQ-94) does not apply to slot moves | `week/PLAN.md` | I1, W7 |
 | REQ-116 | No group goes below one slot without the founder's yes | `week/PLAN.md` | W6 |
 | REQ-19 | An empty slot takes the highest-scored approved shelf reel of its kind; else of any kind, with a note; else it stays empty, with a ping | `week/SWAP.md` | W1 |
@@ -150,7 +150,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 |---|---|---|---|
 | REQ-33 | One API pull a day at 08:00 India time on the host; the token comes only from environment variables | `_tools/pull_instagram.py` | F1, N2 |
 | REQ-34 | A failed pull writes a failure file naming the cause and is reported; no number is guessed | `_tools/pull_instagram.py` | F4 |
-| REQ-35 | The numbers the API lacks (follows, profile visits, non-follower share, age split, graph) are read Mon and Thu, by the agent once its insights-only login matches a hand reading on three reels | `data/READING_GUIDE.md` | F2 |
+| REQ-35 | The numbers the API lacks (follows, profile visits, non-follower share, age split, graph) are read Mon and Thu at 10:30 by Claude on the founder's computer, in his own logged-in browser; the host has no browser and no Instagram login [founder 22 Dec] | `data/READING_GUIDE.md` | F2 |
 | REQ-36 | Every number carries its date and source; **raw pulls and readings are never edited** | `data/COLUMNS.md` | F3, O7, L4 |
 | REQ-37 | 48-hour, 7-day and 28-day numbers come from the first pull after that age, and only if it came in time (≤ 4 d, ≤ 10 d, ≤ 35 d); otherwise blank | `_tools/ledger.py` | F5 |
 | REQ-38 | A reel is "confirmed live" when a pull finds it by its ID with views above zero | `_tools/ledger.py` | M1 |
@@ -245,7 +245,7 @@ The full design is `agent/SYNC.md`.
 |---|---|---|---|
 | REQ-76 | The host runs when the founder's computer is off; cron runs on the chosen plan | `agent/HOSTING.md` | F1 |
 | REQ-77 | The agent's own memory holds one line ("read AGENTS.md"); it writes no skills of its own; the repo is its only memory | `agent/HOSTING.md` | O12 |
-| REQ-78 | Secrets (Instagram token, a GitHub key for this one repo, the insights-only login, the WhatsApp link) live only in the host's private settings, entered by the founder | `agent/HOSTING.md` | O14, N2 |
+| REQ-78 | Secrets (Instagram token, a GitHub key for this one repo, the WhatsApp link; no Instagram login of any kind) live only in the host's private settings, entered by the founder | `agent/HOSTING.md` | O14, N2 |
 | REQ-79 | Before going live, the rehearsal runs again on the host with the real harness | `agent/HOSTING.md` | Z1 |
 | REQ-80 | If Hermes does not follow the folder reliably, the same host runs Claude Code on cron, with no change to the folder, and only one of them runs at a time | `agent/HOSTING.md` | O13 |
 | REQ-100 | A new host built from the repo and `HOSTING.md` alone runs the next morning's jobs correctly | `agent/HOSTING.md` | O9 |
@@ -332,7 +332,7 @@ Every alarm says what failed, since when, and what the founder can do. It is sen
 Answered on 22 Dec 2026: the sync design, the slot rule and the minimum difference are approved; every yes, rule changes included, is given at the desk, never on WhatsApp; a reel under 500 views counts (as a miss, and against views beliefs), and any reel under 1,500 views is a miss.
 
 1. ~~Make the minimum difference stronger?~~ **Answered 22 Dec: yes, the winner must also win at least 2 of the 3 pairs (REQ-94).**
-2. Whether the insights-only login shows the retention graph (REQ-35, REQ-40). **Founder, 22 Dec: it does; confirm in Phase C.**
+2. ~~Whether the insights-only login shows the retention graph~~ **No longer needed (22 Dec): there is no insights-only login; the graph is read in the founder's own browser on his computer (REQ-35).**
 3. Which outside sources the host can reach (REQ-11). **Founder, 22 Dec: decide together in Phase C. X must be checked, for trending topics and news.** He also wants trends that are not money topics (his example: people talking about GTA 5) used as the way in to an economic idea. To settle then: today's gate question 2 ("is it his money or ambition?") would refuse such a trend, so it needs a rule of its own (for example: the hook may be any trend; the idea must still land on his own money).
 4. Whether Agent37's WhatsApp link may message first outside WhatsApp's 24-hour window; if not, the pings need a fallback (email or Telegram).
 5. ~~The monthly cost limit~~ **Answered 22 Dec: no fixed limit; nothing that costs money starts without his yes (REQ-109).**

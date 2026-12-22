@@ -621,7 +621,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### U-O14 · Secrets only where they belong (live)
 - **Stories:** O14
 - **Expect:**
-  - [read] the founder confirms the host holds only the token, the repo key, the insights-only login and the WhatsApp link
+  - [read] the founder confirms the host holds only the token, the repo key and the WhatsApp link, and no Instagram login
   - [auto] a scan of the repo and the host's working folder finds none of them
 
 ### U-O8 · The studio's second copy (Phase D)

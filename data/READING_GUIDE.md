@@ -1,10 +1,10 @@
 # The reading
 
-Last updated: 22 Dec 2026 · the hand reading writes its files only; the host fills the ledger
+Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
-**Who reads:** Claude on the founder's computer, in the founder's logged-in browser, until the agent's insights-only login is proven (build plan, Decision 4). Then the agent (`agent/jobs/readings.md`). The method is the same.
+**Who reads:** Claude on the founder's computer, in the founder's logged-in browser, Monday and Thursday at 10:30 (`agent/local/hand-reading.md`). The host has no browser and never reads insights (founder, 22 Dec 2026); it only applies the files (`agent/jobs/readings.md`).
 
 ## What is read, for every reel posted in the last 28 days
 

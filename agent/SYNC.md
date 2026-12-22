@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -14,7 +14,7 @@ A job pulls before it reads anything and pushes before it ends. A job that canno
 | `daily.md` | Host | 08:30 | bank, trending, week page, shelf, make requests |
 | alarm check | Host | every hour, 07:00–23:00 | alarm records |
 | pings (`jobs/pings.md`) | Host | 10:00 and 20:00 | the ping, in `reports/outbox.csv` |
-| `readings.md`, `graph.md` | Host | Mon and Thu 10:00 (on the computer's files until Phase C step 7) | ledger, verdicts (from `data/readings/` and `data/graphs/`) |
+| `readings.md`, `graph.md` | Host | Mon and Thu, after the computer's 10:30 reading arrives | ledger, verdicts (from `data/readings/` and `data/graphs/`) |
 | verdicts, early read | Host | after the pull that makes them due | verdicts, playbook, ledger |
 | `nightly.md` | Host | 22:00 | `reports/daily/` |
 | `weekly.md`, `monthly.md` | Host | Monday 09:00; month end | reviews, week page, proposals as pull requests |
@@ -22,12 +22,12 @@ A job pulls before it reads anything and pushes before it ends. A job that canno
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
 | posting | Computer | each hour 10:30–17:30 while it is on | events |
 | cleanup | Computer | 17:30 while it is on | events |
-| hand reading (until Phase C) | Computer | Mon and Thu 10:00 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
+| insights reading (`local/hand-reading.md`) | Computer | Mon and Thu 10:30 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
 
 ## 2. Who writes what
 
 - **The host is the only writer** of the ledger, `week/` (week pages and shelf), `topics/BANK.md`, `topics/TRENDING.md`, `learning/`, `reports/` and `scoreboard/NOW.md`.
-- **The computer writes only:** new files in `data/events/`; new files in `data/readings/` and `data/graphs/` (until Phase C); and `reels/scripts/<film>/` (the host never writes there).
+- **The computer writes only:** new files in `data/events/`; new files in `data/readings/` and `data/graphs/` (the insights reading); and `reels/scripts/<film>/` (the host never writes there).
 - **The hook refuses** a commit on the computer, to `main`, that touches anything else.
 - **The founder's own changes, and build sessions like the one that built this folder,** go on a branch as a pull request. The hook allows any file on a branch. Nothing on the branch counts until the founder types `YES PR<n>` at the desk; `desk.py` then merges it at once, on his computer, with his own GitHub login (the host's identity can never merge). `NO PR<n>` closes it.
 
