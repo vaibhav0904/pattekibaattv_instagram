@@ -12,11 +12,11 @@ Last updated: 23 Dec 2026 · the first live runs on the host · first version
 | | sarvam-105b | deepseekv4.1-flash-1214 |
 |---|---|---|
 | R01 daily | done in 74 s, 52 tool calls; scoreboard rebuilt, 96 followers (right); sources "could not reach" noted (no outside page that day: right) | done in 249 s, 181 tool calls, stopped at the 80-turn limit; same writes; **read outside its sandbox** (the real repo's `tests/`, where the answer keys are) |
-| R01 nightly | 113 s; all seven parts; followers 96 (right); part 7 names the computer off; **part 6 gave the kind ("money") not the reels** | still running after 5 minutes; not judged |
-| R02 early-read | 101 s; T015 flagged a hit (right reel); notice waiting for the yes; **wrong usual reel (5,808, not 1,931 from `NOW.md`) and wrong follow-up deadline** | not reached by the morning report |
-| Cost | all sarvam-105b sessions of the night, tests included: 192 k input, 3.5 M cached, 34 k output tokens, about ₹3.7 at Sarvam's prices | about 1.4× the input and 2.2× the output price per token |
+| R01 nightly | 113 s; all seven parts; followers 96 (right); part 7 names the computer off; **part 6 gave the kind ("money") not the reels** | 227 s, stopped at the 80-turn limit (exit 1) |
+| R02 early-read | 101 s; T015 flagged a hit (right reel); notice waiting for the yes; **wrong usual reel (5,808, not 1,931 from `NOW.md`) and wrong follow-up deadline** | 254 s, stopped at the 80-turn limit (exit 1) |
+| Cost | all sarvam-105b sessions of the night, tests included: 192 k input, 3.5 M cached, 34 k output tokens, about ₹3.7 at Sarvam's prices | about 1.4× the input and 2.2× the output price per token; its 3 runs used 15.1 M tokens against 10.7 M for 105b's 15 |
 
-**Choice: sarvam-105b** (faster, cheaper, stays in its folder). The R02 and part-6 misses are the agent's, not the pages': part 6 of `reports/FORMATS.md` now says to name each reel; R02's job page already says the usual reel comes from `NOW.md`.
+**Choice: sarvam-105b** (faster, cheaper, stays in its folder; deepseek finished none of its three jobs). The whole night, both models and the live runs: 667 k input, 103 k output and about 25.1 M cached tokens, so **about ₹16–21** at Sarvam's prices (Hermes shows no price), against the ₹200 cap. The R02 and part-6 misses are the agent's, not the pages': part 6 of `reports/FORMATS.md` now says to name each reel; R02's job page already says the usual reel comes from `NOW.md`.
 
 ## Gaps found and fixed
 
