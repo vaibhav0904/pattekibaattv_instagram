@@ -1,0 +1,13 @@
+{
+ "refused": {},
+ "approved": {},
+ "held": [],
+ "ignored": [],
+ "broken": [],
+ "away": [],
+ "failed": [],
+ "rule_yes": [],
+ "rule_no": [],
+ "list_yes": [],
+ "last_computer_event": null
+}

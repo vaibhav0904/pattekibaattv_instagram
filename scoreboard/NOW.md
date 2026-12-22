@@ -1,21 +1,23 @@
 # Where we stand
 
-Last updated: 21 Dec 2026 · rebuilt by `_tools/build_scoreboard.py`; do not edit by hand
+Last updated: 23 Dec 2026 · rebuilt by `_tools/build_scoreboard.py`; do not edit by hand
 
 Followers from `data/followers_history.csv` (21 Dec 2026); reels from `data/ledger.csv`; views from the pull of 21 Dec 2026 09:58. Definitions: `GOAL.md`.
+
+**Note:** no pull today. The newest pull is from 21 Dec 2026 09:58.
 
 ## The page
 
 | | |
 |---|---|
 | Followers | **40** |
-| New followers a day (last 7 days) | 3.1 |
+| New followers a day (last 7 days) | 3.4 |
 | Reels posted | 53 |
 | Followers per reel | 0.75 |
 | Total views (all reels, latest pull) | 141,735 |
-| Next milestone | Month 1: 500 followers by 21 Jan 2027 (31 days) |
-| Needed per day | 14.8 new followers a day, from today |
-| Pace | behind: 3.1 a day against 14.8 needed |
+| Next milestone | Month 1: 500 followers by 21 Jan 2027 (29 days) |
+| Needed per day | 15.9 new followers a day, from today |
+| Pace | behind: 3.4 a day against 15.9 needed |
 
 ## The usual reel (last 28 reels with 7-day numbers)
 
