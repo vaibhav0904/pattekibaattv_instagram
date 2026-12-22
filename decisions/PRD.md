@@ -219,7 +219,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | REQ-69 | A new agent with no memory understands and runs the project from the folder alone | `AGENTS.md` | L3 |
 | REQ-70 | Dated **reports** older than 90 days are rolled up monthly; raw pulls and readings are never rolled up or edited (REQ-36) | `_tools/CONTEXT.md` (to fix) | L4 |
 | REQ-95 | A new folder, or a change to `AGENTS.md`, needs the founder's yes | `agent/CONTEXT.md` | L1 |
-| REQ-96 | The shelf's finished video files have a second copy off the laptop; one restore is tested | to write | O8 |
+| REQ-96 | **No second copy (founder, 22 Dec):** a finished reel waiting to be posted stays only on his drive, in `studio/shelf/`, and is removed once it is live (the cleanup, REQ-54). A lost file is made again from its kept script | `reels/MAKING.md` | O8 |
 
 ### 5.14 GitHub sync [founder 22 Dec: the one-writer design]
 
@@ -289,7 +289,7 @@ Every alarm says what failed, since when, and what the founder can do. It is sen
 
 | ID | Requirement | Lives in | Stories |
 |---|---|---|---|
-| REQ-104 | **The monthly learning-health page** shows, beside last month: the average forecast error (forecast against 7-day follows); how many hit flags were still above usual at 7 days; how trending reels that passed the gate did against usual; how many proven beliefs kept holding (not moved down in the month, by the down-step rule); the graph re-check (REQ-41). A measure is "worse" only beyond its noise band (forecast error up by 0.1 or more; a share down by 20 points or more) and only with at least 10 reels behind it; the first full month is the baseline. Worse two months running raises an alarm and a proposal. The forecast error counts every reel whose 7-day pull fell in the month, old reels included | to write: `agent/jobs/monthly.md` | Q1, Q2, Q3, Q8 |
+| REQ-104 | **The monthly learning-health page** shows, beside last month: the average forecast error (forecast against 7-day follows); how many hit flags were still above usual at 7 days; how trending reels that passed the gate did against usual; how many proven beliefs kept holding (not moved down in the month, by the down-step rule); the graph re-check (REQ-41). A measure is "worse" only beyond its noise band (forecast error up by 0.1 or more; a share down by 20 points or more) and only with at least 10 reels behind it; the first full month is the baseline. Worse two months running raises an alarm and a proposal. The forecast error counts every reel whose 7-day pull fell in the month, old reels included | `agent/jobs/monthly.md` | Q1, Q2, Q3, Q8 |
 | REQ-105 | **The source scorecard:** each source's topics and their results; a source whose last 5 made topics were all below usual is proposed for dropping; a source not reached for 14 days is reported | to write: `topics/SOURCES.md` | Q7 |
 
 ### 5.19 Operations
@@ -333,12 +333,12 @@ Answered on 22 Dec 2026: the sync design, the slot rule and the minimum differen
 
 1. ~~Make the minimum difference stronger?~~ **Answered 22 Dec: yes, the winner must also win at least 2 of the 3 pairs (REQ-94).**
 2. ~~Whether the insights-only login shows the retention graph~~ **No longer needed (22 Dec): there is no insights-only login; the graph is read in the founder's own browser on his computer (REQ-35).**
-3. Which outside sources the host can reach (REQ-11). **Founder, 22 Dec: decide together in Phase C. X must be checked, for trending topics and news.** He also wants trends that are not money topics (his example: people talking about GTA 5) used as the way in to an economic idea. To settle then: today's gate question 2 ("is it his money or ambition?") would refuse such a trend, so it needs a rule of its own (for example: the hook may be any trend; the idea must still land on his own money).
-4. Whether Agent37's WhatsApp link may message first outside WhatsApp's 24-hour window; if not, the pings need a fallback (email or Telegram).
+3. Which outside sources the host can reach (REQ-11). **Trend rule answered 22 Dec: any trend may be the hook, if the idea lands on his own money or ambition (`topics/TRENDING.md` question 2).** **Founder, 22 Dec: decide together in Phase C. X must be checked, for trending topics and news.** He also wants trends that are not money topics (his example: people talking about GTA 5) used as the way in to an economic idea. To settle then: today's gate question 2 ("is it his money or ambition?") would refuse such a trend, so it needs a rule of its own (for example: the hook may be any trend; the idea must still land on his own money).
+4. ~~Whether Agent37's WhatsApp link may message first~~ **Answered 22 Dec: if it cannot, pings and alarms also go by email** (to the address he enters in the host's private settings; checked in Phase C, `agent/HOSTING.md`).
 5. ~~The monthly cost limit~~ **Answered 22 Dec: no fixed limit; nothing that costs money starts without his yes (REQ-109).**
 6. ~~The 10 AM rule~~ **Answered 22 Dec: host jobs may run at any time (the pull stays at 08:00 on the host); jobs on his computer run only from 10:30 to 18:00.**
 7. ~~When the old folder's jobs stop~~ **Answered 22 Dec: once the whole pipeline is set up end to end and one or two real reels have gone through it; later the old folder may be removed, with his yes then (REQ-112).** Until then REQ-103o will raise an alarm for each of S174–S185.
-8. Where the shelf's second copy lives (REQ-96).
+8. ~~Where the shelf's second copy lives~~ **Answered 22 Dec: no second copy.** A finished reel waiting to be posted stays on his drive (`studio/shelf/`) and is removed once it is live (REQ-96).
 
 ## 8. Phases and their acceptance
 

@@ -1,6 +1,6 @@
 # Report formats
 
-Last updated: 22 Dec 2026 · part 3: 'moved' only for a status change; a freak reel is worth watching (batch 4) · first version, from the build plan · owner: the founder
+Last updated: 22 Dec 2026 · the learning-health line in the weekly summary (REQ-61) · part 3: 'moved' only for a status change; a freak reel is worth watching (batch 4) · first version, from the build plan · owner: the founder
 
 Each report is sent on the founder's chat channel and saved here, so the record survives the chat.
 
@@ -27,6 +27,8 @@ Monday morning, after the review. Saved as `weekly/<year>-W<nn>.md`. Seven parts
 5. Slot changes made by the fixed rules.
 6. The tests running, what they showed, and the test proposed next.
 7. Decisions waiting for you.
+
+The first weekly summary after a monthly review adds one line under part 6: the month's learning health (forecast error beside last month, and any measure worse; `agent/jobs/monthly.md`).
 
 ## The change notice
 

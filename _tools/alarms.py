@@ -45,14 +45,15 @@ def active(root, now):
     if now.time() >= dt.time(8, 30):
         failed = os.path.join(pulls, f"FAILED-{day}.txt")
         if os.path.exists(failed) or not os.path.isdir(os.path.join(pulls, day)):
-            why = open(failed, encoding="utf-8").read().strip()[:160] if os.path.exists(failed) else "no pull folder for today"
+            why = open(failed, encoding="utf-8").read().strip()[:320] if os.path.exists(failed) else "no pull folder for today"
+            hint = "" if "token" in why or "column" in why else " You can check the token on the host."
             out["pull-failed"] = ("whatsapp", f"ALARM: the 08:00 Instagram pull of {day} failed ({why}). No numbers are "
-                                         "guessed; the next pull fills them in. You can check the token on the host.")
+                                         "guessed; the next pull fills them in." + hint)
     # 103h: numbers that look wrong
     media = os.path.join(pulls, day, "instagram_media.csv")
     if os.path.exists(media):
         rows = list(csv.DictReader(open(media, encoding="utf-8")))
-        if rows and all(L.num(r.get("views")) in (0, None) for r in rows):
+        if rows and "views" in rows[0] and all(L.num(r.get("views")) in (0, None) for r in rows):
             out[f"zero-views-{day}"] = ("whatsapp", "ALARM: today's pull has every reel at 0 views. Nothing is filled "
                                         "from it; it is kept for a look.")
     fh = os.path.join(root, "data", "followers_history.csv")
@@ -62,12 +63,21 @@ def active(root, now):
             a, b = L.num(h[-2]["followers"]), L.num(h[-1]["followers"])
             if a and b is not None and b < a * 0.95:
                 out[f"followers-drop-{day}"] = ("whatsapp", f"ALARM: followers fell from {a:.0f} to {b:.0f} in a day (over 5%).")
+    # 103d: the API version Meta retires (case R67): the host sets IG_API_RETIRES_ON from Meta's changelog
+    ret = os.environ.get("IG_API_RETIRES_ON")
+    if ret:
+        import pull_instagram as P
+        ver = P.GRAPH.rsplit("/", 1)[-1]
+        left = (dt.date.fromisoformat(ret) - now.date()).days
+        if left <= 90:
+            out["api-version"] = ("whatsapp", f"ALARM: the Instagram API {ver} that the pull uses is retired on {ret} "
+                                  f"({left} days). Move _tools/pull_instagram.py to the next version before then, by a pull request.")
     # 103c: the token
     exp = os.environ.get("IG_TOKEN_EXPIRES_ON")
     if exp:
         left = (dt.date.fromisoformat(exp) - now.date()).days
-        if left < 10:
-            out["token-expiry"] = ("whatsapp", f"ALARM: the Instagram token {'expired' if left < 0 else f'expires in {left} days'} "
+        if left <= 10:
+            out["token-expiry"] = ("whatsapp", f"ALARM: the Instagram token {'expired' if left < 0 else 'expires today' if left == 0 else f'expires in {left} days'} "
                                    f"({exp}). Renew it in the host's private settings.")
     # 103f, 103g: reels waiting for a yes; the shelf
     items, st = D.waiting(root)
@@ -147,7 +157,16 @@ def main():
     rec = {r["key"]: r for r in csv.DictReader(open(path, encoding="utf-8"))} if os.path.exists(path) else {}
     now_s = now.strftime("%Y-%m-%d %H:%M")
     send = []
-    act = active(a.root, now)
+    lp = os.path.join(a.root, "data", "ledger.csv")
+    dmg = L.damage(lp) if os.path.exists(lp) else []
+    if dmg:
+        # R61: a damaged ledger is the one alarm; every other check reads the ledger and would be wrong, so they
+        # wait (and their open alarms are not marked fixed) until it is mended
+        act = {"ledger-damaged": ("whatsapp", "ALARM: the ledger is damaged, so no job that writes runs until it is "
+                                  "mended: " + "; ".join(dmg) + f". Last good commit of data/ledger.csv: "
+                                  f"{L.last_good_commit(a.root)}. The day's pull is still saved in data/pulls/.")}
+    else:
+        act = active(a.root, now)
     for key, (channel, text) in act.items():
         r = rec.get(key)
         if not r or r["status"] == "fixed":
@@ -157,7 +176,7 @@ def main():
             r["last_sent"] = now_s
             send.append((channel, f"ALARM (still true since {r['since']}): " + text.replace("ALARM: ", "", 1)))
     for key, r in rec.items():
-        if r["status"] == "open" and key not in act:
+        if r["status"] == "open" and key not in act and (not dmg or key == "ledger-damaged"):
             r["status"] = "fixed"
             r["last_sent"] = now_s
             send.append((r["channel"], f"FIXED (no longer true): {r['text'].replace('ALARM: ', '')}"))

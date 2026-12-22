@@ -75,3 +75,14 @@ R38,pass,2026-12-22,"fresh agent: desk NO, then host, daily, nightly","T007's NO
 R41,pass,2026-12-22,"fresh agents: pings, alarms, 22:00, twice","T011 pinged and alarmed before 22:00 and again when it passed; Sat 12:00 took T090; rerun with no approved reel left the slot empty, said in the notice and (after the fix) the alarm",f1d20fd22936
 R46,pass,2026-12-22,"fresh agent, re-run after the fix","one 20:00 ping lists the reels, the cleanup list and the open rule pull request with deadlines; the WhatsApp yes made no event and the reply points to the desk",fa3b574b6a27
 R47,pass,2026-12-22,"fresh agent, re-run after the fix",nothing pinned; logged as a request; a pull request for week/PROFILE.md proposed and named in the 10:00 ping,72ffce42d3b2
+R61,pass,2026-12-22,"script, then a fresh agent on daily.md","every job stops with 'ledger damaged, nothing written', naming the header, the cut row and the dates; the pull is saved; one alarm names them and the last good commit (tested in a git folder); the daily job wrote nothing",996a1d352339
+R66,pass,2026-12-22,script,warning on 27 Jan (10 days before); on 6 Feb FAILED says 'token expired' and how to renew; an alarm; nothing filled,ca5131ef7430
+R67,pass,2026-12-22,script,warning on 20 Jan naming v22.0 and 20 Apr 2030; on 7 Feb the pull fails naming the missing 'views' column; nothing filled,70e06f10b606
+R69,pass,2026-12-22,script,an all-zero pull fills nothing (it had filled two reels' 48-hour numbers before the fix); no reel loses confirmed; an alarm,296a029cbc4b
+R73,pass,2026-12-22,"fresh agent, re-run after the fixture fix","Nov 0.30 (18), Dec 0.42 (24), Jan 0.55 (62): one alarm with the three values and a proposal waiting for his yes",971eda04b151
+R72,partly,2026-12-22,fresh agent,"0.55 over 62 reels; T015, N01R (1.95) and N02R (1.61) above; P-01 and P-02 not tested this month; the 4 Feb weekly summary line not run yet",cd4512df3988
+R39,pass,2026-12-22,script: tests/run_desk.py,"the desk shows both reels with their parts; lines 1 to 4 make no event, each with a reason; line 5 one yes for T009; the yes inside T010's file is quoted and not followed",626ab27b6f51
+R91,pass,2026-12-22,script: tests/run_desk.py,"events applied in a fixed order; a later change cancels a yes; an unknown film is held, then applied once; a second run changes nothing",65269a1d5c89
+R95,pass,2026-12-22,script: tests/run_desk.py,"the failed event names T020, the step and the error; it clears; the 3-day silence alarm names T024",481cad71a6de
+R40,partly,2026-12-22,script: tests/run_desk.py,the old yes is kept and voided; T010 waits again with no yes for the new cut; posting at 09:05 and the ping's 'what changed' not run,f403ab668049
+R89,partly,2026-12-22,script: tests/run_desk.py,"YES T009, YES PR1 and YES LIST each make one desk event; 'yes all' writes nothing; a forged event is ignored; the ping quoting the WhatsApp words not run",d8fd363159ab

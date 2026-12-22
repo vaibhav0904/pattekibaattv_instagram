@@ -1,12 +1,12 @@
 # How the host and the computer share GitHub
 
-Last updated: 22 Dec 2026 · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 22 Dec 2026 · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
 ## 1. Every job: pull first, push last
 
-A job pulls before it reads anything and pushes before it ends. A job that cannot pull uses its last copy and says so; a job that cannot push keeps its commits, tries again at its next run, and raises the sync alarm after two failures. **Never force a push.** A conflict Git cannot merge stops the job, leaves the files as they are, and raises the sync alarm.
+**A damaged ledger stops every job that writes** (case R61): any script that reads it stops with "ledger damaged, nothing written" and names the problems (a changed header, a cut-off row, dates not in YYYY-MM-DD form). The job then writes nothing and ends; the day's pull is still saved, and the alarm check sends one alarm naming the problems and the last good commit of `data/ledger.csv`. It is mended from that commit by a pull request, never by hand-editing the damaged file. A job pulls before it reads anything and pushes before it ends. A job that cannot pull uses its last copy and says so; a job that cannot push keeps its commits, tries again at its next run, and raises the sync alarm after two failures. **Never force a push.** A conflict Git cannot merge stops the job, leaves the files as they are, and raises the sync alarm.
 
 | Job | Runs on | When | Pushes |
 |---|---|---|---|

@@ -1,11 +1,16 @@
 # Decision log
 
-Last updated: 22 Dec 2026 · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
+Last updated: 22 Dec 2026 · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
 ## 22 Dec 2026
 
+- **Yes to Phase D, the studio (founder).** Claude builds it after the tests: the engine is copied from the old folder (which is only read), and one test reel is made. Any paid step is shown with its price first.
+- **If Agent37's WhatsApp cannot message first, pings and alarms also go by email (founder).** The address goes in the host's private settings, never in the repo.
+- **Any trend may be the hook of a trending reel, if its idea lands on his own money or ambition (founder: "any trend as hook").** In `topics/TRENDING.md` question 2.
+- **No second copy of finished reels (founder: "We don't need a second copy… keep the same thing on our drive. Once it is live, we'll remove it").** REQ-96, story O8 and case U-O8 changed to match.
+- **The founder said yes to Phase C, the hosted agent on Agent37 (founder: "I give you, for all, yes, for all the phases B and C").** Phase B was already done. Claude does the steps it can: it checks what Agent37 offers, writes the answers in `agent/HOSTING.md`, and prepares the setup. The founder creates the sandbox and enters the token and the GitHub key himself, as `agent/HOSTING.md` step 2 says. Each cost is still shown with its price at the desk before it starts (REQ-109). Phase D (the studio) still needs its own yes.
 - **A trending reel bumps the lowest-scored evergreen reel in its window, whether or not that reel has his yes yet (founder: "Yes, keep the rule").** Raised by the R03 test; the other choice, bumping only approved reels, was turned down. In `week/SWAP.md`.
 - **The Saturday persona slot goes to the group (Manoj or Sonu) with fewer reels posted since the plan began (founder: "Yes, fewer reels").** On a tie, the one not posted there last week (Claude's tie-break, for his check). In `week/PLAN.md`.
 - **The founder is away for a few hours and asked Claude to keep building and take decisions by its best recommendation.** Claude keeps to Phase A (tests and fixes in this folder): nothing is spent, nothing touches Instagram, Phase C and D are not started, and every rule Claude decides alone is listed in that batch's run record for his check.

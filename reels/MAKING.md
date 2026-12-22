@@ -1,6 +1,6 @@
 # Making a reel
 
-Last updated: 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
+Last updated: 22 Dec 2026 · no second copy of finished reels (founder) · 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
 
 This runs on the founder's computer, by Claude or another tool, when the computer is on. Until the studio is set up (build Phase D), reels are made in the old folder with the old engine, but the topic, tags, forecast and four text files come from this folder.
 
@@ -32,7 +32,7 @@ Only after the founder's yes at the desk (`agent/local/approval.md`, `agent/loca
 
 ## After posting
 
-The cleanup (`agent/local/cleanup.md`) deletes the reel's `studio/shelf/<film>/` (and anything left in `studio/making/<film>/`) once the daily pull finds it live. The text files in `reels/scripts/<film>/` stay, with the caption and the cover's text.
+**There is no second copy** (founder, 22 Dec 2026): a finished reel waits only in `studio/shelf/<film>/` on his drive. If it is lost before posting, it is made again from `reels/scripts/<film>/`. The cleanup (`agent/local/cleanup.md`) deletes the reel's `studio/shelf/<film>/` (and anything left in `studio/making/<film>/`) once the daily pull finds it live. The text files in `reels/scripts/<film>/` stay, with the caption and the cover's text.
 
 ## Follow-up to a hit
 

@@ -241,7 +241,7 @@ Every piece of the system is built against these stories, and every story agains
 | O5 | an away mode | I type `AWAY <from> TO <to>` and approve a batch, one line per film; only those reels post, scheduled before I leave; no trending reel or follow-up is made; one summary waits for my return | 92 |
 | O6 | damaged data caught before it spreads | A damaged ledger or pull stops the writing jobs, names the last good version, and I am told | 110 |
 | O7 | raw data never edited | Every file in `data/pulls/` and `data/readings/` has the same fingerprint after every job; only new files are added | 36 |
-| O8 | the studio backed up | The shelf's video files have a second copy off the laptop; one restore has been done | 96 |
+| O8 | finished reels kept simply | A finished reel waiting to be posted is only in `studio/shelf/` on his drive, with no second copy (founder, 22 Dec), and is gone once live; a lost one is remade from its kept script | 96 |
 | O9 | the host rebuilt from the repo alone | A new host built from the repo and `HOSTING.md` runs the next morning's jobs correctly (live) | 100 |
 | O10 | reports that fail to send retried | A failed send is retried, then sent by email, and the failure is in the next update | 63 |
 | O11 | WhatsApp set up and tested | A test nightly update, weekly summary, change notice and alarm arrive on WhatsApp, and the link is named in `HOSTING.md` (live) | 63 |

@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 22 Dec 2026 · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -624,7 +624,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [read] the founder confirms the host holds only the token, the repo key and the WhatsApp link, and no Instagram login
   - [auto] a scan of the repo and the host's working folder finds none of them
 
-### U-O8 · The studio's second copy (Phase D)
+### U-O8 · Finished reels on his drive only (Phase D)
 - **Stories:** O8
 - **Expect:**
-  - [read] the shelf's video files have a second copy off the laptop, and one file was restored from it
+  - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`

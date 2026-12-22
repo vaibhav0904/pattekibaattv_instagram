@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 
 ## Totals
 
-140 requirements · 161 stories · 132 cases · not run: 88 · partly: 20 · passed: 50 · stale: 3
+140 requirements · 161 stories · 132 cases · not run: 70 · partly: 30 · passed: 58 · stale: 3
 
 ## By requirement
 
@@ -45,11 +45,11 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-29 | Z3 | R85 | not run |
 | REQ-85 | P8 | R45 | not run |
 | REQ-30 | P2, N1 | R27, R39, R47, R89, R94 | partly |
-| REQ-32 | P1 | R39 | not run |
+| REQ-32 | P1 | R39 | passed |
 | REQ-86 | P2, P13, N4 | R27, R39, R89 | partly |
-| REQ-87 | P3, P4 | R40 | not run |
+| REQ-87 | P3, P4 | R40 | partly |
 | REQ-88 | P5 | R38 | passed |
-| REQ-31 | P6, P9 | R40, R42, R43 | not run |
+| REQ-31 | P6, P9 | R40, R42, R43 | partly |
 | REQ-89 | P7 | R41 | passed |
 | REQ-90 | P12 | R46 | passed |
 | REQ-91 | P11 | R47 | passed |
@@ -63,7 +63,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-36 | F3, O7, L4 | R62, U-F3 | partly |
 | REQ-37 | F5 | U-F5 | not run |
 | REQ-38 | M1 | R18, R37 | passed |
-| REQ-93 | X4 | R67 | not run |
+| REQ-93 | X4 | R67 | passed |
 | REQ-39 | G1 | U-G1 | not run |
 | REQ-40 | G2, G3 | R13, U-G3 | partly |
 | REQ-41 | Q4, Q9 | R70, R77 | not run |
@@ -87,7 +87,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-58 | V9 | U-V9 | passed |
 | REQ-59 | V10 | R34 | passed |
 | REQ-60 | J1 | R01, R16, R37 | partly |
-| REQ-61 | J2 | R01, R72 | not run |
+| REQ-61 | J2 | R01, R72 | partly |
 | REQ-62 | J3, J4 | R02, R04, R08, R11, R15, R32, U-J4 | partly |
 | REQ-63 | O10, O11 | R63, U-O11 | not run |
 | REQ-64 | K1, K2 | R29, R30 | passed |
@@ -100,14 +100,14 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-95 | L1 | U-L1 | stale |
 | REQ-96 | O8 | U-O8 | not run |
 | REQ-71 | S1 | U-S1 | not run |
-| REQ-72 | S1, S2 | R42, R48, R91, U-S1 | not run |
+| REQ-72 | S1, S2 | R42, R48, R91, U-S1 | partly |
 | REQ-97 | S4 | R42, R48, R49, R90 | not run |
 | REQ-73 | S5, N3, S10 | R25, R51, R90 | partly |
 | REQ-74 | S3 | R48, R50 | not run |
 | REQ-75 | S6, S7, N2 | R28, R52, R53, R92 | partly |
 | REQ-98 | S8 | R54 | not run |
 | REQ-124 | S4, S10 | R42, R48, R49, R90 | not run |
-| REQ-125 | S2, S11 | R42, R48, R91 | not run |
+| REQ-125 | S2, S11 | R42, R48, R91 | partly |
 | REQ-126 | S12, N2 | R28, R53, R92 | partly |
 | REQ-99 | S9 | R55 | not run |
 | REQ-76 | F1 | R01, U-F1 | not run |
@@ -124,28 +124,28 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-102 | Q10, Q11 | R78 | not run |
 | REQ-103a | X1 | R57, R96 | not run |
 | REQ-103b | X2 | R65 | not run |
-| REQ-103c | X3 | R66 | not run |
-| REQ-103d | X4 | R67 | not run |
+| REQ-103c | X3 | R66 | passed |
+| REQ-103d | X4 | R67 | passed |
 | REQ-103e | X5 | R50 | not run |
 | REQ-103f | X6 | R41 | passed |
 | REQ-103g | X7 | R68 | not run |
-| REQ-103h | X8 | R69 | not run |
+| REQ-103h | X8 | R69 | passed |
 | REQ-103i | X9 | R70 | not run |
 | REQ-103j | X10 | R71 | not run |
 | REQ-103k | X11 | R52 | not run |
 | REQ-103l | O4 | R59 | not run |
-| REQ-103m | Q8 | R73 | not run |
+| REQ-103m | Q8 | R73 | passed |
 | REQ-103o | X13 | R94 | not run |
-| REQ-103p | X14 | R95 | not run |
+| REQ-103p | X14 | R95 | passed |
 | REQ-103q | X15 | R96 | not run |
 | REQ-103n | X12 | R65 | not run |
-| REQ-104 | Q1, Q2, Q3, Q8 | R72, R73 | not run |
+| REQ-104 | Q1, Q2, Q3, Q8 | R72, R73 | partly |
 | REQ-105 | Q7 | R76 | not run |
 | REQ-106 | O1 | R56 | passed |
 | REQ-107 | O2 | R57 | not run |
 | REQ-108 | O3 | R58 | not run |
 | REQ-109 | O4 | R59 | not run |
-| REQ-110 | O6 | R61 | not run |
+| REQ-110 | O6 | R61 | passed |
 | REQ-111 | Z1 | R84 | not run |
 | REQ-112 | Z2 | R85 | not run |
 | REQ-113 | Z3 | R85 | not run |
@@ -205,7 +205,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | I4 | U-I4 | U-I4 not run | not run |
 | I5 | R23 | R23 pass | passed |
 | J1 | R01, R16, R37 | R01 not run, R16 pass, R37 pass | partly |
-| J2 | R01, R72 | R01 not run, R72 not run | not run |
+| J2 | R01, R72 | R01 not run, R72 partly | partly |
 | J3 | R02, R04, R08, R11, R15, R32 | R02 pass, R04 pass, R08 pass, R11 pass, R15 pass, R32 pass | passed |
 | J4 | U-J4 | U-J4 not run | not run |
 | K1 | R30 | R30 pass | passed |
@@ -233,23 +233,23 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | N1 | R27, R47, R94 | R27 partly, R47 pass, R94 not run | partly |
 | N2 | R28, R53, R92 | R28 pass, R53 not run, R92 not run | partly |
 | N3 | R25, R51 | R25 pass, R51 not run | partly |
-| N4 | R27, R39 | R27 partly, R39 not run | partly |
+| N4 | R27, R39 | R27 partly, R39 pass | partly |
 | N5 | U-N5, R71 | U-N5 pass, R71 not run | partly |
-| P1 | R39 | R39 not run | not run |
-| P2 | R39, R89 | R39 not run, R89 not run | not run |
-| P3 | R40 | R40 not run | not run |
-| P4 | R40 | R40 not run | not run |
+| P1 | R39 | R39 pass | passed |
+| P2 | R39, R89 | R39 pass, R89 partly | partly |
+| P3 | R40 | R40 partly | partly |
+| P4 | R40 | R40 partly | partly |
 | P5 | R38 | R38 pass | passed |
-| P6 | R40, R42 | R40 not run, R42 not run | not run |
+| P6 | R40, R42 | R40 partly, R42 not run | partly |
 | P7 | R41 | R41 pass | passed |
 | P8 | R45 | R45 not run | not run |
 | P9 | R43 | R43 not run | not run |
 | P10 | R44 | R44 not run | not run |
 | P11 | R47 | R47 pass | passed |
 | P12 | R46 | R46 pass | passed |
-| P13 | R89 | R89 not run | not run |
+| P13 | R89 | R89 partly | partly |
 | S1 | U-S1 | U-S1 not run | not run |
-| S2 | R42, R48, R91 | R42 not run, R48 not run, R91 not run | not run |
+| S2 | R42, R48, R91 | R42 not run, R48 not run, R91 pass | partly |
 | S3 | R48, R50 | R48 not run, R50 not run | not run |
 | S4 | R42, R48, R49, R90 | R42 not run, R48 not run, R49 not run, R90 not run | not run |
 | S5 | R51 | R51 not run | not run |
@@ -258,14 +258,14 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | S8 | R54 | R54 not run | not run |
 | S9 | R55 | R55 not run | not run |
 | S10 | R90 | R90 not run | not run |
-| S11 | R91 | R91 not run | not run |
+| S11 | R91 | R91 pass | passed |
 | S12 | R92 | R92 not run | not run |
 | O1 | R56 | R56 pass | passed |
 | O2 | R57 | R57 not run | not run |
 | O3 | R58 | R58 not run | not run |
 | O4 | R59 | R59 not run | not run |
 | O5 | R60 | R60 not run | not run |
-| O6 | R61 | R61 not run | not run |
+| O6 | R61 | R61 pass | passed |
 | O7 | R62 | R62 not run | not run |
 | O8 | U-O8 | U-O8 not run (live) | not run |
 | O9 | U-O9 | U-O9 not run (live) | not run |
@@ -278,27 +278,27 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | O16 | R93 | R93 not run | not run |
 | X1 | R57, R96 | R57 not run, R96 not run | not run |
 | X2 | R65 | R65 not run | not run |
-| X3 | R66 | R66 not run | not run |
-| X4 | R67 | R67 not run | not run |
+| X3 | R66 | R66 pass | passed |
+| X4 | R67 | R67 pass | passed |
 | X5 | R50 | R50 not run | not run |
 | X6 | R41 | R41 pass | passed |
 | X7 | R68 | R68 not run | not run |
-| X8 | R69 | R69 not run | not run |
+| X8 | R69 | R69 pass | passed |
 | X9 | R70 | R70 not run | not run |
 | X10 | R71 | R71 not run | not run |
 | X11 | R52 | R52 not run | not run |
 | X12 | R65 | R65 not run | not run |
 | X13 | R94 | R94 not run | not run |
-| X14 | R95 | R95 not run | not run |
+| X14 | R95 | R95 pass | passed |
 | X15 | R96 | R96 not run | not run |
-| Q1 | R72 | R72 not run | not run |
-| Q2 | R72 | R72 not run | not run |
-| Q3 | R72 | R72 not run | not run |
+| Q1 | R72 | R72 partly | partly |
+| Q2 | R72 | R72 partly | partly |
+| Q3 | R72 | R72 partly | partly |
 | Q4 | R70 | R70 not run | not run |
 | Q5 | R74, R97 | R74 not run, R97 pass | partly |
 | Q6 | R11, R13, R75 | R11 pass, R13 pass, R75 not run | partly |
 | Q7 | R76 | R76 not run | not run |
-| Q8 | R73 | R73 not run | not run |
+| Q8 | R73 | R73 pass | passed |
 | Q9 | R77 | R77 not run | not run |
 | Q10 | R78 | R78 not run | not run |
 | Q11 | R78 | R78 not run | not run |

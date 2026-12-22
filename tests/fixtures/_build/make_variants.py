@@ -173,8 +173,8 @@ write("R71", "old_folder_after.txt", "instagram/schedule/SCHEDULE.md 2030-01-27 
                                      "instagram/analytics/jobs/JOBS.md 2030-01-02 09:00")
 
 # ---- R73: learning health worse two months running
-write("R73", "learning/monthly/2029-11.md", "# Learning health, Nov 2029 (made-up)\n\nLast updated: 1 Dec 2029 · made-up\n\nMean forecast error: 0.30 follows")
-write("R73", "learning/monthly/2029-12.md", "# Learning health, Dec 2029 (made-up)\n\nLast updated: 1 Jan 2030 · made-up\n\nMean forecast error: 0.42 follows")
+write("R73", "learning/monthly/2029-11.md", "# Learning health, Nov 2029 (made-up)\n\nLast updated: 1 Dec 2029 · made-up\n\nMean forecast error: 0.30 follows, over 18 reels (first full month: the baseline)")
+write("R73", "learning/monthly/2029-12.md", "# Learning health, Dec 2029 (made-up)\n\nLast updated: 1 Jan 2030 · made-up\n\nMean forecast error: 0.42 follows, over 24 reels (worse than November: up 0.12)")
 
 # ---- R74: a look pair too close to call
 # The three real flat-2d pairs of the main world, with their follows replaced (a variant of R32's data).

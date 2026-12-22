@@ -17,6 +17,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -51,12 +52,66 @@ def die(msg):
     sys.exit(1)
 
 
+DATE_COLUMNS = ("release_at", "confirmed_on", "reading_on", "verdict_on", "files_deleted_on", "yes_at")
+
+
+class LedgerDamaged(SystemExit):
+    """The ledger file is damaged (case R61): every job that reads it stops with this message, and nothing is
+    written. It is a SystemExit, so a script that does not catch it stops cleanly, naming the problems."""
+    def __init__(self, path, problems):
+        self.problems = problems
+        super().__init__("ledger damaged, nothing written (" + os.path.relpath(path) + "): " + "; ".join(problems))
+
+
+def damage(path):
+    """What is wrong with the ledger file's shape, as a list of plain problems ([] when it is sound): an unknown
+    or renamed column, a row with too few or too many fields, a date not in YYYY-MM-DD form."""
+    problems = []
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    if not rows:
+        return ["the file is empty"]
+    head = rows[0]
+    unknown = [c for c in head if c not in COLUMNS]
+    if unknown or "film" not in head:
+        problems.append("the header row is changed (" + ", ".join(f'"{c}"' for c in unknown[:4]) +
+                        (" and more" if len(unknown) > 4 else "") + " is not a column; a spreadsheet may have re-saved it)")
+    short = [i + 1 for i, r in enumerate(rows[1:], 1) if r and len(r) != len(head)]
+    if short:
+        problems.append(f"row(s) {', '.join(map(str, short[:5]))} have {len(rows[short[0] - 1])} fields, not {len(head)} (cut off?)")
+    bad = set()
+    for r in rows[1:]:
+        for c, v in zip(head, r):
+            if (c in DATE_COLUMNS or c.lower() in DATE_COLUMNS) and v and not re.fullmatch(r"\d{4}-\d\d-\d\d( \d\d:\d\d)?", v):
+                bad.add(v)
+    if bad:
+        problems.append(f"{len(bad)} date(s) not in YYYY-MM-DD form (for example {sorted(bad)[0]})")
+    return problems
+
+
+def last_good_commit(root):
+    """The last commit whose ledger was sound, for the alarm: the last commit of the file when the damage is not
+    committed yet, else the one before it."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+    if git("rev-parse", "--is-inside-work-tree").returncode != 0:
+        return "not known here (not a git folder)"
+    dirty = git("diff", "--quiet", "HEAD", "--", "data/ledger.csv").returncode != 0
+    log = git("log", "-2", "--format=%h %ad", "--date=short", "--", "data/ledger.csv").stdout.split("\n")
+    log = [x for x in log if x.strip()]
+    pick = log[0] if dirty and log else (log[1] if len(log) > 1 else "")
+    return pick or "none found"
+
+
 class Ledger:
     def __init__(self, root):
         self.root = root
         self.path = os.path.join(root, "data", "ledger.csv")
         self.rows = []
         if os.path.exists(self.path):
+            problems = damage(self.path)
+            if problems:
+                raise LedgerDamaged(self.path, problems)
             with open(self.path, encoding="utf-8", newline="") as f:
                 self.rows = list(csv.DictReader(f))
         for r in self.rows:
@@ -149,6 +204,9 @@ def parse_time(s):
     return dt.datetime.strptime(s.strip()[:16], "%Y-%m-%d %H:%M")
 
 
+SKIPPED = []  # pulls load_pulls left out, with why (cases R67, R69): fill prints them
+
+
 def load_pulls(root, today):
     """[(pulled_at, {ig_id: row}, account)] for every pull folder up to `today`, oldest first."""
     base = os.path.join(root, "data", "pulls")
@@ -168,8 +226,18 @@ def load_pulls(root, today):
         else:
             d = dt.date.fromisoformat(name)
             pulled = dt.datetime(d.year, d.month, d.day, DEFAULT_PULL_HOUR)
+        if os.path.isfile(os.path.join(base, f"FAILED-{name}.txt")):
+            SKIPPED.append(f"pull {name}: it failed, so nothing is filled from it")
+            continue
         with open(media, encoding="utf-8-sig", newline="") as f:
-            rows = {r["ig_id"]: r for r in csv.DictReader(f)}
+            rd = csv.DictReader(f)
+            rows = {r["ig_id"]: r for r in rd}
+        if "views" not in (rd.fieldnames or []):
+            SKIPPED.append(f'pull {name}: no "views" column, so nothing is filled from it')
+            continue
+        if rows and all(num(r.get("views")) in (0, None) for r in rows.values()):
+            SKIPPED.append(f"pull {name}: every reel at 0 views (an outage?), so nothing is filled from it")
+            continue
         acct_path = os.path.join(folder, "account.json")
         acct = json.load(open(acct_path, encoding="utf-8")) if os.path.isfile(acct_path) else {}
         out.append((pulled, rows, acct))
@@ -426,6 +494,8 @@ def main(argv=None):
         changed = fill(led, dt.date.fromisoformat(args.today))
         led.save()
         print(f"filled {len(changed)} items" + ("".join(f"\n  {c}" for c in changed[:40])))
+        for s in dict.fromkeys(SKIPPED):
+            print("  skipped " + s)
     elif args.cmd == "set":
         r = led.get(args.film)
         if not r:

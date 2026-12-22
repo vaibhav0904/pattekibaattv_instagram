@@ -1,6 +1,6 @@
 # Job: monthly
 
-Last updated: 21 Dec 2026 · first version · owner: the founder
+Last updated: 22 Dec 2026 · the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
 
 **When:** The last day of the month.
 **What for:** Propose, never change, the slow rules.
@@ -11,9 +11,25 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 Write `learning/monthly/<year>-<mm>.md`: which score lines predicted results; proposed weights; at most one recipe shape change; the viewer (only as a proposal); the house look (only after a look verdict); a proposed bio at the first review. On GitHub these are a pull request. Every proposal is "waiting for your yes".
 
+### Learning health (REQ-104; on the same page, first)
+
+Is the system getting better at learning? Show each measure **beside last month's** (`learning/monthly/<last month>.md`):
+
+1. **Forecast error:** the mean of |forecast_followers − follows_7d| over every reel whose 7-day verdict (`verdict_on` in the ledger) fell in the month, old reels included. Give the number of reels.
+2. **Hit flags:** of the reels flagged at 48 hours, how many were still above usual at 7 days, on views and on follows per 1,000 views.
+3. **Trending reels:** each one that passed the gate, against usual at 7 days (its band, and its views as times usual).
+4. **Proven beliefs:** each proven belief, and whether a reel that listed it (its `tests` tag) went against it this month; none tested is "not tested this month".
+5. **The graph re-check:** this month's reel read by hand and by the agent, and the difference (`data/READING_GUIDE.md`, REQ-41).
+
+**Worse** means beyond its noise band: forecast error up by 0.1 or more, or a share down by 20 points or more, and only with at least 10 reels behind it. The first full month is the baseline. A change inside the band is "no change". Write each measure with its number of reels, so next month can judge it; an earlier month whose page gives no number of reels cannot count as worse.
+
+**Worse two months running** (this month worse than last, and last worse than the month before): send an alarm, `_tools/outbox.py add --kind alarm --channel whatsapp --text "..."`, naming the measure and its three monthly values, and add one proposal to the page to fix it (for example, re-check the forecast reasons on the last 10 reels), "waiting for your yes". Once only, not again the same month.
+
+The Monday weekly summary after the month's page carries one line from it (`reports/FORMATS.md`).
+
 ## Writes
 
-`learning/monthly/`. Nothing else.
+`learning/monthly/`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 
