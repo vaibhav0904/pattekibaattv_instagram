@@ -145,6 +145,7 @@ def git_world(sandbox, out):
         git(c, "config", "user.name", f"{side} (harness)")
         git(c, "config", "user.email", email)
         git(c, "config", "core.hooksPath", "_tools/hooks")
+        git(c, "config", "pkb.machine", side)  # the hooks treat the computer's main and the host's push differently
     rmtree(seed)
     print("git world at", out, "| remote.git, host, computer | rule paths:", len(rules[0]), "| names anywhere:",
           ", ".join(rules[1]), "| not guarded by path (a section only):", ", ".join(rules[2]) or "none")

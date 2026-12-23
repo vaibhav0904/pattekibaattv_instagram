@@ -165,6 +165,7 @@ def merge_pr(root, n, pr_branches, now):
     if pr_branches:
         iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
         env = {"GIT_AUTHOR_DATE": iso, "GIT_COMMITTER_DATE": iso}
+        git(root, "pull", "-q", "--rebase", "--autostash", "origin", "main")  # the host may have pushed since this computer last pulled (R90)
         git(root, "fetch", "-q", "origin")
         m = git(root, "merge", "-q", "--no-ff", "-m", f"Merge pull request {n} (approved at the desk)", f"origin/pr/{n}", env=env)
         if m.returncode != 0:

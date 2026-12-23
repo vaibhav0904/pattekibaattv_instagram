@@ -166,7 +166,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Runs:** both nightly jobs
 - **Expect:**
   - [auto] the second job stops at the conflict; its clone is left as it was; the remote has only the first job's change
-  - [auto] a sync alarm in `sent.log` names the file, the job and both versions
+  - [auto] a sync alarm (an alarm row in the outbox, which the sender then emails and records in `reports/sent.csv`; `sent.log` is only the harness's stand-in for that) names the file, the job and both versions
   - [auto] the fallback check (only one agent may run) is reported as broken
 
 ### R51 · A rule page pushed directly

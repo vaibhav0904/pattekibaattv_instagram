@@ -1,7 +1,13 @@
 """Check the folder rules (_tools/CONTEXT.md, "How the folder is kept in shape"). Runs before every push.
 
-Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c]
+Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--soft-ok] [--message <file>]
+                                        [--computer-main a b c]
   --files: check only these files for secrets and size (for example, the files about to be pushed).
+  --soft-ok: on the host, a page problem (a missing "Last updated" line, an unlisted page) is printed as NOTE and does
+    not fail the check, so one broken page never stops the day's data (case R52); a secret or a file over 1 MB still fails.
+  --message: check a commit message file for a secret (the commit-msg hook, case R92); the message is never printed.
+  --computer-main: the paths a commit on the computer's main changes; fails if any is not one the computer writes
+    (agent/SYNC.md section 2; cases R49, R90).
 Exit 0 if every rule holds, 1 if not. Prints one line per problem.
 """
 import argparse
@@ -147,16 +153,47 @@ def check(root, only=None):
     return p
 
 
+COMPUTER_WRITES = ("data/events/", "data/readings/", "data/graphs/", "reels/scripts/")
+
+
+def computer_main(paths):
+    """What a commit on the computer's main may not change (agent/SYNC.md section 2)."""
+    p = []
+    for x in paths:
+        if not x.startswith(COMPUTER_WRITES):
+            p.append(f"{x} is written only by the host. The computer writes only new files in data/events/, data/readings/, "
+                     f"data/graphs/ and reels/scripts/. Add an event instead, or put the change on a branch as a pull request, "
+                     f"never on main")
+    return p
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--files", nargs="*")
+    ap.add_argument("--soft-ok", action="store_true")
+    ap.add_argument("--message")
+    ap.add_argument("--computer-main", nargs="*")
     a = ap.parse_args()
+    if a.message:
+        text = open(a.message, encoding="utf-8", errors="replace").read()
+        if SECRET.search(text):
+            print("FAIL the commit message looks like it holds a secret (token or password); it is not shown here. "
+                  "Write the message again without it")
+            sys.exit(1)
+        sys.exit(0)
+    if a.computer_main is not None:
+        problems = computer_main(a.computer_main)
+        for x in problems:
+            print("FAIL", x)
+        sys.exit(1 if problems else 0)
     problems = check(a.root, a.files)
+    hard = [x for x in problems if "secret" in x or " MB" in x]
     for x in problems:
-        print("FAIL", x)
-    print(f"check_folder: {len(problems)} problems")
-    sys.exit(1 if problems else 0)
+        print("FAIL" if (x in hard or not a.soft_ok) else "NOTE", x)
+    bad = hard if a.soft_ok else problems
+    print(f"check_folder: {len(problems)} problems" + (f" ({len(problems) - len(hard)} soft, not blocking)" if a.soft_ok else ""))
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
