@@ -1,6 +1,6 @@
 # Run: the rehearsal on the host
 
-Last updated: 23 Dec 2026 · the first live runs on the host · first version
+Last updated: 23 Dec 2026 · the normal week, the first live morning and its fixes · the first live runs · first version
 
 **What ran:** Phase C step 7 on the Agent37 machine, overnight 22–23 Dec 2026 (founder's go-ahead: "take all the decisions"). Two cases, each with both Sarvam models, by `tests/host_rehearsal.sh`: a fresh sandbox (`agent_sandbox.py`), the 08:00 cron replayed (held pull, `ledger.py fill`, scoreboard), then one fresh Hermes run per job, told the pretend time and the job file.
 
@@ -31,6 +31,17 @@ Last updated: 23 Dec 2026 · the first live runs on the host · first version
 - **Night update, try 1 (00:58):** ran out of its 80 steps. The events step crashed because `data/events/` did not exist on a fresh copy; the agent worked around it, re-ran the morning scripts and never wrote the report. Fixed: `ledger.py` makes the folder; the host's prompt says the 08:00 scripts have already run, to write the job's main file first, and to carry on when something is missing; 150 steps.
 - **Night update, try 2 (01:06):** done in 2 min 23 s. `reports/daily/2026-12-23.md` has all seven parts and true numbers (40 followers, 0.75 per reel, pace 3.4 a day against 15.9 needed); tomorrow's slots are named "empty, no approved reel"; part 7 says no pull today and the computer looks off. **The push was blocked** by the folder check (the report had no "Last updated" line): the guard worked. Fixed by hand on the host, and the prompt now asks for the date line and a folder check before finishing; a blocked push now sends an email alarm.
 - **CSV line endings:** the tools wrote Windows line endings, so every save showed as a whole-file change on the host. They now write plain ones.
+
+## The normal week (R01, 7–14 Jan 2030, sarvam-105b)
+
+- **Daily and nightly, 7 days:** 13 of 14 runs finished. Followers in every nightly update match `daily_truth.csv` (96, 101, 105, 109, 113, 117, 124); both topic pages are dated every day; part 6 names the right two films from the week page each day there is one (T005 to T014), and says "empty, no week page" on 7 Jan and 13 Jan, where none exists yet in that test (the weekly job was not run on 7 Jan). **Day 13's morning job** spent all 150 steps going round the event files and wrote some outbox rows twice: open.
+- **Weekly summary (14 Jan):** all seven parts, but **two answers wrong:** followers gained 28 (13 Jan, not 14 Jan: right is 32), and a slot moved that should not (it counted reels with no 7-day verdict). Fixed by `_tools/slot_count.py`, which matches `tests/expected.json` at the 14, 21 and 28 Jan reviews; the weekly page now uses it. The rerun with the tool did not finish in time (it kept compressing its memory): open.
+
+## The first live morning (23 Dec 2026)
+
+- **Worked:** 07:05 alarms; the 08:00 pull from Instagram (10 ledger numbers filled, scoreboard 0.79 followers per reel); the sender every 15 minutes (rows wait: email not set up). True alarms: posts on 21 and 22 Dec were not made through this system (the old pipeline still posts).
+- **Wrong, and undone the same morning:** the 48-hour read flagged seven reels whose 48 hours had passed weeks before and asked for seven follow-ups in one slot; the verdict job judged the unposted test reel S193 and broke a table in `viewer/VIEWER.md`; outbox rows were stamped in UTC. The AI jobs were paused, the changes undone (`d54e751`), the two wrong rows withdrawn in `reports/sent.csv` so they are never sent, and the causes fixed: `_tools/due.py` lists the reels due (the jobs take only those), and every tool defaults to India time.
+- **Rerun with the fix:** the 48-hour read took exactly S140, S182, S119 and S187 and flagged S182 (4,599 views, 3.0 times 1,528): one follow-up request, a change notice waiting for the founder's yes by 25 Dec 09:23. The verdict job judged exactly the six due reels (S125, S131, S135, S122 at 7 days; S014, S040 at 28 days). The AI jobs are on again.
 
 ## Open
 
