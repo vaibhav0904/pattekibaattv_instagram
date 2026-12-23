@@ -13,10 +13,14 @@ What it names (one finding per commit or file):
         does not carry the computer's exact mark (or, made before the mark existed, is labelled the host's), unless it
         is a merge of pull request #<n> with a counted rule_yes for PR<n> dated before GitHub's push time of that merge,
         every commit of the pull request dated no later than his yes (and inside the head he approved, if the yes names
-        one), and nothing changed inside the merge itself; a squash merge (one parent, subject ending "(#n)") only if
-        each rule page it changes is as at a head his yes names (review 13). A counted audit_ack's commit is not named.
+        one, or after it only commits that add event files: his yes pushed on that branch, review 14), and nothing
+        changed inside the merge itself; a squash merge (one parent, subject ending "(#n)") only if each rule page it
+        changes is one the pull request itself changed, changed the same way (from the merge-base to a head his yes
+        names; review 14). A counted audit_ack's commit is not named.
   EVENT a founder answer (or audit_ack) on a working branch whose file was last changed by a commit that is not the
-        computer's on that branch's first-parent line (a host commit, or GitHub's merge of a held/ branch).
+        computer's on that branch's first-parent line (a host commit, or GitHub's merge of a held/ branch). Since
+        review 14 an answer that came in through a merge counts if the merge took it unchanged from another working
+        branch's first-parent line, where the computer's commit brought it in (merging PR1 into main).
   DATE  a commit in this push, without the mark, whose committer date is more than 2 hours from GitHub's push time
         (a backdated commit). The commits of a pull request merged in this push were checked at their own push.
 GitHub's push time is `repository.pushed_at` in the push event (GitHub's own clock). With no push event (the
@@ -165,7 +169,7 @@ def events_at(root, ref, line):
         except ValueError:
             continue
         if isinstance(e, dict):
-            e["id"] = p.rsplit("/", 1)[-1]
+            e["id"], e["_path"] = p.rsplit("/", 1)[-1], p
             out.append((e, last.get(p)))
     return out
 
@@ -174,6 +178,94 @@ def counted(e, origin):
     """A founder answer counts only from the desk or his chat, written on the computer, brought in by its commit."""
     return (e.get("machine") == "computer" and origin is not None
             and is_computer(origin["when"], origin["who"], origin["subject"], origin["body"]))
+
+
+_LINES = {}
+
+
+def cached_line(root, rev):
+    if rev not in _LINES:
+        _LINES[rev] = line_of(root, rev)
+    return _LINES[rev]
+
+
+_SHAS = {}
+
+
+def _shas(root, ref):
+    if ref not in _SHAS:
+        _SHAS[ref] = {c["sha"] for c in cached_line(root, ref)}
+    return _SHAS[ref]
+
+
+def branch_ref(root, b):
+    ref = f"refs/remotes/origin/{b}"
+    if git(root, "rev-parse", "--verify", "--quiet", ref).strip():
+        return ref
+    return b if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{b}").strip() else None
+
+
+def side_origin(root, path, merge, b, depth=0):
+    """Review 14 (SHOULD 1): an answer that reached branch b through a merge (GitHub's merge of pull request #1, say)
+    counts if the merge took the file unchanged from its second parent, that parent is on another working branch's
+    first-parent line, and there the computer's own commit brought the file in. Returns that commit's row, or None."""
+    ps = merge["parents"] if merge else []
+    if len(ps) < 2 or depth > 3:
+        return None
+    side = ps[1]
+    blob = lambda rev: git(root, "rev-parse", "--verify", "--quiet", f"{rev}:{path}").strip()  # noqa: E731
+    if not blob(side) or blob(merge["sha"]) != blob(side):
+        return None
+    for w in WORKING:
+        ref = branch_ref(root, w) if w != b else None
+        if not ref or side not in _shas(root, ref):
+            continue
+        o = None
+        for c in cached_line(root, side):
+            if any(p == path and st != "D" for st, p in c["files"]):
+                o = c
+        if o and is_computer(o["when"], o["who"], o["subject"], o["body"]):
+            return o
+        deeper = side_origin(root, path, o, w, depth + 1)
+        if deeper:
+            return deeper
+    return None
+
+
+def events_only(root, sha):
+    """True if the commit has one parent and only adds event files (his yes pushed after the head, host events)."""
+    ps = git(root, "rev-list", "--parents", "-n", "1", sha).split()[1:]
+    if len(ps) != 1:
+        return False
+    f = git(root, "diff-tree", "-r", "-z", "--no-commit-id", "--no-renames", "--name-status", sha).split("\0")
+    pairs = list(zip(f[0::2], f[1::2]))
+    return bool(pairs) and all(st == "A" and p.startswith("data/events/") and p.count("/") == 2
+                               and NAME_RE.match(p.rsplit("/", 1)[-1]) for st, p in pairs)
+
+
+def pr_made(root, head, parent, sha, path):
+    """Review 14 (SHOULD 2): the squash commit sha changed path exactly as pull request's own change did: the page is
+    one the pull request changed (from its merge-base with the base branch to the approved head), and the squash's
+    change to it (parent to sha) is the same change (git patch-id). A page the pull request never touched is never
+    accepted, so a "(#n)" commit cannot put another rule page back."""
+    mb = git(root, "merge-base", head, parent).strip()
+    if not mb or git(root, "diff", "--quiet", mb, head, "--", path, ok=True).returncode == 0:
+        return False
+    if git(root, "rev-parse", "--verify", "--quiet", f"{sha}:{path}").strip() == \
+            git(root, "rev-parse", "--verify", "--quiet", f"{head}:{path}").strip() and \
+            git(root, "rev-parse", "--verify", "--quiet", f"{parent}:{path}").strip() == \
+            git(root, "rev-parse", "--verify", "--quiet", f"{mb}:{path}").strip():
+        return True
+    a, b = patch_id(root, parent, sha, path), patch_id(root, mb, head, path)
+    return bool(a) and a == b
+
+
+def patch_id(root, a, b, path):
+    d = subprocess.run(["git", "diff", "--no-renames", a, b, "--", path], cwd=root, capture_output=True).stdout
+    if not d:
+        return None
+    r = subprocess.run(["git", "patch-id", "--stable"], cwd=root, input=d, capture_output=True).stdout.split()
+    return r[0] if r else None
 
 
 # ------------------------------------------------------------------ the watch
@@ -215,6 +307,8 @@ def watch(root, branches, push, push_time):
             kind = e.get("type")
             if kind not in FOUNDER_TYPES or e.get("machine") != "computer":
                 continue
+            if not counted(e, origin) and origin is not None and len(origin["parents"]) >= 2:
+                origin = side_origin(root, e["_path"], origin, b) or origin  # through a merge from a working branch
             if not counted(e, origin):
                 why = (f"last changed by {origin['sha'][:8]} ({origin['subject'][:60]!r}), not the computer's commit"
                        if origin else "not brought in on this branch's own line")
@@ -256,12 +350,11 @@ def watch(root, branches, push, push_time):
             first = min(ok)
             if len(c["parents"]) < 2:  # a squash merge (review 13): each rule page as at a head he approved
                 heads = [h for _, h in ok if h]
-                off = [p for p in pages if not any(
-                    git(root, "diff", "--quiet", h, c["sha"], "--", p, ok=True).returncode == 0 for h in heads)]
+                off = [p for p in pages if not any(pr_made(root, h, parent, c["sha"], p) for h in heads)]
                 if off:
                     found.append(("RULE", f"late:{c['sha'][:12]}",
                                   f"pull request #{n}, squash-merged into {b} by {c['sha'][:8]}, holds text he never saw: "
-                                  f"{', '.join(off)} " + ("not as in the head he approved" if heads else
+                                  f"{', '.join(off)} " + ("not changed as the head he approved changed it" if heads else
                                                           "(his yes names no head to compare)")))
                 continue
             if len(c["parents"]) >= 2:
@@ -272,11 +365,18 @@ def watch(root, branches, push, push_time):
                                   f"the merge {c['sha'][:8]} of pull request #{n} changed {', '.join(evil)} itself, beyond its "
                                   f"pull request's commits"))
                 late = []
-                for s in git(root, "rev-list", c["parents"][1], "--not", c["parents"][0]).split():
-                    when = git(root, "show", "-s", "--format=%cI", s).strip()
+                p0, p1 = c["parents"][0], c["parents"][1]
+                heads = [h for _, h in ok if h]
+                inside, after = set(), set()
+                for h in heads:
+                    inside |= set(git(root, "rev-list", h, "--not", p0).split())
+                    after |= set(git(root, "rev-list", "--ancestry-path", f"{h}..{p1}").split())
+                for rec in git(root, "log", "--format=%H %cI", p1, "--not", p0).splitlines():
+                    s, _, when = rec.partition(" ")
                     st = parse_iso(when)
-                    heads = [h for _, h in ok if h]
-                    if heads and not any(git(root, "merge-base", "--is-ancestor", s, h, ok=True).returncode == 0 for h in heads):
+                    if heads and s not in inside:
+                        if s in after and events_only(root, s):
+                            continue  # after the head he approved, only event files (his yes pushed on that branch: review 14)
                         late.append(f"{s[:8]} (not in the head he approved)")
                     elif st and as_ist(st) > first[0]:
                         late.append(f"{s[:8]} (dated {as_ist(st):%Y-%m-%d %H:%M}, after his yes at {first[0]:%Y-%m-%d %H:%M})")

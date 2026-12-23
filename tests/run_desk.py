@@ -49,16 +49,50 @@ def on_origin(kind, n):
     return str(f"_{kind}_PR{n}_" in names)
 
 
+branch = lambda n: (meta.get(n) or {}).get("branch")  # review 14: a pull request whose head is a real branch of origin
+
+
+def tip(n):
+    """The head of pull request n: the real tip of its branch on origin (as GitHub reads it), else the made-up head."""
+    if not branch(n):
+        return heads.get(n)
+    url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", "--git-dir", url, "rev-parse", "-q", "--verify", f"refs/heads/{branch(n)}"],
+                          capture_output=True, text=True).stdout.strip() or None
+
+
+def sneak(n):
+    """gh_sneak.json {n: text}: someone pushes a change to week/PLAN.md on PR n's branch just before the desk's merge."""
+    sp = os.path.join(here, "gh_sneak.json")
+    todo = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
+    if n not in todo:
+        return
+    os.remove(sp)
+    url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+    tmp = os.path.join(here, f"sneak_clone_{os.getpid()}")
+    subprocess.run(["git", "clone", "-q", "-b", branch(n), url, tmp], capture_output=True)
+    with open(os.path.join(tmp, "week", "PLAN.md"), "a", encoding="utf-8") as f:
+        f.write(todo[n] + "\n")
+    g = lambda *x: subprocess.run(["git", "-C", tmp, "-c", "user.name=someone", "-c", "user.email=s@example.invalid",
+                                   "-c", "core.hooksPath=no-hooks", *x], capture_output=True)
+    g("commit", "-q", "-am", "host: a page change pushed just before the merge")
+    g("push", "-q", "origin", f"HEAD:{branch(n)}")
+
+
 if a[:2] == ["api", "user"]:
     print(ME)
 elif a[:2] == ["pr", "view"]:
-    if a[2] not in heads:
+    if a[2] not in heads and not branch(a[2]):
         sys.exit(f"GraphQL: Could not resolve to a PullRequest with the number of {a[2]}. (stand-in)")
-    print(json.dumps({"headRefOid": heads[a[2]], "author": {"login": who(a[2])}, "isCrossRepository": fork(a[2])}))
+    if "headRefName" in a[-1]:  # the desk reads the head again just before the merge
+        sneak(a[2])
+    print(json.dumps({"headRefOid": tip(a[2]), "headRefName": branch(a[2]) or f"rule-change/p{a[2]}",
+                      "author": {"login": who(a[2])}, "isCrossRepository": fork(a[2])}))
 elif a[:2] == ["pr", "list"]:
     mine = "--author" in a and a[a.index("--author") + 1] == "@me"
-    print(json.dumps([{"number": int(n), "title": f"Rule change {n} (stand-in)", "headRefOid": h, "isCrossRepository": fork(n),
-                       "files": [{"path": "week/PLAN.md"}]} for n, h in sorted(heads.items()) if not mine or who(n) == ME]))
+    nums = sorted(set(heads) | {n for n in meta if branch(n)})
+    print(json.dumps([{"number": int(n), "title": f"Rule change {n} (stand-in)", "headRefOid": tip(n), "isCrossRepository": fork(n),
+                       "files": [{"path": "week/PLAN.md"}]} for n in nums if (not mine or who(n) == ME) and tip(n)]))
     mv = os.path.join(here, "gh_move.json")  # a commit pushed to a pull request just after the desk listed it
     if os.path.exists(mv):
         heads.update(json.load(open(mv, encoding="utf-8")))
@@ -66,6 +100,10 @@ elif a[:2] == ["pr", "list"]:
         os.remove(mv)
 elif a[:2] == ["pr", "merge"]:
     log(f"AT MERGE {a[2]} origin holds rule_yes: {on_origin('rule_yes', a[2])}")
+    m = a[a.index("--match-head-commit") + 1] if "--match-head-commit" in a else None
+    if m and m != tip(a[2]):  # as GitHub does (review 14): the head asked for must be the branch's real tip now
+        log(f"REFUSED MERGE {a[2]}: asked for {m[:8]}, the head is {(tip(a[2]) or '')[:8]}")
+        sys.exit("GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest) (stand-in)")
     print(f"merged pull request {a[2]} (stand-in)")
 elif a[:2] == ["pr", "close"]:
     log(f"AT CLOSE {a[2]} origin holds no: {on_origin('no', a[2])}")
@@ -440,6 +478,53 @@ def case_r102_prs(scr):
     check("R102 (review 13) NO PR1 writes his no, pushes it, then closes the pull request (gh pr close 1)",
           len(events(sb, "no", "PR1")) == 1 and "pr close 1" in calls and "AT CLOSE 1 origin holds no: True" in calls
           and "PR1 closed" in dn.stdout, dn.stdout[-300:])
+    # review 14 (MUST 1): the pull request's head branch is the branch the desk works on, as PR1 is
+    # phase-a-desk-outbox-cases -> main. Pushing his yes moves the head; the stand-in holds --match-head-commit to the
+    # branch's real tip on origin, as GitHub does
+    mp = os.path.join(stub, "gh_meta.json")
+    WB = "phase-a-desk-outbox-cases"
+    json.dump({**META, "8": {"branch": WB}}, open(mp, "w", encoding="utf-8"))
+    g("checkout", "-q", "-b", WB)
+    with open(os.path.join(sb, "week", "PLAN.md"), "a", encoding="utf-8") as f:
+        f.write("\nA rule change for PR8 (made up).\n")
+    g("commit", "-q", "-am", "a rule change (PR8)")
+    g("push", "-q", "origin", f"HEAD:{WB}")
+    seen = g("rev-parse", "HEAD").stdout.strip()
+    d8 = desk_push(["YES PR8"], "2030-01-10 20:07")
+    tip8 = (g("ls-remote", bare, f"refs/heads/{WB}").stdout.split() or [""])[0]
+    calls = open(log, encoding="utf-8").read().splitlines()
+    r8 = events(sb, "rule_yes", "PR8")
+    m8 = [c for c in calls if c.startswith("pr merge 8")]
+    check("R102 (review 14, MUST 1) YES PR8, whose head branch is the desk's own branch: his yes (for the head shown) is pushed, "
+          "which moves the head by a commit that only adds his yes; the desk merges that new head (--match-head-commit, held to "
+          "the branch's real tip as GitHub does) and never deletes the working branch",
+          len(r8) == 1 and (r8[0].get("detail") or {}).get("head") == seen and tip8 and tip8 != seen
+          and m8 == [f"pr merge 8 --merge --match-head-commit {tip8}"] and not any(c.startswith("REFUSED MERGE 8") for c in calls)
+          and "PR8 merged" in d8.stdout, d8.stdout[-400:] + f" | {m8} | {[c for c in calls if c.startswith('REFUSED')]}")
+    json.dump({**META, "12": {"branch": WB}}, open(mp, "w", encoding="utf-8"))
+    tip0 = (g("ls-remote", bare, f"refs/heads/{WB}").stdout.split() or [""])[0]
+    c12 = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:08", "--by", "chat",
+               "--words", "yes PR12", "yes PR12"])
+    tip12 = (g("ls-remote", bare, f"refs/heads/{WB}").stdout.split() or [""])[0]
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 14, MUST 1) in chat too: 'yes PR12' on the desk's own branch is pushed, and the new head is merged",
+          c12.returncode == 0 and tip12 != tip0 and f"pr merge 12 --merge --match-head-commit {tip12}" in calls
+          and "PR12 merged" in c12.stdout, (c12.stdout + c12.stderr)[-300:])
+    # a page change pushed to the branch between his yes and the merge: not merged, he is told, and a note waits
+    json.dump({**META, "11": {"branch": WB}}, open(mp, "w", encoding="utf-8"))
+    json.dump({"11": "a change he never saw (made up)"}, open(os.path.join(stub, "gh_sneak.json"), "w", encoding="utf-8"))
+    d11 = desk_push(["YES PR11"], "2030-01-10 20:09")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    notes_p = os.path.join(sb, "studio", "runner", "desk_notes.txt")
+    notes = open(notes_p, encoding="utf-8").read() if os.path.isfile(notes_p) else ""
+    nxt = desk_push(["DONE"], "2030-01-10 20:10")
+    check("R102 (review 14, MUST 1) a commit that changes week/PLAN.md, pushed to the branch between his yes and the merge: his "
+          "yes stays for the head he saw, nothing is merged, he is told why, and the note is shown first at the next desk",
+          len(events(sb, "rule_yes", "PR11")) == 1 and not any(c.startswith("pr merge 11") for c in calls)
+          and "PR11 was NOT merged" in d11.stdout and "more than event files" in d11.stdout and "week/PLAN.md" in d11.stdout
+          and "PR11 was NOT merged" in notes and nxt.stdout.lstrip().startswith("FROM THE LOCAL RUNNER AND THE DESK")
+          and "PR11 was NOT merged" in nxt.stdout, d11.stdout[-400:])
+    json.dump(META, open(mp, "w", encoding="utf-8"))
     # the push fails (GitHub's copy out of reach): the yes stays here and nothing is merged
     g("remote", "set-url", "origin", os.path.join(scr, "no-such-origin.git"))
     n7 = len([c for c in calls if c.startswith("pr merge 7")])

@@ -29,6 +29,10 @@ as an old booked reel (same_topic: `agent/GOLIVE.md`'s "<new> is <old>'s natural
 topic_id in the old reel's `old_tags.json` and the new reel's tags) is offered only for that booked reel's own slot
 while it is still booked (not moved to Drafts): `compare` never lists it for another slot, and `check` fails a page that
 puts it in one. S194 (TB-05) and S116 "CTC vs in-hand pay" on 23 Dec 2026.
+Review 14: an AWAY day is marked "empty: away" only once he has left (today on or after its first day); before that
+it is planned as usual, so the batch he approves before leaving has slots (story O5). From the day he leaves, every
+slot of those days with no reel scheduled is "empty: away". Next week's kinds come from week/PLAN.md, except a Plan
+cell the Monday review marked "<kind> (moved <date>)", which is carried over with its mark.
 """
 import argparse
 import datetime as dt
@@ -238,8 +242,9 @@ def day_slots(day, times, src, occ):
     return out
 
 
-def week_rows(root, monday, src, events):
+def week_rows(root, monday, src, events, today=None):
     occ, led = occupants(root, events)
+    away = away_days(root) if today else []
     booked = {b["slot"]: b for b in E.old_booked(root)}
     gone, dyes = E.drafted(events), E.draft_yes(events)
     rows = []
@@ -262,8 +267,14 @@ def week_rows(root, monday, src, events):
                 note = f"old booked, rated {b['verdict']}"
             elif b and b["film"] in gone and film != b["film"]:
                 note = f"old booked {b['film']} moved to Drafts"
-            if not note and have.get("note", "").startswith(("make request", "empty: away")):
-                note = have["note"]  # a make request's slot keeps its note (review 12), an away day its mark (review 13)
+            if not note and have.get("note", "").startswith("make request"):
+                note = have["note"]  # a make request's slot keeps its note (review 12)
+            if today and slot not in occ and away_now(away, dt.date.fromisoformat(slot[:10]), today):
+                # he has left: a reel not scheduled before he left takes no slot, and the mark stays on later builds
+                # (week/SWAP.md). Before he leaves, his days are planned as usual (review 14, MUST 2)
+                rows.append({"slot": slot, "film": "empty", "kind": "", "topic_score": "", "test": "", "pair": "",
+                             "plan": have.get("plan") or "", "note": "empty: away"})
+                continue
             rows.append({"slot": slot, "film": film or "empty",
                          "kind": (r and r["kind"] not in ("", "unknown") and r["kind"]) or have.get("kind") or "",
                          "topic_score": (r and r["topic_score"]) or have.get("topic_score") or "",
@@ -381,9 +392,19 @@ def open_requests(have, monday, times):
     return out
 
 
+MOVED = re.compile(r"\s*\(moved\b[^)]*\)\s*$", re.I)
+
+
+def plain_kind(plan):
+    """A Plan cell's kind without its move mark: "Sonu (moved 27 Jan)" -> "Sonu"."""
+    return MOVED.sub("", plan or "").strip()
+
+
 def page_kinds(have, monday):
-    """{(weekday 0-6, slot index 0-1): kind} from the Plan column of the page of the week before `monday`: the slot
-    moves already made (review 13); a slot with no plan there is left to week/PLAN.md's default layout."""
+    """{(weekday 0-6, slot index 0-1): kind} of the slot moves on the page of the week before `monday` (review 13): only
+    a Plan cell the Monday review marked as moved, "<kind> (moved <date>)" (agent/jobs/weekly.md step 2), is carried
+    over, with its mark, so the move lasts. Every other cell comes from week/PLAN.md's default layout, so a change to
+    PLAN.md he approved reaches the next page (review 14, SHOULD 3)."""
     prev, by_day = monday - dt.timedelta(days=7), {}
     for p in have.values():
         if p["monday"] == prev:
@@ -392,7 +413,7 @@ def page_kinds(have, monday):
     out = {}
     for d, got in by_day.items():
         for n, (_, v) in enumerate(sorted(got)[:2]):
-            if v.get("plan"):
+            if MOVED.search(v.get("plan") or ""):
                 out.setdefault(((d - prev).days, n), v["plan"])
     return out
 
@@ -409,14 +430,21 @@ def away_days(root):
     return out
 
 
-def new_week(root, monday, have, events):
+def away_now(away, day, today):
+    """Is `day` in an away period that has begun (today on or after its first day)? Before he leaves, his days are
+    planned as usual, so the batch he approves for them has slots (review 14, MUST 2; story O5)."""
+    return any(a <= day <= b and today >= a for a, b in away)
+
+
+def new_week(root, monday, have, events, today):
     """The slots of a week no page holds yet (review 12: every weekly agent wrote next week's page by hand): each slot at
     week/PLAN.md's time with its kind from PLAN.md's default layout; a reel scheduled there or an old booked reel holds
     it (week_rows); an open make request names its slot; a free money or ambition slot takes a finished reel from the
     shelf (ledger status shelf: approved first, then the higher topic score, `week/SHELF.md` "Order"), never one another
     page already places, never a booked reel's topic twice (R10-06). The Monday review may then change it.
-    Review 13: each slot's kind is this week's page's plan (the moves already made), else PLAN.md's default; a free slot
-    on a day he is away is "empty: away" (week/SWAP.md: only reels scheduled before he left post then)."""
+    Review 13: each slot's kind is a slot move marked on this week's page, else PLAN.md's default (review 14); a free
+    slot on a day he is away is "empty: away" once he has left (week/SWAP.md: only reels scheduled before he left post
+    then); before he leaves the slots are filled as usual (review 14)."""
     times, kinds = slot_times(root), {**plan_kinds(root), **page_kinds(have, monday)}
     away = away_days(root)
     occ, led = occupants(root, events)
@@ -433,14 +461,14 @@ def new_week(root, monday, have, events):
             row = {"film": "", "kind": "", "topic_score": "", "test": "", "pair": "", "plan": kind, "note": ""}
             if slot in occ:
                 pass
-            elif any(a <= day <= b for a, b in away):
+            elif away_now(away, day, today):
                 row["note"] = "empty: away"
             elif slot in reqs:
                 film, what = reqs[slot]
                 row["film"] = film if FILM_ID.match(film) else ""
                 row["note"] = f"make request: {what or film} (open)"
             else:
-                want = kind.strip().lower()  # only a plain money or ambition slot: never a test or a look pair's half
+                want = plain_kind(kind).lower()  # only a plain money or ambition slot: never a test or a look pair's half
                 pick = next((r for r in shelf if want in ("money", "ambition") and r["kind"] == want and not twin_blocks(root, r["film"], slot, events, twins)), None)
                 if pick:
                     shelf.remove(pick)
@@ -482,7 +510,7 @@ def build(root, today, review=False):
             continue
         right = iso_name(monday)
         if fresh:
-            srcs = [(right, {"slots": new_week(root, monday, have, events), "updated": "", "monday": monday,
+            srcs = [(right, {"slots": new_week(root, monday, have, events, today), "updated": "", "monday": monday,
                              "rest": ["## Notes", "", f"- Made by `_tools/week_page.py build` on {today:%d %b %Y} from "
                                       f"`week/PLAN.md`'s slots, the reels already scheduled or booked, the open make "
                                       f"requests and the shelf; the Monday review may change it."]})]
@@ -497,7 +525,7 @@ def build(root, today, review=False):
             rest += [x for x in p["rest"] if x not in rest or not x.strip()]
             updated = updated or p["updated"]
         rest = fix_deadlines(rest, hits)
-        writes.append((right, render(monday, week_rows(root, monday, slots, events), rest, updated, today)))
+        writes.append((right, render(monday, week_rows(root, monday, slots, events, today), rest, updated, today)))
         for n, _ in srcs:
             if n != right:
                 removes.append(n)

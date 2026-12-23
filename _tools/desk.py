@@ -29,6 +29,10 @@ Review 13: the desk lists his own open pull requests (`gh pr list --author @me`:
 only for the head it showed; one from a fork or opened by another user is refused (the repo is public). His answer is
 pushed first, then the pull request is merged (GitHub's watcher must see the yes at the merge); NO PR<n> closes it.
 gh is asked only in a GitHub clone or with PKB_GH set, so a test world never reaches GitHub.
+Review 14: when the pull request's head branch is the branch this computer works on (PR1 is phase-a-desk-outbox-cases),
+pushing his yes moves its head. So after the push the desk reads the head again and merges that new head
+(--match-head-commit) only if it is the head he saw plus commits that only add event files; anything else is not merged,
+he is told, and a note waits at the next desk. A working branch is never deleted at the merge (no --delete-branch).
 """
 import argparse
 import datetime as dt
@@ -199,7 +203,8 @@ def push(root, names, msg, now):
         p = git(root, "push", "-q", "origin", "HEAD")
         if p.returncode == 0:
             return "pushed"
-        git(root, "pull", "-q", "--rebase", "origin", "HEAD", env=env)
+        branch = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()  # this branch, not origin's default
+        git(root, "pull", "-q", "--rebase", "origin", branch if BRANCH.fullmatch(branch or "") else "HEAD", env=env)
     return "push refused twice: the events are committed here; the sync alarm will say so"
 
 
@@ -312,6 +317,44 @@ def close_pr(root, n, pr_branches):
     return f"PR{n} closed" if out is not None else f"PR{n} could not be closed ({why}): close it on GitHub"
 
 
+WORKING = ("main", "phase-a-desk-outbox-cases")  # the branches the host and the computer work on (agent/HOSTING.md)
+BRANCH = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/-]*")
+
+
+def only_events(root, old, new):
+    """[] if new is old plus commits that only add event files (his yes, the host's events), else what else came in.
+    When the pull request's head branch is the branch this computer works on, pushing his yes moves the head (review
+    14, MUST 1), so the desk merges the new head only if nothing but event files came in after the head he saw."""
+    if git(root, "merge-base", "--is-ancestor", old, new).returncode != 0:
+        return [f"the head you saw ({old[:8]}) is no longer in it"]
+    bad = []
+    for line in git(root, "rev-list", "--parents", f"{old}..{new}").stdout.splitlines():
+        c, *ps = line.split()
+        if len(ps) != 1:
+            bad.append(f"{c[:8]} (a merge)")
+            continue
+        f = git(root, "diff-tree", "-r", "-z", "--no-commit-id", "--no-renames", "--name-status", c).stdout.split("\0")
+        pairs = list(zip(f[0::2], f[1::2]))
+        other = [p for st, p in pairs if not (st == "A" and p.startswith("data/events/") and p.count("/") == 2
+                                              and E.NAME_RE.fullmatch(p.rsplit("/", 1)[-1]))]
+        if other or not pairs:
+            bad.append(f"{c[:8]} ({', '.join(other[:3]) or 'no files'})")
+    return bad
+
+
+def not_merged(root, now, n, why):
+    """Tell him, and keep a note the desk shows first next time (studio/runner/desk_notes.txt, never in git)."""
+    text = f"PR{n} was NOT merged: {why}"
+    d = os.path.join(root, "studio", "runner")
+    try:
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "desk_notes.txt"), "a", encoding="utf-8") as f:
+            f.write(f"{now:%Y-%m-%d %H:%M}\tdesk: {text}\n")
+    except OSError:
+        pass
+    return text
+
+
 def merge_pr(root, n, pr_branches, now, head=None):
     if pr_branches:
         iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
@@ -324,9 +367,34 @@ def merge_pr(root, n, pr_branches, now, head=None):
             return f"PR{n} could not be merged: " + (m.stderr or m.stdout).strip()[:160]
         p = git(root, "push", "-q", "origin", "HEAD")
         return f"PR{n} merged" if p.returncode == 0 else f"PR{n} merged here but the push was refused: " + p.stderr.strip()[:160]
-    r = subprocess.run(gh_cmd() + ["pr", "merge", str(n), "--merge", "--delete-branch"] + (["--match-head-commit", head] if head else []),
-                       cwd=root, capture_output=True, text=True)
-    return f"PR{n} merged" if r.returncode == 0 else f"PR{n} could not be merged: " + (r.stderr or r.stdout).strip()[:160]
+    # review 14 (MUST 1): his yes was just pushed. If the pull request's head branch is the branch this computer works
+    # on, that push moved the head, so read the head again and merge it only if nothing but event files came in since
+    out, why = gh(root, "pr", "view", str(n), "--json", "headRefOid,headRefName")
+    try:
+        j = json.loads(out) if out is not None else None
+        new, branch = str(j.get("headRefOid") or ""), str(j.get("headRefName") or "")
+    except (ValueError, AttributeError):
+        j = None
+    if not j or not re.fullmatch(r"[0-9a-f]{40}", new) or not BRANCH.fullmatch(branch):
+        return not_merged(root, now, n, f"its head could not be read again ({why or 'gh gave no head'}). Your yes is kept "
+                                        f"for head {(head or '')[:8]}; type YES PR{n} again later")
+    if head and new != head:
+        git(root, "fetch", "-q", "origin", f"refs/heads/{branch}")
+        if git(root, "cat-file", "-e", f"{new}^{{commit}}").returncode != 0:
+            return not_merged(root, now, n, f"its new head {new[:8]} could not be fetched. Your yes is kept for head "
+                                            f"{head[:8]} only; type YES PR{n} again later")
+        bad = only_events(root, head, new)
+        if bad:
+            return not_merged(root, now, n, f"since the head you said yes to ({head[:8]}), commits came in that change more "
+                                            f"than event files: {'; '.join(bad[:3])}. Your yes is only for {head[:8]}. Look "
+                                            f"at the pull request again at the desk (`gh pr diff {n}`)")
+    current = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    keep = branch in WORKING or branch == current  # never delete a branch the host or this computer works on
+    r = subprocess.run(gh_cmd() + ["pr", "merge", str(n), "--merge"] + ([] if keep else ["--delete-branch"])
+                       + (["--match-head-commit", new] if head else []), cwd=root, capture_output=True, text=True)
+    if r.returncode == 0:
+        return f"PR{n} merged (head {new[:8]}" + (": the head you saw plus only event files" if head and new != head else "") + ")"
+    return not_merged(root, now, n, "GitHub refused the merge: " + (r.stderr or r.stdout).strip()[:160])
 
 
 def answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None):
@@ -452,7 +520,7 @@ def show_notes(root):
     p = os.path.join(root, "studio", "runner", "desk_notes.txt")
     lines = [x.rstrip("\n") for x in open(p, encoding="utf-8")] if os.path.isfile(p) else []
     if lines:
-        print("FROM THE LOCAL RUNNER (also emailed to you by its scheduled task, once that task exists):")
+        print("FROM THE LOCAL RUNNER AND THE DESK (the runner's notes are also emailed to you by its scheduled task, once that task exists):")
         for x in lines[-5:]:
             print("  " + x.replace("\t", "  ", 1))
         print()
