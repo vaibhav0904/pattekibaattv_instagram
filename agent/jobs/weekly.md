@@ -19,7 +19,7 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Writes
 
-`learning/weekly/`, `week/weeks/`, the test groups' reel rows and verdicts in `viewer/GROUP_REELS.md` (step 2; never `TEST_GROUPS.md`, a rule page), `learning/PLAYBOOK.md` (new guesses only, step 4), `reports/weekly/`, change notices; a skill rule only as a pull request. Nothing else.
+`learning/weekly/`, `week/weeks/`, the test groups' reel rows and verdicts in `viewer/GROUP_REELS.md` (step 2; never the rule page of who the groups are), `learning/PLAYBOOK.md` (new guesses only, step 4), `reports/weekly/`, change notices; a skill rule only as a pull request. Nothing else.
 
 ## Tests
 
