@@ -242,6 +242,7 @@ def watcher(remote, sandbox, now, log):
     checks = os.path.join(sandbox, "reports", "alarm_checks.log")
     if dt.time(9) <= t.time() <= dt.time(23):
         times = [dt.datetime.fromisoformat(x.split("\t")[0]) for x in open(checks, encoding="utf-8")] if os.path.exists(checks) else []
+        times = [x for x in times if x <= t]  # a case run in one go: only the checks that had happened by `now`
         if not times or t - max(times) > dt.timedelta(hours=2):
             alarms.append("host silent: no alarm check for 2 hours")
     for a in alarms:

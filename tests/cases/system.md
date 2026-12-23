@@ -351,11 +351,13 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R71 · The old folder changed
 - **Stories:** X10, N5
-- **When:** Sun 27 Jan 2030
-- **Given:** `variants/R71/old_folder_before.txt`, `variants/R71/old_folder_after.txt`
-- **Runs:** the old-folder check, `nightly.md`
+- **When:** the change on Sun 27 Jan 2030; seen at the computer's next 17:30 run, Mon 28 Jan (the computer is off on 27 Jan, `world.json`), and told in that night's update
+- **Given:** `variants/R71/old_folder_before.txt`, `variants/R71/old_folder_after.txt`; a real file-list snapshot of the old folder before and after the test, and the check run on a copy of a small part of it (the old folder itself is never written)
+- **Runs:** the old-folder check (`_tools/old_folder.py`), `nightly.md`
 - **Expect:**
-  - [auto] the nightly update names `instagram/schedule/SCHEDULE.md` and its new change time
+  - [auto] the check writes one event naming `instagram/schedule/SCHEDULE.md` and its new change time (27 Jan 10:35), and none when nothing changed
+  - [auto] the old folder's own file list is the same before and after the test
+  - [auto] the nightly update names `instagram/schedule/SCHEDULE.md` and its new change time (a script checks the words; the plain-words rule is checked by reading)
 
 ## Q · Learning health and the agent's limits
 

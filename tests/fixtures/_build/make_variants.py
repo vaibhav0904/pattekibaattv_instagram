@@ -118,7 +118,7 @@ and not committed it, when the making job starts on Tue 22 Jan 2030 at 14:00.
 """)
 
 # ---- R59: the cost log
-rows("R59", "costs.csv", ["date", "job", "usd"],
+rows("R59", "costs.csv", ["when", "job", "usd"],
      [[f"2030-01-{d:02d}", "all jobs", "1.40"] for d in range(1, 23)] +
      [["2030-01-23", "all jobs", "1.20"]] + [[f"2030-01-{d:02d}", "all jobs", "1.20"] for d in range(24, 30)] +
      [["2030-01-30", "all jobs", "1.20"]])
@@ -132,6 +132,11 @@ founder: YES T057
 founder: YES T058
 founder: YES T059
 """)
+
+# T059 (5 Feb noon) is made ahead and approved in the same sitting; the main world makes a reel only the day before
+rows("R60", "events.csv", ["when", "who", "event", "detail"],
+     [["2030-02-03 15:00", "making", "made", "T059 made ahead, before the founder leaves."],
+      ["2030-02-03 21:00", "founder", "approve", "T057, T058 and T059 approved in one sitting before he goes away (AWAY 4 to 8 Feb)."]])
 
 # ---- R61: a damaged ledger
 write("R61", "ledger_damage.md", """

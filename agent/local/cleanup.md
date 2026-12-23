@@ -1,6 +1,6 @@
 # Local job: cleanup
 
-Last updated: 23 Dec 2026 · Writes section (U-S1) · a `listed` event for the ping · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the list is approved at the desk and each deletion is an event (round 3 review) · owner: the founder
+Last updated: 23 Dec 2026 · step 5: the old folder's change check (case R71) · Writes section (U-S1) · a `listed` event for the ping · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the list is approved at the desk and each deletion is an event (round 3 review) · owner: the founder
 
 **When:** 17:30 each day while the computer is on (`agent/SYNC.md`); computer jobs run only from 10:30 to 18:00 (founder, 22 Dec 2026).
 
@@ -8,6 +8,7 @@ Last updated: 23 Dec 2026 · Writes section (U-S1) · a `listed` event for the p
 2. Put the list on the desk (`agent/local/approval.md`). `--record` also writes a `listed` event for a list with no yes yet, pushed with the next push, so the host's ping can name it (the host cannot see `studio/`). The deletion runs only for a list with a `list_yes` desk event from `desk.py` whose list matches this one exactly; no flag or note can stand in for it. **When it runs:** a yes given at the desk before 18:00 starts the deletion at once (`python -I _tools/cleanup.py delete`, then step 4); a yes given later (for example at the 20:00 desk) waits for the next 17:30 run. By then the list has usually grown, so that run deletes only the folders he said yes to that are still listed, and the new ones wait on that day's list for a fresh yes (`cleanup.py` does this; the desk shows the list and keeps its folders in the yes).
 3. A standing yes is itself a desk event (`YES STANDING CLEANUP`); with it, the list is shown at the desk for information and the deletion runs.
 4. For each reel deleted, write a `deleted` event with the date, and push. The host fills `files_deleted_on` from it.
+5. **The old reel folder:** run `python -I _tools/old_folder.py check --folder "C:\Users\vaibh\OneDrive\Documents\CODING\OtherLLMS\YouTube Channel" --snapshot studio/old_folder_snapshot.csv`. It only reads names and change times there, never writes. A change becomes one `old_folder` event, pushed with the next push, and the host's nightly update reports it.
 
 The limits in `agent/CONTEXT.md` apply.
 

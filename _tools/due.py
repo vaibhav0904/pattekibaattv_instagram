@@ -35,7 +35,8 @@ def first_pull_after(pulls, t):
 def due(root, today):
     end = dt.datetime.combine(today, dt.time(23, 59))
     pulls = sorted(p for p, _, _ in L.load_pulls(root, today) if p <= end)
-    rows = [r for r in L.Ledger(root).rows if r.get("status") in ("released", "confirmed") and r.get("release_at")]
+    rows = [r for r in L.Ledger(root).rows if r.get("status") in ("released", "confirmed") and r.get("release_at")
+            and r.get("tags_source") != "judgement"]  # a post this system did not make is never judged (case R94)
     out = []
     for name, mark in MARKS:
         now_due = []

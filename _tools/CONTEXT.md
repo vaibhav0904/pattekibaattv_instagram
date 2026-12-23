@@ -35,6 +35,9 @@ The small scripts.
 | `host_run.sh` | The host's one entry point for scheduled jobs: India time, secrets from the host's private settings, a lock, pull first, then commit and push | Founder |
 | `host_schedule.sh` | Puts the host's timetable (`agent/SYNC.md` section 1) into Hermes's scheduler; safe to run again (`--scripts-only` leaves the AI jobs out) | Founder |
 | `alarms.py` | The hourly alarm check on the host (`decisions/PRD.md` 5.17): sends each alarm once, again the next day if still true, and a "fixed" line | Founder |
+| `gate.py` | The gate in front of every hosted AI job: the `PAUSE` switch and the monthly spending limit; a stopped job leaves a plain note for the nightly update | Founder |
+| `rollup.py` | Folds nightly updates older than 90 days into one file per month; never touches `data/` | Founder |
+| `old_folder.py` | Watches the old reel folder for changes (reads names and change times only, never writes there); a change becomes one event the nightly update reports | Founder |
 | `check_folder.py` | Checks the folder rules; runs before every push | Founder |
 | `sandbox.py` | Makes a sandbox copy of the folder with made-up data, for tests | Founder |
 | `hooks/` | `pre-commit`, `commit-msg` and `pre-push`: run `check_folder.py` before every commit (a secret or a big file; on the computer's `main` also: only events, readings, graphs and reels/scripts) and push, and refuse a commit message that holds a secret (`git config core.hooksPath _tools/hooks`; name the machine once: `git config pkb.machine computer` or `host`) | Founder |

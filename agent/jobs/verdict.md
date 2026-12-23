@@ -11,7 +11,7 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 **Which reels: only those `python -I _tools/due.py --today <today>` lists under "verdict" (7 days) and "28-day check".** Never pick reels yourself, and never a film without a ledger row (a test reel is never judged). If it lists none, change nothing and add no outbox row. Write no outbox row about the job starting or finishing; only what the steps below send.
 
-**A late verdict.** If the pull a verdict was due on failed (`data/pulls/FAILED-<date>.txt`), do it at the next pull, write "late: due <date>, the pull failed" at the top of the verdict, and add the same as a nightly row (`_tools/outbox.py add --kind update --channel nightly`).
+**A late verdict.** If the pull a verdict was due on failed (`data/pulls/FAILED-<date>.txt`), or the host was down that day (no pull folder, no update; `due.py` then shows "(late: a pull was missed)" beside the film), do it at the next pull, write "late: due <date>, the pull failed" (or "the host was down") at the top of the verdict, and add the same as a nightly row (`_tools/outbox.py add --kind update --channel nightly`).
 
 **At 7 days**, write `learning/verdicts/<film>.md`. **Follows come only from a reading taken 7 days or more after posting** (`reading_on` in the ledger; readings are Monday and Thursday). If none exists yet, write the views half now, mark the follows half "pending until the reading of <date>", and finish it, with any belief move that rests on follows, at that reading:
 1. The numbers: views, skip, watch time, shares, saves, follows, against the usual reel and the usual follow rate.

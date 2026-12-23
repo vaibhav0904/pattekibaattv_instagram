@@ -16,7 +16,7 @@ Everything waiting for the founder, oldest deadline first:
 | A rule change (pull request) | The page, before and after, and why | `YES PR<n>`, `NO PR<n> <reason>` |
 | A cleanup list | Each folder, its size, and why it may go | `YES LIST <date>`, `NO LIST <date>` |
 | A look pick, a slot move needing a yes, a "stop and ask", an override | What is asked and what it costs | `YES <id>`, `NO <id>`; a look pick is `PICK <look>` |
-| Away | | `AWAY <from> TO <to>` |
+| Away | While he is away nothing else posts; no trending reel or follow-up is made; no ping is sent until he is back (`week/SWAP.md`) | `AWAY <from> TO <to>` |
 | A note on a reel | | `NOTE <film> <text>` |
 
 ## How an answer is recorded

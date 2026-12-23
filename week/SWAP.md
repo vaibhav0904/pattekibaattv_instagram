@@ -1,6 +1,6 @@
 # The swap rule
 
-Last updated: 22 Dec 2026 · the host moves slots, posting schedules (case R41) · a bump may take a reel with no yes yet · empty slots take approved reels only
+Last updated: 23 Dec 2026 · while he is away (case R60) · 22 Dec 2026 · the host moves slots, posting schedules (case R41) · a bump may take a reel with no yes yet · empty slots take approved reels only
 
 ## Trending reels
 
@@ -32,3 +32,11 @@ If a reel fails a check, is refused, or is not ready, its slot is filled from th
 - **The host only moves the reel on the week page** (and `week/SHELF.md`), and sends a change notice. It never sets a reel's status to `scheduled`: that comes only from the computer's `scheduled` event, once posting has scheduled it in Business Suite (`agent/local/posting.md`).
 - **With no approved reel on the shelf**, the slot is marked empty on the week page and the change notice says so.
 - **A reel that lost its slot for want of a yes** stays on the shelf. A later yes makes it an approved shelf reel, which takes the next slot that loses its reel or that the Monday plan gives it (Claude's choice, 22 Dec 2026, for the founder's check).
+
+## While the founder is away (`AWAY <from> TO <to>` at the desk; REQ-92)
+
+- **Only reels he approved before he left, and that are already scheduled, post in those days.** A reel whose yes did not come before he left takes no slot.
+- **An approved shelf reel fills an empty slot only if it was scheduled before he left.** Otherwise it stays on the shelf, even with his yes.
+- **Every other slot in the away days is marked "empty: away"** on the week page, with no change notice for each (one summary waits for his return).
+- **No trending reel and no follow-up is made** while he is away: the daily and early-read jobs write no make request.
+- **What waited is queued, not sent:** each reel passed over, each empty slot, each trending candidate not made, and each change notice that needs his yes (`outbox.py notice` queues it itself), goes in one row on the `ping` channel (`_tools/outbox.py add --kind update --channel ping`), written in plain words (`reports/PLAIN.md`). No ping is sent on an away day (`_tools/outbox.py ping` holds it); the first ping on the day he is back carries them all as one summary.

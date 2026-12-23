@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
@@ -55,6 +55,12 @@ case "$TASK" in
     send ;;
   agent)
     [ -f "agent/jobs/$JOB.md" ] || { echo "no job $JOB"; exit 5; }
+    # the pause switch and the monthly limit (REQ-101, REQ-109): only the pull, the alarms and the nightly update run
+    if ! GATE=$(py _tools/gate.py "$JOB" --now "$NOW"); then
+      echo "$GATE"; send
+      git add -A; git diff --cached --quiet || { git commit -q -m "host: $JOB postponed $NOW" && { git push -q || { git pull -q --rebase && git push -q; }; }; }
+      exit 0
+    fi
     P="$LOG/.prompt-$JOB"
     cat > "$P" <<EOF
 You are the hosted agent of the Patte Ki Baat Instagram system, running one scheduled job.

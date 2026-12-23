@@ -35,9 +35,12 @@ Run `python -I _tools/source_score.py --write`: it writes each source's made top
 
 The Monday weekly summary after the month's page carries one line from it (`reports/FORMATS.md`).
 
+## Roll-up
+**Roll-up.** On the last day of the month also run `python -I _tools/rollup.py --today <today>`: nightly updates older than 90 days are folded into one file per month. Nothing in `data/` is ever rolled up or edited (case R62).
+
 ## Writes
 
-`learning/monthly/`; `data/graph_checks.csv` (through `_tools/graph_check.py`); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
+`learning/monthly/`; `reports/daily/` (the roll-up only); `data/graph_checks.csv` (through `_tools/graph_check.py`); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 

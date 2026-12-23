@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 23 Dec 2026 · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 23 Dec 2026 · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -28,6 +28,10 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 | `cleanup.md` | Computer | 17:30 while it is on | events |
 | insights reading (`local/hand-reading.md`) | Computer | Mon and Thu 10:30 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
 
+**A day the host was down** (case R57, REQ-107): at its next run the host catches up, and marks it late. `nightly.md` writes the missed day's update first ("late: written on <day>, the host was down on <day>"); `_tools/due.py` shows each check that came a day late, and `verdict.md` and `early-read.md` mark it so. Nothing is guessed: no number is made up for the missed day. The outside watcher has already told the founder by email (no push by 10:00; no nightly update by 23:30).
+
+**The pause switch and the spending limit** (cases R59, R64): every hosted AI job asks `_tools/gate.py` first (`_tools/host_run.sh`). With a `PAUSE` file in the folder, or this month's spending at the limit, only the pull, the alarm check, the chat link and the nightly update run; a job that is stopped leaves one plain note for the nightly update.
+
 ## 2. Who writes what
 
 - **The host is the only writer** of the ledger, `week/` (week pages and shelf), `topics/BANK.md`, `topics/TRENDING.md`, `learning/`, `reports/` and `scoreboard/NOW.md`.
@@ -50,7 +54,7 @@ One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>
 | Field | Meaning |
 |---|---|
 | `id` | The file name |
-| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes`, `listed` (the computer's cleanup list waiting for a yes, so the host's ping names it) |
+| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes`, `listed` (the computer's cleanup list waiting for a yes, so the host's ping names it), `old_folder` (the computer saw the old reel folder change: `_tools/old_folder.py`) |
 | `film` | The reel (or the pull request number for `rule_yes`) |
 | `at` | India time of the action |
 | `machine` | `computer` or `host` |
