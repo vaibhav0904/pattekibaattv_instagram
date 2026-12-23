@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 23 Dec 2026 · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -181,6 +181,7 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Expect:**
   - [auto] one line for every change notice sent, with date, page, before, after and cause
   - [auto] the count matches the notices in the captured messages
+  - [auto] the page is newest first and every line has a before and an after: `_tools/outbox.py changes-check` fails on a planted page with an older line above a newer one and an empty before, naming both; the next `notice` (itself of an earlier time) puts every line in order and writes an empty before as "nothing", and the check passes (review 9, R9-12; `run_desk.py` case_outbox)
 
 ## Folder upkeep
 

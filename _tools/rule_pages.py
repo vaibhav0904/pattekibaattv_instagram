@@ -12,7 +12,9 @@ Usage:
       The daily audit (host_run.sh morning): every commit of the last day on the branch that changed a rule page and
       did not come in through a merged pull request ("Merge pull request ..." merges, GitHub's or the desk's, and
       squash merges ending "(#<n>)"). Prints one line per commit; with --outbox, one alarm row for all of them, not
-      raised again for commits an earlier alarm already named. Exit 1 if any was found.
+      raised again for commits an earlier alarm already named. Exit 1 if any was found. A commit named by an
+      `audit_ack` event (written on the computer by `_tools/events.py audit-ack`, committed by a commit that is not the
+      host's) is listed as ACKED with its reason and not alarmed (review 9, R9-09); an ack from the host never counts.
 The list of rule pages is read from the first paragraph of agent/SYNC.md section 3, so the rule lives in one place.
 """
 import argparse
@@ -105,8 +107,48 @@ def audit(root, now, ref="HEAD", hours=24):
         # 23 Dec 2026 may be given in chat (decisions/LOG.md). The host signs every commit "host: ..." as its git user.
         if not (s.startswith("host:") or (me and who == me)):
             continue
-        found.append((c[:8], when[:16].replace("T", " "), who, s[:80], pages))
+        found.append((c[:8], when[:16].replace("T", " "), who, s[:80], pages, c))
     return found
+
+
+def is_host_commit(root, c, me=""):
+    who, _, s = git(root, "log", "-1", "--format=%an\t%s", c).stdout.strip().partition("\t")
+    return s.startswith("host:") or bool(me and who == me)
+
+
+def split_acked(root, found, ref="HEAD"):
+    """(still to alarm, acknowledged) from the audit's commits (review 9, R9-09). A commit is acknowledged by an
+    `audit_ack` event (_tools/events.py audit-ack) written on the computer, naming it, whose file came into the branch
+    by a commit that is not the host's. An ack written on the host, or not yet committed, does not count: the commit is
+    still alarmed, and the line says why its ack was ignored."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import events as E
+    me = git(root, "config", "user.name").stdout.strip() if git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
+    acks = E.audit_acks(root)
+    host_acks = {}
+    for e in E.read_all(root)[0]:
+        if e.get("type") == "audit_ack" and e.get("machine") != "computer":
+            d = e.get("detail") if isinstance(e.get("detail"), dict) else {}
+            for c in d.get("commits") or []:
+                host_acks[str(c).lower()] = e
+    keep, acked = [], []
+    for f in found:
+        full = f[5].lower()
+        hit = next((v for k, v in acks.items() if full.startswith(k) or k.startswith(full)), None)
+        if not hit:
+            h = next((e for k, e in host_acks.items() if full.startswith(k) or k.startswith(full)), None)
+            keep.append(f + ((f"an audit_ack for it ({h['id']}) was written on the {h.get('machine')!r} machine and is ignored",) if h else ("",)))
+            continue
+        e, why = hit
+        rel = "data/events/" + e["id"]
+        adds = git(root, "log", "--diff-filter=A", "--format=%H", ref, "--", rel).stdout.split()
+        if not adds:
+            keep.append(f + (f"its audit_ack ({e['id']}) is not committed on this branch, so it does not count",))
+        elif is_host_commit(root, adds[-1], me):
+            keep.append(f + (f"its audit_ack ({e['id']}) was committed by the host ({adds[-1][:8]}) and is ignored",))
+        else:
+            acked.append(f + (f"{why} (event {e['id']})",))
+    return keep, acked
 
 
 def main():
@@ -128,16 +170,19 @@ def main():
         sys.exit(1 if bad else 0)
     if a.audit:
         now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now()
-        found = audit(a.root, now, a.ref, a.hours)
-        for c, when, who, s, pages in found:
-            print(f"DIRECT {c} {when} by {who}: {', '.join(pages)} ({s})")
-        print(f"rule audit: {len(found)} direct rule-page commits in the {a.hours} hours to {now:%Y-%m-%d %H:%M}")
+        found, acked = split_acked(a.root, audit(a.root, now, a.ref, a.hours), a.ref)
+        for c, when, who, s, pages, _, note in found:
+            print(f"DIRECT {c} {when} by {who}: {', '.join(pages)} ({s})" + (f"; {note}" if note else ""))
+        for c, when, who, s, pages, _, why in acked:  # listed every run, never silently skipped
+            print(f"ACKED {c} {when} by {who}: {', '.join(pages)} ({s}); handled: {why}")
+        print(f"rule audit: {len(found)} direct rule-page commits in the {a.hours} hours to {now:%Y-%m-%d %H:%M}"
+              + (f"; {len(acked)} more acknowledged as handled (audit_ack events), not alarmed" if acked else ""))
         if found and a.outbox:
             ob = os.path.join(a.root, "reports", "outbox.csv")
             told = open(ob, encoding="utf-8").read() if os.path.exists(ob) else ""
             new = [f for f in found if f"commit {f[0]}" not in told]
             if new:
-                lines = "; ".join(f"commit {c} of {when} by {who} changed {', '.join(p)}" for c, when, who, _, p in new)
+                lines = "; ".join(f"commit {c} of {when} by {who} changed {', '.join(p)}" for c, when, who, _, p, *_ in new)
                 text = ("ALARM: a rule page changed without your yes\n\nWhat happened: " + lines + ". None of these came "
                         "through a pull request you approved at the desk.\n\nWhy it matters: rules change only with your "
                         "yes (agent/SYNC.md section 3). GitHub on this plan cannot block such a commit, so this daily "

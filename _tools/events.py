@@ -38,7 +38,9 @@ ANSWER_BY = {b for b in ORIGINS if b != "whatsapp" or WHATSAPP_GATEWAY}
 FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick", "draft_yes"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
 NOT_FILMS = {"cleanup", "away", "look", ""}
-OTHER_TYPES = {"old_folder"}  # the computer's note that the old reel folder changed (_tools/old_folder.py)
+# the computer's note that the old reel folder changed (_tools/old_folder.py); Claude's note on the computer that a
+# host commit the morning rule audit would name was already handled (audit_ack, review 9 R9-09: rule_pages.py --audit)
+OTHER_TYPES = {"old_folder", "audit_ack"}
 
 
 def founder_origin(e):
@@ -52,6 +54,21 @@ def founder_origin(e):
         return (f"a founder answer by {by!r} written on the {machine!r} machine; {by!r} answers are written only on the "
                 f"{ORIGINS[by]}, so this one (perhaps by the host's AI) is ignored")
     return None
+
+
+def audit_acks(root):
+    """{full commit id: (event, why)} from every `audit_ack` event written on the computer (review 9, R9-09). One
+    written on the host never counts: the morning audit exists to catch the host, so the host cannot excuse itself
+    (rule_pages.py also checks that the commit adding the event file is not the host's)."""
+    out = {}
+    for e in read_all(root)[0]:
+        if e.get("type") != "audit_ack" or e.get("machine") != "computer":
+            continue
+        d = e.get("detail") if isinstance(e.get("detail"), dict) else {}
+        for c in d.get("commits") or []:
+            if isinstance(c, str) and len(c) >= 7:
+                out[c.lower()] = (e, d.get("why", ""))
+    return out
 
 
 def fingerprint(path):
@@ -255,3 +272,42 @@ def drafted(events):
 def draft_yes(events):
     """{film: the founder's DRAFT event} (only desk.py's count)."""
     return {e["film"]: e for e in events if e.get("type") == "draft_yes" and not founder_origin(e)}
+
+
+def main(argv=None):
+    """python -I _tools/events.py audit-ack --commit <id> [--commit <id> ...] --why "..." [--root .] [--now "YYYY-MM-DD HH:MM"]
+    Writes one `audit_ack` event naming each commit (its full id) and why it was already handled, so the morning
+    rule audit lists it as acknowledged instead of raising an alarm. Only on the computer (`git config pkb.machine`)."""
+    import argparse
+    import subprocess
+    ap = argparse.ArgumentParser(prog="events.py")
+    ap.add_argument("cmd", choices=["audit-ack"])
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--commit", action="append", required=True)
+    ap.add_argument("--why", required=True)
+    ap.add_argument("--now")
+    a = ap.parse_args(argv)
+    git = lambda *x: subprocess.run(["git", "-C", a.root, *x], capture_output=True, text=True, encoding="utf-8")  # noqa: E731
+    machine = git("config", "pkb.machine").stdout.strip()
+    if machine != "computer":
+        print(f"refused: an audit_ack is written only on the computer (this clone says pkb.machine {machine or 'unset'!r})")
+        return 1
+    if len(a.why.strip()) < 20:
+        print("refused: say why each commit was already handled (--why, a sentence)")
+        return 1
+    full = []
+    for c in a.commit:
+        r = git("rev-parse", "--verify", "--quiet", c + "^{commit}")
+        if r.returncode != 0:
+            print(f"refused: {c} is not a commit in this clone")
+            return 1
+        full.append(r.stdout.strip())
+    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now()
+    name = write(a.root, now, "computer", "audit_ack", "", "claude", detail={"commits": full, "why": a.why.strip()})
+    print("written", name, "for", ", ".join(c[:8] for c in full))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

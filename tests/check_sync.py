@@ -6,12 +6,16 @@ For every file in agent/jobs/ and agent/local/ it checks that
   - the file has a "Writes" section, and every folder or file it names under a backtick is named in the row's
     "Pushes" cell (or is a script the row's job runs through, such as events);
   - the file's own pull and push lines do not contradict the rule (every job pulls first and pushes last);
+  - a host job's Writes list names no rule page (agent/SYNC.md section 3) except as a pull request (review 9);
   - a local job writes only new files under data/events/, data/readings/, data/graphs/ or reels/scripts/<film>/
     (SYNC.md section 2), and says it writes nothing else.
 """
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_tools"))
+import rule_pages as RP  # noqa: E402
 
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 problems, checks = [], 0
@@ -22,6 +26,7 @@ def read(*p):
 
 
 sync = read("agent", "SYNC.md")
+RULES = RP.rule_pages(ROOT)
 sec1 = sync.split("## 1.", 1)[1].split("\n## 2.", 1)[0]
 rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in sec1.splitlines() if l.startswith("| ") and not l.startswith("| Job") and not l.startswith("|---")]
 assert rows and all(len(r) == 4 for r in rows), "the table in SYNC.md section 1 has changed shape"
@@ -67,6 +72,14 @@ for folder, machine in (("jobs", "host"), ("local", "computer")):
             hit = top in r[3] or top.split("/")[0] + "/" in r[3] or os.path.basename(top) in r[3]
             if not hit and folder == "jobs":
                 problems.append(f"{rel}: writes `{n}`, which the table's row for it does not push ({r[3]})")
+        if folder == "jobs":  # a host job's Writes list names no rule page, except as a pull request (review 9, R9-03, R9-04)
+            for part in re.split(r"(?<=[,;)])\s+|\.\s+", writes):
+                for mm in re.finditer(r"`([^`]*[/.][^`]*)`", part):
+                    n = mm.group(1)
+                    cited = part[:mm.start()].endswith(("(", ": ")) or n.startswith("_tools/") or ".py" in n
+                    if not cited and RP.is_rule(n.strip(), RULES) and "pull request" not in part:
+                        problems.append(f"{rel}: its Writes list names `{n}`, a rule page (agent/SYNC.md section 3), "
+                                        "not as a pull request: the host's hooks would hold the job's commit")
         if folder == "local":
             for n in named:
                 if n.startswith(("_tools/", "python")) or ".py" in n:
