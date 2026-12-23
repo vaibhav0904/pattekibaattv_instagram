@@ -29,6 +29,7 @@ By the status rules in `STATUS_RULES.md` (a rule page: changed only with the fou
 | P-13 | **Story openings are skipped less than fact openings** (the first flat 2D story reels: 73.2% not skipped) | guess | S014, S010, S058, S059 | S130 (39.7%), S191 (40.3%) | 21 Dec analysis | skip: for if the skip is under the last-28 median; against if above it |
 | P-14 | **A story with a joke before the big idea wins followers** ("as if you're not fat if you don't step on the scale") | guess | S134 (9 follows, the most) | S130 (story and joke, 412 views) | 21 Dec analysis | follows: for if follows per 1,000 are 1.5× the last-28 rate or more; against if under the rate |
 | P-15 | **"His ambition" reels bring followers when told as a story** | guess | S134 | S191 (444 views) | 21 Dec analysis | follows: for if follows per 1,000 are at or above the last-28 rate; against if under it |
+| S193 | **Test reel: "Proof nahi diye, TDS kat gaya" (TB-04)** | — | — | — | 23 Dec 2026 | test reel, not posted; no verdict yet |
 
 ## Dropped beliefs
 

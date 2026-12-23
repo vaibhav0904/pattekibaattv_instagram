@@ -17,8 +17,8 @@ How sure: **guess** (our belief, not yet checked), **research** (outside researc
 | What he wants | A raise or a job switch; his own place; to send money home with pride; maybe his own business one day | guess | |
 | What worries him | "Why is my in-hand so low?", tax and TDS he does not follow, PF rules, CIBIL, a layoff | backed (salary and PF fears) | S109, S122, S182, S186, S123, S124 |
 | What he likes | Humour, scenes from his own life, his own number worked out in front of him | research; backed for his own number | S122, S134 |
-| What he dislikes | Being sold to, "tips", lectures, jargon | research; backed for lectures | S110 (jargon, 294 views at day 7) |
-| His year | Tax-proof season (January), Budget (1 Feb), appraisal and bonus (March to April), Form 16 and tax filing (June to July), job switches | known dates | `topics/CALENDAR.md` |
+|| What he dislikes | Being sold to, "tips", lectures, jargon | research; backed for lectures | S110 (jargon, 294 views at day 7) | S193 (test reel, not posted) |
+|| His year | Tax-proof season (January), Budget (1 Feb), appraisal and bonus (March to April), Form 16 and tax filing (June to July), job switches | known dates | `topics/CALENDAR.md` |
 | Who is around him | Office friends, flatmates, batchmates, a younger sibling, parents | guess | |
 
 When a verdict bears on a line, the agent adds the reel to that line's evidence. It does not change a line's wording; it may propose a change at the monthly review.

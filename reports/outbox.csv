@@ -24,3 +24,10 @@ Status: waiting for your yes at the desk"
 - no reel waits
 - The shelf has 0 approved reel(s), under 4.
 Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing."
+2026-12-23T08:50-0011,2026-12-23 08:50,update,nightly,verdict job run 2026-12-23 08:50: starting
+2026-12-23T08:50-0012,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 test reel not in ledger; no 7d or 28d numbers for any reel posted 2026-12-21 or later; pull of 2026-12-23 08:00 has no 7d/28d data yet
+2026-12-23T08:50-0013,2026-12-23 08:50,update,nightly,"verdict job 2026-12-23: S193 not in ledger; no 7d numbers for S140, S182, S119, S187 (posted 2026-12-21); pull of 2026-12-23 08:00 has 48h only"
+2026-12-23T08:50-0014,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 added to viewer evidence
+2026-12-23T08:50-0015,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 verdict written; no 7d/28d numbers yet for posted 2026-12-21 reels; beliefs not moved
+2026-12-23T08:50-0016,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 added to learning/PLAYBOOK.md evidence; viewer/VIEWER.md updated
+2026-12-23T08:50-0017,2026-12-23 08:50,update,nightly,verdict job 2026-12-23 complete: S193 verdict written; no belief moves; no test completion; no change notice needed
