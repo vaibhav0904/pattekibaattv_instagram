@@ -223,9 +223,12 @@ def case_r92(scr):
         e = {"GIT_AUTHOR_NAME": author} if author else None
         return git(au, "commit", "-q", "-m", msg, date=date, env=e)
     commit("seed", "2030-01-05T09:00:00+05:30")
-    commit("an old direct rule edit", "2030-01-06T10:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv2\n", "founder-computer")
-    commit("recipe: shorter hook", "2030-01-07T15:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv3\n", "founder-computer")
+    commit("host: an old direct rule edit", "2030-01-06T10:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv2\n", "host")
+    commit("host: agent weekly 2030-01-07", "2030-01-07T15:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv3\n", "host")
     direct = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    # a rule edit from the founder's computer carries his yes (chat or desk, 23 Dec 2026): not audited
+    commit("recipe: a line the founder asked for in chat", "2030-01-07T15:30:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv4\n", "founder-computer")
+    fromcomp = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
     git(au, "checkout", "-q", "-b", "rule-change/plan")
     commit("plan: a new evening slot", "2030-01-07T16:00:00+05:30", "week/PLAN.md", "# Plan\n\nv2\n")
     viapr = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
@@ -236,7 +239,8 @@ def case_r92(scr):
     r = run(aud)
     lines = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
     check("the audit names the direct rule-page commit of the last day, not the one through a pull request, nor the older one",
-          r.returncode == 1 and len(lines) == 1 and direct in lines[0] and viapr not in r.stdout, r.stdout.strip()[-200:])
+          r.returncode == 1 and len(lines) == 1 and direct in lines[0] and viapr not in r.stdout and fromcomp not in r.stdout,
+          r.stdout.strip()[-200:])
     ob = os.path.join(au, "reports", "outbox.csv")
     rows = [x for x in open(ob, encoding="utf-8").read().split("\n") if x.startswith("20") or x[:1].isdigit()] if os.path.exists(ob) else []
     import csv

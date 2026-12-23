@@ -93,12 +93,17 @@ def audit(root, now, ref="HEAD", hours=24):
     hits = changed_in(root, [f"--since={since}", f"--until={until}", ref])
     ok = pr_commits(root, [ref])
     found = []
+    me = git(root, "config", "user.name").stdout.strip() if git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
     for c, pages in hits.items():
         if c in ok:
             continue
         subj = git(root, "log", "-1", "--format=%cI\t%an\t%s", c).stdout.strip()
         when, who, s = (subj.split("\t") + ["", "", ""])[:3]
         if re.search(r"\(#\d+\)$", s):  # a squash merge of a pull request
+            continue
+        # Only the host's own commits are audited: a commit from the founder's computer carries his yes, which since
+        # 23 Dec 2026 may be given in chat (decisions/LOG.md). The host signs every commit "host: ..." as its git user.
+        if not (s.startswith("host:") or (me and who == me)):
             continue
         found.append((c[:8], when[:16].replace("T", " "), who, s[:80], pages))
     return found
