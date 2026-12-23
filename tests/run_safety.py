@@ -474,6 +474,10 @@ def case_uo14(scr):
 
 
 # ------------------------------------------------------------------ U-B2 through the host's hooks (review 8, R8-04)
+def ctx_v():
+    return open(os.path.join(HERE, "viewer", "CONTEXT.md"), encoding="utf-8").read()
+
+
 def case_ub2(scr):
     """The verdict job's evidence must reach main like any data: on 23 Dec 2026 it was written in viewer/VIEWER.md, a
     rule page, so since r7c the host's hooks held every such verdict on a rule-change/ branch."""
@@ -497,7 +501,23 @@ def case_ub2(scr):
     c = git(host, "commit", "-q", "-m", "host: agent verdict 2030-01-21 09:00", date="2030-01-21T09:00:00+05:30")
     check("the same evidence written into viewer/VIEWER.md (a rule page) is refused on main", c.returncode != 0 and "rule page" in c.stderr,
           c.stderr.strip()[-160:])
-    git(host, "checkout", "-q", "--", "viewer/VIEWER.md")
+    git(host, "checkout", "-q", "HEAD", "--", "viewer/VIEWER.md")
+    # the weekly review's test-group rows likewise (review 9): GROUP_REELS.md is data, TEST_GROUPS.md a rule page
+    gr = os.path.join(host, "viewer", "GROUP_REELS.md")
+    write(gr, open(gr, encoding="utf-8").read().replace("| Sonu | S191 |", "| Sonu | T020 | 2030-01-14 | 1,900 | above | 2 |\n| Sonu | S191 |", 1))
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent weekly 2030-01-21 09:10", date="2030-01-21T09:10:00+05:30")
+    check("the weekly review's test-group row (viewer/GROUP_REELS.md) is committed on main", c.returncode == 0, c.stderr.strip()[-160:])
+    tg = os.path.join(host, "viewer", "TEST_GROUPS.md")
+    write(tg, open(tg, encoding="utf-8").read() + "\n| Sonu | T020 | made-up |\n")
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent weekly 2030-01-21 09:20", date="2030-01-21T09:20:00+05:30")
+    check("the same row written into viewer/TEST_GROUPS.md (a rule page) is refused on main", c.returncode != 0 and "rule page" in c.stderr,
+          c.stderr.strip()[-160:])
+    git(host, "checkout", "-q", "HEAD", "--", "viewer/TEST_GROUPS.md")
+    wk = open(os.path.join(HERE, "agent", "jobs", "weekly.md"), encoding="utf-8").read()
+    check("weekly.md writes the test groups' rows in viewer/GROUP_REELS.md; viewer/CONTEXT.md lists it",
+          "`viewer/GROUP_REELS.md` (step 2" in wk and "| `GROUP_REELS.md` |" in ctx_v())
     vd = open(os.path.join(HERE, "agent", "jobs", "verdict.md"), encoding="utf-8").read()
     step = [x for x in vd.splitlines() if x.startswith("6b.")]
     sync = open(os.path.join(HERE, "agent", "SYNC.md"), encoding="utf-8").read()

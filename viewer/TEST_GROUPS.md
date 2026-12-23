@@ -1,6 +1,6 @@
 # Test groups
 
-Last updated: 21 Dec 2026 · first version, from the proposal (section 4.1) · owner: the founder (the agent adds reels and verdicts)
+Last updated: 23 Dec 2026 · the reels and verdicts moved to `GROUP_REELS.md`, a data page (review 9) · 21 Dec 2026 · first version, from the proposal (section 4.1) · owner: the founder
 
 Two other groups get small, fair tests. Each gets **at least three reels before any verdict.**
 
@@ -8,21 +8,13 @@ Two other groups get small, fair tests. Each gets **at least three reels before 
 
 28 to 34, married. His money: family health cover, hospital bills, a child's school fees, a home loan in view.
 
-| Reel | Posted | 7-day views | Against the usual reel | Follows |
-|---|---|---|---|---|
-| S118 | (from the ledger) | | | |
-
-Verdict: none yet.
+Its reels, their counts and its verdict: `GROUP_REELS.md` (the weekly review writes them).
 
 ## Sonu
 
 19 to 24, a daily or uneven earner. Wants his own shop or stall one day.
 
-| Reel | Posted | 7-day views | Against the usual reel | Follows |
-|---|---|---|---|---|
-| S191 | (from the ledger) | | | |
-
-Verdict: none yet.
+Its reels, their counts and its verdict: `GROUP_REELS.md` (the weekly review writes them).
 
 ## The rules
 

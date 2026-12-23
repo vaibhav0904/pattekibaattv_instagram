@@ -1,6 +1,6 @@
 # Job: weekly
 
-Last updated: 23 Dec 2026 · step 5: ISO week names and the row form of `week/CONTEXT.md`; old booked reels stay in their slots (review 7) · step 4: only checked graph readings add a belief (R77); the WAITS line (R82) · slots and followers gained by _tools/slot_count.py, never by hand (host rehearsal) · step 4: 'more than usual' is 3 points (batch 4) · step 3: a picked look is queued with its start date (batch 4) · step 2: test-group evidence goes to `viewer/TEST_GROUPS.md` (case runs, batch 2) · messages go through the one outbox, `_tools/outbox.py` · step 5: the review rewrites the current week's page too (round 3 review)
+Last updated: 23 Dec 2026 · Writes: the test groups' rows go to `viewer/GROUP_REELS.md` (review 9) · step 5: ISO week names and the row form of `week/CONTEXT.md`; old booked reels stay in their slots (review 7) · step 4: only checked graph readings add a belief (R77); the WAITS line (R82) · slots and followers gained by _tools/slot_count.py, never by hand (host rehearsal) · step 4: 'more than usual' is 3 points (batch 4) · step 3: a picked look is queued with its start date (batch 4) · step 2: test-group evidence goes to `viewer/TEST_GROUPS.md` (case runs, batch 2) · messages go through the one outbox, `_tools/outbox.py` · step 5: the review rewrites the current week's page too (round 3 review)
 
 **When:** Monday, after the daily job.
 **What for:** Review the week, move slots by the fixed rules, propose one test, and send the summary.
@@ -19,7 +19,7 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 
 ## Writes
 
-`learning/weekly/`, `week/weeks/`, evidence lines in `viewer/TEST_GROUPS.md` (step 2), `learning/PLAYBOOK.md` (new guesses only, step 4), `reports/weekly/`, change notices; a skill rule only as a pull request. Nothing else.
+`learning/weekly/`, `week/weeks/`, the test groups' reel rows and verdicts in `viewer/GROUP_REELS.md` (step 2; never `TEST_GROUPS.md`, a rule page), `learning/PLAYBOOK.md` (new guesses only, step 4), `reports/weekly/`, change notices; a skill rule only as a pull request. Nothing else.
 
 ## Tests
 
