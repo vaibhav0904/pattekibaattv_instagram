@@ -9,7 +9,7 @@ A reel's three files, as making leaves them (reels/MAKING.md steps 10 and 11):
 A fingerprint is "sha256:" and the SHA-256 of the file's exact bytes.
 
 What the events add up to (state()):
-  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes) counts only if `by` is "desk.py";
+  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes, look_pick) counts only if `by` is "desk.py";
     any other is ignored and reported;
   - a yes counts only if its three fingerprints match the film's latest `made` event; a later no, change or void
     cancels it; a later `made` with other fingerprints (a re-cut) makes it stale, and the host voids it;
@@ -24,9 +24,9 @@ import os
 import random
 import string
 
-FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes"}
+FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
-NOT_FILMS = {"cleanup", "away", ""}
+NOT_FILMS = {"cleanup", "away", "look", ""}
 
 
 def fingerprint(path):
@@ -110,7 +110,7 @@ def state(root, known_films=()):
     events, broken = read_all(root)
     known = set(known_films) | {e["film"] for e in events if e["type"] == "made" and e.get("film")}
     st = {"films": {}, "ignored": [], "held": [], "broken": broken, "away": [], "failed": [], "rule_yes": [],
-          "rule_no": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events}
+          "rule_no": [], "look_pick": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events}
 
     pending = {}
 
@@ -132,6 +132,9 @@ def state(root, known_films=()):
             continue
         if kind == "list_yes":
             st["list_yes"].append(e)
+            continue
+        if kind == "look_pick":  # the founder's eye picks a swatch to go forward (visuals/CONTEXT.md)
+            st["look_pick"].append(e)
             continue
         if kind == "listed" and f == "cleanup":  # the computer's cleanup list of the day, so the host can ping it
             st["listed"].append(e)

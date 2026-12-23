@@ -1,6 +1,6 @@
 # Job: monthly
 
-Last updated: 22 Dec 2026 · the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
+Last updated: 23 Dec 2026 · score-line rows and one shape change a month, with the queue (cases U-I3, U-I4) · 22 Dec 2026: the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
 
 **When:** The last day of the month.
 **What for:** Propose, never change, the slow rules.
@@ -10,6 +10,10 @@ Before anything, do the start of every run in `AGENTS.md`. What you may change b
 ## Steps
 
 Write `learning/monthly/<year>-<mm>.md`: which score lines predicted results; proposed weights; at most one recipe shape change; the viewer (only as a proposal); the house look (only after a look verdict); a proposed bio at the first review. On GitHub these are a pull request. Every proposal is "waiting for your yes".
+
+**Score lines (REQ-52).** Give one row for each of the seven score lines of `topics/RULES.md`: how well that line's score matched the results. Match each reel to its topic's per-line scores in `topics/BANK.md` through its `topic_id`, and compare the line's score with the reel's 7-day follows (the reels that scored 4 or 5 on the line against the reels that scored 3 or less: their usual follows each, and how many reels). A reel with no `topic_id`, or whose topic has left the bank, cannot be matched: say how many reels were matched. Fewer than 5 matched reels on a side is "not enough yet"; no weight is changed on it. A change to the weights is written as a proposal, "waiting for your yes", and `topics/RULES.md` is never edited by the job.
+
+**One shape change a month (REQ-52).** If more than one change to the recipe's shape is suggested (by a belief, a graph reading or the founder), propose only the one with the strongest backing, "waiting for your yes". Each other one goes under "Queued for next month" with its reason and the date it was suggested, and is not proposed; next month's page considers the queue first.
 
 ### Learning health (REQ-104; on the same page, first)
 
