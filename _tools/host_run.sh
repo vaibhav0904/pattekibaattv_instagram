@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
@@ -53,6 +53,8 @@ When finished, reply with: the files you changed, the outbox rows you added, and
 EOF
     timeout 1800 hermes chat --oneshot --query-file "$P" --reasoning none --yolo --max-turns 150
     echo "agent exit $?"
+    # an agent job may write readings into the ledger after 08:00; the page must follow it (U-A1, 23 Dec 2026)
+    py _tools/build_scoreboard.py --today "$TODAY" >/dev/null
     send ;;
   *) echo "unknown task $TASK"; exit 6 ;;
 esac

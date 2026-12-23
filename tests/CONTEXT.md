@@ -22,6 +22,7 @@ The user stories, their test cases, made-up rehearsal data and test runs.
 | `runs/<date>-<what>.md` | Each test run: what ran, pass or fail, what was fixed | Whoever ran it |
 | `check_tests.py` | Checks that stories, cases and data agree |  |
 | `run_auto.py` | Runs every [auto] check: the real folder, then a five-week replay in a sandbox copy | |
+| `run_units.py` | The unit cases scripts settle: U-A1 on the day's data, U-C2, U-E4, U-E5, U-G1, U-F5 | |
 | `run_desk.py` | Drives the desk, `ledger.py apply-events` and the alarm check in test worlds: R39, R40, R89, R91, R95, X12 | |
 | `agent_sandbox.py` | Makes a sandbox for one agent test, played to a moment (`--time`, default 08:00; the moment is the instant just before the jobs set for that time, so at 08:00 the day's pull is still to run; `--host-down <date>` for a day the host ran nothing, R57): the ledger, shelf, week page, verdicts and playbook as a correct system would hold them then; a variant laid over it first (`--variant`); the answer keys and the future removed. What the case runner feeds in at its time (the founder's typed lines, messages, the moment's own next pull and reading) goes to `<sandbox>.case/`, outside the sandbox | |
 | `check_sandbox.py` | Proves a sandbox is honest about its moment: no answer key, nothing from later, every reel that went out has a row with its own ID, and `ledger.py check` and the folder check pass (`--variant` for a variant that moves reels) | |

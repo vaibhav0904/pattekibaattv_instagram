@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · check_making.py · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -11,6 +11,7 @@ The small scripts.
 | `pull_instagram.py` | The daily API pull | Founder |
 | `ledger.py` | Adds and updates ledger rows; validates | Founder |
 | `build_scoreboard.py` | Rebuilds `scoreboard/NOW.md` | Founder |
+| `check_making.py` | Adds up a reel's gate 1 or gate 2 score and applies the must-pass rules; checks that every score line in `topics/BANK.md` has evidence | Founder |
 | `cleanup.py` | Lists, then deletes, released reels' video files in `studio/` | Founder |
 | `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
 | `desk.py` | The approval desk (`agent/local/approval.md`): shows what waits; the founder's typed answers become event files, pushed at once | Founder |
