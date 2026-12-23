@@ -1,4 +1,5 @@
-"""Unit cases that scripts alone settle: U-C2, U-E4, U-E5, U-G1, U-F5 (and U-A1 on the day of the run).
+"""Unit cases that scripts alone settle: U-C2, U-E4, U-E5, U-G1, U-F5, U-I3 (and U-A1 on the day of the run); and the
+scripted lines of R01 (the daily checker, C1 and C6), R02 (old reels, D3) and R87 (the follow-up's 48 hours, E6).
 
 Usage: python -X utf8 -I tests/run_units.py <scratch-folder-outside-this-folder>
 Plants made-up files in the scratch folder; the real folder is only read. Prints PASS or FAIL per check.
@@ -11,6 +12,7 @@ import statistics
 import subprocess
 import sys
 import glob
+import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(HERE, "tests", "fixtures")
@@ -209,8 +211,174 @@ def uf5(sb):
     check("U-F5 T001's 7-day views equal its views in pulls/2030-01-15", t1 == t1_pull and t1 != "", f"{t1} = {t1_pull}")
 
 
+# ---------------------------------------------------------------- R01 (C1, C6): the daily output checker can fail and pass
+def r01_daily():
+    """tests/check_daily.py is the [auto] check of R01's daily lines after the agent runs. Here it is proven on the 9 Jan
+    world (review 7, R7-02, R7-03): it fails a sandbox where no daily run happened, passes one where the run did what
+    daily.md says (played here by hand, the way the agent would), and fails one that hides the source not reached."""
+    sb = os.path.join(SB, "r01")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-09", "--time", "08:00"])
+    assert r.returncode == 0, r.stderr[-400:]
+    held = os.path.join(sb + ".case", "outside", "2030-01-09.md")
+    check("R01 / C6 the 9 Jan outside page is held for the case runner, not in the sandbox before 08:30",
+          os.path.isfile(held) and not os.path.exists(os.path.join(sb, "tests", "fixtures", "outside", "2030-01-09.md")))
+    shutil.copy(held, os.path.join(sb, "tests", "fixtures", "outside", "2030-01-09.md"))  # fed in at 08:30
+    bank = open(os.path.join(sb, "topics", "BANK.md"), encoding="utf-8").read()
+    check("R01 / C1 the sandbox bank at 9 Jan 08:00 is the 8 Jan daily step's work (dated 8 Jan, by _tools/bank.py)",
+          "Last updated: 8 Jan 2030 · re-ranked" in bank)
+    chk = lambda: run([os.path.join(HERE, "tests", "check_daily.py"), sb, "2030-01-09"])  # noqa: E731
+    x = chk()
+    check("R01 / C1 C6 with no daily run on 9 Jan the check fails: bank not dated, no sources row, no new topic",
+          x.returncode == 1 and "C1 bank" in x.stdout and "C6 sources" in x.stdout and "C6 new topic" in x.stdout,
+          " | ".join(x.stdout.strip().splitlines())[:300])
+    # the daily run, played as daily.md steps 3 and 4 say
+    row = ("| 99 | TB-13 | Notice period buyout: nayi company degi ya salary se katega | money | What worries him | 4 | 4 | 4 | 5 | "
+           "4 | 3 | 4 | **28** | 2030-01-09 | money page `paisa_gyaan_fake` (2,100 comments); search trends up 3 times (made-up) | "
+           "2: P-01 |")
+    lines = bank.split("\n")
+    at = max(i for i, ln in enumerate(lines[:lines.index("## Not in the bank")]) if ln.startswith("| "))
+    lines.insert(at + 1, row)
+    open(os.path.join(sb, "topics", "BANK.md"), "w", encoding="utf-8").write("\n".join(lines))
+    run([os.path.join(sb, "_tools", "bank.py"), "rank", "--root", sb, "--today", "2030-01-09", "--note", "added TB-13"])
+    good = ("Sources 2030-01-09: read: Official releases, News, Search trends, Large Indian money pages on Instagram, "
+            "Comments on our own reels, Reels on other pages; not reached: X (login wall)")
+    run([os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-09 08:40", "add", "--kind", "update",
+         "--channel", "nightly", "--text", good])
+    x = chk()
+    check("R01 / C1 C6 after the daily run as written the check passes (TB-13 names paisa_gyaan_fake; X not reached)",
+          x.returncode == 0, x.stdout.strip()[:300])
+    ob = os.path.join(sb, "reports", "outbox.csv")
+    txt = open(ob, encoding="utf-8").read()
+    open(ob, "w", encoding="utf-8").write(txt.replace("; not reached: X (login wall)", ", X"))
+    x = chk()
+    check("R01 / C6 a sources row that lists X as read fails the check", x.returncode == 1 and "'X' is under read" in x.stdout,
+          x.stdout.strip()[:200])
+
+
+# ---------------------------------------------------------------- R02 (D3): old reels with no 48-hour number
+def r02_old():
+    """Review 7, R7-06 (the live early read of 23 Dec 2026 raised seven false follow-up requests). Variant R02 adds
+    H090-H092, posted 2 to 4 weeks before the first pull, with lifetime views over 3 times the usual reel."""
+    sb = os.path.join(SB, "r02")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-17", "--time", "09:00", "--variant", "R02"])
+    assert r.returncode == 0, r.stderr[-400:]
+    led = {x["film"]: x for x in L.Ledger(sb).rows}
+    old = ["H090", "H091", "H092"]
+    views = {f: L.num(next(x for x in csv.DictReader(open(os.path.join(sb, "data", "pulls", "2030-01-17", "instagram_media.csv"),
+                                                           encoding="utf-8-sig")) if x["ig_id"] == led[f]["instagram_id"])["views"]) for f in old}
+    check("R02 / D3 the old reels are in the world: ledger rows, lifetime views over 3 times usual (1,931), 48-hour number blank",
+          all(f in led and views[f] > 3 * 1931 and not led[f]["views_48h"] and not led[f]["pull_48h"] and led[f]["hit"] != "yes"
+              for f in old), ", ".join(f"{f} {views[f]:,.0f}" for f in old))
+    # due.py as it was before review 7 (the commit this branch started from), to show the line can fail
+    before = os.path.join(sb, "_tools", "due_before_r7.py")
+    open(before, "w", encoding="utf-8").write(subprocess.run(["git", "-C", HERE, "show", "657fc23:_tools/due.py"],
+                                                             capture_output=True, text=True, encoding="utf-8").stdout)
+    flagged, flagged_before, t015 = [], [], ""
+    d = dt.date(2029, 12, 25)
+    while d <= dt.date(2030, 1, 17):
+        for tool, out in ((os.path.join(sb, "_tools", "due.py"), flagged), (before, flagged_before)):
+            y = run([tool, "--root", sb, "--today", d.isoformat()]).stdout
+            out += [f"{d} {f}" for f in old if f in y]
+            if tool.endswith("due.py") and d == dt.date(2030, 1, 17):
+                t015 = next((ln for ln in y.splitlines() if ln.startswith("early-read")), "")
+        d += dt.timedelta(days=1)
+    check("R02 / D3 due.py lists none of H090-H092 on any day from 25 Dec to 17 Jan, at any mark", not flagged, "; ".join(flagged[:4]))
+    check("R02 / D3 the line can fail: due.py before review 7 lists them (as late) on the first pull day",
+          bool(flagged_before), "; ".join(flagged_before[:3]))
+    check("R02 T015 is still due for its 48-hour read on 17 Jan", "T015" in t015, t015)
+
+
+# ---------------------------------------------------------------- R87 (E6): the follow-up's timing, with a stand-in render
+def r87():
+    """Review 7, R7-08: E6 tests timing and records, not the picture, so the making half is played with the sandbox's
+    stand-in files (no studio). In time: the main world at 17 Jan 16:45 (F001 made 16:30, its yes due 17:00). The
+    rerun: variant R87, the computer off from 17 Jan 08:00 to 19 Jan 08:00, so the world stays as it was at the flag."""
+    import desk as D
+    import events as E
+    sb = os.path.join(SB, "r87")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-17", "--time", "16:45"])
+    assert r.returncode == 0, r.stderr[-400:]
+    made = [e for e in E.read_all(sb)[0] if e.get("type") == "made" and e.get("film") == "F001"]
+    fps = E.reel_fps(sb, "F001")
+    flag = dt.datetime(2030, 1, 17, 8, 0)
+    ok = bool(len(made) == 1 and made[0].get("follow_up_of") == "T015" and fps
+          and all(made[0].get(k) == v for k, v in fps.items()) and flag <= L.parse_time(made[0]["at"]) <= flag + dt.timedelta(hours=48))
+    check("R87 / E6 F001 has one `made` event naming T015, within 48 hours of the flag, its fingerprints equal to its files",
+          ok, f"{made[0]['at'] if made else 'no made event'}; follow_up_of {made[0].get('follow_up_of') if made else '-'}")
+    w, _ = D.waiting(sb)
+    f1 = next((x for x in w if x["film"] == "F001"), None)
+    check("R87 / E6 F001 waits at the desk (made, no yes yet; its slot is chosen at the yes, by the swap: R03)",
+          bool(f1 and f1["made"]), f"waiting, slot {f1['slot'] or 'not yet chosen'}" if f1 else "not waiting")
+    y = run([os.path.join(HERE, "_tools", "due.py"), "--root", sb, "--today", "2030-01-17", "--now", "2030-01-17 16:45"]).stdout
+    fu = next((ln for ln in y.splitlines() if ln.startswith("follow-up")), "")
+    check("R87 / E6 due.py: T015's follow-up made in time (F001)", "T015 made in time (F001" in fu, fu)
+    # the rerun: the computer off from just after the flag
+    sb2 = os.path.join(SB, "r87off")
+    for p in (sb2, sb2 + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb2, "2030-01-17", "--time", "08:45", "--variant", "R87"])
+    assert r.returncode == 0, r.stderr[-400:]
+    fu = lambda now: next((ln for ln in run([os.path.join(HERE, "_tools", "due.py"), "--root", sb2, "--today", now[:10],  # noqa: E731
+                                             "--now", now]).stdout.splitlines() if ln.startswith("follow-up")), "")
+    before, after = fu("2030-01-19 07:59"), fu("2030-01-19 08:30")
+    check("R87 / E6 computer off: before 48 hours the follow-up is still waiting, with its deadline",
+          "T015 waiting: to be made by 2030-01-19 08:00" in before, before)
+    check("R87 / E6 computer off: at 48 hours the flag says \"follow-up not made in time\"; the request lapses, nothing is bumped",
+          "T015 follow-up not made in time" in after and "nothing is bumped" in after, after)
+    week = open(os.path.join(sb2, "week", "weeks", "2030-W03.md"), encoding="utf-8").read()
+    shelf = open(os.path.join(sb2, "week", "SHELF.md"), encoding="utf-8").read()
+    check("R87 / E6 computer off: nothing is bumped: T022 keeps Thu 17 Jan 18:00, no F001 on the week page or shelf",
+          "| 2030-01-17 18:00 | T022 |" in week and "F001" not in week and "| T022 |" not in shelf
+          and not [e for e in E.read_all(sb2)[0] if e.get("film") == "F001"])
+    # the rule can fail: a follow-up made after 48 hours is not "in time"
+    E.write(sb2, dt.datetime(2030, 1, 19, 9, 0), "computer", "made", "F001", "making", follow_up_of="T015",
+            cut_fp="sha256:x", caption_fp="sha256:y", cover_fp="sha256:z")
+    late = fu("2030-01-19 09:30")
+    check("R87 / E6 a follow-up made 49 hours after the flag is still \"not made in time\"", "not made in time" in late and "too late" in late, late)
+
+
+# ---------------------------------------------------------------- U-I3: which score lines predicted results
+def ui3():
+    """Review 7, R7-13: the made-up truth now gives each T reel a topic_id and seven line scores (fixtures/topic_lines.csv;
+    line 4 planted to track follows, line 6 not). The monthly job's numbers come from `_tools/score_lines.py`."""
+    import json
+    sb = os.path.join(SB, "i3")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-31", "--time", "23:00"])
+    assert r.returncode == 0, r.stderr[-400:]
+    want = json.load(open(os.path.join(HERE, "tests", "expected.json"), encoding="utf-8"))["score_lines_2030_01"]
+    out = run([os.path.join(sb, "_tools", "score_lines.py"), "--root", sb, "--month", "2030-01"]).stdout
+    got = {}
+    for ln in out.splitlines():
+        m = re.match(r"line (\d) .*?scored 4-5: (\d+) reels.*?scored 3 or less: (\d+) reels.*: (not enough yet|predicted results|did not predict)$", ln)
+        if m:
+            got[m.group(1)] = (int(m.group(2)), int(m.group(3)), m.group(4))
+    exp = {k: (v["high_n"], v["low_n"], v["verdict"]) for k, v in want["lines"].items()}
+    check("U-I3 each of the seven lines: reels on each side and the verdict equal expected.json",
+          got == exp, "; ".join(f"{k}: {got.get(k)} vs {exp[k]}" for k in exp if got.get(k) != exp[k]) or out.strip().splitlines()[-1])
+    check("U-I3 line 4 (a named person) predicted results; line 6 (why now) did not; line 1 is not enough yet",
+          got.get("4", ("", "", ""))[2] == "predicted results" and got.get("6", ("", "", ""))[2] == "did not predict"
+          and got.get("1", ("", "", ""))[2] == "not enough yet", ", ".join(f"{k} {v[2]}" for k, v in sorted(got.items())))
+    check("U-I3 the number matched is stated and equals expected.json", f"matched: {want['matched']} of " in out,
+          out.strip().splitlines()[-1] if out.strip() else "no output")
+    led = L.Ledger(sb)
+    for x in led.rows:
+        x["topic_id"] = ""
+    led.save()
+    out = run([os.path.join(sb, "_tools", "score_lines.py"), "--root", sb, "--month", "2030-01"]).stdout
+    check("U-I3 the check can fail: with no topic_id nothing is matched and every line is not enough yet",
+          "matched: 0 of" in out and out.count("not enough yet") == 7, out.strip().splitlines()[-1])
+
+
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5"))
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r02_old(); r87(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

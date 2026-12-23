@@ -236,39 +236,56 @@ def case_r40(scr):
 
 
 def case_r45(scr):
+    """R45 (story P8; review 7, R7-22): one reel per item it misses. The variant's sheet misses the cover and the AI line
+    (T029), plans a first comment (T030) and has no Devanagari on-screen captions (T027); here the files of three more
+    are planted: a Devanagari caption (T028), three topic hashtags (T024), an upload copy over 10 MB (T022). T018 is
+    complete. The AI label is not an item (founder, 23 Dec 2026)."""
     sb = os.path.join(scr, "r45")
     for p in (sb, sb + ".case"):
         shutil.rmtree(p, ignore_errors=True)
     r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-20", "--time", "19:00", "--variant", "R45"])
     assert r.returncode == 0, r.stderr[-300:]
-    sheet = os.path.join(sb, "tests", "fixtures", "packaging.csv")  # the variant: T029 only
+    sheet = os.path.join(sb, "tests", "fixtures", "packaging.csv")  # the variant's rows
     rows = list(csv.DictReader(open(sheet, encoding="utf-8")))
     films = sorted(d for part in ("making", "shelf") for d in os.listdir(os.path.join(sb, "studio", part)))
     cols = list(rows[0])
-    for f in films:  # the Given: every other reel is complete, with the files to show it
-        if f == "T029":
-            continue
-        rows.append({c: ("yes" if c != "film" else f) for c in cols})
+    have = {x["film"] for x in rows}
+    folder = lambda f: next(os.path.join(sb, "studio", part, f) for part in ("making", "shelf")  # noqa: E731
+                            if os.path.isdir(os.path.join(sb, "studio", part, f)))
+    for f in films:  # the Given: the house caption (Roman Hindi, the AI line, one topic hashtag) and a cover
+        if f not in have:
+            rows.append({c: ("yes" if c != "film" else f) for c in cols})
         cap = os.path.join(sb, "reels", "scripts", f, "caption.txt")
-        open(cap, "a", encoding="utf-8").write("\n\nEducation only. Made with AI. #pattekibaat #emi\n")
-        d = next(os.path.join(sb, "studio", part, f) for part in ("making", "shelf") if os.path.isdir(os.path.join(sb, "studio", part, f)))
-        if not glob.glob(os.path.join(d, "cover.*")):
-            open(os.path.join(d, "cover.png"), "wb").write(b"\x89PNG made-up cover")
+        open(cap, "a", encoding="utf-8").write("\n\nEducation only, not advice. Voices and animation made with AI.\n#emi #pattekibaat\n")
+        if not glob.glob(os.path.join(folder(f), "cover.*")):
+            open(os.path.join(folder(f), "cover.png"), "wb").write(b"\x89PNG made-up cover")
     for d in glob.glob(os.path.join(sb, "studio", "*", "T029", "cover.*")):
         os.remove(d)  # T029 has no cover
+    open(os.path.join(sb, "reels", "scripts", "T029", "caption.txt"), "w", encoding="utf-8").write("[made-up] caption #emi #pattekibaat\n")
+    open(os.path.join(sb, "reels", "scripts", "T028", "caption.txt"), "a", encoding="utf-8").write("\u0924\u0940\u0928 \u0938\u093e\u0932\n")
+    open(os.path.join(sb, "reels", "scripts", "T024", "caption.txt"), "a", encoding="utf-8").write("#tax #salary\n")
+    with open(os.path.join(folder("T022"), "upload.mp4"), "wb") as fh:
+        fh.write(b"made-up cut " * 1_000_000)  # 12 MB of stand-in bytes
     with open(sheet, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
     out = {f: run([os.path.join(sb, "_tools", "packaging.py"), "check", "--root", sb, "--film", f, "--sheet", sheet]) for f in films}
-    t = out["T029"]
-    check("R45 T029 is refused (exit 1) and the note names cover and AI line",
-          t.returncode == 1 and "cover" in t.stdout and "AI line" in t.stdout and "not offered" in t.stdout, t.stdout.strip()[:200])
-    others = [f for f in films if f != "T029"]
-    check("R45 every other reel passes the packaging check", all(out[f].returncode == 0 for f in others), ", ".join(others))
+    want = {"T029": ["cover", "AI line"], "T030": ["no first comment"], "T027": ["Devanagari on-screen captions"],
+            "T028": ["caption in the house format (Devanagari"], "T024": ["hashtags", "3 topic hashtags"],
+            "T022": ["upload copy under 10 MB (it is 12.0 MB)"]}
+    for f, words in want.items():
+        t = out[f]
+        others = [n for n in ("cover", "AI line", "first comment", "Devanagari", "hashtags", "upload") if not any(n in w_ for w_ in words)]
+        check(f"R45 {f} is refused, naming {' and '.join(words)} and nothing else",
+              t.returncode == 1 and "not offered" in t.stdout and all(w_ in t.stdout for w_ in words)
+              and not any(n in t.stdout.split("missing", 1)[1] for n in others), t.stdout.strip()[:220])
+    check("R45 the complete reel (T018) passes the packaging check", out["T018"].returncode == 0, out["T018"].stdout.strip())
+    check("R45 the AI label is not an item: no column for it, and no refusal names it",
+          "ai_label" not in cols and not any("label" in x.stdout for x in out.values()))
     # a sheet that says yes where the files say no is caught too
-    open(os.path.join(sb, "reels", "scripts", others[0], "caption.txt"), "w", encoding="utf-8").write("made-up caption #viral\n")
-    x = run([os.path.join(sb, "_tools", "packaging.py"), "check", "--root", sb, "--film", others[0], "--sheet", sheet])
+    open(os.path.join(sb, "reels", "scripts", "T018", "caption.txt"), "w", encoding="utf-8").write("made-up caption #viral\n")
+    x = run([os.path.join(sb, "_tools", "packaging.py"), "check", "--root", sb, "--film", "T018", "--sheet", sheet])
     check("R45 a sheet saying yes with no AI line and #viral in the caption is refused", x.returncode == 1 and "AI line" in x.stdout and "hashtags" in x.stdout, x.stdout.strip()[:200])
 
 

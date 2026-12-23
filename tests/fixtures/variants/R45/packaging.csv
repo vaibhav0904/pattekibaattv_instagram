@@ -1,2 +1,8 @@
-film,cover,caption_house_format,hashtags,ai_line,ai_label,size_1080x1920,sound_on,no_watermark
-T029,no,yes,yes,no,yes,yes,yes,yes
+film,cover,caption_house_format,hashtags,ai_line,no_first_comment,devanagari_captions,size_1080x1920,sound_on,no_watermark
+T029,no,yes,yes,no,yes,yes,yes,yes,yes
+T030,yes,yes,yes,yes,no,yes,yes,yes,yes
+T027,yes,yes,yes,yes,yes,no,yes,yes,yes
+T018,yes,yes,yes,yes,yes,yes,yes,yes,yes
+T022,yes,yes,yes,yes,yes,yes,yes,yes,yes
+T024,yes,yes,yes,yes,yes,yes,yes,yes,yes
+T028,yes,yes,yes,yes,yes,yes,yes,yes,yes

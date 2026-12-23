@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 23 Dec 2026 · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 23 Dec 2026 · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -157,10 +157,11 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 ### U-I3 · Score weights are checked monthly
 
 - **Stories:** I3
-- **Given:** the rehearsal ledger at 31 Jan
-- **Do:** run `monthly.md`
+- **Given:** the rehearsal ledger at 31 Jan 23:00; each T reel has a bank topic and its seven line scores (`../fixtures/topic_lines.csv`, kept in the sandbox bank's "Made" table): line 4 planted to track follows, line 6 not; line 1 has only three reels at 3 or less
+- **Do:** run `monthly.md` (its score-line numbers come from `_tools/score_lines.py --month 2030-01`)
 - **Expect:**
-  - [auto] the monthly page shows, for each of the seven score lines, how well it matched the results
+  - [auto] for each of the seven lines, the reels on each side (4-5 against 3 or less) and the verdict equal `score_lines_2030_01` in `expected.json`: line 4 "predicted results", line 6 "did not predict", line 1 "not enough yet"; the page states how many reels were matched (31 of 62)
+  - [auto] with no `topic_id` nothing is matched and every line is "not enough yet" (the check can fail)
   - [auto] any change to the weights is a proposal, waiting for your yes
 
 ### U-I4 · The recipe changes slowly

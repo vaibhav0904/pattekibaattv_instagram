@@ -76,7 +76,7 @@ def sandbox(sb):
     daily = {x["date"]: x for x in csv.DictReader(open(os.path.join(FIX, "daily_truth.csv"), encoding="utf-8"))}
     d, end = dt.date(2029, 12, 25), dt.date(2030, 2, 10)
     led_rows_added = set()
-    usual_ok, fol_ok, failed_days = [], [], []
+    usual_ok, fol_ok, failed_days, bank_log = [], [], [], []
     while d <= end:
         led = L.Ledger(sb)
         for t in truth:
@@ -92,6 +92,16 @@ def sandbox(sb):
         r = run([os.path.join(HERE, "_tools", "sandbox.py"), "day", sb, d.isoformat()])
         if r.returncode:
             failed_days.append(d.isoformat())
+        if d >= dt.date(2030, 1, 7):  # C1 (R01, review 7 R7-02): the daily job's bank step, run as daily.md step 4 does
+            bank = os.path.join(sb, "_tools", "bank.py")
+            if d == dt.date(2030, 1, 7):
+                pre = run([bank, "check", "--root", sb, "--today", d.isoformat()])
+                bank_log.append(("before", d, pre.returncode, pre.stdout.strip()))
+            if d != dt.date(2030, 1, 14):  # 14 Jan: the step is left out on purpose, so the check must fail
+                run([bank, "rank", "--root", sb, "--today", d.isoformat()])
+            if d <= dt.date(2030, 1, 14):
+                c = run([bank, "check", "--root", sb, "--today", d.isoformat()])
+                bank_log.append(("after", d, c.returncode, c.stdout.strip()))
         row = daily.get(d.isoformat())
         if row and row["pull_exists"] == "yes":
             now = open(os.path.join(sb, "scoreboard", "NOW.md"), encoding="utf-8").read()
@@ -102,6 +112,19 @@ def sandbox(sb):
                 usual_ok.append((d, u, float(row["usual_reel_7d_median_last_28"])))
         d += dt.timedelta(days=1)
     check("A2 sandbox: every morning ran", not failed_days, ", ".join(failed_days[:5]))
+    pre = [x for x in bank_log if x[0] == "before"]
+    check("R01 / C1 the start bank (6 Jan, not ranked) fails the bank check before the first daily step",
+          bool(pre) and pre[0][2] == 1, pre[0][3].splitlines()[0] if pre else "not run")
+    week = [x for x in bank_log if x[0] == "after" and x[1] <= dt.date(2030, 1, 13)]
+    check("R01 / C1 BANK.md is dated each day 7-13 Jan and ranked by total (ties: line 7, line 4, lower ID)",
+          len(week) == 7 and all(x[2] == 0 for x in week), f"{sum(x[2] == 0 for x in week)} of {len(week)} days")
+    skip = [x for x in bank_log if x[1] == dt.date(2030, 1, 14)]
+    check("R01 / C1 a day the daily step does not rewrite BANK.md fails the check (14 Jan, left out on purpose)",
+          bool(skip) and skip[0][2] == 1 and "not today" in skip[0][3], skip[0][3].splitlines()[0] if skip else "not run")
+    btxt = open(os.path.join(sb, "topics", "BANK.md"), encoding="utf-8").read()
+    ranked, notin = btxt.split("## Not in the bank")[0], btxt.split("## Not in the bank")[-1]
+    check("R22 / C1 TB-12 (last scored 26 Nov 2029) leaves the ranked list by the daily step of 21 Jan, with the reason",
+          "| TB-12 |" not in ranked and "| TB-12 |" in notin and "dropped 21 Jan 2030" in notin)
     check("A2 followers on the scoreboard match the world every morning", all(fol_ok), f"{sum(fol_ok)} of {len(fol_ok)} mornings")
     off = [(x, round(a), b) for x, a, b in usual_ok if not near(a, b)]
     check("usual reel within 3% of the world every morning (7-day numbers come from the next 08:00 pull)",

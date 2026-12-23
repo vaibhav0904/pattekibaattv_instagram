@@ -34,7 +34,7 @@ def main():
     box, moment = args[0], T(f"{args[1]} {tm}")
     bad = []
     for p in ("tests/cases", "tests/runs", "tests/expected.json", "tests/compute_expected.py", "tests/STORIES.md",
-              "tests/fixtures/reels_truth.csv", "tests/fixtures/shelf_truth.csv", "tests/fixtures/daily_truth.csv",
+              "tests/fixtures/reels_truth.csv", "tests/fixtures/shelf_truth.csv", "tests/fixtures/daily_truth.csv", "tests/fixtures/topic_lines.csv",
               "tests/fixtures/_build", "tests/fixtures/variants", "tests/TRACE.md", "tests/results.csv",
               "tests/fixtures/variant", "tests/harness", "tests/check_sandbox.py", "tests/agent_sandbox.py",
               "tests/run_auto.py", "tests/run_desk.py", "tests/check_expected.py", "tests/build_trace.py", "tests/fixtures/leak"):
@@ -74,6 +74,10 @@ def main():
         if not merged or min(merged) < moment:
             for r in csv.DictReader(open(sp, encoding="utf-8")):
                 truth[r["film"]].update({"slot": r["slot"], "ig_id": r.get("ig_id") or truth[r["film"]]["ig_id"]})
+    hx = os.path.join(HERE, "fixtures", "variants", opt["--variant"] or "-", "history_extra.csv")
+    if opt["--variant"] and os.path.exists(hx):  # a variant's old reels (R02): their own IDs and slots
+        for r in csv.DictReader(open(hx, encoding="utf-8")):
+            truth[r["film"]] = {"film": r["film"], "slot": r["slot"], "ig_id": r["ig_id"]}
     rows = list(csv.DictReader(open(os.path.join(box, "data", "ledger.csv"), encoding="utf-8")))
     seen = set()
     for r in rows:
