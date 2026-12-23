@@ -1,6 +1,7 @@
 """Checks for the safety and local-running pieces of review 7 (r7c): U-L1, R92 (new lines), R93, R96 (the computer's
 watcher), U-O14, U-O8 (studio/work/ leftovers and copies, review 8 R8-03), U-B2 (the verdict's evidence through the
-host's hooks, review 8 R8-04).
+host's hooks, review 8 R8-04); review 9: R09's scripted half (the weekly job's test-group rows, R9-03), R81 (the January
+calendar check in a data page, R9-04) and R92's acknowledged audit commits (R9-09).
 
 Usage: python -X utf8 -I tests/run_safety.py <scratch-folder-outside-this-folder> [--only U-L1,R92,...]
 Every world is made-up and lives in the scratch folder: git worlds from tests/harness/harness.py, small git repos with
@@ -253,6 +254,57 @@ def case_r92(scr):
     alarms = [x for x in csv.DictReader(open(ob, encoding="utf-8"))]
     check("the next run for the same commit adds no second alarm", len(alarms) == 1, f"{len(alarms)} rows")
     del rows
+    # acknowledged commits (review 9, R9-09): an audit_ack written on the computer is listed, not alarmed; nothing else is
+    ev = [*PY, os.path.join(HERE, "_tools", "events.py"), "audit-ack", "--root", au, "--now", "2030-01-07 20:00"]
+    full = git(au, "rev-parse", direct).stdout.strip()
+    r = run([*ev, "--commit", direct, "--why", "the verdict job wrote this before the evidence page existed; moved since"])
+    check("events.py audit-ack refuses on a clone that is not the computer, and writes nothing",
+          r.returncode == 1 and "only on the computer" in r.stdout and not glob.glob(os.path.join(au, "data", "events", "*audit_ack*")), r.stdout.strip())
+    git(au, "config", "pkb.machine", "computer")
+    r = run([*ev, "--commit", direct, "--why", "x"])
+    check("it refuses an ack with no reason", r.returncode == 1 and "say why" in r.stdout, r.stdout.strip())
+    r = run([*ev, "--commit", direct, "--why", "the verdict job wrote this before the evidence page existed; moved since"])
+    acks = glob.glob(os.path.join(au, "data", "events", "*_computer_audit_ack_*.json"))
+    body = json.load(open(acks[0], encoding="utf-8")) if acks else {}
+    check("on the computer it writes one audit_ack event naming the commit's full id and why",
+          r.returncode == 0 and len(acks) == 1 and body.get("machine") == "computer" and body.get("detail", {}).get("commits") == [full]
+          and "evidence page" in body.get("detail", {}).get("why", ""), r.stdout.strip())
+    git(au, "config", "--unset", "pkb.machine")
+    commit("events: audit_ack from the computer", "2030-01-07T20:05:00+05:30", author="founder-computer")
+    commit("host: agent verdict 2030-01-07 21:00", "2030-01-07T21:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv5\n", "host")
+    other = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    aud2 = [*PY, os.path.join(HERE, "_tools", "rule_pages.py"), "--root", au, "--audit", "--now", "2030-01-08 08:00"]
+    r = run(aud2)
+    direct_lines = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
+    acked_lines = [x for x in r.stdout.splitlines() if x.startswith("ACKED")]
+    check("the audit lists the acknowledged commit once, as ACKED with its reason, and does not alarm it",
+          len(acked_lines) == 1 and direct in acked_lines[0] and "evidence page" in acked_lines[0]
+          and not any(direct in x for x in direct_lines) and "1 more acknowledged" in r.stdout, r.stdout.strip()[-300:])
+    check("an un-acknowledged host commit of the same day is still named (exit 1)",
+          r.returncode == 1 and len(direct_lines) == 1 and other in direct_lines[0], r.stdout.strip()[-200:])
+    # an ack written on the host does not count, whatever it says
+    import events as EV
+    EV.write(au, __import__("datetime").datetime(2030, 1, 7, 21, 30), "host", "audit_ack", "", "daily",
+             detail={"commits": [git(au, "rev-parse", other).stdout.strip()], "why": "the host says this was handled already"})
+    commit("host: agent daily 2030-01-07 21:30", "2030-01-07T21:30:00+05:30", author="host")
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT") and other in x]
+    check("an audit_ack written on the host (machine host) is ignored: the commit is still alarmed, and the line says why",
+          r.returncode == 1 and len(dl) == 1 and "ignored" in dl[0] and not any(other in x for x in r.stdout.splitlines() if x.startswith("ACKED")),
+          r.stdout.strip()[-200:])
+    EV.write(au, __import__("datetime").datetime(2030, 1, 7, 21, 40), "computer", "audit_ack", "", "claude",
+             detail={"commits": [git(au, "rev-parse", other).stdout.strip()], "why": "forged by the host's AI with machine computer"})
+    commit("host: agent daily 2030-01-07 21:40", "2030-01-07T21:40:00+05:30", author="host")
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT") and other in x]
+    check("one that says machine computer but came in by a host commit is ignored too",
+          r.returncode == 1 and len(dl) == 1 and "committed by the host" in dl[0], r.stdout.strip()[-200:])
+    write(os.path.join(host, "data", "events", "2030-01-07T213000_computer_audit_ack_none_ABCD.json"),
+          json.dumps({"type": "audit_ack", "film": "", "at": "2030-01-07 21:30", "machine": "computer", "by": "claude",
+                      "detail": {"commits": ["0" * 40], "why": "a host job trying to excuse itself"}}))
+    r = run([*PY, os.path.join(host, "_tools", "job_guard.py"), "--job", "daily", "--root", host])
+    check("a host job that adds an audit_ack is refused by job_guard.py", r.returncode == 1 and "audit_ack" in r.stdout, r.stdout.strip()[-200:])
+    os.remove(os.path.join(host, "data", "events", "2030-01-07T213000_computer_audit_ack_none_ABCD.json"))
 
 
 # ------------------------------------------------------------------ R93
@@ -528,6 +580,117 @@ def case_ub2(scr):
           and row and "`viewer/EVIDENCE.md`" in row[0] and "VIEWER.md" not in row[0] and "| `EVIDENCE.md` |" in ctx)
 
 
+# ------------------------------------------------------------------ R09's scripted half (review 9, R9-03)
+def case_r09(scr):
+    """The weekly job's test-group rows: the file weekly.md step 2 tells the agent to write must be on its Writes list
+    (job_guard.py) and pass the host's hooks on the working branch; R09 expects that same file. On 23 Dec 2026 step 2
+    still said viewer/TEST_GROUPS.md, a rule page, while Writes said GROUP_REELS.md, so a review that followed step 2
+    was refused whole."""
+    CASE[0] = "R09"
+    import job_guard as JG
+    wk = open(os.path.join(HERE, "agent", "jobs", "weekly.md"), encoding="utf-8").read()
+    step = next((x for x in wk.splitlines() if x.startswith("2. ")), "")
+    m = re.search(r"Manoj or Sonu reel counted[^.]*?under its group in `([^`]+)`", step)
+    target = m.group(1) if m else ""
+    allowed = JG.allowed_for(HERE, "weekly")
+    check("weekly.md step 2 writes the test groups' rows in viewer/GROUP_REELS.md, and job_guard's Writes list for weekly allows it",
+          target == "viewer/GROUP_REELS.md" and target in allowed, f"step 2 names {target!r}")
+    check("job_guard's Writes list for weekly does not allow viewer/TEST_GROUPS.md (a rule page)",
+          "viewer/TEST_GROUPS.md" not in allowed and not any(a.endswith("/") and "viewer/TEST_GROUPS.md".startswith(a) for a in allowed))
+    rh = open(os.path.join(HERE, "tests", "cases", "rehearsal.md"), encoding="utf-8").read()
+    r09 = rh.split("## R09 ", 1)[1].split("\n## ", 1)[0]
+    line = next((x for x in r09.splitlines() if "the three reels are added" in x), "")
+    check("R09 expects the three reels in the file step 2 names, not in TEST_GROUPS.md",
+          bool(target) and f"`{target}`" in line and "added as rows under Sonu in `viewer/TEST_GROUPS.md`" not in line
+          and "evidence under Sonu in `viewer/TEST_GROUPS.md`" not in line, line[:120])
+    # a weekly run that follows step 2 on the host: job_guard, then the host's hooks on main
+    out, host, comp = world(scr, "r09_git")
+    tp = os.path.join(host, *target.split("/")) if target else os.path.join(host, "viewer", "TEST_GROUPS.md")
+    txt = open(tp, encoding="utf-8").read() if os.path.exists(tp) else ""
+    write(tp, txt.rstrip("\n") + "\n| Sonu | T026 | 2030-01-19 | 4,433 | win | 7 |\n")
+    write(os.path.join(host, "learning", "weekly", "2030-W05.md"), "# Weekly review 2030-W05\n\nLast updated: 28 Jan 2030 · made-up\n")
+    r = run([*PY, os.path.join(host, "_tools", "job_guard.py"), "--job", "weekly", "--root", host])
+    check("a weekly run that writes its row where step 2 says passes job_guard.py --job weekly", r.returncode == 0, r.stdout.strip()[-200:])
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent weekly 2030-01-28 09:00", date="2030-01-28T09:10:00+05:30")
+    pu = git(host, "push", "-q", "origin", "main")
+    check("and its commit passes the host's hooks on main and is pushed", c.returncode == 0 and pu.returncode == 0,
+          (c.stderr + pu.stderr).strip()[-160:])
+    # the sandbox: the made-up world's rows, as the earlier reviews wrote them, never the live page's
+    sb = os.path.join(scr, "r09_sb")
+    r = run([*PY, os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-28", "--time", "09:00"])
+    g = open(os.path.join(sb, "viewer", "GROUP_REELS.md"), encoding="utf-8").read() if r.returncode == 0 else ""
+    rows = re.findall(r"^\| (Manoj|Sonu) \| ([A-Z]\d{3}) \|", g, re.M)
+    tg_same = r.returncode == 0 and open(os.path.join(sb, "viewer", "TEST_GROUPS.md"), encoding="utf-8").read() == \
+        open(os.path.join(HERE, "viewer", "TEST_GROUPS.md"), encoding="utf-8").read()
+    check("the 28 Jan 09:00 sandbox's GROUP_REELS.md holds H012 (Manoj), H026 and T012 (Sonu) and none of the live rows; TEST_GROUPS.md is the real page",
+          sorted(rows) == [("Manoj", "H012"), ("Sonu", "H026"), ("Sonu", "T012")] and "S118" not in g and "S191" not in g and tg_same,
+          f"{rows}; {r.stderr.strip()[-160:]}")
+
+
+# ------------------------------------------------------------------ R81 through the host's hooks (review 9, R9-04)
+def case_r81(scr):
+    """The daily job's January check: written in topics/CALENDAR_CHECKS.md, a data page, not in topics/CALENDAR.md, a
+    rule page, which the host's hooks would put on a rule-change/ branch (on 1 Jan 2027 the check would not be live)."""
+    CASE[0] = "R81"
+    import job_guard as JG
+    import rule_pages as RP
+    rules = RP.rule_pages(HERE)
+    check("rule_pages.py counts topics/CALENDAR.md as a rule page and topics/CALENDAR_CHECKS.md as data",
+          RP.is_rule("topics/CALENDAR.md", rules) and not RP.is_rule("topics/CALENDAR_CHECKS.md", rules))
+    dl = open(os.path.join(HERE, "agent", "jobs", "daily.md"), encoding="utf-8").read()
+    step = next((x for x in dl.splitlines() if x.startswith("4. ")), "")
+    m = re.search(r"yearly calendar check:\*\*.*?(?:add to|write under [^`]*on) `([^`]+)`", step)
+    allowed = JG.allowed_for(HERE, "daily")
+    check("daily.md step 4 writes the January check in topics/CALENDAR_CHECKS.md, on its Writes list; CALENDAR.md is not on it",
+          bool(m) and m.group(1) == "topics/CALENDAR_CHECKS.md" and "topics/CALENDAR_CHECKS.md" in allowed and "topics/CALENDAR.md" not in allowed,
+          f"step 4 names {m.group(1) if m else None!r}")
+    ctx = open(os.path.join(HERE, "topics", "CONTEXT.md"), encoding="utf-8").read()
+    sync = open(os.path.join(HERE, "agent", "SYNC.md"), encoding="utf-8").read()
+    drow = next((x for x in sync.splitlines() if x.startswith("| `daily.md` |")), "")
+    check("topics/CONTEXT.md lists CALENDAR_CHECKS.md, and SYNC's daily row pushes it",
+          "| `CALENDAR_CHECKS.md` |" in ctx and "`topics/CALENDAR_CHECKS.md`" in drow)
+    # calendar_check.py checked, on a made-up copy of the two pages
+    cc = os.path.join(scr, "r81_cc")
+    H.rmtree(cc)
+    os.makedirs(os.path.join(cc, "topics"))
+    for f in ("CALENDAR.md", "CALENDAR_CHECKS.md"):
+        shutil.copy(os.path.join(HERE, "topics", f), os.path.join(cc, "topics", f))
+    ck = [*PY, os.path.join(HERE, "_tools", "calendar_check.py"), "checked", "--year", "2030", "--root", cc]
+    rows = [x.split(": ", 1)[1].split(":")[0] for x in run([*PY, os.path.join(HERE, "_tools", "calendar_check.py"), "checks", "--root", cc]).stdout.splitlines()]
+    r0 = run(ck)
+    lines = [f"| 2030 | {rows[0]} | 1 February 2030 | Finance Ministry, made-up page | 2030-01-07 |",
+             f"| 2030 | {rows[1]} | 31 July 2030 | Income Tax Department, made-up page | 2030-01-07 |",
+             f"| 2030 | {rows[2]} | not reached | (the page did not open) | 2030-01-07 |"] if len(rows) == 3 else []
+    cp = os.path.join(cc, "topics", "CALENDAR_CHECKS.md")
+    base = open(cp, encoding="utf-8").read().rstrip("\n")
+    write(cp, base + "\n" + "\n".join(lines[:2]) + "\n")
+    r1 = run(ck)
+    write(cp, base + "\n" + "\n".join(lines) + "\n")
+    r2 = run(ck)
+    check("calendar_check.py checked --year 2030 fails with no line and with one row missing (naming it), and passes once all three have one ('not reached' counts)",
+          len(rows) == 3 and r0.returncode == 1 and r0.stdout.count("MISSING") == 3 and r1.returncode == 1 and r1.stdout.count("MISSING") == 1
+          and rows[2] in r1.stdout and r2.returncode == 0, f"{rows}; {r1.stdout.strip()[-120:]}")
+    # the daily run's commit on the host: job_guard, then the hooks; the same lines in CALENDAR.md are refused
+    out, host, comp = world(scr, "r81_git")
+    hp = os.path.join(host, "topics", "CALENDAR_CHECKS.md")
+    write(hp, open(hp, encoding="utf-8").read().rstrip("\n") + "\n" + "\n".join(lines) + "\n")
+    r = run([*PY, os.path.join(host, "_tools", "job_guard.py"), "--job", "daily", "--root", host])
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent daily 2030-01-07 08:30", date="2030-01-07T08:40:00+05:30")
+    pu = git(host, "push", "-q", "origin", "main")
+    check("the daily run that adds the three lines to CALENDAR_CHECKS.md passes job_guard.py --job daily and is committed on main and pushed",
+          r.returncode == 0 and c.returncode == 0 and pu.returncode == 0, (r.stdout + c.stderr + pu.stderr).strip()[-200:])
+    cal = os.path.join(host, "topics", "CALENDAR.md")
+    write(cal, open(cal, encoding="utf-8").read() + "\n## Checked 2030\n\n" + "\n".join(lines) + "\n")
+    r = run([*PY, os.path.join(host, "_tools", "job_guard.py"), "--job", "daily", "--root", host])
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent daily 2030-01-07 09:00", date="2030-01-07T09:00:00+05:30")
+    check("the same lines written into topics/CALENDAR.md (a rule page) are refused: by job_guard.py, and by the host's hook on main",
+          r.returncode == 1 and "CALENDAR.md" in r.stdout and c.returncode != 0 and "rule page" in c.stderr, (r.stdout + c.stderr).strip()[-200:])
+    git(host, "reset", "-q", "--hard", "HEAD")
+
+
 # ------------------------------------------------------------------ U-O8
 def case_uo8(scr):
     CASE[0] = "U-O8"
@@ -605,7 +768,7 @@ def case_uo8(scr):
           and "made again from `reels/scripts/<film>/`" in mk)
 
 
-CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2}
+CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2, "R09": case_r09, "R81": case_r81}
 
 
 def main():

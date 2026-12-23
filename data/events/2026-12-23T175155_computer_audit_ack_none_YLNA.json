@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-23T175155_computer_audit_ack_none_YLNA.json",
+ "type": "audit_ack",
+ "film": "",
+ "at": "2026-12-23 17:51",
+ "machine": "computer",
+ "by": "claude",
+ "detail": {
+  "commits": [
+   "d1f21e9ca98d5b425c85bc22226e2bbd29a13d23",
+   "aead18b137d88c30534d0335ec6c758cc36500c1",
+   "d54e7518f43aef4667516ace13aff2b8d589953a"
+  ],
+  "why": "All three are the host's verdict work of 23 Dec touching viewer/VIEWER.md (a rule page) before viewer/EVIDENCE.md existed: aead18b1 (08:53) added evidence for S193 and broke a table row, d54e7518 (the host's undo of the first live morning) put the row back, and d1f21e9c (09:28) added S122 and S131 evidence. The founder was told (decisions/LOG.md, 23 Dec: the audit's first run found these 3); review 8 (R8-04) moved the evidence to viewer/EVIDENCE.md, the data page, and VIEWER.md's lines are the founder's again. Nothing is left to undo (review 9, R9-09)."
+ }
+}

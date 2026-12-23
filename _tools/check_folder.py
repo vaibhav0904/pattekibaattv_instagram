@@ -12,7 +12,8 @@ Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--sof
     section 3) and the branch is not a `rule-change/...` or `held/...` branch (the pre-commit hook; case U-L1, R7-17).
   --agents-dated: if the staged AGENTS.md differs from the last commit's, its 'Last updated' line must differ too
     (the pre-commit hook, on every machine; case U-L1).
-The full check also holds the secrets rule (agent/SECRETS.md, case U-O14): no `.env` file anywhere outside `studio/`,
+The full check also holds each belief row of learning/PLAYBOOK.md to six or seven cells and a status of
+learning/STATUS_RULES.md (guess, backed, proven, dropped; case R86). It also holds the secrets rule (agent/SECRETS.md, case U-O14): no `.env` file anywhere outside `studio/`,
 and `studio/.env` ignored by git.
 Exit 0 if every rule holds, 1 if not. Prints one line per problem.
 """
@@ -28,6 +29,7 @@ LONG_OK = {"decisions/PROPOSAL_v4.md", "decisions/BUILD_PLAN.md", "decisions/LOG
            "tests/TRACE.md"}       # test books
 NO_DATE_OK = ("tests/fixtures/", "reels/scripts/", "data/", "visuals/styles/", "visuals/motion/", "visuals/openings/",
               "_archive/", "tests/runs/")
+STATUSES = {"guess", "backed", "proven", "dropped"}  # learning/STATUS_RULES.md
 TOP_FILES = {"AGENTS.md", "CLAUDE.md", ".gitignore", ".gitattributes"}
 # A fake token planted for test R28. It is allowed only at this one path.
 SECRET_OK = {"tests/fixtures/leak/notes.md"}
@@ -151,6 +153,17 @@ def check(root, only=None):
                 p.append(f"visuals/{kind}/{name}/SKILL.md must start with name: {name} and a description")
             if not os.path.isfile(os.path.join(sk, "RESULTS.md")):
                 p.append(f"visuals/{kind}/{name}/ has no RESULTS.md")
+
+    # the playbook's belief rows (R86's day-1 check, review 9 R9-12): six or seven cells and a status of learning/STATUS_RULES.md
+    pb = os.path.join(root, "learning", "PLAYBOOK.md")
+    if os.path.isfile(pb):
+        for line in open(pb, encoding="utf-8").read().splitlines():
+            if re.match(r"^\| [PX]-\d+ \|", line):
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(cells) < 6:
+                    p.append(f"learning/PLAYBOOK.md: {cells[0]} has {len(cells)} cells, not 6 or 7")
+                elif cells[2] not in STATUSES:
+                    p.append(f"learning/PLAYBOOK.md: {cells[0]} has the status {cells[2]!r}, not one of {', '.join(sorted(STATUSES))}")
 
     scripts = os.path.join(root, "reels", "scripts")
     if os.path.isdir(scripts):

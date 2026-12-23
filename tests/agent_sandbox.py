@@ -349,7 +349,8 @@ def stand_in(target, where, film):
             shutil.rmtree(os.path.join(target, "studio", other, film), ignore_errors=True)
     d = os.path.join(target, "studio", where, film)
     os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, "README.txt"), "w", encoding="utf-8").write("made-up stand-in for the video files\n")
+    if where != "shelf":  # a shelf folder holds only upload.mp4 and its cover (cleanup.py shelf; R86's day-1 checks)
+        open(os.path.join(d, "README.txt"), "w", encoding="utf-8").write("made-up stand-in for the video files\n")
     open(os.path.join(d, "upload.mp4"), "wb").write(stand_in_bytes("cut", film))
     open(os.path.join(d, "cover.png"), "wb").write(stand_in_bytes("cover", film))
 
@@ -684,6 +685,48 @@ def graph_state(target, moment, truth):
     led.save()
 
 
+def group_rows(target, moment, down=()):
+    """The test groups' rows in viewer/GROUP_REELS.md, as each weekly review before the moment wrote them (weekly.md
+    step 2; review 9, R9-03): one row per Manoj or Sonu reel counted, with its 7-day views and win or miss; a group's
+    verdict only from its third reel."""
+    gp = os.path.join(target, "viewer", "GROUP_REELS.md")
+    if not os.path.exists(gp):
+        return
+    fx = os.path.join(target, "tests", "fixtures")
+    truth = {r["film"]: r for r in csv.DictReader(open(os.path.join(fx, "reels_truth.csv"), encoding="utf-8"))}
+    seen, verdict, last = {}, {}, None
+    for s_ in CE.slots():
+        day = dt.date.fromisoformat(s_["review"])
+        if dt.datetime.combine(day, dt.time(9)) >= moment or day in down:
+            continue
+        last = day
+        for g in ("manoj", "sonu"):
+            for x in s_["counted_last4"].get(g, []):
+                f, mark = x[:-1], x[-1]
+                seen.setdefault((g, f), (mark, day))
+            if s_["move"] and s_["move"]["to"] == g:
+                verdict[g] = ("gains a slot (three wins)", day)
+    rows = []
+    for (g, f), (mark, day) in sorted(seen.items(), key=lambda k: (k[0][0], truth.get(k[0][1], {}).get("slot", ""))):
+        t = truth.get(f, {})
+        rows.append(f"| {g.capitalize()} | {f} | {t.get('slot', '')[:10]} | {int(float(t.get('views_7d_true') or 0)):,} | "
+                    f"{dict(W='win', M='miss').get(mark, 'neither')} | {t.get('follows_7d_true', '')} |")
+    out, table = [], 0
+    for x in open(gp, encoding="utf-8").read().splitlines():
+        if x.startswith("| Group |"):
+            table += 1
+        elif x.startswith("| ") and table:
+            continue
+        out.append(x)
+        if x.startswith("|---") and table == 1:
+            out += rows
+        elif x.startswith("|---") and table == 2:
+            for g in ("manoj", "sonu"):
+                v, d = verdict.get(g, ("none yet (fewer than three reels)", None))
+                out.append(f"| {g.capitalize()} | {v} | {(d or last or moment.date()).isoformat()} |")
+    open(gp, "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+
 def history_state(target, moment, down=()):
     """The weekly reviews and their change notices written before the moment (batch 2: an agent had to infer the
     28 Jan slot move from a week page)."""
@@ -717,6 +760,7 @@ def history_state(target, moment, down=()):
         if mv:
             notices.append(f"| {day} 09:00 | week/PLAN.md (the split) | one {mv['from']} slot → one {mv['to']} slot | "
                            f"learning/weekly/{iso[0]}-W{iso[1]:02d}.md | done |")
+    group_rows(target, moment, down)
     if notices:
         p = os.path.join(target, "reports", "CHANGES.md")
         lines = open(p, encoding="utf-8").read().splitlines()

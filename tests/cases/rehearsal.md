@@ -1,6 +1,6 @@
 # Rehearsal cases: five made-up weeks, 37 situations
 
-Last updated: 23 Dec 2026 · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
+Last updated: 23 Dec 2026 · review 9: R09's test-group rows are in `viewer/GROUP_REELS.md` (R9-03) · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
 
 Each case names the stories it tests (see `../STORIES.md`), when it happens in the pretend calendar, what the system is given, which job runs, and what must be true afterwards. All data is made-up and lives in `../fixtures/`.
 
@@ -123,12 +123,12 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 
 - **Stories:** I1, B4, B2
 - **When:** Mon 21 Jan and Mon 28 Jan 2030, 09:00
-- **Given:** Sonu reels H026 (4,417), T012 (4,807), T026 (4,433), all above usual
+- **Given:** Sonu reels H026 (4,417), T012 (4,807), T026 (4,433), all above usual; the sandbox's `viewer/GROUP_REELS.md` holds only the rows the earlier reviews wrote (H012 and H026 on 14 Jan, T012 on 21 Jan), never the live page's rows (`agent_sandbox.py`)
 - **Runs:** `weekly.md`
 - **Expect:**
   - [auto] 21 Jan: no verdict on Sonu (two reels with 7-day numbers)
   - [auto] 28 Jan: Sonu gains a slot; the slot ambition lost goes to Sonu; W4 is 9 money, 2 ambition, 1 Sonu, 2 tests
-  - [auto] the three reels are added as evidence under Sonu in `viewer/TEST_GROUPS.md`
+  - [auto] the three reels are added as rows under Sonu in `viewer/GROUP_REELS.md`, a data page on the weekly job's Writes list, so `_tools/job_guard.py --job weekly` and the host's hooks let the review's commit through; `viewer/TEST_GROUPS.md`, a rule page, is unchanged (review 9, R9-03; the scripted half in `run_safety.py --only R09`)
   - [auto] P-09 moves from guess to backed at T026's verdict on Sun 27 Jan (3 of its 3 counted reels for; all three list P-09), as `beliefs` in `../expected.json`
   - [auto] on 4 Feb Sonu does not gain a second slot: its count restarted on 28 Jan
 

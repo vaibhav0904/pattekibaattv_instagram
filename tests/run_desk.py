@@ -281,6 +281,29 @@ def case_outbox(scr):
           len(rows) == 1 and rows[0]["channel"] == "whatsapp" and rows[0]["text"].startswith("Changed: N09R at Fri 18:00\n\nWhat happened: N09R at Fri 18:00 (before: T011 at Fri 18:00). Changed on Thu 10 Jan, 20:05")
           and "What you need to do: nothing" in rows[0]["text"]
           and top.startswith("| 2030-01-10 20:05 | week/weeks/2030-W02.md |"), top[:60])
+    # U-J4 (review 9, R9-12): the page stays newest first and every line has a before; the check can fail
+    cp = os.path.join(sb, "reports", "CHANGES.md")
+    keep = open(cp, encoding="utf-8").read()
+    lines = keep.splitlines()
+    at = lines.index(next(x for x in lines if x.startswith("|---"))) + 1
+    lines.insert(at, "| 2030-01-09 09:25 | week/weeks/2030-W02.md |  → a make request for T005's follow-up | T005 a hit | waiting |")
+    open(cp, "w", encoding="utf-8").write("\n".join(lines) + "\n")  # a writer that put an older line on top, with no before
+    bad = outbox(sb, "changes-check", now="2030-01-10 20:06")
+    check("U-J4 changes-check fails on a page with an older line above a newer one and an empty before, naming both",
+          bad.returncode == 1 and "not newest first" in bad.stdout and "empty before" in bad.stdout, bad.stdout.strip()[-160:])
+    outbox(sb, "notice", "--page", "week/weeks/2030-W02.md", "--before", "", "--after", "a make request for T009's follow-up",
+           "--because", "T009 a hit", "--status", "waiting", now="2030-01-10 08:45")
+    tab = [x for x in open(cp, encoding="utf-8").read().splitlines() if x.startswith("| 20")]
+    good = outbox(sb, "changes-check", now="2030-01-10 20:07")
+    check("U-J4 the next notice puts every line newest first (its own, of an earlier time, below the newer one) and writes an empty before as 'nothing'; the check then passes",
+          [x[2:18] for x in tab] == ["2030-01-10 20:05", "2030-01-10 08:45", "2030-01-09 09:25"] and "| nothing → a make request for T009" in tab[1]
+          and "| nothing → a make request for T005" in tab[2] and good.returncode == 0, "; ".join(x[:60] for x in tab))
+    open(cp, "w", encoding="utf-8").write(keep)
+    rows = [x for x in csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")) if "T009" not in x["text"]]
+    with open(os.path.join(sb, "reports", "outbox.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "when", "kind", "channel", "text"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
     r = outbox(sb, "ping", now="2030-01-11 10:00")
     rows = list(csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")))
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""

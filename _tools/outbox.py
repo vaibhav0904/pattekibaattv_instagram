@@ -6,6 +6,7 @@ Usage (from the folder root; --root <folder> and --now "YYYY-MM-DD HH:MM" go BEF
   python -I _tools/outbox.py ping [--pr "PR<n> <title>" ...]       the collated ping (agent/jobs/pings.md)
   python -I _tools/outbox.py add --kind reply|update|summary|alarm|ping --channel whatsapp|email|ping|nightly --text "..."
   python -I _tools/outbox.py unsent                                rows not yet sent, for the sender
+  python -I _tools/outbox.py changes-check                         reports/CHANGES.md newest first, every line with a before and an after (J4)
 
 A change notice is a WhatsApp row in the format of reports/FORMATS.md plus its line at the top of
 reports/CHANGES.md, both written by `notice`. Channel `ping` waits for the next collated ping; `nightly` waits for
@@ -85,17 +86,66 @@ def notice(root, now, page, before, after, because, status, matters=""):
     # a notice that needs his yes waits for his return while he is away (week/SWAP.md); one that is only for information is sent
     rid = add(root, now, "notice", "ping" if status != "done" and is_away(root, now) else "whatsapp", text)
     p = os.path.join(root, "reports", "CHANGES.md")
-    line = f"| {when} | {page} | {before} → {after} | {because} | {'done' if status == 'done' else 'waiting'} |"
+    line = f"| {when} | {page} | {before or 'nothing'} → {after} | {because} | {'done' if status == 'done' else 'waiting'} |"
     txt = open(p, encoding="utf-8").read() if os.path.exists(p) else "# Change notices\n\n"
     lines = txt.splitlines()
-    # the newest line goes right under the table's header row, if the page has a table; else at the end
     at = next((i + 1 for i, x in enumerate(lines) if x.startswith("|---")), None)
     if at is None:
         lines += ["", "| When | Page | Before → after | Because | Status |", "|---|---|---|---|---|"]
         at = len(lines)
-    lines.insert(at, line)
+    # The table is kept newest first by its When cell (review 9, R9-12; R7-16): the new line goes where its time puts
+    # it, and lines an earlier writer left out of order are put back in order on this write (their words unchanged; an
+    # empty "before" is written "nothing", as the notice itself said).
+    end = at
+    while end < len(lines) and lines[end].startswith("| "):
+        end += 1
+    body = [fill_before(x) for x in lines[at:end]] + [line]
+    body.sort(key=lambda x: cells(x)[0], reverse=True)  # stable: two lines of the same minute keep the newer first
+    lines[at:end] = body
     open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     return rid
+
+
+def cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def fill_before(line):
+    c = cells(line)
+    if len(c) >= 3 and "→" in c[2] and not c[2].split("→", 1)[0].strip():
+        return line.replace("|  → ", "| nothing → ", 1).replace("| → ", "| nothing → ", 1)
+    return line
+
+
+def changes_problems(root):
+    """J4 (review 9, R9-12): CHANGES.md's lines newest first, each with a time, a page, a before and an after."""
+    p = os.path.join(root, "reports", "CHANGES.md")
+    if not os.path.exists(p):
+        return []
+    lines = open(p, encoding="utf-8").read().splitlines()
+    at = next((i + 1 for i, x in enumerate(lines) if x.startswith("|---")), None)
+    if at is None:
+        return []
+    probs, prev = [], None
+    for x in lines[at:]:
+        if not x.startswith("| "):
+            break
+        c = cells(x)
+        if len(c) < 5:
+            probs.append(f"a line with {len(c)} cells, not 5: {x[:60]}")
+            continue
+        when = c[0]
+        try:
+            dt.datetime.strptime(when, "%Y-%m-%d %H:%M")
+        except ValueError:
+            probs.append(f"{when}: not a time (YYYY-MM-DD HH:MM)")
+        b, _, a = c[2].partition("→") if "→" in c[2] else c[2].partition("->")
+        if not b.strip() or not a.strip():
+            probs.append(f"{when} {c[1]}: an empty " + ("before" if not b.strip() else "after"))
+        if prev and when > prev:
+            probs.append(f"{when} is below {prev}: the page is not newest first")
+        prev = when
+    return probs
 
 
 def cleanup_waiting(root):
@@ -197,6 +247,7 @@ def main():
     a.add_argument("--channel", required=True, choices=CHANNELS)
     a.add_argument("--text", required=True)
     sub.add_parser("unsent")
+    sub.add_parser("changes-check")
     args = ap.parse_args()
     now = dt.datetime.strptime(args.now, "%Y-%m-%d %H:%M") if args.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     if args.cmd == "notice":
@@ -211,6 +262,12 @@ def main():
         print(f"ping {rid}" if rid else "nothing waiting: no ping")
     elif args.cmd == "add":
         print("added", add(args.root, now, args.kind, args.channel, args.text))
+    elif args.cmd == "changes-check":
+        probs = changes_problems(args.root)
+        for x in probs:
+            print("PROBLEM:", x)
+        print("reports/CHANGES.md: " + (f"{len(probs)} problems" if probs else "newest first, every line with a before and an after"))
+        sys.exit(1 if probs else 0)
     else:
         sp = os.path.join(args.root, "reports", "sent.csv")
         sent = {r["id"] for r in csv.DictReader(open(sp, encoding="utf-8"))} if os.path.exists(sp) else set()

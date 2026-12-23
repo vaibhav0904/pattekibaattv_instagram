@@ -1,6 +1,6 @@
 # PRD: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · REQ-86, REQ-121: a yes in his own chat counts, WhatsApp once its gateway exists, never one written on the host (founder; review 8, R8-01); REQ-123: the runner's Claude scheduled task (R8-11, R7-35) · REQ-111 redefined (the old booked reels against this system's choice), REQ-113 rows before the switch, REQ-21 ISO week names (review 7) · 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
+Last updated: 23 Dec 2026 · REQ-60, REQ-61 the report channel (email until WhatsApp); REQ-65 a `YES PR<n>` in his chat counts; REQ-85 the AI label is not an item (review 9, R9-12) · REQ-86, REQ-121: a yes in his own chat counts, WhatsApp once its gateway exists, never one written on the host (founder; review 8, R8-01); REQ-123: the runner's Claude scheduled task (R8-11, R7-35) · REQ-111 redefined (the old booked reels against this system's choice), REQ-113 rows before the switch, REQ-21 ISO week names (review 7) · 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
 
 This is the one page that says **what the system must do**. The rules themselves live on their pages, linked from each requirement. The user stories (`tests/STORIES.md`) are tested against this page. The table `tests/TRACE.md` (built by `tests/build_trace.py`) links each requirement to its stories, cases and last result. A requirement with no story is untested.
 
@@ -122,7 +122,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | REQ-27 | No ledger row without all tags, a forecast and the four text files (script, shots, research, beats) | `_tools/ledger.py` | E3, G1 |
 | REQ-28 | A hit's follow-up is made from the hit's kept script within 48 hours of the flag | `reels/MAKING.md` | H1, D6, E6 |
 | REQ-29 | Until the studio exists (Phase D), reels are made in the old folder but chosen, tagged and recorded here | `reels/MAKING.md` | Z3 |
-| REQ-85 | **Packaging** (from the old `packaging/PACKAGING.md`): cover; caption in the house format with the fixed closing line; 1 or 2 topic hashtags plus #pattekibaat, never #viral; no first comment; the "Education only… made with AI" line (it stands in for Instagram's AI label, which the desktop composer lacks); Devanagari on-screen captions; the small upload copy (under 10 MB); the quality checks (1080×1920, sound on, no watermark). A reel missing any of them is not put to the founder. The caption and cover text are kept after cleanup | `reels/PACKAGING.md` | P8 |
+| REQ-85 | **Packaging** (from the old `packaging/PACKAGING.md`): cover; caption in the house format with the fixed closing line; 1 or 2 topic hashtags plus #pattekibaat, never #viral; no first comment; the "Education only… made with AI" line (required; Instagram's own AI label is not an item: founder, 23 Dec 2026); Devanagari on-screen captions; the small upload copy (under 10 MB); the quality checks (1080×1920, sound on, no watermark). A reel missing any of them is not put to the founder. The caption and cover text are kept after cleanup | `reels/PACKAGING.md` | P8 |
 
 ### 5.6 Approval and posting [founder 22 Dec]
 
@@ -202,12 +202,12 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 
 | ID | Requirement | Lives in | Stories |
 |---|---|---|---|
-| REQ-60 | Nightly update, seven parts, about 22:00, saved, sent on WhatsApp | `reports/FORMATS.md` | J1 |
-| REQ-61 | Weekly summary, seven parts, Monday, plus one learning-health line (REQ-104) | `reports/FORMATS.md` | J2 |
+| REQ-60 | Nightly update, seven parts, about 22:00, saved, sent on the report channel (email until WhatsApp is set up; founder, 23 Dec 2026) | `reports/FORMATS.md` | J1 |
+| REQ-61 | Weekly summary, seven parts, Monday, plus one learning-health line (REQ-104), saved and sent on the report channel (email until WhatsApp is set up) | `reports/FORMATS.md` | J2 |
 | REQ-62 | A change notice at once for every rewrite or recalibration, each also a line in `CHANGES.md` | `reports/FORMATS.md` | J3, J4 |
 | REQ-63 | Reports reach the founder on WhatsApp; a failed send is retried, then the watcher's GitHub failure email tells him (no email login is stored anywhere), and the failure is in the next update | `agent/HOSTING.md` | O10, O11 |
 | REQ-64 | Questions are answered from the folder, naming the page and matching it; "not in the folder" when it is not | `agent/jobs/questions.md` | K1, K2 |
-| REQ-65 | A decision the founder states on WhatsApp is logged the same day and turned into a pull request quoting his words; it takes effect only after his `YES PR<n>` at the desk, when `desk.py` merges it (REQ-73) | `agent/jobs/questions.md` (to fix) | K3 |
+| REQ-65 | A decision the founder states on WhatsApp is logged the same day and turned into a pull request quoting his words; it takes effect only after his `YES PR<n>`, typed at the desk or in his own Claude chat on the computer (founder, 23 Dec 2026), when it is merged (REQ-73) | `agent/jobs/questions.md` (to fix) | K3 |
 
 ### 5.13 Files and the folder
 

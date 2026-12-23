@@ -11,6 +11,8 @@ It compares the folder with the last commit (git) and refuses (exit 1) if:
   - a new or changed file in data/events/ is a founder answer (events.FOUNDER_TYPES: yes, no, change, away, ...).
     Only the founder answers, at the desk or in his chat on the computer; a host job's AI reads outside pages, so an
     answer it writes is never his (founder, 23 Dec 2026; review 8, R8-01). events.state() ignores one anyway.
+  - a new or changed file in data/events/ is an `audit_ack` (only Claude on the computer acknowledges a commit the
+    morning rule audit names; review 9, R9-09). rule_pages.py --audit ignores a host-written one anyway.
 It prints what it found, one problem per line, naming the file and the limit. It only reads.
 """
 import argparse
@@ -70,6 +72,8 @@ def main(argv=None):
                 kind = None
             if kind in FOUNDER_TYPES:
                 problems.append(f"{f} is a founder answer ({kind}) written by the {a.job} job: only the founder answers")
+            elif kind == "audit_ack":  # the host may never excuse its own rule-page commits (review 9, R9-09)
+                problems.append(f"{f} is an audit_ack written by the {a.job} job: only Claude on the computer acknowledges an audited commit")
     diff = git(a.root, "diff", "HEAD", "--unified=0", "--", "learning/PLAYBOOK.md")
     rows = [l for l in diff.splitlines() if l.startswith("+| P-") or l.startswith("+| X-")]
     if len(rows) > PLAYBOOK_LIMIT:

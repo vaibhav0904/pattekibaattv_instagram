@@ -1,6 +1,6 @@
 """Checks for posting (_tools/posting.py) in a git world with the Business Suite stand-in: R40 (posting half), R42, R43, R44;
 for the packaging check (_tools/packaging.py): R45; and for the old booked reels (review 7): R84 (the comparison and the
-week pages, _tools/week_page.py), R85 (ledger.py import-booked and the switch list, _tools/switch_list.py) and R100 (a slot
+week pages, _tools/week_page.py), R85 (ledger.py import-booked and the switch list, _tools/switch_list.py), R86 (day 1's checks, with planted faults) and R100 (a slot
 an old booked reel holds: DRAFT at the desk, then posting moves it to Drafts and schedules the new reel).
 
 Usage: python -X utf8 -I tests/run_posting.py <scratch-folder-outside-this-folder>
@@ -438,6 +438,60 @@ def case_r85(scr):
           and "instagram/analytics/daily/2030-02-11.csv" in m2.stdout, m1.stdout.strip()[:120] + " | " + m2.stdout.strip()[:200])
 
 
+def case_r86(scr):
+    """Z4: day 1 complete (review 9, R9-12; R7-40). The morning after the switch, in the R85 world after the 08:00 run
+    (import-booked, week_page.py build), the named checks all pass; each planted fault makes its own check fail, so the
+    case can fail."""
+    sb = sandbox(os.path.join(scr, "r86"), "2030-02-11", "09:00", "R85")
+    tool(sb, "ledger.py", "import-booked")
+    tool(sb, "week_page.py", "build", "--today", "2030-02-11")
+    me = lambda name, *a: run([os.path.join(HERE, "_tools", name), "--root", sb, *a])  # noqa: E731  (this branch's tools)
+    checks = {"ledger": lambda: me("ledger.py", "check"), "folder and playbook": lambda: me("check_folder.py"),
+              "bank": lambda: me("bank.py", "check", "--today", "2030-02-11"),
+              "week": lambda: me("week_page.py", "check", "--today", "2030-02-11"), "shelf": lambda: me("cleanup.py", "shelf")}
+    first = {k: f() for k, f in checks.items()}
+    check("R86 day 1 (11 Feb 2030 09:00, after the 08:00 run): ledger.py check, check_folder.py (with the playbook rows), "
+          "bank.py check, week_page.py check and cleanup.py shelf all pass",
+          all(r.returncode == 0 for r in first.values()), "; ".join(f"{k} {r.returncode}: {r.stdout.strip()[-80:]}" for k, r in first.items() if r.returncode))
+
+    faults = [("week", "week/weeks/2030-W07.md", "| 2030-02-12 12:00 | OLD901 |", "| 2030-02-12 12:00 | T999 |", "OLD901"),
+              ("folder and playbook", "learning/PLAYBOOK.md", "| P-03 | ", None, "P-03"),
+              ("bank", "topics/BANK.md", "Last updated: 11 Feb 2030", "Last updated: 10 Feb 2030", "dated"),
+              ("ledger", "data/ledger.csv", None, None, "")]
+    caught = []
+    for k, path, old, new, word in faults:
+        full = os.path.join(sb, *path.split("/"))
+        keep = open(full, encoding="utf-8").read()
+        if path.endswith("PLAYBOOK.md"):  # a belief row with a status STATUS_RULES.md does not have
+            row = next(x for x in keep.splitlines() if x.startswith(old))
+            c = row.split(" | ")
+            c[2] = "maybe"
+            bad = keep.replace(row, " | ".join(c), 1)
+        elif path.endswith("ledger.csv"):  # a row cut off half way, as a failed write leaves it
+            bad = keep.rstrip("\n") + "\nT998,[made-up] cut off\n"
+        else:
+            bad = keep.replace(old, new, 1)
+        open(full, "w", encoding="utf-8").write(bad)
+        r = checks[k]()
+        caught.append((k, r.returncode == 1 and (word in r.stdout or not word) and bad != keep, r.stdout.strip()[-100:]))
+        open(full, "w", encoding="utf-8").write(keep)
+    # a second copy of a shelf upload left in studio/work/ (the one-copy rule)
+    films = sorted(os.listdir(os.path.join(sb, "studio", "shelf")))
+    if films:
+        w = os.path.join(sb, "studio", "work", films[0])
+        os.makedirs(w, exist_ok=True)
+        shutil.copy(os.path.join(sb, "studio", "shelf", films[0], "upload.mp4"), os.path.join(w, "small.mp4"))
+        r = checks["shelf"]()
+        caught.append(("shelf", r.returncode == 1 and "COPY" in r.stdout, r.stdout.strip()[-100:]))
+        shutil.rmtree(os.path.join(sb, "studio", "work"))
+    check("R86 each planted fault fails its own check: the booked OLD901 missing from the W07 page, a playbook row with "
+          "the status 'maybe', the bank dated the day before, a cut-off ledger row, a second copy of a shelf upload",
+          len(caught) == 5 and all(ok for _, ok, _ in caught), "; ".join(f"{k}: {'caught' if ok else 'MISSED ' + out}" for k, ok, out in caught))
+    again = {k: f() for k, f in checks.items()}
+    check("R86 with the faults taken out, every check passes again", all(r.returncode == 0 for r in again.values()),
+          "; ".join(f"{k}: {r.stdout.strip()[-60:]}" for k, r in again.items() if r.returncode))
+
+
 def case_r100(scr):
     """W3 and E6 live: a slot an old booked reel holds takes a new reel only after DRAFT at the desk (review 7, R7-09)."""
     sb = sandbox(os.path.join(scr, "r100"), "2030-01-15", "17:00", "R100")
@@ -523,7 +577,7 @@ def main():
         sys.exit("the scratch folder must be outside this folder")
     os.makedirs(scr, exist_ok=True)
     only = os.environ.get("ONLY")
-    for c in (case_r42, case_r43, case_r44, case_r40, case_r45, case_r84, case_r85, case_r100):
+    for c in (case_r42, case_r43, case_r44, case_r40, case_r45, case_r84, case_r85, case_r86, case_r100):
         if only and c.__name__ not in only.split(","):
             continue
         c(scr)

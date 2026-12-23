@@ -54,6 +54,20 @@ def make(target):
             seen = seen or x.startswith("|---")
             keep.append(x)
         open(cp, "w", encoding="utf-8").write("\n".join(keep) + "\n")
+    # The live test-group rows (S118, S191) are not the made-up world's: the sandbox starts with the tables empty and no
+    # group verdict; agent_sandbox.py writes the rows the earlier weekly reviews would have (review 9, R9-03).
+    gp = os.path.join(target, "viewer", "GROUP_REELS.md")
+    if os.path.exists(gp):
+        out, table = [], 0
+        for x in open(gp, encoding="utf-8").read().splitlines():
+            if x.startswith("| Group |"):
+                table += 1
+            elif x.startswith("| ") and table:
+                continue
+            out.append(x)
+            if x.startswith("|---") and table == 2:
+                out += ["| Manoj | none yet (fewer than three reels) | 2030-01-07 |", "| Sonu | none yet (fewer than three reels) | 2030-01-07 |"]
+        open(gp, "w", encoding="utf-8").write("\n".join(out) + "\n")
     # The made-up world tests a warli look (start/visuals_and_tests.md); give it a skill folder so its tag is valid.
     wa = os.path.join(target, "visuals", "styles", "warli")
     os.makedirs(wa, exist_ok=True)

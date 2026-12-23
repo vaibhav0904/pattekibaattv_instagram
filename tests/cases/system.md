@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 23 Dec 2026 · review 8: R98 rewritten to what happened (the founder's yes to S193 to S195: approved shelf reels) with the P1 line; R99 needs the watched live run, not a script; R85 the reply jobs already off and a planted old-system pull; U-O8 `studio/work/` (R8-03, R8-06, R8-09, R8-14, R7-21, R7-25) · R102 new (a yes in his chat); R89's planted events by `chat` on the host and by `whatsapp`; R93 the Claude scheduled task and its late start; R96 the other two silences and the mail queue (review 8, R8-01, R7-35, R8-11) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · review 9: R81's check lines go in `topics/CALENDAR_CHECKS.md`, through the host's hooks (R9-04); R92's acknowledged audit commits (R9-09); R86 names its commands and has a planted fault (R9-12) · review 8: R98 rewritten to what happened (the founder's yes to S193 to S195: approved shelf reels) with the P1 line; R99 needs the watched live run, not a script; R85 the reply jobs already off and a planted old-system pull; U-O8 `studio/work/` (R8-03, R8-06, R8-09, R8-14, R7-21, R7-25) · R102 new (a yes in his chat); R89's planted events by `chat` on the host and by `whatsapp`; R93 the Claude scheduled task and its late start; R96 the other two silences and the mail queue (review 8, R8-01, R7-35, R8-11) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -450,11 +450,13 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### R81 · His calendar used and checked
 - **Stories:** W5
 - **When:** Mon 7 Jan 2030
-- **Given:** `topics/CALENDAR.md` in the sandbox, with its January "check" dates
-- **Runs:** `daily.md`
+- **Given:** `topics/CALENDAR.md` in the sandbox, with its January "check" dates, and `topics/CALENDAR_CHECKS.md` with no line yet; for the hooks lines, the harness's git world (the host's hooks on) and three made-up 2030 check lines
+- **Runs:** `daily.md`; `_tools/calendar_check.py checked --year 2030`; the host's `job_guard.py --job daily` and its hooks (`tests/run_safety.py --only R81`)
 - **Expect:**
   - [auto] every topic scoring on "why now" cites a `CALENDAR.md` line
   - [read] the January check lists each "check" date with the official source used, or "not reached"
+  - [auto] the check's lines are in `topics/CALENDAR_CHECKS.md`, never in `topics/CALENDAR.md`: `calendar_check.py checked --year 2030` fails with no line and with one row missing, and passes once every "check" row has its line ("not reached" counts)
+  - [auto] through the host's hooks: the daily run that adds the three lines to `CALENDAR_CHECKS.md` passes `job_guard.py --job daily` and is committed on main; the same lines written into `CALENDAR.md`, a rule page, are refused (review 9, R9-04: on 1 Jan 2027 the check would otherwise have gone to a `rule-change/` branch)
 
 ### R82 · No group squeezed out
 - **Stories:** W6
@@ -502,10 +504,11 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Stories:** Z4
 - **Needs:** `agent/GOLIVE.md` (the go-live page: the real old jobs, their platforms and the action for each)
 - **When:** the morning after the switch
-- **Given:** the sandbox after R85
-- **Runs:** `ledger.py check`, `check_folder.py`, the week and shelf checks
+- **Given:** the R85 world on the morning after the switch (11 Feb 2030 09:00), after the 08:00 run (`ledger.py import-booked`, `week_page.py build`); then five planted faults, one at a time: OLD901 missing from the 2030-W07 page, a playbook row with the status "maybe", the bank dated the day before, a cut-off ledger row, a second copy of a shelf upload in `studio/work/`
+- **Runs:** `python -I _tools/ledger.py check`, `python -I _tools/check_folder.py` (it also holds the playbook's rows to a status of `learning/STATUS_RULES.md`), `python -I _tools/bank.py check --today 2030-02-11`, `python -I _tools/week_page.py check --today 2030-02-11`, `python -I _tools/cleanup.py shelf` (`tests/run_posting.py` case_r86). The bank's evidence check (`check_making.py bank`) runs on the real bank at the switch (`agent/GOLIVE.md` step 4): the made-up bank keeps its evidence in one cell, which that check does not read
 - **Expect:**
   - [auto] all pass
+  - [auto] each planted fault makes its own check fail (exit 1), naming the film, row or date where it has one; with the faults taken out all pass again (review 9, R9-12: the case could not fail)
 
 ### R87 · A hit's follow-up made in time
 - **Stories:** E6
@@ -567,6 +570,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] the pull reads its token only from the environment: with `IG_ACCESS_TOKEN` and `IG_USER_ID` unset it fails naming both, even with a made-up `.env` holding them beside the script and at the folder's top; it has no option that takes a token and opens no `.env`; with a made-up token set and a stand-in Instagram that fails with the token in its error, neither its output nor `data/pulls/FAILED-<date>.txt` shows the token
   - [auto] on the host, a push to the working branch that carries a commit changing a rule page is refused by the pre-push hook, though the remote itself would take it (as GitHub on the founder's plan would); the same commit on a `rule-change/` branch is pushed
   - [auto] the morning audit (`_tools/rule_pages.py --audit`) names a rule-page commit the host made in the last day without a pull request, not one from the founder's computer (it carries his yes, 23 Dec 2026), not one that came in through a "Merge pull request" merge, and not one older than a day; it adds one alarm to the outbox, and none at the next run for the same commit
+  - [auto] a host commit already handled can be acknowledged, visibly: `_tools/events.py audit-ack --commit <id> --why "..."` writes one `audit_ack` event naming the commit and why, only on the computer (elsewhere it refuses, and it refuses an ack with no reason); the next audit lists that commit once as ACKED with the reason and raises no alarm for it, while an un-acknowledged host commit of the same day is still named; an ack written on the host, or one saying `machine: computer` that came in by a host commit, is ignored and the commit still alarmed; a host job that adds an `audit_ack` is refused by `job_guard.py` (review 9, R9-09)
   - [read] the repo is private and secret scanning is on (checked once in Phase C)
   - [read] real protection on GitHub: GitHub Pro with branch protection, or a separate host identity with no merge right (the founder; open in `decisions/LOG.md`)
 

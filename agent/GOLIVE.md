@@ -1,6 +1,6 @@
 # Going live: the old jobs and the switch
 
-Last updated: 23 Dec 2026 · the two comment-reply jobs paused by Claude with the founder's yes; the status as of tonight; step 7 checked by `switch_list.py morning` (review 8, R8-09, R8-14) · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
+Last updated: 23 Dec 2026 · S194 is S116's natural replacement; step 9, day 1's checks (review 9, R9-12) · the two comment-reply jobs paused by Claude with the founder's yes; the status as of tonight; step 7 checked by `switch_list.py morning` (review 8, R8-09, R8-14) · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
 
 The old system (`OtherLLMS\YouTube Channel`, read-only) makes and posts nothing new since 23 Dec 2026, but some of its jobs still run. This page lists every one, what it does, where it overlaps with this system, and Claude's recommendation. **Which jobs go off, and when, is the founder's decision** (stories Z2, Z6). Claude changes a scheduled task only with the founder's yes for that task, given in chat, and writes it in `decisions/LOG.md` (23 Dec 2026: the two comment-reply jobs, paused at his yes); otherwise the founder does each step himself.
 
@@ -36,6 +36,7 @@ The old system left 23 reels booked in Meta Business Suite from 23 Dec 2026 to 3
 - **Each has a ledger row** (story Z3; decision 23 Dec 2026): the host's 08:00 run does `python -I _tools/ledger.py import-booked`, which adds a row per booked reel with status `scheduled`, its booked time, tags_source `judgement`, and the tags the old folder's files give (`reels/scripts/<film>/old_tags.json`, written on the computer, reading the old folder only); every other tag is `unknown`.
 - **Each shows on its week page** as the occupant of its slot (`_tools/week_page.py build`, at 08:00).
 - **The comparison** (story Z1, redefined 23 Dec 2026): `python -I _tools/week_page.py compare --out week/BOOKED.md` lists each booked reel, its rating, and what this system would put in that slot.
+- **S194 is S116's natural replacement (review 9, R9-12; R7-05).** S116 "CTC vs in-hand pay" (booked 28 Dec 2026 18:00, rated keep) and the approved shelf reel S194 "CTC 12 lakh, haath mein itna kam?" (TB-05) are the same topic, so both must not post: the repeat filter does not yet know booked reels. When the swap plan offers a shelf reel for a booked slot, S194 goes to S116's slot or to none; S116 stays booked until the founder says yes to the swap (`DRAFT S116`), and while S116 is booked S194 is placed in no other slot (it would repeat S116's topic: `topics/RULES.md` filter 4).
 - **A replacement goes in only after his yes, per slot:** the reel is made and approved (`YES <film>`), the host puts it in the slot on the week page, the founder types `DRAFT <booked film>` at the desk, and posting moves the booked reel to Drafts and schedules the new one in the same run (`agent/local/posting.md`). A booked reel is never deleted.
 
 ## The switch, step by step
@@ -53,6 +54,7 @@ The old system left 23 reels booked in Meta Business Suite from 23 Dec 2026 to 3
 **The next morning** (Claude checks):
 7. Exactly one pull: `data/pulls/<day>/` committed by the host by 08:15, and no new numbers file in the old folder that day (read only, `_tools/old_folder.py check`, then `python -I _tools/switch_list.py morning --day <day>`, which fails naming any).
 8. No comment reply from the old jobs that day.
+9. Day 1 is complete (story Z4, case R86): `python -I _tools/ledger.py check`, `python -I _tools/check_folder.py` (with the playbook's rows), `python -I _tools/bank.py check --today <day>`, `python -I _tools/check_making.py bank`, `python -I _tools/week_page.py check --today <day>` and `python -I _tools/cleanup.py shelf` all pass.
 
 **The way back:** turn the same tasks on again, in the same two places (story Z5).
 

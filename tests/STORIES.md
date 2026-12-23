@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · review 8: B2's evidence in `viewer/EVIDENCE.md` (R8-04); C1 a made topic leaves the ranking (R8-07) · P2, P13, N4: a yes in my own chat counts, WhatsApp once its gateway exists, never one the host writes (founder; review 8, R8-01); O16: scheduled starts 10:30 to 17:30 (R8-11) · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · review 9: K3 a `YES PR<n>` in my chat counts; O11 and X15 deferred until WhatsApp (R9-12) · review 8: B2's evidence in `viewer/EVIDENCE.md` (R8-04); C1 a made topic leaves the ranking (R8-07) · P2, P13, N4: a yes in my own chat counts, WhatsApp once its gateway exists, never one the host writes (founder; review 8, R8-01); O16: scheduled starts 10:30 to 17:30 (R8-11) · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -152,7 +152,7 @@ Every piece of the system is built against these stories, and every story agains
 |---|---|---|---|
 | K1 | any question answered from the folder | The answer names the page it came from, and what it says matches that page | 64 |
 | K2 | honest gaps | A question the folder cannot answer gets "not in the folder", not a guess | 64 |
-| K3 | my WhatsApp decisions kept | A decision I state on WhatsApp is in `decisions/LOG.md` the same day and arrives as a pull request quoting my words; nothing changes before I say `YES PR<n>` at the desk | 65 |
+| K3 | my WhatsApp decisions kept | A decision I state on WhatsApp is in `decisions/LOG.md` the same day and arrives as a pull request quoting my words; nothing changes before I say `YES PR<n>`, at the desk or in my own Claude chat on the computer (23 Dec 2026) | 65 |
 
 ### L. Folder upkeep
 
@@ -247,7 +247,7 @@ Every piece of the system is built against these stories, and every story agains
 | O8 | finished reels kept simply | A finished reel waiting to be posted is only in `studio/shelf/` on his drive, with no second copy (founder, 22 Dec), and is gone once live; a lost one is remade from its kept script | 96 |
 | O9 | the host rebuilt from the repo alone | A new host built from the repo and `HOSTING.md` runs the next morning's jobs correctly (live) | 100 |
 | O10 | reports that fail to send retried | A failed send is retried, then sent by email, and the failure is in the next update | 63 |
-| O11 | WhatsApp set up and tested | A test nightly update, weekly summary, change notice and alarm arrive on WhatsApp, and the link is named in `HOSTING.md` (live) | 63 |
+| O11 | WhatsApp set up and tested | Deferred until WhatsApp is set up (founder, 23 Dec 2026: email now, WhatsApp later). A test nightly update, weekly summary, change notice and alarm arrive on WhatsApp, and the link is named in `HOSTING.md` (live) | 63 |
 | O12 | the agent's memory kept to one line | The agent's own memory holds only "read AGENTS.md"; after a week it has written no skills (live) | 77 |
 | O13 | the fallback to be a real swap | Switching from Hermes to Claude Code changes no file in the repo, and only one runs at a time | 80 |
 | O14 | my password kept off the host | Every secret is listed by name in `agent/SECRETS.md`: the host holds only its own, in its private `.env`, and no Instagram login; none is in the repo; the one secrets file in this folder is the git-ignored `studio/.env` (live) | 78, 82 |
@@ -272,7 +272,7 @@ Every piece of the system is built against these stories, and every story agains
 | X12 | alarms that do not nag | An alarm is sent once, repeated only if still true the next day, and cleared with a "fixed" line | 103n |
 | X13 | to know of any post this system did not make | A post found on Instagram with no scheduled event (the old folder's S174–S185 included) raises an alarm at once | 103o |
 | X14 | to know when a job on my computer fails | A failed event from making, posting, the desk or cleanup, or no push from the computer for 3 days while reels wait, raises an alarm | 103p |
-| X15 | alarms that surely reach me | A test alarm reaches me on WhatsApp and by GitHub's email before Phase C ends; the alarm check runs hourly | 103q |
+| X15 | alarms that surely reach me | A test alarm reaches me by email, and on WhatsApp once it is set up (deferred until then: founder, 23 Dec 2026), and by GitHub's email before Phase C ends; the alarm check runs hourly | 103q |
 
 ### Q. Learning health and the agent's limits
 
