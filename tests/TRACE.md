@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · not run: 4 · partly: 40 · passed: 121 · stale: 1
+145 requirements · 166 stories · 141 cases · not run: 4 · partly: 41 · passed: 120 · stale: 1
 
 ## By requirement
 
@@ -204,7 +204,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | H4 | R11, R12, R13, R75 | R11 pass, R12 pass, R13 pass, R75 stale | partly |
 | H5 | R15 | R15 pass | passed |
 | H6 | R12 | R12 pass | passed |
-| I1 | R08, R09, U-I1, R83 | R08 pass, R09 partly, U-I1 pass, R83 pass | partly |
+| I1 | R08, R09, U-I1, R83 | R08 pass, R09 partly, U-I1 pass, R83 partly | partly |
 | I2 | R24, R36 | R24 pass, R36 pass | passed |
 | I3 | U-I3 | U-I3 pass | passed |
 | I4 | U-I4 | U-I4 pass | passed |
@@ -316,7 +316,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | W4 | R47 | R47 pass | passed |
 | W5 | R81 | R81 pass | passed |
 | W6 | R82 | R82 pass | passed |
-| W7 | R08, R83 | R08 pass, R83 pass | passed |
+| W7 | R08, R83 | R08 pass, R83 partly | partly |
 | W8 | R11 | R11 pass | passed |
 | W9 | R24 | R24 pass | passed |
 | Z1 | R84 | R84 pass | passed |
