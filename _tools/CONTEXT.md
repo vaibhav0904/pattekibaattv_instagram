@@ -61,11 +61,8 @@ Each script's top lines say what it does and how to run it.
 
 ## How the folder is kept in shape
 
-1. **One fact, one place.** A rule or number is written on one page; other pages point to it. 2. **The map changes only when a folder is added, removed or renamed,** with the founder's yes and a line in `decisions/LOG.md`.
-3. **A new page is added to its folder's `CONTEXT.md`** in the same change. 4. **One owner per file.** Others propose.
-5. **Every page has a "Last updated" line** with the date and what changed. 6. **Size limits:** `CLAUDE.md` 1 line; `AGENTS.md` about 60 lines; a `CONTEXT.md` about 60 lines; any other page about 150 lines. A page over its limit is split or trimmed.
-7. **Retire, don't delete.** A replaced page moves to `_archive/` with the date and the reason. 8. **Dated files are named by date, week or film:** `2030-01-21.md`, `2030-W04.md`, `S190.md`.
-9. **Dated folders are rolled up.** Daily reports and raw pulls older than 90 days are folded into one file per month. 10. **No heavy files** outside `studio/`: nothing over 1 MB.
-11. **No temporary files** in the folder. 12. **Dropped beliefs stay** in the playbook, marked dropped.
+1. **One fact, one place.** A rule or number is written on one page; other pages point to it. 2. **The map changes only when a folder is added, removed or renamed,** with the founder's yes and a line in `decisions/LOG.md`. 3. **A new page is added to its folder's `CONTEXT.md`** in the same change. 4. **One owner per file.** Others propose.
+5. **Every page has a "Last updated" line** with the date and what changed. 6. **Size limits:** `CLAUDE.md` 1 line; `AGENTS.md` about 60 lines; a `CONTEXT.md` about 60 lines; any other page about 150 lines. A page over its limit is split or trimmed. 7. **Retire, don't delete.** A replaced page moves to `_archive/` with the date and the reason. 8. **Dated files are named by date, week or film:** `2030-01-21.md`, `2030-W04.md`, `S190.md`.
+9. **Dated folders are rolled up.** Daily reports and raw pulls older than 90 days are folded into one file per month. 10. **No heavy files** outside `studio/`: nothing over 1 MB. 11. **No temporary files** in the folder. 12. **Dropped beliefs stay** in the playbook, marked dropped.
 
 `check_folder.py` checks rules 3, 5, 6, 8 and 10, and that `CLAUDE.md` is one line. It runs before every push, and the agent runs it every Monday.
