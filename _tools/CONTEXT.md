@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · bank.py, the daily bank step, and score_lines.py (review 7); due.py also judges a follow-up's 48 hours · answer.py: a yes in chat or on WhatsApp counts · review 7 (r7c): `local_runner.py`; the host's hooks refuse a rule page on the working branch and `rule_pages.py --audit` alarms on one; `cleanup.py shelf`; the secrets rule · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · week_page.py, switch_list.py; ledger.py import-booked; DRAFT at the desk and old booked reels in posting (review 7) · bank.py, the daily bank step, and score_lines.py (review 7); due.py also judges a follow-up's 48 hours · answer.py: a yes in chat or on WhatsApp counts · review 7 (r7c): `local_runner.py`; the host's hooks refuse a rule page on the working branch and `rule_pages.py --audit` alarms on one; `cleanup.py shelf`; the secrets rule · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -9,7 +9,7 @@ The small scripts.
 | Page | Holds | Owner |
 |---|---|---|
 | `pull_instagram.py` | The daily API pull | Founder |
-| `ledger.py` | Adds and updates ledger rows; validates | Founder |
+| `ledger.py` | Adds and updates ledger rows; validates; `import-booked` adds the old system's booked reels (story Z3) | Founder |
 | `build_scoreboard.py` | Rebuilds `scoreboard/NOW.md` | Founder |
 | `bank.py` | The daily job's bank step: re-ranks `topics/BANK.md` by total (ties: line 7, line 4, the lower ID), dates it, drops a topic 8 weeks unpicked; `check` says whether today's step ran (story C1) | Founder |
 | `check_making.py` | Adds up a reel's gate 1 or gate 2 score and applies the must-pass rules; checks that every score line in `topics/BANK.md` has evidence | Founder |
@@ -29,6 +29,8 @@ The small scripts.
 | `look_test.py` | A look test's result: each pair's follows, the totals, the percent difference, the 5-follow floor and the pairs won; "winner" or "no clear difference" (`learning/BUDGET.md`); only reads | Founder |
 | `source_score.py` | The source scorecard: each outside source's made topics against the usual reel, and which source to propose dropping (REQ-105); `--write` fills the Scorecard section of `topics/SOURCES.md` | Founder |
 | `graph_check.py` | Whether the agent's graph reading is checked (3 matching comparisons in a row, within 3 points), and records each monthly comparison (REQ-41) | Founder |
+| `week_page.py` | The week pages: ISO week names (`date.isocalendar()`), a film in every slot, the old booked reels as occupants; `build` (the host's 08:00), `check`, and `compare` (the old booked reels beside this system's choice, story Z1) | Founder |
+| `switch_list.py` | The go-live switch list in `agent/GOLIVE.md`: `check` its rules (a comment-reply job off, another platform's job left to the founder), `plan` what goes off; only reads | Founder |
 | `week_keep.py` | Lists the slots the founder set on a week page (lines last changed by a non-host commit) and checks that a job's rewrite kept them (story W3) | Founder |
 | `score_lines.py` | The monthly score-line check: for each of the seven topic score lines, the reels that scored 4-5 against 3 or less, their mean 7-day follows and the verdict (`agent/jobs/monthly.md`, U-I3); only reads | Founder |
 | `learning_health.py` | The monthly learning-health numbers: forecast error, hit flags at 7 days, trending reels against usual, proven beliefs tested (REQ-104); only reads | Founder |

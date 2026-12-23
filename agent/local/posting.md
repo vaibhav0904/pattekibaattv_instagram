@@ -1,6 +1,6 @@
 # Local job: posting
 
-Last updated: 23 Dec 2026 · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 23 Dec 2026 · the live steps in Business Suite, by Claude in Chrome with the founder watching: the adapter for now (review 7, R7-25) · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 **When:** each hour from 10:30 to 17:30 while the computer is on, for reels with a yes from the desk. A scheduled run starts only from 10:30 to 17:30; one started in time may finish after 18:00 (founder, 23 Dec 2026).
 
@@ -8,7 +8,28 @@ Last updated: 23 Dec 2026 · the hours rule corrected: only scheduled starts kee
 2. Schedule it in Business Suite at its slot, then read the schedule back (time, file, caption). If it does not match, unschedule it, try once more, and if it still does not match write a `failed` event.
 3. Write a `scheduled` event and push at once. A reel already scheduled whose yes was cancelled (a NO, CHANGE or void at the desk) or whose slot the week page moved is unscheduled at this same run, with an `unscheduled` event.
 
-In Business Suite the session may only schedule, unschedule or reschedule **reels this system scheduled**, and read insights. Anything else is refused and written as a `failed` event. Never a third reel on one day. Nothing is posted without the yes; a yes for one reel is not a yes for another.
+In Business Suite the session may only schedule, unschedule or reschedule **reels this system scheduled**, move an **old booked reel** to Drafts after the founder's `DRAFT <film>`, and read insights. Anything else is refused and written as a `failed` event. Never a third reel on one day. Nothing is posted without the yes; a yes for one reel is not a yes for another.
+
+**Old booked reels** (`data/old_booked.csv`: the 23 reels the old system booked for 23 Dec 2026 to 3 Jan 2027) hold their slots and count toward the two a day. A slot one of them holds takes a new reel only when the founder has typed `DRAFT <booked film>` at the desk and the new reel is ready to be scheduled there in the same run: the booked reel is moved to Drafts first, then the new reel is scheduled. A booked reel is never deleted, and never moved without a replacement ready (`week/SWAP.md`).
+
+## The live run: the adapter for now
+
+No programme drives Business Suite yet. Until one exists, the adapter is **Claude in Chrome, in the founder's own logged-in browser, with the founder watching** (a person-in-the-loop run; P6 and R99's posting half stay "needs a run" until one is done). `posting.py plan` says exactly what may be done; the browser does only that:
+
+1. **Plan.** `python -I _tools/posting.py plan`. It lists `schedule` (film, slot, upload file, caption file, cover, and `replaces` for an old booked reel), `unschedule` and `refused`. Nothing off that list is done.
+2. **Open the schedule.** Meta Business Suite, **Content**, the **Scheduled** tab, filtered to **Instagram**. Facebook rows are never touched.
+3. **Read it.** Note every Instagram row: film (the caption's first line or the cover), date and time. A row on the plan's day that the plan does not know: stop and tell the founder.
+4. **A swap** (an item with `replaces`): on the booked reel's row open its **⋯** menu, **Move to Drafts**. Never **Delete**, never **Publish now**. Read the Scheduled tab again: the booked reel must be gone from it and be under **Drafts**. If not, stop: record `failed` (step "move to Drafts") and do not schedule the new reel.
+5. **Schedule.** **Create reel**, Instagram only: the exact upload file the plan names, the caption file's text exactly, the cover file, then **Schedule** at the plan's date and time (India time). Never **Share now**.
+6. **Read back.** Open the new row in the Scheduled tab: its time, and its caption's first and last lines, must match the plan. Wrong: Move it to Drafts and schedule it once more; still wrong, leave it in Drafts and record `failed` with the expected and the found.
+7. **Unschedule** (an item in `unschedule`, only a reel this system scheduled): its row's menu, **Move to Drafts**.
+8. **Record** each step as it is done, then push (the founder watching):
+   - `python -I _tools/posting.py record drafted --film <booked> --slot "<slot>" --for <new film>`
+   - `python -I _tools/posting.py record scheduled --film <film> --slot "<slot>"` (it takes the fingerprints of the files as they are now, and refuses if they are not the approved cut's)
+   - `python -I _tools/posting.py record unscheduled --film <film> --slot "<slot>" --why "<why>"`
+   - `python -I _tools/posting.py record failed --film <film> --step "<step>" --why "<expected and found>"`
+
+If a page looks different from these steps (a new menu, a login prompt, a dialog asking to confirm something not listed here), stop and ask him; nothing is guessed.
 
 The limits in `agent/CONTEXT.md` apply.
 

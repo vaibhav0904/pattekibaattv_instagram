@@ -135,7 +135,16 @@ def main():
     check("bsuite: a wrong time is read back as many times as asked, then right (R43)",
           r1.get("slot") == "2030-01-11 18:30" and r2.get("slot") == "2030-01-11 18:00")
     out = H.bsuite(st, "post_now", "T010")
-    check("bsuite: any action but schedule, unschedule, readback and list is refused", "refused" in out.get("error", ""))
+    check("bsuite: any action but schedule, unschedule, draft, readback and list is refused", "refused" in out.get("error", ""))
+    out = H.bsuite(st, "delete", "T010")
+    check("bsuite: delete is refused (an old booked reel goes to Drafts, never deleted)", "refused" in out.get("error", ""))
+    s = json.load(open(st, encoding="utf-8"))
+    s["scheduled"]["OLD801"] = {"slot": "2030-01-08 12:00", "booked": True}
+    json.dump(s, open(st, "w", encoding="utf-8"))
+    d1, d2 = H.bsuite(st, "draft", "OLD801"), H.bsuite(st, "draft", "OLD801")
+    s = json.load(open(st, encoding="utf-8"))
+    check("bsuite: draft moves a booked reel off the schedule into Drafts, kept; a second draft is an error",
+          d1.get("ok") and "error" in d2 and "OLD801" not in s["scheduled"] and s["drafts"]["OLD801"]["slot"] == "2030-01-08 12:00")
 
     # 4. cut files: a re-cut changes the fingerprint
     fps2 = H.cut_files(cuts, "T010", recut=True)

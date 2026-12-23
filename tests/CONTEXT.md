@@ -1,6 +1,6 @@
 # Tests
 
-Last updated: 23 Dec 2026 · review 7: check_daily.py; run_units.py covers U-I3, R01's checker, R02, R87 · run_safety.py (review 7, r7c) · run_posting.py (batch 12) · run_messages.py · host_rehearsal.sh · round 5 fixes: the moment is just before its jobs; `--host-down`; desk events in the sandbox; sandboxes pass the folder check
+Last updated: 23 Dec 2026 · R84, R85, R100 in run_posting.py, R100's desk half in run_desk.py (review 7) · review 7: check_daily.py; run_units.py covers U-I3, R01's checker, R02, R87 · run_safety.py (review 7, r7c) · run_posting.py (batch 12) · run_messages.py · host_rehearsal.sh · round 5 fixes: the moment is just before its jobs; `--host-down`; desk events in the sandbox; sandboxes pass the folder check
 
 The user stories, their test cases, made-up rehearsal data and test runs.
 
@@ -26,8 +26,8 @@ The user stories, their test cases, made-up rehearsal data and test runs.
 | `run_messages.py` | Checks the messages to the founder: each stands alone in plain words (U-J5), the morning reel email (U-J6), the laid-out page (U-J7) | |
 | `run_units.py` | The unit cases scripts settle: U-A1 on the day's data, U-C2, U-E4, U-E5, U-G1, U-F5, U-I3; and the scripted lines of R01 (the daily checker), R02 (old reels) and R87 (the follow-up's 48 hours) | |
 | `run_safety.py` | The safety and local-running checks of review 7: U-L1 (an `AGENTS.md` change is dated and only a proposal), R92 (the pull's token from the environment only; the host's hooks and the morning audit in place of branch protection), R93 (the local runner by a pretend clock), R96 (the computer's watcher of the host), U-O14 (secrets), U-O8 (the one-copy shelf) | |
-| `run_desk.py` | Drives the desk, `ledger.py apply-events` and the alarm check in test worlds: R39, R40, R89, R91, R95, X12 | |
-| `run_posting.py` | Drives posting (`_tools/posting.py`) with the Business Suite stand-in in a git world (R40's posting half, R42, R43, R44) and the packaging check (R45) | |
+| `run_desk.py` | Drives the desk, `ledger.py apply-events` and the alarm check in test worlds: R39, R40, R89, R91, R95, X12, R100 (DRAFT) | |
+| `run_posting.py` | Drives posting (`_tools/posting.py`) with the Business Suite stand-in in a git world (R40's posting half, R42, R43, R44) and the packaging check (R45); the old booked reels: R84 (`week_page.py`), R85 (`import-booked`, `switch_list.py`), R100 (a booked slot, DRAFT, Drafts) | |
 | `agent_sandbox.py` | Makes a sandbox for one agent test, played to a moment (`--time`, default 08:00; the moment is the instant just before the jobs set for that time, so at 08:00 the day's pull is still to run; `--host-down <date>` for a day the host ran nothing, R57): the ledger, shelf, week page, verdicts and playbook as a correct system would hold them then; a variant laid over it first (`--variant`); the answer keys and the future removed. What the case runner feeds in at its time (the founder's typed lines, messages, the moment's own next pull and reading) goes to `<sandbox>.case/`, outside the sandbox | |
 | `check_daily.py` | R01's [auto] lines after a day's `daily.md` in an agent sandbox: the bank dated and ranked (`_tools/bank.py check`), every source named as read or not reached, a new topic naming its source | |
 | `check_sandbox.py` | Proves a sandbox is honest about its moment: no answer key, nothing from later, every reel that went out has a row with its own ID, and `ledger.py check` and the folder check pass (`--variant` for a variant that moves reels) | |

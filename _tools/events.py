@@ -16,7 +16,9 @@ What the events add up to (state()):
   - a yes counts only if its three fingerprints match the film's latest `made` event; a later no, change or void
     cancels it; a later `made` with other fingerprints (a re-cut) makes it stale, and the host voids it;
   - two yeses for the same cut count once (the first);
-  - an event for a film not known yet (no ledger row and no `made` event) is held, and applied once it is known.
+  - an event for a film not known yet (no ledger row and no `made` event) is held, and applied once it is known;
+  - a `draft_yes` (DRAFT <film> at the desk) is kept in its own list: it lets posting move that old booked reel to
+    Business Suite's Drafts, only when the reel that replaces it is scheduled in the same run (week/SWAP.md).
 """
 import datetime as dt
 import glob
@@ -27,7 +29,7 @@ import random
 import string
 
 ANSWER_BY = {"desk.py", "chat", "whatsapp"}  # where a founder answer may come from (founder, 23 Dec 2026)
-FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick"}
+FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick", "draft_yes"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
 NOT_FILMS = {"cleanup", "away", "look", ""}
 OTHER_TYPES = {"old_folder"}  # the computer's note that the old reel folder changed (_tools/old_folder.py)
@@ -114,7 +116,8 @@ def state(root, known_films=()):
     events, broken = read_all(root)
     known = set(known_films) | {e["film"] for e in events if e["type"] == "made" and e.get("film")}
     st = {"films": {}, "ignored": [], "held": [], "broken": broken, "away": [], "failed": [], "rule_yes": [],
-          "rule_no": [], "look_pick": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events}
+          "rule_no": [], "look_pick": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events,
+          "draft_yes": []}
 
     pending = {}
 
@@ -141,6 +144,9 @@ def state(root, known_films=()):
             continue
         if kind == "look_pick":  # the founder's eye picks a swatch to go forward (visuals/CONTEXT.md)
             st["look_pick"].append(e)
+            continue
+        if kind == "draft_yes":  # DRAFT <film> at the desk: an old booked reel may go to Drafts when its replacement is scheduled
+            st["draft_yes"].append(e)
             continue
         if kind == "listed" and f == "cleanup":  # the computer's cleanup list of the day, so the host can ping it
             st["listed"].append(e)
@@ -197,3 +203,34 @@ def state(root, known_films=()):
     st["stale_yes"] = [y for y in st["stale_yes"]
                        if not any(y in st["films"][f]["voided"] for f in st["films"])]
     return st
+
+
+# ------------------------------------------------------------------ the old system's booked reels (data/old_booked.csv)
+def old_booked(root):
+    """The reels the old system booked in Business Suite before the switch (founder, 23 Dec 2026), oldest first:
+    [{"film", "slot", "title", "verdict"}]. The verdict is the rating ("keep" or "archive"), not a yes."""
+    p = os.path.join(root, "data", "old_booked.csv")
+    if not os.path.exists(p):
+        return []
+    import csv
+    out = []
+    for r in csv.DictReader(open(p, encoding="utf-8")):
+        v = (r.get("verdict") or "").lower()
+        out.append({"film": r["film"], "slot": (r.get("slot_ist") or "")[:16], "title": r.get("title", ""),
+                    "verdict": "archive" if "archive" in v else "keep" if "keep" in v else v})
+    return sorted(out, key=lambda b: (b["slot"], b["film"]))
+
+
+def drafted(events):
+    """{film: event} for every old booked reel posting has moved to Drafts (an `unscheduled` event, detail to=drafts)."""
+    out = {}
+    for e in events:
+        d = e.get("detail") if isinstance(e.get("detail"), dict) else {}
+        if e.get("type") == "unscheduled" and d.get("to") == "drafts":
+            out[e.get("film")] = e
+    return out
+
+
+def draft_yes(events):
+    """{film: the founder's DRAFT event} (only desk.py's count)."""
+    return {e["film"]: e for e in events if e.get("type") == "draft_yes" and e.get("by") in ANSWER_BY}

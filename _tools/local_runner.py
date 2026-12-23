@@ -84,7 +84,7 @@ def waiting_to_post(root):
     for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
         e = load(p, {})
         if e.get("type") in ("yes", "no", "change", "void", "scheduled", "unscheduled") and e.get("film"):
-            if e["type"] == "yes" and e.get("by") != "desk.py":
+            if e["type"] == "yes" and e.get("by") not in ("desk.py", "chat", "whatsapp"):  # events.ANSWER_BY
                 continue
             last[e["film"]] = e["type"]
     return sorted(f for f, k in last.items() if k == "yes")

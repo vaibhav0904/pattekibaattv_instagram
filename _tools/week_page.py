@@ -1,0 +1,314 @@
+"""The week pages' names and slot films (story W3; review 7, R7-37 and R7-09, 23 Dec 2026). The host runs it.
+
+Usage (from the folder root, or with --root for a copy):
+  python -I _tools/week_page.py build   [--today 2026-12-24]   this week's and next week's pages
+  python -I _tools/week_page.py check   [--today 2026-12-24]   names and slot films; exit 1 with the problems
+  python -I _tools/week_page.py compare [--from D --to D] [--out week/BOOKED.md]   the old booked reels beside the new choice
+
+A week page is week/weeks/<ISO year>-W<ISO week>.md, named by date.isocalendar() of its Monday: 28 Dec 2026 to
+3 Jan 2027 is 2026-W53 (2026 has 53 ISO weeks). Every one of its 14 slots (12:00 and 18:00) is one row:
+  | Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |
+Film is the reel that holds the slot: the page's own film (a swap or the founder put it there), else the ledger's
+reel scheduled or posted at that time, else the old system's booked reel (data/old_booked.csv), else "empty". Plan is
+the kind week/PLAN.md wants there. A reel the page puts in a slot an old booked reel still holds is noted
+"replaces old booked <film>: needs DRAFT <film> at the desk" (posting will not take the slot before that yes).
+
+`build` reads every page, also one named wrongly (an older page might call 28 Dec "W52"), keeps its films, its make
+requests and its notes, writes the page under its right name and removes the wrong one. A second run with the same
+files changes nothing. `compare` is story Z1 (decision 23 Dec 2026): for each old booked reel, its rating (keep or
+archive) and what this system would put in that slot instead. It writes only week pages (and --out).
+"""
+import argparse
+import datetime as dt
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import events as E  # noqa: E402
+import ledger as L  # noqa: E402
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+TIMES = ("12:00", "18:00")
+ROW = re.compile(r"^\| (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([^|]*)\|(.*)$")
+DAY = re.compile(r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)")
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+HEAD = "| Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |"
+
+
+def iso_name(monday):
+    y, w, _ = monday.isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def monday_of(d):
+    return d - dt.timedelta(days=d.weekday())
+
+
+def parse(path):
+    """One page: {"slots": {slot: {film, kind, topic_score, test, pair, plan, note}}, "rest": [lines], "updated": str}.
+    Reads both the row form above and the older grid form (a header of days, rows "12:00" and "6 PM" holding kinds)."""
+    name = os.path.basename(path)[:-3]
+    m = re.match(r"(\d{4})-W(\d\d)$", name)
+    year = int(m.group(1)) if m else dt.date.today().year
+    slots, rest, updated, days, in_table, sep = {}, [], "", [], False, False
+    for line in open(path, encoding="utf-8").read().splitlines():
+        if line.startswith("| Slot | Film |"):
+            sep = True  # the slot table's header (this script's, or the rehearsal's shorter one) and its next line
+            continue
+        if sep and line.startswith("|---"):
+            sep = False
+            continue
+        sep = False
+        if line.startswith("# Week"):
+            continue
+        if line.startswith("Last updated:"):
+            updated = line[len("Last updated:"):].strip()
+            continue
+        if re.match(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d\d \w{3} \d{4} to ", line):
+            continue  # the range line this script writes
+        r = ROW.match(line)
+        if r:
+            cells = [("" if c.strip() == "-" else c.strip()) for c in (r.group(2) + "|" + r.group(3)).split("|")]
+            cells += [""] * (8 - len(cells))
+            film = cells[0]
+            slots[r.group(1)] = {"film": "" if film in ("", "empty", "none") or film.startswith("empty") else film,
+                                 "kind": cells[1], "topic_score": cells[2], "test": cells[3], "pair": cells[4],
+                                 "plan": cells[5] if len(cells) > 6 else "", "note": cells[6] if len(cells) > 6 else ""}
+            in_table = True
+            continue
+        found = DAY.findall(line)
+        if line.startswith("|") and len(found) >= 5:  # the grid's header of days
+            days = []
+            for _, dd, mon in found:
+                d = dt.date(year, MONTHS.index(mon) + 1, int(dd))
+                if m and abs((d - dt.date.fromisocalendar(year, min(int(m.group(2)), 52), 1)).days) > 180:
+                    d = d.replace(year=year + (1 if d.month == 1 else -1))
+                days.append(d)
+            in_table = True
+            continue
+        g = re.match(r"^\| (12:00|6 PM|18:00) \|(.*)\|\s*$", line)
+        if g and days:
+            t = "12:00" if g.group(1) == "12:00" else "18:00"
+            for d, kind in zip(days, [c.strip() for c in g.group(2).split("|")]):
+                slots.setdefault(f"{d} {t}", {"film": "", "kind": "", "topic_score": "", "test": "", "pair": "", "plan": kind, "note": ""})
+            continue
+        if in_table and (line.startswith("|---") or line.startswith("| Slot ") or line.startswith("| |")):
+            continue
+        if line.strip() == "## Slots" or line.strip().startswith("## Slots ("):
+            continue
+        in_table = in_table and line.startswith("|")
+        rest.append(line)
+    while rest and not rest[0].strip():
+        rest.pop(0)
+    return {"slots": slots, "rest": rest, "updated": updated}
+
+
+def pages(root):
+    d = os.path.join(root, "week", "weeks")
+    out = {}
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if fn.endswith(".md"):
+            p = parse(os.path.join(d, fn))
+            if p["slots"]:
+                first = min(dt.date.fromisoformat(s[:10]) for s in p["slots"])
+                out[fn[:-3]] = {**p, "monday": monday_of(first)}
+    return out
+
+
+def occupants(root, events):
+    """What holds each slot outside the page: {slot: (film, why)} from the ledger and the old booked reels."""
+    led = L.Ledger(root)
+    gone = E.drafted(events)
+    out = {}
+    for b in E.old_booked(root):
+        if b["film"] not in gone and b["slot"]:
+            out[b["slot"]] = (b["film"], f"old booked, rated {b['verdict']}")
+    for r in led.rows:  # the new system's own reels win over a booking at the same time
+        if r["release_at"] and r["status"] in ("scheduled", "released", "confirmed") and r["film"] not in gone \
+                and r["tags_source"] != "judgement":
+            out[r["release_at"][:16]] = (r["film"], "")
+    return out, led
+
+
+def week_rows(root, monday, src, events):
+    occ, led = occupants(root, events)
+    booked = {b["slot"]: b for b in E.old_booked(root)}
+    gone, dyes = E.drafted(events), E.draft_yes(events)
+    rows = []
+    for i in range(7):
+        for t in TIMES:
+            slot = f"{monday + dt.timedelta(days=i)} {t}"
+            have = (src or {}).get(slot, {})
+            film = have.get("film", "")
+            if film and film in gone:
+                film = ""  # an old booked reel that went to Drafts no longer holds the slot
+            note = ""
+            if not film and slot in occ:
+                film, note = occ[slot]
+            r = led.get(film) if film else None
+            b = booked.get(slot)
+            if b and film and film != b["film"] and b["film"] not in gone:
+                note = (f"replaces old booked {b['film']}: " +
+                        ("DRAFT given, it goes to Drafts when this reel is scheduled" if b["film"] in dyes else f"needs DRAFT {b['film']} at the desk"))
+            elif b and film == b["film"]:
+                note = f"old booked, rated {b['verdict']}"
+            elif b and b["film"] in gone and film != b["film"]:
+                note = f"old booked {b['film']} moved to Drafts"
+            rows.append({"slot": slot, "film": film or "empty",
+                         "kind": (r and r["kind"] not in ("", "unknown") and r["kind"]) or have.get("kind") or "",
+                         "topic_score": (r and r["topic_score"]) or have.get("topic_score") or "",
+                         "test": (r and r["test"] not in ("", "unknown") and r["test"]) or have.get("test") or "",
+                         "pair": (r and r["pair"] not in ("", "unknown") and r["pair"]) or have.get("pair") or "",
+                         "plan": have.get("plan") or "", "note": note})
+    return rows
+
+
+def render(monday, rows, rest, updated, today):
+    sunday = monday + dt.timedelta(days=6)
+    was = f" · before: {updated}" if updated and "week_page.py" not in updated else ""
+    out = [f"# Week {iso_name(monday)}", "",
+           f"Last updated: {today:%d %b %Y} · written by `_tools/week_page.py`: the ISO week name, a film in every slot, "
+           f"the old booked reels as occupants{was}"[:400], "",
+           f"{monday:%a %d %b %Y} to {sunday:%a %d %b %Y}.", "", "## Slots", "", HEAD, "|---|---|---|---|---|---|---|---|"]
+    out += [f"| {r['slot']} | {r['film']} | {r['kind'] or '-'} | {r['topic_score'] or '-'} | {r['test'] or 'none'} | "
+            f"{r['pair'] or 'none'} | {r['plan'] or '-'} | {r['note'] or '-'} |" for r in rows]
+    body = list(rest)
+    while body and not body[-1].strip():
+        body.pop()
+    return "\n".join(out + ([""] + body if body else [])) + "\n"
+
+
+def build(root, today):
+    events = E.read_all(root)[0]
+    have = pages(root)
+    d = os.path.join(root, "week", "weeks")
+    os.makedirs(d, exist_ok=True)
+    lines, writes, removes = [], [], []
+    this = monday_of(today)
+    booked_weeks = {monday_of(dt.date.fromisoformat(b["slot"][:10])) for b in E.old_booked(root) if b["slot"]}
+    for monday in (this, this + dt.timedelta(days=7)):
+        srcs = [(n, p) for n, p in have.items() if p["monday"] == monday]
+        if not srcs and monday not in booked_weeks:
+            continue
+        right = iso_name(monday)
+        srcs.sort(key=lambda x: x[0] != right)  # the rightly named page first; a wrongly named one adds what it holds
+        slots, rest, updated = {}, [], ""
+        for n, p in srcs:
+            for s, v in p["slots"].items():
+                cur = slots.setdefault(s, dict(v))
+                for k, x in v.items():
+                    cur[k] = cur.get(k) or x
+            rest += [x for x in p["rest"] if x not in rest or not x.strip()]
+            updated = updated or p["updated"]
+        writes.append((right, render(monday, week_rows(root, monday, slots, events), rest, updated, today)))
+        for n, _ in srcs:
+            if n != right:
+                removes.append(n)
+                lines.append(f"removed week/weeks/{n}.md: its slots are {monday:%d %b} to "
+                             f"{monday + dt.timedelta(days=6):%d %b %Y}, ISO week {right}; its rows and notes are in {right}.md")
+    olds = {n: open(os.path.join(d, n + ".md"), encoding="utf-8").read() for n, _ in writes if os.path.exists(os.path.join(d, n + ".md"))}
+    for n in removes:  # first take away the wrongly named pages (one may carry the name another week needs)
+        os.remove(os.path.join(d, n + ".md"))
+    for n, text in writes:
+        old = olds.get(n) if n not in removes else None
+        if old is None or old.split("\n", 3)[3:] != text.split("\n", 3)[3:]:
+            open(os.path.join(d, n + ".md"), "w", encoding="utf-8", newline="\n").write(text)
+            lines.insert(0, f"wrote week/weeks/{n}.md")
+        else:
+            open(os.path.join(d, n + ".md"), "w", encoding="utf-8", newline="\n").write(old)
+    return lines
+
+
+def check(root, today):
+    events = E.read_all(root)[0]
+    gone = E.drafted(events)
+    problems = []
+    have = pages(root)
+    for n, p in have.items():
+        if n != iso_name(p["monday"]):
+            problems.append(f"week/weeks/{n}.md holds {p['monday']:%d %b %Y} onward, ISO week {iso_name(p['monday'])}: wrong name")
+    by_week = {p["monday"]: p for n, p in have.items() if n == iso_name(p["monday"])}
+    for b in E.old_booked(root):
+        if not b["slot"] or b["film"] in gone or b["slot"][:10] < today.isoformat():
+            continue
+        p = by_week.get(monday_of(dt.date.fromisoformat(b["slot"][:10])))
+        if not p:
+            if monday_of(dt.date.fromisoformat(b["slot"][:10])) <= monday_of(today) + dt.timedelta(days=7):
+                problems.append(f"no week page shows {b['slot']}, which the old booked reel {b['film']} holds")
+            continue
+        s = p["slots"].get(b["slot"], {})
+        if s.get("film") != b["film"] and b["film"] not in s.get("note", ""):
+            problems.append(f"{iso_name(p['monday'])} {b['slot']}: shows {s.get('film') or 'no film'}, but the old booked reel "
+                            f"{b['film']} holds it and is not named")
+    return problems
+
+
+def compare(root, start=None, end=None):
+    """Story Z1: [{slot, booked, rated, booked_kind, new, new_kind, call, kind_differs}] and the page text."""
+    events = E.read_all(root)[0]
+    led = L.Ledger(root)
+    have = pages(root)
+    booked = [b for b in E.old_booked(root) if (not start or b["slot"][:10] >= start) and (not end or b["slot"][:10] <= end)]
+    old_films = {b["film"] for b in E.old_booked(root)}
+    rows = []
+    for b in booked:
+        p = next((p for n, p in have.items() if p["monday"] == monday_of(dt.date.fromisoformat(b["slot"][:10]))), None)
+        s = (p or {"slots": {}})["slots"].get(b["slot"], {})
+        new = s.get("film") if s.get("film") and s.get("film") not in old_films else ""
+        nr = led.get(new) if new else None
+        new_kind = (nr and nr["kind"]) or (s.get("kind") if new else "") or s.get("plan") or ""
+        br = led.get(b["film"])
+        bk = br["kind"] if br else ""
+        if not bk:
+            tp = os.path.join(root, "reels", "scripts", b["film"], "old_tags.json")
+            if os.path.exists(tp):
+                import json
+                bk = json.load(open(tp, encoding="utf-8")).get("kind", "")
+        call = "keep" if b["verdict"] == "keep" else ("replace with " + new if new else
+                                                         f"replace with a new {new_kind} reel (none made yet)" if new_kind else "archive; nothing planned")
+        rows.append({"slot": b["slot"], "booked": b["film"], "title": b["title"], "rated": b["verdict"], "booked_kind": bk or "unknown",
+                     "new": new or "-", "new_kind": new_kind or "-", "call": call,
+                     "kind_differs": bool(new_kind and bk and bk != "unknown" and new_kind.split(" ")[0] != bk) or bool(new_kind and bk == "unknown"),
+                     "moved": b["film"] in E.drafted(events)})
+    keep = sum(r["call"] == "keep" for r in rows)
+    diff = [r["slot"] for r in rows if r["kind_differs"]]
+    text = ["# The old booked reels against this system's choice", "",
+            "Last updated: written by `_tools/week_page.py compare` (story Z1, decision 23 Dec 2026)", "",
+            f"{len(rows)} booked slots: keep {keep}, replace {len(rows) - keep}. The kind differs from this system's plan on "
+            f"{len(diff)}" + (": " + ", ".join(diff) if diff else "") + ".", "",
+            "| Slot | Booked reel | Rated | Its kind | This system's choice | Its kind | Call | Moved to Drafts |",
+            "|---|---|---|---|---|---|---|---|"]
+    text += [f"| {r['slot']} | {r['booked']} \"{r['title']}\" | {r['rated']} | {r['booked_kind']} | {r['new']} | {r['new_kind']} | "
+             f"{r['call']} | {'yes' if r['moved'] else 'no'} |" for r in rows]
+    return rows, "\n".join(text) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["build", "check", "compare"])
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--today", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat())
+    ap.add_argument("--from", dest="start")
+    ap.add_argument("--to", dest="end")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    today = dt.date.fromisoformat(a.today)
+    if a.cmd == "build":
+        lines = build(a.root, today)
+        print("week_page: " + ("\n  ".join([""] + lines) if lines else "nothing to change"))
+    elif a.cmd == "check":
+        p = check(a.root, today)
+        print("\n".join(p) if p else "week pages: names and slot films fine")
+        sys.exit(1 if p else 0)
+    else:
+        rows, text = compare(a.root, a.start, a.end)
+        if a.out:
+            open(os.path.join(a.root, a.out) if not os.path.isabs(a.out) else a.out, "w", encoding="utf-8", newline="\n").write(text)
+        print(text)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,8 @@
 Usage (on the founder's computer, from the folder root):
   python -I _tools/posting.py plan [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--adapter "<command>"]
   python -I _tools/posting.py run  --adapter "<command>" [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--no-pull] [--no-push]
+  python -I _tools/posting.py record scheduled|drafted|unscheduled|failed --film F [--slot S] [--for F2] [--step X] [--why Y]
+      the live run's records (agent/local/posting.md "The live run"): one event per step done in the browser, pushed
 
 `plan` only reads: for each slot of the next 7 days on the week pages it says whether the reel may be scheduled, and if
 not, why. `run` pulls, does the plan through the adapter, reads each schedule back, writes the events and pushes at once.
@@ -12,6 +14,7 @@ The adapter is whatever talks to Business Suite. It is called as `<command> <act
   unschedule <film>                                                  -> {"ok": true}
   readback <film>   -> {"slot": ..., "file_fp": ..., "caption_fp": ...}  (the fingerprints as in agent/SYNC.md section 4)
   list              -> {<film>: {"slot": ...}, ...}  every reel scheduled there, whoever scheduled it
+  draft <film>      -> {"ok": true}   an OLD BOOKED reel (data/old_booked.csv) moved to Drafts: never deleted, never posted
 In tests the adapter is the Business Suite stand-in (tests/harness/harness.py bsuite). On the founder's computer it is the
 browser session that drives Business Suite and prints the same lines. Nothing here ever reaches Instagram itself.
 
@@ -26,6 +29,12 @@ After scheduling it reads the schedule back (slot, file, caption). A mismatch: u
 unschedule and write a `failed` event naming the expected and the found. A reel scheduled whose yes was cancelled (no, change,
 void) or whose slot the week page moved is unscheduled in the same run, with an `unscheduled` event. It only ever unschedules
 reels it has a `scheduled` event for.
+
+The old system's booked reels (data/old_booked.csv, 23 Dec 2026) hold their slots: they count toward the two a day, and a
+slot one of them holds takes a new reel only after the founder's DRAFT <film> at the desk (a `draft_yes` event). Then, in
+the same run and only because the new reel is about to be scheduled there, the booked reel is moved to Drafts (adapter
+`draft`) and an `unscheduled` event with detail to=drafts is written; then the new reel is scheduled. A DRAFT with no
+replacement ready moves nothing (founder, 23 Dec 2026: replacements are built first). It never deletes a booked reel.
 """
 import argparse
 import datetime as dt
@@ -69,15 +78,21 @@ def make_plan(root, now, listed=None):
     st = E.state(root, {r["film"] for r in led.rows})
     slots = {f: L.parse_time(s) for f, s in D.week_slots(root).items()}
     plan = {"schedule": [], "unschedule": [], "refused": [], "keep": []}
-    day_load = {}  # date -> films scheduled that day (ours that stay, the adapter's list, and this run's)
+    gone = E.drafted(st["events"])  # old booked reels already moved to Drafts
+    dyes = E.draft_yes(st["events"])
+    booked = {b["slot"]: b for b in E.old_booked(root) if b["film"] not in gone}
+    day_load = {}  # date -> films scheduled that day (ours that stay, the adapter's list, the old booked reels, this run's)
     for f, sl in (listed or {}).items():
-        day_load.setdefault(str(sl.get("slot", ""))[:10], set()).add(f)
+        if f not in gone:
+            day_load.setdefault(str(sl.get("slot", ""))[:10], set()).add(f)
+    for sl, b in booked.items():
+        day_load.setdefault(sl[:10], set()).add(b["film"])
     for f in st["films"]:
         cur = scheduled_now(st["events"], f)
         if cur:
             day_load.setdefault(((cur.get("detail") or {}).get("slot") or "")[:10], set()).add(f)
     for r in led.rows:  # reels already on the day's slots, posted or waiting, whoever scheduled them
-        if r.get("release_at") and r.get("status") not in ("dropped", "shelf", "refused", "making", ""):
+        if r.get("release_at") and r["film"] not in gone and r.get("status") not in ("dropped", "shelf", "refused", "making", ""):
             day_load.setdefault(r["release_at"][:10], set()).add(r["film"])
     horizon = now + dt.timedelta(days=7)
     for f in sorted(st["films"], key=lambda x: (slots.get(x) or dt.datetime.max, x)):
@@ -114,13 +129,23 @@ def make_plan(root, now, listed=None):
         if L.parse_time(s["yes"]["at"]) > due:
             plan["refused"].append((f, f"its yes came at {s['yes']['at']}, after its deadline {due:%Y-%m-%d %H:%M}; the swap rule decides the slot (week/SWAP.md)"))
             continue
+        occ = booked.get(want)
+        replaces = None
+        if occ and occ["film"] != f:
+            if occ["film"] not in dyes:
+                plan["refused"].append((f, f"its slot {want} is held by the old booked reel {occ['film']} (\"{occ['title']}\", rated "
+                                        f"{occ['verdict']}); it goes to Drafts only after DRAFT {occ['film']} at the desk (week/SWAP.md)"))
+                continue
+            replaces = occ["film"]
         day = want[:10]
-        if len(day_load.get(day, set()) - {f}) >= 2:
+        if len(day_load.get(day, set()) - {f, replaces}) >= 2:
             plan["refused"].append((f, f"a third reel on {day} ({', '.join(sorted(day_load[day]))} already there); it waits (week/PLAN.md)"))
             continue
-        day_load.setdefault(day, set()).add(f)
+        day_load.setdefault(day, set()).discard(replaces)
+        day_load[day].add(f)
         pth = E.reel_files(root, f)
-        plan["schedule"].append({"film": f, "slot": want, "upload": pth["cut"], "caption": pth["caption"], "cover": pth["cover"], "fps": files})
+        plan["schedule"].append({"film": f, "slot": want, "upload": pth["cut"], "caption": pth["caption"], "cover": pth["cover"], "fps": files,
+                                 "replaces": replaces, "draft_yes": dyes[replaces]["id"] if replaces else None})
     return plan, st
 
 
@@ -173,6 +198,19 @@ def run(root, now, adapter, pull=True, push=True):
         out.append(f"not scheduled {f}: {why}")
     for it in plan["schedule"]:
         f = it["film"]
+        if it.get("replaces"):  # the old booked reel goes to Drafts first, only now that its replacement is ready
+            b = it["replaces"]
+            r = adapter.call("draft", b)
+            if not r.get("ok"):
+                names.append(E.write(root, now, "computer", "failed", b, "posting",
+                                     detail={"step": "move to Drafts", "slot": it["slot"], "for": f,
+                                             "error": r.get("error", "Business Suite would not move it to Drafts")}))
+                out.append(f"not scheduled {f}: the old booked reel {b} could not be moved to Drafts ({r}); it keeps its slot")
+                continue
+            names.append(E.write(root, now, "computer", "unscheduled", b, "posting",
+                                 detail={"to": "drafts", "slot": it["slot"], "for": f, "draft_yes": it["draft_yes"],
+                                         "why": "old booked reel replaced, with the founder's DRAFT at the desk"}))
+            out.append(f"moved the old booked reel {b} to Drafts (its slot {it['slot']} goes to {f})")
         found = None
         for attempt in (1, 2):
             r = adapter.call("schedule", f, it["slot"], it["upload"], it["caption"], it["cover"])
@@ -187,7 +225,8 @@ def run(root, now, adapter, pull=True, push=True):
         else:
             found = found
         if found is not None and "error" not in found and readback_matches(found, it):
-            names.append(E.write(root, now, "computer", "scheduled", f, "posting", **it["fps"], detail={"slot": it["slot"]}))
+            names.append(E.write(root, now, "computer", "scheduled", f, "posting", **it["fps"],
+                                 detail={"slot": it["slot"], **({"replaces": it["replaces"]} if it.get("replaces") else {})}))
             out.append(f"scheduled {f} at {it['slot']}, read back and matched")
         else:
             expected = f"slot {it['slot']}, file {it['fps']['cut_fp'][:19]}, caption {it['fps']['caption_fp'][:19]}"
@@ -200,9 +239,41 @@ def run(root, now, adapter, pull=True, push=True):
     return out, names
 
 
+def record(root, now, kind, film, slot=None, for_=None, step=None, why=None):
+    """One event for a step the live browser run did (agent/local/posting.md). Returns (event name or None, line)."""
+    st = E.state(root, {r["film"] for r in L.Ledger(root).rows})
+    if kind == "scheduled":
+        s = st["films"].get(film) or {}
+        files = E.reel_fps(root, film)
+        if not (s.get("yes") and s.get("yes", {}).get("by") == "desk.py" and E.same_cut(s["yes"], files)):
+            return None, f"refused: {film} has no yes from the desk for the files as they are now; record failed instead"
+        return E.write(root, now, "computer", "scheduled", film, "posting", **files, detail={"slot": slot}), f"scheduled {film} at {slot}"
+    if kind == "drafted":
+        b = next((x for x in E.old_booked(root) if x["film"] == film), None)
+        dy = E.draft_yes(st["events"]).get(film)
+        if not b or not dy:
+            return None, f"refused: {film} is not an old booked reel with a DRAFT from the desk"
+        return (E.write(root, now, "computer", "unscheduled", film, "posting",
+                        detail={"to": "drafts", "slot": slot or b["slot"], "for": for_, "draft_yes": dy["id"],
+                                "why": "old booked reel replaced, with the founder's DRAFT at the desk"}),
+                f"{film} moved to Drafts")
+    if kind == "unscheduled":
+        if not scheduled_now(st["events"], film):
+            return None, f"refused: this system has no scheduled event for {film}"
+        return E.write(root, now, "computer", "unscheduled", film, "posting", detail={"slot": slot, "why": why}), f"unscheduled {film}"
+    return (E.write(root, now, "computer", "failed", film, "posting", detail={"step": step or "Business Suite", "slot": slot, "error": why}),
+            f"failed {film}: {why}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["plan", "run"])
+    ap.add_argument("cmd", choices=["plan", "run", "record"])
+    ap.add_argument("what", nargs="?", choices=["scheduled", "drafted", "unscheduled", "failed"])
+    ap.add_argument("--film")
+    ap.add_argument("--slot")
+    ap.add_argument("--for", dest="for_")
+    ap.add_argument("--step")
+    ap.add_argument("--why")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now")
     ap.add_argument("--adapter")
@@ -212,10 +283,22 @@ def main():
     now = (dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else
            dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None, second=0, microsecond=0))
     adapter = Adapter(a.adapter) if a.adapter else None
+    if a.cmd == "record":
+        if not a.what or not a.film:
+            sys.exit("record needs what (scheduled, drafted, unscheduled, failed) and --film")
+        if not hours_ok(now):
+            sys.exit(f"posting does not run at {now:%H:%M}: computer jobs run only 10:30 to 18:00; nothing written")
+        name, line = record(a.root, now, a.what, a.film, a.slot, a.for_, a.step, a.why)
+        print(line)
+        if not name:
+            sys.exit(1)
+        if not a.no_push:
+            print(D.push(a.root, [name], f"posting: {line}", now))
+        return
     if a.cmd == "plan":
         listed = adapter.call("list") if adapter else None
         plan, _ = make_plan(a.root, now, listed)
-        print(json.dumps({k: ([{x: y for x, y in i.items() if x != "fps"} for i in v] if k == "schedule" else v) for k, v in plan.items()},
+        print(json.dumps({k: ([{x: y for x, y in i.items() if x not in ("fps", "draft_yes")} for i in v] if k == "schedule" else v) for k, v in plan.items()},
                          indent=1, ensure_ascii=False, default=str))
         return
     if not adapter:

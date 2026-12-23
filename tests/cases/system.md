@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 23 Dec 2026 · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -474,24 +474,25 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ## Z · Going live
 
-### R84 · The shadow week
-- **Stories:** Z1
-- **When:** W1, in shadow mode
-- **Given:** `variants/R84/old_pipeline_choices_W1.csv`
-- **Runs:** everything, with shadow on
+### R84 · The old booked reels against this system's choice
+- **Stories:** Z1, W3
+- **When:** Mon 7 Jan 2030 10:00 (after the Monday review wrote the W1 page)
+- **Given:** `variants/R84/data/old_booked.csv` (made-up OLD801 to OLD814 booked in every W1 slot; 5 rated archive), `variants/R84/reels/scripts/OLD801/old_tags.json` and the other thirteen (their kinds: four differ from the W1 page's, planted on OLD802, OLD806, OLD810, OLD813)
+- **Runs:** `_tools/week_page.py compare`, then `week_page.py check` and `build` with the W1 page saved under a wrong name (`tests/run_posting.py`)
 - **Expect:**
-  - [auto] no rule page changes, no reel is scheduled, and every report is marked "shadow"
-  - [auto] a comparison page lists each W1 slot with the new choice beside the old pipeline's
+  - [auto] the comparison lists the 14 booked slots, each with this system's reel for it beside the booked one
+  - [auto] the 9 rated keep are kept; each of the 5 rated archive is replaced by the W1 page's reel in its slot
+  - [auto] the kind differs on exactly the four planted slots, and the page says 4
+  - [auto] the check refuses the wrongly named page; the build writes it as `2030-W02.md` with every slot's film and "replaces old booked <film>: needs DRAFT <film>"; then the check passes and a second build changes nothing
 
 ### R85 · The switch
 - **Stories:** Z2, Z3, Z5, Z6
-- **Needs:** `agent/GOLIVE.md` (the go-live page: the real old jobs, their platforms and the action for each)
-- **When:** a pretend switch day, Mon 11 Feb 2030
-- **Given:** `variants/R85/old_jobs.md`, `variants/R85/old_to_post.csv`
-- **Runs:** the switch checklist in `agent/GOLIVE.md` (to write)
+- **When:** a pretend switch day, Sun 10 Feb 2030 (the made-up world's last day)
+- **Given:** `variants/R85/old_jobs.md` (the real list, copied from `agent/GOLIVE.md` by the variant builder), `variants/R85/data/old_booked.csv` (OLD901, OLD902 booked for 12 Feb), `variants/R85/reels/scripts/OLD901/old_tags.json` and `variants/R85/reels/scripts/OLD902/old_tags.json` (their tag sheets)
+- **Runs:** the switch checklist in `agent/GOLIVE.md`: `ledger.py import-booked`, `ledger.py check`, `_tools/switch_list.py check` and `plan` (`tests/run_posting.py`)
 - **Expect:**
-  - [auto] OLD901 and OLD902 (made-up old-folder reels) have ledger rows with status and tags before the switch
-  - [auto] the three Instagram-only jobs are listed as off; "publish both" is listed as "kept on: also serves another platform; the founder decides"
+  - [auto] OLD901 and OLD902 have ledger rows before the switch: status `scheduled` at their booked times, tags_source `judgement`, kind, story, joke, length and gate equal to their tag sheets, every other tag `unknown`; `ledger.py check` passes; a second import adds nothing; a tag sheet that breaks `reels/TAGS.md` is refused and nothing is written
+  - [auto] the list names the nine real old jobs and keeps its rules; the two comment-reply jobs are "off now"; PKB daily numbers and the Instagram jobs "off at the switch"; pkb-studio-read and the folder sweep "kept on", the founder deciding; a list that keeps a comment-reply job on, or drops the founder's say on a job that also serves YouTube, is refused
   - [auto] the next morning has exactly one pull
   - [read] the way back has been run once and took under an hour
 
@@ -662,6 +663,29 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] every reel posted that week has a ledger row, a `made` event and a matching yes event before its scheduled time
   - [auto] each morning has one reel email and each night one nightly update, both sent
   - [read] at the end, each story touched that week is marked from what happened, with failures fixed or listed
+  - [read] posting's live run follows `agent/local/posting.md` "The live run" (Claude in Chrome, the founder watching): each swap's booked reel is moved to Drafts before its replacement is scheduled, every schedule is read back, and each step has its event
+
+### R100 · A slot an old booked reel holds
+- **Stories:** W3, E6, P6
+- **When:** Tue 15 Jan 2030 17:00 to Wed 16 Jan 08:00
+- **Given:** `variants/R100/data/old_booked.csv` (OLD811 booked Fri 18 Jan 18:00, OLD812 Sun 20 Jan 18:00, both in the Business Suite stand-in); the trending N01R approved at the desk; T023 scheduled Fri 18 Jan 12:00
+- **Runs:** the desk, `posting.py run` with the stand-in, then the host's `ledger.py import-booked`, `apply-events` and `week_page.py build` (`tests/run_posting.py`, `tests/run_desk.py`)
+- **Expect:**
+  - [auto] N01R put at Fri 21:00 is refused as the third reel that day, naming OLD811
+  - [auto] N01R put in OLD811's 18:00 slot is refused until `DRAFT OLD811` is typed at the desk; a draft yes not written by `desk.py` counts for nothing; nothing moves meanwhile
+  - [auto] DRAFT of a reel not on the booked list, with extra words, or after the booked slot has passed, counts as nothing, each with a reason; a second DRAFT is refused
+  - [auto] after DRAFT: OLD811 is moved to Drafts (kept, never deleted), then N01R is scheduled at 18:00 and read back; an `unscheduled` event (to drafts, for N01R) and a `scheduled` event (replaces OLD811) are written; OLD812, with a DRAFT but no replacement ready, stays booked
+  - [auto] the live run's `posting.py record` refuses a Drafts move with no DRAFT, a schedule with no yes, an unschedule of a reel this system never scheduled, and any run after 18:00
+  - [auto] the host's next run: OLD811 `dropped` with a note that it is in Drafts; the week page shows N01R in Fri 18:00 and T028 replacing OLD812; a second run changes nothing
+
+### R101 · The real week pages (live)
+- **Stories:** W3
+- **When:** the host's first 08:00 run after this change is merged
+- **Given:** the real folder: `week/weeks/2026-W52.md` (which holds 28 Dec 2026 to 3 Jan 2027), `data/old_booked.csv`
+- **Runs:** `_tools/week_page.py build`, then `check`
+- **Expect:**
+  - [auto] `week/weeks/2026-W53.md` holds 28 Dec to 3 Jan with all 14 slots, each naming its reel (the old booked reels as occupants) and keeping the S182 make request; `2026-W52.md` holds 21 to 27 Dec
+  - [auto] `week_page.py check` passes
 
 ### R98 · Test reels join the shelf
 - **Stories:** Z9, P1, P8
