@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · blocked: 1 · not run: 4 · partly: 33 · passed: 128
+145 requirements · 166 stories · 141 cases · not run: 4 · partly: 27 · passed: 135
 
 ## By requirement
 
@@ -41,7 +41,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-25 | E4 | U-E4 | passed |
 | REQ-26 | E5, E7 | R88, U-E5 | passed |
 | REQ-27 | E3, G1 | R19, U-G1 | passed |
-| REQ-28 | H1, D6, E6 | R02, R03, R100, R87 | partly |
+| REQ-28 | H1, D6, E6 | R02, R03, R100, R87 | passed |
 | REQ-29 | Z3 | R85 | partly |
 | REQ-85 | P8 | R45, R98 | partly |
 | REQ-30 | P2, N1 | R102, R27, R39, R47, R89, R94, R99 | partly |
@@ -54,12 +54,12 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-90 | P12 | R46 | passed |
 | REQ-91 | P11 | R47 | passed |
 | REQ-121 | P1, P13, W9 | R102, R24, R39, R89, R98 | partly |
-| REQ-122 | E6, D5 | R06, R100, R87 | partly |
+| REQ-122 | E6, D5 | R06, R100, R87 | passed |
 | REQ-123 | O16 | R93 | partly |
 | REQ-92 | O5 | R60 | passed |
 | REQ-33 | F1, N2 | R01, R103, R28, R53, R92, R99, U-F1 | partly |
 | REQ-34 | F4 | R16, R17, R65 | passed |
-| REQ-35 | F2 | U-F2 | blocked |
+| REQ-35 | F2 | U-F2 | partly |
 | REQ-36 | F3, O7, L4 | R62, U-F3 | passed |
 | REQ-37 | F5 | U-F5 | passed |
 | REQ-38 | M1 | R18, R37 | passed |
@@ -77,7 +77,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-49 | H6 | R12 | passed |
 | REQ-50 | I5 | R23 | passed |
 | REQ-51 | I2, V11 | R24, R36 | passed |
-| REQ-52 | I3, I4 | U-I3, U-I4 | partly |
+| REQ-52 | I3, I4 | U-I3, U-I4 | passed |
 | REQ-53 | W9 | R24 | passed |
 | REQ-94 | Q5 | R74, R97 | passed |
 | REQ-54 | V1 | R35 | passed |
@@ -101,12 +101,12 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-96 | O8 | U-O8 | partly |
 | REQ-71 | S1 | U-S1 | passed |
 | REQ-72 | S1, S2 | R42, R48, R91, U-S1 | passed |
-| REQ-97 | S4 | R42, R48, R49, R90 | partly |
-| REQ-73 | S5, N3, S10 | R25, R51, R90 | partly |
+| REQ-97 | S4 | R42, R48, R49, R90 | passed |
+| REQ-73 | S5, N3, S10 | R25, R51, R90 | passed |
 | REQ-74 | S3 | R48, R50 | passed |
 | REQ-75 | S6, S7, N2 | R103, R28, R52, R53, R92 | partly |
-| REQ-98 | S8 | R54 | partly |
-| REQ-124 | S4, S10 | R42, R48, R49, R90 | partly |
+| REQ-98 | S8 | R54 | passed |
+| REQ-124 | S4, S10 | R42, R48, R49, R90 | passed |
 | REQ-125 | S2, S11 | R42, R48, R91 | passed |
 | REQ-126 | S12, N2 | R103, R28, R53, R92 | partly |
 | REQ-127 | J5 | U-J5 | passed |
@@ -137,7 +137,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-103h | X8 | R69 | passed |
 | REQ-103i | X9 | R70 | passed |
 | REQ-103j | X10 | R71 | passed |
-| REQ-103k | X11 | R52 | partly |
+| REQ-103k | X11 | R52 | passed |
 | REQ-103l | O4 | R59 | passed |
 | REQ-103m | Q8 | R73 | passed |
 | REQ-103o | X13 | R94 | passed |
@@ -186,10 +186,10 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | E3 | R19 | R19 pass | passed |
 | E4 | U-E4 | U-E4 pass | passed |
 | E5 | U-E5, R88 | U-E5 pass, R88 pass | passed |
-| E6 | R87, R100 | R87 partly, R100 pass | partly |
+| E6 | R87, R100 | R87 pass, R100 pass | passed |
 | E7 | R88 | R88 pass | passed |
 | F1 | R01, U-F1, R99 | R01 pass, U-F1 partly, R99 not run (live) | partly |
-| F2 | U-F2 | U-F2 blocked | blocked |
+| F2 | U-F2 | U-F2 partly | partly |
 | F3 | U-F3 | U-F3 pass | passed |
 | F4 | R16, R17, R65 | R16 pass, R17 pass, R65 pass | passed |
 | F5 | U-F5 | U-F5 pass | passed |
@@ -206,7 +206,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | H6 | R12 | R12 pass | passed |
 | I1 | R08, R09, U-I1, R83 | R08 pass, R09 pass, U-I1 pass, R83 pass | passed |
 | I2 | R24, R36 | R24 pass, R36 pass | passed |
-| I3 | U-I3 | U-I3 partly | partly |
+| I3 | U-I3 | U-I3 pass | passed |
 | I4 | U-I4 | U-I4 pass | passed |
 | I5 | R23 | R23 pass | passed |
 | J1 | R01, R16, R37, R99 | R01 pass, R16 pass, R37 pass, R99 not run (live) | partly |
@@ -259,13 +259,13 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | S1 | U-S1 | U-S1 pass | passed |
 | S2 | R42, R48, R91 | R42 pass, R48 pass, R91 pass | passed |
 | S3 | R48, R50 | R48 pass, R50 pass | passed |
-| S4 | R42, R48, R49, R90 | R42 pass, R48 pass, R49 pass, R90 partly | partly |
+| S4 | R42, R48, R49, R90 | R42 pass, R48 pass, R49 pass, R90 pass | passed |
 | S5 | R51 | R51 pass | passed |
-| S6 | R52 | R52 partly | partly |
+| S6 | R52 | R52 pass | passed |
 | S7 | R53 | R53 pass | passed |
-| S8 | R54 | R54 partly | partly |
+| S8 | R54 | R54 pass | passed |
 | S9 | R55 | R55 pass | passed |
-| S10 | R90 | R90 partly | partly |
+| S10 | R90 | R90 pass | passed |
 | S11 | R91 | R91 pass | passed |
 | S12 | R92, R103 | R92 partly, R103 partly | partly |
 | O1 | R56 | R56 pass | passed |
@@ -294,7 +294,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | X8 | R69 | R69 pass | passed |
 | X9 | R70 | R70 pass | passed |
 | X10 | R71 | R71 pass | passed |
-| X11 | R52 | R52 partly | partly |
+| X11 | R52 | R52 pass | passed |
 | X12 | R65 | R65 pass | passed |
 | X13 | R94 | R94 pass | passed |
 | X14 | R95 | R95 pass | passed |
@@ -312,7 +312,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Q11 | R78 | R78 pass | passed |
 | W1 | R38, R41 | R38 pass, R41 pass | passed |
 | W2 | R80 | R80 pass | passed |
-| W3 | R79, R84, R100, R101 | R79 partly, R84 pass, R100 pass, R101 partly (live) | partly |
+| W3 | R79, R84, R100, R101 | R79 pass, R84 pass, R100 pass, R101 partly (live) | partly |
 | W4 | R47 | R47 pass | passed |
 | W5 | R81 | R81 pass | passed |
 | W6 | R82 | R82 pass | passed |
@@ -333,4 +333,3 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 | Case | Stories | Waits for |
 |---|---|---|
-| U-F2 | F2 | needs the founder's hand reading of three real reels and the agent's reading of the same graphs on the live host |
