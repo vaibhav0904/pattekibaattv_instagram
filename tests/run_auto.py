@@ -46,9 +46,11 @@ def real_folder():
     led = L.Ledger(HERE)
     media = {x["ig_id"]: x for x in csv.DictReader(open(os.path.join(HERE, "data/pulls/2026-12-21/instagram_media.csv"), encoding="utf-8-sig"))}
     views = sum(L.num(media[r["instagram_id"]]["views"]) for r in led.rows if r["instagram_id"] in media)
-    check("ledger: 53 rows, 141,735 views, every row has a link and an ID",
-          len(led.rows) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in led.rows),
-          f"{len(led.rows)} rows, {views:,.0f} views")
+    # the 53 reels posted by 21 Dec 2026; reels made since (making, shelf, scheduled) have no link or ID yet
+    old = [r for r in led.rows if r["status"] not in ("making", "shelf", "scheduled", "dropped")]
+    check("ledger: the 53 reels posted by 21 Dec 2026, 141,735 views, every posted row has a link and an ID",
+          len(old) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in old),
+          f"{len(old)} posted rows of {len(led.rows)}, {views:,.0f} views")
     # the live page and ledger change every day on the host; the check rebuilds 21 Dec 2026 from the folder as it
     # was then (the last commit before 23 Dec that changed the ledger), in a scratch copy
     tmp = SB + "-ua1"

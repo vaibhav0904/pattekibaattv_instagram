@@ -6,13 +6,13 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · blocked: 1 · failing: 1 · not run: 4 · partly: 42 · passed: 118
+145 requirements · 166 stories · 141 cases · blocked: 1 · not run: 4 · partly: 42 · passed: 119
 
 ## By requirement
 
 | REQ | Stories | Cases | Status |
 |---|---|---|---|
-| REQ-01 | A1 | U-A1 | failing |
+| REQ-01 | A1 | U-A1 | passed |
 | REQ-02 | A2 | R01, R16, R99 | partly |
 | REQ-03 | A3 | R26 | passed |
 | REQ-04 | B1, B2 | R09, U-B1, U-B2 | partly |
@@ -162,7 +162,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 | Story | Cases | Case results | Status |
 |---|---|---|---|
-| A1 | U-A1 | U-A1 fail | failing |
+| A1 | U-A1 | U-A1 pass | passed |
 | A2 | R01, R16, R99 | R01 partly, R16 pass, R99 not run (live) | partly |
 | A3 | R26 | R26 pass | passed |
 | B1 | U-B1 | U-B1 pass | passed |
