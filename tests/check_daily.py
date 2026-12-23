@@ -58,11 +58,14 @@ def check(sb, day):
         problems.append(f"C6 sources: {len(src)} nightly rows 'Sources {day}: ...' (one needed)")
     else:
         text = src[0]["text"]
+        # "read: ...; not reached: ...": each part runs to the next label, so a ';' inside a part (between sources,
+        # or before a source's own list) does not cut it (ag1, 23 Dec 2026: "read: News: Mint, ...; Search trends; ..."
+        # lost every source after the first ';')
         parts = {"read": "", "not reached": ""}
-        for seg in text.split(":", 1)[1].split(";"):
-            m = re.match(r"\s*(read|not reached)\s*:(.*)", seg, re.I)
-            if m:
-                parts[m.group(1).lower()] += m.group(2)
+        body = text.split(":", 1)[1]
+        marks = list(re.finditer(r"(?:^|;)\s*(read|not reached)\s*:", body, re.I))
+        for i, m in enumerate(marks):
+            parts[m.group(1).lower()] += body[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(body)]
         for s in sources(sb):
             where = [k for k, v in parts.items() if has(v, s)]
             want = "not reached" if s in unreached else "read"
