@@ -184,6 +184,7 @@ def main():
     ap.add_argument("--today")
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--outbox", action="store_true")
+    ap.add_argument("--now", help="YYYY-MM-DD HH:MM, the outbox row's time (host_run.sh passes its own; default now)")
     a = ap.parse_args()
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(IST).date()
     subject, body = build(a.root, today, a.days)
@@ -192,7 +193,8 @@ def main():
         return 0
     if a.outbox:
         import outbox as O
-        now = dt.datetime.now(IST).replace(tzinfo=None, second=0, microsecond=0)
+        now = (dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now
+               else dt.datetime.now(IST).replace(tzinfo=None, second=0, microsecond=0))
         rid = O.add(a.root, now, "summary", "email", f"{subject}\n\n{body}")
         print(f"reel_report: added {rid}")
     else:

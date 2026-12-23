@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the morning adds the old booked reels' rows and rebuilds the week pages (import-booked, week_page.py; review 7) · review 7 (R7-19): the morning audit of rule-page commits made without a pull request (rule_pages.py --audit), and a rule page left over is never committed on the working branch · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the sync alarm once per outage, at the second failed push; the reel email's row at the run's own time (ag2, R54); a page that needs mending says who mends it (ag2, R52) · the morning adds the old booked reels' rows and rebuilds the week pages (import-booked, week_page.py; review 7) · review 7 (R7-19): the morning audit of rule-page commits made without a pull request (rule_pages.py --audit), and a rule page left over is never committed on the working branch · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, old booked rows, week pages, ledger fill, scoreboard, the reel email, then send
@@ -51,7 +51,7 @@ case "$TASK" in
       && PULLED=1
     py _tools/build_scoreboard.py --today "$TODAY"
     # the morning email of reel numbers, only from today's numbers (a failed pull has its own alarm)
-    [ "${PULLED:-}" = 1 ] && py _tools/reel_report.py --today "$TODAY" --outbox
+    [ "${PULLED:-}" = 1 ] && py _tools/reel_report.py --today "$TODAY" --now "$NOW" --outbox
     # GitHub on this plan cannot protect a branch: once a day, any rule-page commit of the last day that came in
     # without a merged pull request raises one alarm (review 7, R7-19)
     py _tools/rule_pages.py --audit --now "$NOW" --outbox
@@ -108,7 +108,7 @@ fi
 
 # a page problem never stops the data: it is told in the nightly update (the pre-push hook lets it pass on the host)
 py _tools/check_folder.py --soft-ok | grep '^NOTE' | while IFS= read -r l; do
-  t="A page needs mending, but the day's work was still sent to GitHub: ${l#NOTE }."
+  t="A page needs mending, but the day's work was still sent to GitHub: ${l#NOTE }. The host does not mend it (a page of the rules changes only with your yes); tell Claude in the project chat on your computer to mend it."
   grep -qF -- "$t" reports/outbox.csv 2>/dev/null || note "$t"
 done
 # a rule page is never sent to main: its change goes on its own branch, to wait for his yes at the approval screen
@@ -167,7 +167,9 @@ What you need to do: tell Claude in the project chat on your computer; it will j
       echo "push failed"
       N=$(( $(cat "$LOG/.pushfails" 2>/dev/null || echo 0) + 1 )); echo "$N" > "$LOG/.pushfails"
       [ -f "$LOG/.down" ] || echo "$NOW" > "$LOG/.down"
-      if [ "$N" -ge 2 ]; then
+      # once per outage: at the second failure in a row, not at every run after it (ag2, R54: four alarm emails
+      # for one morning); the nightly note tells when it ended
+      if [ "$N" -eq 2 ]; then
         WHY=$(py _tools/check_folder.py --soft-ok 2>&1 | grep -m1 FAIL)
         # the record stays here until fixed; the alarm reaches the founder by the sender, which reads this copy
         py _tools/outbox.py --now "$NOW" add --kind alarm --channel email \

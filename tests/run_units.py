@@ -1,5 +1,5 @@
 """Unit cases that scripts alone settle: U-C2, U-E4, U-E5, U-G1, U-F5, U-I3 (and U-A1 on the day of the run); and the
-scripted lines of R01 (the daily checker, C1 and C6), R02 (old reels, D3) and R87 (the follow-up's 48 hours, E6).
+scripted lines of R01 (the daily checker, C1 and C6), R02 (old reels, D3), R87 (the follow-up's 48 hours, E6) and R90 (the slot times of week/PLAN.md, S10).
 
 Usage: python -X utf8 -I tests/run_units.py <scratch-folder-outside-this-folder>
 Plants made-up files in the scratch folder; the real folder is only read. Prints PASS or FAIL per check.
@@ -471,6 +471,60 @@ def r87():
             cut_fp="sha256:x", caption_fp="sha256:y", cover_fp="sha256:z")
     late = fu("2030-01-19 09:30")
     check("R87 / E6 a follow-up made 49 hours after the flag is still \"not made in time\"", "not made in time" in late and "too late" in late, late)
+    # ag2 (23 Dec 2026): the make request's Film cell is "follow-up to <hit>" until made, then the follow-up's own
+    # number (week/CONTEXT.md); week_page.py keeps the deadline from due.py in every form, not only Film = the hit
+    import week_page as WP
+    head = ["| Requested | Film | What | From | Target slot | Lapses | Status |", "|---|---|---|---|---|---|---|"]
+    hits = {"T015": dt.datetime(2030, 1, 19, 8, 0)}
+    forms = {"Film = follow-up to T015": "| 2030-01-17 08:05 | follow-up to T015 | follow-up to the hit T015 | `reels/scripts/T015/script.txt` | earliest | 20 Jan 2030 09:00 | open |",
+             "Film = F001, made": "| 2030-01-17 08:05 | F001 | follow-up to the hit T015 | `reels/scripts/T015/script.txt` | earliest | 20 Jan 2030 09:00 | made |",
+             "Film = T015": "| 2030-01-17 08:05 | T015 | follow-up to the hit T015 | `reels/scripts/T015/script.txt` | earliest | 20 Jan 2030 09:00 | open |"}
+    bad = [k for k, ln in forms.items() if "19 Jan 2030 08:00 (48 hours from the flag" not in WP.fix_deadlines(head + [ln], hits)[2]]
+    other = WP.fix_deadlines(head + ["| 2030-01-17 08:05 | N03R | trending: a news topic | topic | earliest | 20 Jan 2030 09:00 | open |"], hits)[2]
+    check("R87 / E6 week_page.py sets the follow-up's deadline from due.py whether Film is the hit, \"follow-up to <hit>\" or "
+          "the made follow-up's number; a trending request is left alone", not bad and "20 Jan 2030 09:00" in other,
+          "missed: " + ", ".join(bad) if bad else "all three forms set to 19 Jan 08:00")
+    # ag2: a request's Requested cell is a time, "| 2030-01-17 08:05 | ...", which week_page.py read as a slot row and dropped
+    req = "| 2030-01-17 08:05 | follow-up to T015 | follow-up to the hit T015 | `reels/scripts/T015/script.txt` | earliest | 19 Jan 2030 08:00 | open |"
+    pg = os.path.join(sb2, "week", "weeks", "2030-W03.md")
+    open(pg, "a", encoding="utf-8").write("\n## Make requests\n\n" + "\n".join(head) + "\n" + req + "\n")
+    run([os.path.join(HERE, "_tools", "week_page.py"), "build", "--root", sb2, "--today", "2030-01-17"])
+    run([os.path.join(HERE, "_tools", "week_page.py"), "build", "--root", sb2, "--today", "2030-01-17"])
+    after = open(pg, encoding="utf-8").read()
+    check("R87 / E6 a make request whose first cell is its time survives week_page.py build twice, and is no slot",
+          "| 2030-01-17 08:05 | follow-up to T015 |" in after and "2030-01-17 08:05" not in WP.parse(pg)["slots"]
+          and after.count("| Slot | Film |") == 1, "kept" if "| 2030-01-17 08:05 | follow-up" in after else "dropped")
+
+
+# ---------------------------------------------------------------- R90: a merged change to the slot times
+def r90():
+    """ag2 (23 Dec 2026): week_page.py had the times 12:00 and 18:00 written in, so the founder's merged change to
+    week/PLAN.md (the noon slot at 12:30, R90) was undone by the next 08:00 build. Now the plan's times are used for
+    every slot no reel holds yet; a reel already scheduled, posted or booked keeps its time."""
+    sb = os.path.join(SB, "r90")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-21", "--time", "09:00"])
+    assert r.returncode == 0, r.stderr[-400:]
+    wp = lambda *a: run([os.path.join(sb, "_tools", "week_page.py"), *a, "--root", sb])  # noqa: E731
+    page = lambda: open(os.path.join(sb, "week", "weeks", "2030-W04.md"), encoding="utf-8").read()  # noqa: E731
+    wp("build", "--today", "2030-01-21")
+    before = page()
+    check("R90 / S10 with week/PLAN.md at 12 noon and 6 PM the page keeps 12:00 and 18:00", "12:30" not in before
+          and "| 2030-01-22 12:00 | T031 |" in before)
+    p = os.path.join(sb, "week", "PLAN.md")
+    t = open(p, encoding="utf-8").read()
+    open(p, "w", encoding="utf-8", newline="\n").write(t.replace("two a day, at 12 noon and 6 PM.", "two a day, at 12:30 and 6 PM."))
+    bad = wp("check", "--today", "2030-01-21")
+    check("R90 / S10 after the merge, a page still holding a free slot at 12:00 fails week_page.py check, naming 12:30",
+          bad.returncode == 1 and "2030-01-22 12:00" in bad.stdout and "moves to 12:30" in bad.stdout, bad.stdout.strip().splitlines()[0] if bad.stdout.strip() else "")
+    wp("build", "--today", "2030-01-21")
+    after = page()
+    wp("build", "--today", "2030-01-21")
+    check("R90 / S10 the next build moves each free noon slot to 12:30 with its film; T029, scheduled for 21 Jan 12:00, keeps "
+          "12:00; a second build changes nothing; the check passes",
+          "| 2030-01-22 12:30 | T031 |" in after and "| 2030-01-27 12:30 | T041 |" in after and "| 2030-01-21 12:00 | T029 |" in after
+          and "2030-01-22 12:00" not in after and page() == after and wp("check", "--today", "2030-01-21").returncode == 0)
 
 
 # ---------------------------------------------------------------- U-I3: which score lines predicted results
@@ -498,6 +552,11 @@ def ui3():
           and got.get("1", ("", "", ""))[2] == "not enough yet", ", ".join(f"{k} {v[2]}" for k, v in sorted(got.items())))
     check("U-I3 the number matched is stated and equals expected.json", f"matched: {want['matched']} of " in out,
           out.strip().splitlines()[-1] if out.strip() else "no output")
+    # the same month-end job's source scorecard on the main world, which has no data/source_scorecard.csv (ag2: it crashed)
+    sc = run([os.path.join(sb, "_tools", "source_score.py"), "--root", sb, "--write"])
+    check("U-I3 / R76 the monthly job's source scorecard runs with no data/source_scorecard.csv and says no source is judged",
+          sc.returncode == 0 and "no source is judged" in open(os.path.join(sb, "topics", "SOURCES.md"), encoding="utf-8").read(),
+          (sc.stderr or sc.stdout).strip().splitlines()[-1] if (sc.stderr or sc.stdout).strip() else "")
     led = L.Ledger(sb)
     for x in led.rows:
         x["topic_id"] = ""
@@ -509,6 +568,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

@@ -41,6 +41,13 @@ def make(target):
         os.makedirs(p)
     # The live page's messages and alarm records are not the made-up world's (they exist since the host went live,
     # 23 Dec 2026): the sandbox starts with none, and with the change history's table empty.
+    # The live page's old booked reels are not the made-up world's (ag2, 23 Dec 2026: the host's 08:00 run in a sandbox
+    # added the 23 real 2026 bookings to the 2030 ledger): the sandbox starts with none; a variant lays its own (R84,
+    # R85). The live event files (S193 to S195) stay: R93 counts them as shelf reels with a yes.
+    for f in ("old_booked.csv", "old_booked_ratings.csv"):
+        p = os.path.join(target, "data", f)
+        if os.path.exists(p):
+            os.remove(p)
     for f in ("outbox.csv", "sent.csv", "ALARMS.csv", "alarm_checks.log"):
         p = os.path.join(target, "reports", f)
         if os.path.exists(p):

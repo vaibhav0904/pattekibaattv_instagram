@@ -6,7 +6,8 @@ Usage (from the folder root, or with --root for a copy):
   python -I _tools/week_page.py compare [--from D --to D] [--out week/BOOKED.md]   the old booked reels beside the new choice
 
 A week page is week/weeks/<ISO year>-W<ISO week>.md, named by date.isocalendar() of its Monday: 28 Dec 2026 to
-3 Jan 2027 is 2026-W53 (2026 has 53 ISO weeks). Every one of its 14 slots (12:00 and 18:00) is one row:
+3 Jan 2027 is 2026-W53 (2026 has 53 ISO weeks). Every one of its 14 slots (at week/PLAN.md's two times, 12:00 and 18:00
+today; a slot a reel already holds at another time keeps it: ag2, R90) is one row:
   | Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |
 Film is the reel that holds the slot: the page's own film (a swap or the founder put it there), else the ledger's
 reel scheduled or posted at that time, else the old system's booked reel (data/old_booked.csv), else "empty". Plan is
@@ -105,7 +106,16 @@ def parse(path):
     m = re.match(r"(\d{4})-W(\d\d)$", name)
     year = int(m.group(1)) if m else dt.date.today().year
     slots, rest, updated, days, in_table, sep = {}, [], "", [], False, False
+    other = False  # inside another table (the make requests: "| Requested | Film | ..."), whose rows also start with a time
     for line in open(path, encoding="utf-8").read().splitlines():
+        if line.startswith("|") and not line.startswith("| Slot | Film |") and not in_table and not sep \
+                and not line.startswith("|---") and not ROW.match(line) and not DAY.findall(line):
+            other = True  # a table that is not the slots (ag2, R87: a request "| 2030-01-17 08:05 | ..." was read as a slot)
+        if other:
+            if line.startswith("|"):
+                rest.append(line)
+                continue
+            other = False
         if line.startswith("| Slot | Film |"):
             sep = True  # the slot table's header (this script's, or the rehearsal's shorter one) and its next line
             continue
@@ -184,15 +194,56 @@ def occupants(root, events):
     return out, led
 
 
+def slot_times(root):
+    """The two slot times of week/PLAN.md ("two a day, at 12 noon and 6 PM"), as HH:MM; TIMES if it does not say.
+    A merged change to that line (R90: the noon slot moved to 12:30) is the next week page's time (ag2, 23 Dec 2026)."""
+    p = os.path.join(root, "week", "PLAN.md")
+    m = re.search(r"two a day, at ([^.*]+?) and ([^.*]+?)\.", open(p, encoding="utf-8").read()) if os.path.exists(p) else None
+    out = []
+    for w in (m.groups() if m else ()):
+        w = w.strip().lower()
+        n = re.match(r"(\d{1,2})(?::(\d\d))?\s*(noon|am|pm|a\.m\.|p\.m\.)?$", w)
+        if not n:
+            return TIMES
+        h, mi, ap = int(n.group(1)), int(n.group(2) or 0), (n.group(3) or "")
+        if ap.startswith("p") and h < 12:
+            h += 12
+        if ap.startswith("a") and h == 12:
+            h = 0
+        out.append(f"{h:02d}:{mi:02d}")
+    return tuple(out) if len(out) == 2 and out[0] < out[1] else TIMES
+
+
+def nearest(slot, times):
+    """The index of the plan time a slot's time is closest to (which of the day's two slots it is)."""
+    mins = lambda x: int(x[:2]) * 60 + int(x[3:5])  # noqa: E731
+    return min(range(len(times)), key=lambda i: abs(mins(slot[11:16]) - mins(times[i])))
+
+
+def day_slots(day, times, src, occ):
+    """[(slot, the page's own row for it)] for one day: each slot at week/PLAN.md's time, unless a reel already holds
+    that slot at another time (posted, scheduled, or an old booked reel): that time stays, as it happened or is booked.
+    A row the page holds at an old time (before PLAN.md changed) moves to the new time with its film."""
+    out = []
+    for i, t in enumerate(times):
+        mine = sorted(s for s in set(src) | set(occ) if s[:10] == str(day) and nearest(s, times) == i)
+        fixed = [s for s in mine if s in occ]
+        slot = fixed[0] if fixed else f"{day} {t}"
+        have = src.get(slot) or next((src[s] for s in mine if s in src and src[s].get("film")), None) \
+            or next((src[s] for s in mine if s in src), {})
+        out.append((slot, have))
+    return out
+
+
 def week_rows(root, monday, src, events):
     occ, led = occupants(root, events)
     booked = {b["slot"]: b for b in E.old_booked(root)}
     gone, dyes = E.drafted(events), E.draft_yes(events)
     rows = []
+    src = src or {}
+    times = slot_times(root)
     for i in range(7):
-        for t in TIMES:
-            slot = f"{monday + dt.timedelta(days=i)} {t}"
-            have = (src or {}).get(slot, {})
+        for slot, have in day_slots(monday + dt.timedelta(days=i), times, src, occ):
             film = have.get("film", "")
             if film and film in gone:
                 film = ""  # an old booked reel that went to Drafts no longer holds the slot
@@ -226,6 +277,9 @@ def hit_deadlines(root):
 NOTE_TIME = re.compile(r"\((\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d{4})? \d\d:\d\d)\)")
 
 
+FOLLOW_OF = re.compile(r"follow-up (?:to|of) (?:the hit )?([A-Z]\d{2,3}(?:R|[a-z])?)\b")
+
+
 def fix_deadlines(rest, hits):
     """The page's other lines with each follow-up request's deadline set from due.py (Lapses cell, and a note's time
     after "48 hours"). Returns the new lines."""
@@ -237,8 +291,16 @@ def fix_deadlines(rest, hits):
             continue
         if col and line.startswith("|") and not line.startswith("|---") and "Lapses" in col and "Film" in col:
             c = [x.strip() for x in line.strip().strip("|").split("|")]
-            if len(c) == len(col) and c[col.index("Film")] in hits and c[col.index("What")].lower().startswith("follow-up"):
-                c[col.index("Lapses")] = f"{hits[c[col.index('Film')]]:%d %b %Y %H:%M} (48 hours from the flag, `_tools/due.py`)"
+            hit = None
+            if len(c) == len(col):
+                # the hit is named in Film ("T015", or "follow-up to T015" until made, week/CONTEXT.md) or in What once
+                # the follow-up carries its own number (F001); ag2, 23 Dec 2026: the agent had to put the hit's number
+                # in Film, against week/CONTEXT.md, for its deadline to be kept
+                film, what = c[col.index("Film")], c[col.index("What")]
+                m = FOLLOW_OF.search(film) or FOLLOW_OF.search(what)
+                hit = film if film in hits else (m.group(1) if m and m.group(1) in hits else None)
+            if hit and (c[col.index("What")].lower().startswith("follow-up") or c[col.index("Film")].lower().startswith("follow-up")):
+                c[col.index("Lapses")] = f"{hits[hit]:%d %b %Y %H:%M} (48 hours from the flag, `_tools/due.py`)"
                 line = "| " + " | ".join(c) + " |"
             out.append(line)
             continue
@@ -323,6 +385,12 @@ def check(root, today):
         if fix_deadlines(p["rest"], hits) != p["rest"]:
             problems.append(f"week/weeks/{n}.md: a follow-up's deadline differs from _tools/due.py's "
                             + ", ".join(f"{f} {t:%d %b %Y %H:%M}" for f, t in hits.items() if f in "\n".join(p["rest"])))
+    times, occ = slot_times(root), occupants(root, events)[0]
+    for n, p in have.items():  # a slot still to come is at week/PLAN.md's time, unless a reel already holds it (R90)
+        for slot in sorted(p["slots"]):
+            if slot[:10] >= today.isoformat() and slot[11:16] not in times and slot not in occ:
+                problems.append(f"week/weeks/{n}.md {slot}: week/PLAN.md's slots are at {' and '.join(times)}; no reel "
+                                f"is scheduled or booked at {slot[11:16]}, so this slot moves to {times[nearest(slot, times)]}")
     twins = same_topic(root)
     for n, p in have.items():
         for slot, v in sorted(p["slots"].items()):

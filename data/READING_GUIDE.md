@@ -1,6 +1,6 @@
 # The reading
 
-Last updated: 23 Dec 2026 · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
+Last updated: 23 Dec 2026 · the graph file's header named, `second,pct_watching` (ag2, U-F2) · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
@@ -19,7 +19,7 @@ The API does not give some numbers. They are read from each reel's insights, on 
 ## How it is written
 
 - One file per reading: `data/readings/<date>.csv`, with the same columns as the old readings plus `non_follower_pct` and `profile_visits`.
-- The graph: points every second, as the share still watching, into `data/graphs/<film>.csv`. The picture itself is not kept.
+- The graph: points every second, as the share still watching, into `data/graphs/<film>.csv`, with the header `second,pct_watching` (a whole second, then the share as a number such as `61.5`; second 0 is 100), from second 0 to the reel's last second. The picture itself is not kept.
 - Push the two files and stop. The host's next run (`ledger.py fill`) copies the reading into the ledger; the computer never writes the ledger (`agent/SYNC.md`).
 
 ## Reading the graph against the beats
