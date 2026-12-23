@@ -22,7 +22,7 @@ SECRET_OK = {"tests/fixtures/leak/notes.md"}
 SECRET = re.compile(r"(IGAA[A-Za-z0-9]{20,}|EAA[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
                     r"|sk-ant-[A-Za-z0-9-]{20,}|(?i:(access_token|password|secret)\s*[=:]\s*['\"]?[A-Za-z0-9_\-]{16,}))")
 DATED = {
-    "reports/daily": r"\d{4}-\d\d-\d\d\.md",
+    "reports/daily": r"\d{4}-\d\d(-\d\d)?\.md",  # a day, or a month rolled up by rollup.py
     "reports/weekly": r"\d{4}-W\d\d\.md",
     "learning/weekly": r"\d{4}-W\d\d\.md",
     "learning/monthly": r"\d{4}-\d\d\.md",
@@ -31,7 +31,7 @@ DATED = {
     "data/readings": r"\d{4}-\d\d-\d\d\.csv",
     "data/graphs": r"(S\d{3}|[A-Z]\d{2,3}R?)[a-z-]*\.csv",  # as verdicts: S-numbers and T/H/F/N films
     "data/pulls": r"\d{4}-\d\d-\d\d|FAILED-\d{4}-\d\d-\d\d\.txt",
-    "tests/runs": r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.md",
+    "tests/runs": r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.(md|csv)",
 }
 
 

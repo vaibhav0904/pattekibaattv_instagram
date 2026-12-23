@@ -32,6 +32,7 @@ import events as E  # noqa: E402
 import ledger as L  # noqa: E402
 import desk as D  # noqa: E402
 import outbox as O  # noqa: E402
+import gate as G  # noqa: E402
 
 FIELDS = ["key", "channel", "text", "since", "last_sent", "status"]
 
@@ -145,14 +146,16 @@ def active(root, now):
                 "takes its time, if there is one.",
                 "the week's posting plan and your answers on the approval screen.",
                 "watch the reel, then say yes or no. " + O.how(f"YES {w['film']}  (or NO {w['film']} shelf <why>)")))
+    # 103g: the shelf is the finished reels waiting for a slot (week/SHELF.md); reels already scheduled are not on it (case R68)
     approved_shelf = [r["film"] for r in led.rows if r["film"] in st["films"] and st["films"][r["film"]]["yes"]
-                      and (r["status"] == "shelf" or (r["status"] == "scheduled" and r["release_at"]
-                                                      and L.parse_time(r["release_at"]) > now))]
+                      and r["status"] == "shelf"]
     if len(approved_shelf) < 4:
         k = len(approved_shelf)
-        out["shelf-low"] = ("ping", f"Only {k} finished reel{'' if k == 1 else 's'} with your yes {'is' if k == 1 else 'are'} waiting "
-                            "to be posted. The system likes to keep at least 4 ready, so that a day without your computer costs "
-                            "nothing. New reels are made on your computer and offered to you on the approval screen.")
+        names = ", ".join(name(f) for f in approved_shelf) or "none"
+        out["shelf-low"] = ("ping", f"The shelf is running low: fewer than 4 finished reels that you have said yes to are waiting for a posting time. "
+                            f"Only {k} {'is' if k == 1 else 'are'} there now ({names}). The system likes to keep at least 4, so that a day "
+                            "without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your "
+                            "computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.")
     # 103k: the folder check
     r = subprocess.run([sys.executable, "-X", "utf8", "-I", "-B", os.path.join(root, "_tools", "check_folder.py"),
                         "--root", root], capture_output=True, text=True)
@@ -162,8 +165,8 @@ def active(root, now):
     cp = os.path.join(root, "reports", "costs.csv")
     if os.path.exists(cp):
         # The limit is what the founder has approved (REQ-109, founder 22 Dec): 0 until he approves a spend.
-        limit = float(os.environ.get("COST_LIMIT_USD", "0"))
-        spent = round(sum(float(x["usd"]) for x in csv.DictReader(open(cp, encoding="utf-8")) if x["when"][:7] == day[:7]), 2)
+        limit = G.limit()
+        spent = G.month_spend(root, day)
         if limit <= 0 and spent > 0:
             out[f"cost-unapproved-{day[:7]}"] = ("whatsapp", msg(
                 f"ALARM: ${spent:.2f} was spent this month without an approved budget",
@@ -181,35 +184,41 @@ def active(root, now):
                     "the system's own record of each paid run this month.",
                     "nothing, or raise the limit by telling Claude in the project chat."))
                 break
-    # 103o: posts this system did not schedule: one message for all of them, from the newest numbers up to today
-    # (not only today's: before 08:00 there are none yet, and the alarm must not look "fixed" each early morning)
+    # 103o: posts this system did not schedule: one message for all of them (case R94). The morning fill adds each such
+    # post to the ledger (status released, tags_source judgement) on the day it is first seen; the alarm is true on that
+    # day only, so it is sent once, and again only when another such post appears. Before the fill has run, the posts
+    # still in the newest pull with no ledger row count too.
     latest = sorted(d for d in os.listdir(pulls) if d[:4].isdigit() and d <= day) if os.path.isdir(pulls) else []
     lmedia = os.path.join(pulls, latest[-1], "instagram_media.csv") if latest else ""
     if lmedia and os.path.exists(lmedia):
         ids = {x["instagram_id"] for x in led.rows if x["instagram_id"]}
-        sched = {x["release_at"][:16] for x in led.rows if x["release_at"]}
+        sched = {x["release_at"][:16] for x in led.rows if x["release_at"] and x["tags_source"] != "judgement"}
+        adopted = {x["instagram_id"] for x in led.rows if x["tags_source"] == "judgement" and x["film"].startswith("X")
+                   and x["confirmed_on"] == latest[-1]}
         cutoff = (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
         found = []
         for m in csv.DictReader(open(lmedia, encoding="utf-8")):
             mid = m.get("ig_id") or m.get("id") or ""
             when = (m.get("posted_ist") or m.get("timestamp") or "")[:16]
-            if mid and mid not in ids and when[:16] not in sched and when[:10] >= cutoff:
-                found.append((when, m.get("permalink", ""), L.num(m.get("views"))))
+            if mid and (mid in adopted or (mid not in ids and when[:16] not in sched)) and when[:10] >= cutoff and L.num(m.get("views")) > 0:
+                found.append((when, m.get("permalink", ""), L.num(m.get("views")), (m.get("caption") or "")[:60]))
         if found:
             found.sort()
-            lines = "; ".join(f"{dt.datetime.strptime(w, '%Y-%m-%d %H:%M'):%a %d %b %H:%M} ({v:,.0f} views so far)"
-                              for w, _, v in found)
+            lines = "; ".join(f"{dt.datetime.strptime(w, '%Y-%m-%d %H:%M'):%a %d %b at %H:%M} \"{cap}\" ({v:,.0f} views so far, {link})"
+                              for w, link, v, cap in found)
             out["unscheduled-posts"] = ("whatsapp", msg(
-                f"Needs your decision: the old reel system is still posting by itself ({len(found)} reel{'s' if len(found) != 1 else ''} in 2 weeks)",
-                f"{len(found)} reel{'s' if len(found) != 1 else ''} went up on Instagram that this new system did not make or plan: {lines}.",
+                f"Needs your decision: a reel went up that this system did not make ({len(found)} new)",
+                f"{len(found)} reel{'s' if len(found) != 1 else ''} went up on Instagram with no plan from this system (no \"scheduled\" record exists for "
+                f"{'them' if len(found) != 1 else 'it'}): {lines}.",
                 "The old reel system on your computer still posts on its own timetable. While it does, the new system cannot plan the "
-                "posting times, and it learns less from those reels, because it does not know their subject or what was expected of them. "
-                "Their numbers are still in your morning reel email.",
+                "posting times, and it learns nothing from those reels, because it does not know their subject or what was expected of them. "
+                "Their numbers are kept and still appear in your morning reel email.",
                 "this morning's list of posts from Instagram, compared with the new system's list of reels it made.",
                 "decide whether the old system keeps posting.\n"
-                "- Keep it: the page stays active while the new system has no reels of its own ready. This message then comes once a day.\n"
+                "- Keep it: the page stays active while the new system has no reels of its own ready.\n"
                 "- Stop it: only reels you approve in the new system get posted.\n"
                 "Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it.\n"
+                "You will not get this message again for these reels; it comes again only when another such reel appears.\n"
                 "To answer: tell Claude in the project chat on your computer \"keep the old system\" or \"stop the old system\"."))
     # 103p: a computer job failed; the computer silent
     last_fail = {}
@@ -242,6 +251,7 @@ def main():
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now")
     ap.add_argument("--send-log")
+    ap.add_argument("--test", action="store_true", help="send one test alarm on WhatsApp (case R96, REQ-103q) to prove the road to the founder works")
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     rep = os.path.join(a.root, "reports")
@@ -277,8 +287,10 @@ def main():
         if r["status"] == "open" and key not in act and (not dmg or key == "ledger-damaged"):
             r["status"] = "fixed"
             r["last_sent"] = now_s
-            if key.startswith("unscheduled-post-"):
-                continue  # the one-per-post alarms of before 23 Dec 2026, now one message: closed without a word
+            if key.startswith("cost-80-") and any(k.startswith("cost-100-") for k in act):
+                continue  # the 80% warning is replaced by the 100% alarm: not "fixed"
+            if key == "unscheduled-posts" or key.startswith("unscheduled-post-"):
+                continue  # an announcement, not a condition: it is never "fixed"
             head, _, rest = r["text"].replace("ALARM: ", "", 1).partition("\n")
             send.append((r["channel"], f"FIXED (no longer true): {head}\n\nThis problem has gone away by itself. Nothing for you to do."
                          + (f"\n\nThe earlier message said:{rest}" if rest.strip() else "")))
@@ -286,6 +298,11 @@ def main():
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rec.values())
+    if a.test:
+        send.append(("whatsapp", msg("This is a test alarm; nothing is wrong",
+                                     f"You asked for a test of the alarm road at {now_s}. If you can read this, alarms reach you.",
+                                     "A real alarm must reach you the same way, so this proves it does.",
+                                     "nothing: it is only a test.", "nothing, except to tell Claude in the project chat that this test arrived.")))
     if a.send_log:
         with open(a.send_log, "a", encoding="utf-8") as f:
             for channel, text in send:

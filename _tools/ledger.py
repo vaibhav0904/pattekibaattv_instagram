@@ -328,6 +328,35 @@ def fill(led, today):
     return changed
 
 
+def adopt_unknown_posts(led, today, days=14):
+    """A post on Instagram that this system never scheduled (case R94: the old folder's jobs): its numbers are kept as a
+    row with status `released` and tags_source `judgement`, which moves no belief and no slot (due.py skips it).
+    Only posts of the last `days` days in the newest pull, with no ledger row for its ID or its posting time."""
+    pulls = load_pulls(led.root, today)
+    if not pulls:
+        return []
+    pulled, rows, _ = pulls[-1]
+    have_id = {r["instagram_id"] for r in led.rows if r["instagram_id"]}
+    have_at = {r["release_at"][:16] for r in led.rows if r["release_at"]}
+    added = []
+    for m in sorted(rows.values(), key=lambda x: x.get("posted_ist", "")):
+        at = (m.get("posted_ist") or "")[:16]
+        if not at or m["ig_id"] in have_id or at in have_at or num(m.get("views")) <= 0:
+            continue
+        if (pulled - parse_time(at)).days > days:
+            continue
+        used = {int(r["film"][1:]) for r in led.rows if re.fullmatch(r"X\d{3}", r["film"])}
+        film = "X%03d" % next(i for i in range(1, 1000) if i not in used)
+        r = {c: "" for c in COLUMNS}
+        r.update({c: "unknown" for c in TAG_COLS})
+        r.update({"film": film, "title": (m.get("caption") or "a post this system did not make")[:80], "status": "released",
+                  "viewer": "other", "profile_line": "none", "tags_source": "judgement", "release_at": at,
+                  "instagram_id": m["ig_id"], "link": m.get("permalink", ""), "confirmed_on": pulled.date().isoformat()})
+        led.rows.append(r)
+        added.append(f"{film} added: a post this system did not make ({at})")
+    return added
+
+
 def num(v):
     try:
         return float(v)
@@ -493,6 +522,7 @@ def main(argv=None):
         print(f"added {row['film']}")
     elif args.cmd == "fill":
         changed = fill(led, dt.date.fromisoformat(args.today))
+        changed += adopt_unknown_posts(led, dt.date.fromisoformat(args.today))
         led.save()
         print(f"filled {len(changed)} items" + ("".join(f"\n  {c}" for c in changed[:40])))
         for s in dict.fromkeys(SKIPPED):

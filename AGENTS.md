@@ -8,7 +8,8 @@ Last updated: 21 Dec 2026 · first version
 
 1. Read `scoreboard/NOW.md`, `learning/PLAYBOOK.md`, and the last two weeks of `decisions/LOG.md`.
 2. Then open only the folder the task needs (table below). Read its `CONTEXT.md` first.
-3. Stop when the task is done. Do not read `_archive/` unless asked.
+3. If a `PAUSE` file is in this folder, or `python -I _tools/gate.py <job>` prints "skip" (the monthly spending limit is reached), do only the pull, the alarms and the nightly update, and nothing else.
+4. Stop when the task is done. Do not read `_archive/` unless asked.
 
 ## The folders
 

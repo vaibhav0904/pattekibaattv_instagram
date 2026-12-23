@@ -2,7 +2,7 @@
 
 Usage: python -I _tools/send_outbox.py [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--dry-run]
 
-Last updated: 23 Dec 2026 · each email also has a laid-out page (_tools/email_html.py) · the subject is the message's headline, the body has no system words (reports/PLAIN.md) · first version: email only (founder, 22 Dec 2026: email when WhatsApp cannot message first;
+Last updated: 23 Dec 2026 · a refused WhatsApp message is tried 3 times, then goes by email and the record says so (case R63) · each email also has a laid-out page (_tools/email_html.py) · the subject is the message's headline, the body has no system words (reports/PLAIN.md) · first version: email only (founder, 22 Dec 2026: email when WhatsApp cannot message first;
 23 Dec: email until WhatsApp is linked)
 
 Rows come from `_tools/outbox.py unsent` (channels whatsapp and email; ping and nightly rows wait for the collated
@@ -45,6 +45,27 @@ def record(root, rid, now, via):
         w.writerow({"id": rid, "sent_at": now.strftime("%Y-%m-%d %H:%M"), "via": via})
 
 
+CHAT = None  # the WhatsApp link: None until it is linked (agent/HOSTING.md); then a function(row) that raises OSError on a refusal
+TRIES = 3
+
+
+def deliver(r, chat, mail):
+    """Send one row the way its channel says (case R63). A whatsapp row goes to the chat link up to 3 times; if every try
+    is refused, it goes by email, and the record says so ("email, after whatsapp failed 3 times"), so the next nightly
+    update can tell the founder. With no chat link, a whatsapp row goes by email at once. Returns the `via` to record."""
+    if r["channel"] == "whatsapp" and chat is not None:
+        for _ in range(TRIES):
+            try:
+                chat(r)
+                return "whatsapp"
+            except OSError:
+                continue
+        mail(r)
+        return f"email, after whatsapp failed {TRIES} times"
+    mail(r)
+    return "email"
+
+
 def split(r):
     """(subject, body): a message whose first line is a headline and the second is blank (reports/PLAIN.md) gives
     that headline as the subject; an older one-line message is its own subject and body."""
@@ -62,9 +83,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now")
+    ap.add_argument("--fallbacks", metavar="SINCE", help="list messages since that date (YYYY-MM-DD) that WhatsApp refused and went by email; send nothing")
     ap.add_argument("--dry-run", action="store_true", help="list what would be sent; send nothing, record nothing")
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
+    if a.fallbacks:
+        sp = os.path.join(a.root, "reports", "sent.csv")
+        text = {r["id"]: r["text"] for r in outbox.rows(a.root)}
+        got = [r for r in csv.DictReader(open(sp, encoding="utf-8")) if sp and "after whatsapp failed" in r["via"] and r["sent_at"][:10] >= a.fallbacks] if os.path.exists(sp) else []
+        for r in got:
+            print(f"{r['sent_at']}\t{text.get(r['id'], '').splitlines()[0] if text.get(r['id']) else r['id']}\t{r['via']}")
+        if not got:
+            print("none")
+        return 0
     todo = unsent(a.root)
     if not todo:
         print("send_outbox: nothing waiting")
@@ -91,8 +122,10 @@ def main():
                         f"(India time). Replying to this email does nothing. (Message {r['id']})")
                 m.set_content(f"{body}\n\n--\n{foot}")
                 m.add_alternative(H.render(subj, body, r["kind"], foot), subtype="html")
-                s.send_message(m)
-                record(a.root, r["id"], now, "email")
+                def mail(_r, m=m):
+                    s.send_message(m)
+                via = deliver(r, CHAT, mail)
+                record(a.root, r["id"], now, via)
                 done += 1
     except (smtplib.SMTPException, OSError) as e:
         print(f"send_outbox: sent {done}, then the mail server failed: {type(e).__name__}")

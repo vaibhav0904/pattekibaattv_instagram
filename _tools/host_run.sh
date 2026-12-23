@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the pause switch and cost limit gate every AI job (_tools/gate.py) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
@@ -42,6 +42,12 @@ case "$TASK" in
     send ;;
   agent)
     [ -f "agent/jobs/$JOB.md" ] || { echo "no job $JOB"; exit 5; }
+    # the pause switch and the monthly limit (REQ-101, REQ-109): only the pull, the alarms and the nightly update run
+    if ! GATE=$(py _tools/gate.py "$JOB" --now "$NOW"); then
+      echo "$GATE"; send
+      git add -A; git diff --cached --quiet || { git commit -q -m "host: $JOB postponed $NOW" && { git push -q || { git pull -q --rebase && git push -q; }; }; }
+      exit 0
+    fi
     P="$LOG/.prompt-$JOB"
     cat > "$P" <<EOF
 You are the hosted agent of the Patte Ki Baat Instagram system, running one scheduled job.

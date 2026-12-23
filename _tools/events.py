@@ -27,6 +27,7 @@ import string
 FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
 NOT_FILMS = {"cleanup", "away", ""}
+OTHER_TYPES = {"old_folder"}  # the computer's note that the old reel folder changed (_tools/old_folder.py)
 
 
 def fingerprint(path):
@@ -126,6 +127,8 @@ def state(root, known_films=()):
             continue
         if kind == "away":
             st["away"].append(e)
+            continue
+        if kind in OTHER_TYPES:
             continue
         if kind in ("rule_yes",):
             st["rule_yes"].append(e)

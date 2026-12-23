@@ -62,6 +62,17 @@ def add(root, now, kind, channel, text):
     return rid
 
 
+def away_windows(root):
+    """[(from, to)] of every AWAY the founder typed at the desk (REQ-92)."""
+    import events as E
+    return [(e["detail"]["from"], e["detail"]["to"]) for e in E.state(root)["away"] if isinstance(e.get("detail"), dict)]
+
+
+def is_away(root, now):
+    today = now.strftime("%Y-%m-%d")
+    return any(a <= today <= b for a, b in away_windows(root))
+
+
 def notice(root, now, page, before, after, because, status):
     when = now.strftime("%Y-%m-%d %H:%M")
     head = (f"Needs your decision: {after}" if status != "done" else f"Changed: {after}")[:120]
@@ -70,7 +81,8 @@ def notice(root, now, page, before, after, because, status):
             "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how("YES <the film or PR named above>"))
     text = (f"{head}\n\nCHANGE · {when}\nWhat changed: {after}\nBefore: {before or 'nothing'}\nWhy: {because}\n"
             f"Where it is written: {page}\n\nWhat you need to do: {todo}")
-    rid = add(root, now, "notice", "whatsapp", text)
+    # a notice that needs his yes waits for his return while he is away (week/SWAP.md); one that is only for information is sent
+    rid = add(root, now, "notice", "ping" if status != "done" and is_away(root, now) else "whatsapp", text)
     p = os.path.join(root, "reports", "CHANGES.md")
     line = f"| {when} | {page} | {before} → {after} | {because} | {'done' if status == 'done' else 'waiting'} |"
     txt = open(p, encoding="utf-8").read() if os.path.exists(p) else "# Change notices\n\n"
@@ -114,8 +126,14 @@ def ping(root, now, prs=()):
     # a reel whose slot has passed is not waiting for that slot any more: the alarm check has said so, and the swap
     # rule gives it a new slot or none
     items = [w for w in items if not (w["slot"] and L.parse_time(w["slot"]) <= now)]
+    # while he is away nothing is sent (REQ-92, week/SWAP.md): the rows wait, and the first ping after he is back carries them
+    away = away_windows(root)
+    today = now.strftime("%Y-%m-%d")
+    if any(a <= today <= b for a, b in away):
+        return None
     last = max((r["when"] for r in rows(root) if r["kind"] == "ping" and r["channel"] == "whatsapp"), default="")
     queued = [r for r in rows(root) if r["channel"] == "ping" and r["when"] > last]
+    back = [(a, b) for a, b in away if b < today and any(a <= q["when"][:10] <= b for q in queued)]
     listed = cleanup_waiting(root)
     if not items and not queued and not listed and not prs:
         return None
@@ -147,7 +165,7 @@ def ping(root, now, prs=()):
         lines.append(f"{i}. A change to how the system works: {what or 'no description given'} (its number is {num}). No deadline. "
                      f"Type: YES {num}   or   NO {num} <why>")
     if queued:
-        lines += ["", "Also for your information:"]
+        lines += ["", (f"While you were away ({back[-1][0]} to {back[-1][1]}) this waited, in one summary:" if back else "Also for your information:")]
         for r in queued:
             lines.append(f"- {r['text']}")
     if n:

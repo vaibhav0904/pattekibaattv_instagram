@@ -27,9 +27,12 @@ Is the system getting better at learning? Show each measure **beside last month'
 
 The Monday weekly summary after the month's page carries one line from it (`reports/FORMATS.md`).
 
+## Roll-up
+**Roll-up.** On the last day of the month also run `python -I _tools/rollup.py --today <today>`: nightly updates older than 90 days are folded into one file per month. Nothing in `data/` is ever rolled up or edited (case R62).
+
 ## Writes
 
-`learning/monthly/`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
+`learning/monthly/`; `reports/daily/` (the roll-up only); for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 
