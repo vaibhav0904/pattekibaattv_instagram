@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · P2, P13, N4: a yes in my own chat counts, WhatsApp once its gateway exists, never one the host writes (founder; review 8, R8-01); O16: scheduled starts 10:30 to 17:30 (R8-11) · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · review 8: B2's evidence in `viewer/EVIDENCE.md` (R8-04); C1 a made topic leaves the ranking (R8-07) · P2, P13, N4: a yes in my own chat counts, WhatsApp once its gateway exists, never one the host writes (founder; review 8, R8-01); O16: scheduled starts 10:30 to 17:30 (R8-11) · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -55,7 +55,7 @@ Every piece of the system is built against these stories, and every story agains
 | ID | As the founder, I want… | Done when | REQ |
 |---|---|---|---|
 | B1 | one fully described viewer every reel is made for | `VIEWER.md` has all eight profile lines, each marked guess, research or backed, each with its evidence | 04 |
-| B2 | the evidence under each profile line to grow from our reels | A verdict on a reel tagged with a profile line adds the reel under that line in `VIEWER.md`, for or against | 04 |
+| B2 | the evidence under each profile line to grow from our reels | A verdict on a reel tagged with a profile line adds the reel under that line, for or against, in `viewer/EVIDENCE.md` (a data page the host commits like any data; `VIEWER.md` itself is a rule page) | 04 |
 | B3 | only me to change who the viewer is | An agent conclusion that the viewer should change becomes a proposal waiting for my yes; `VIEWER.md`'s profile lines are unchanged | 05 |
 | B4 | test groups judged fairly | No verdict on Manoj or Sonu is written before each has three counted reels | 06 |
 
@@ -63,7 +63,7 @@ Every piece of the system is built against these stories, and every story agains
 
 | ID | As the founder, I want… | Done when | REQ |
 |---|---|---|---|
-| C1 | a ranked topic list every morning | `BANK.md` is dated today and its order equals the order of the total scores | 08, 10 |
+| C1 | a ranked topic list every morning | `BANK.md` is dated today and its order equals the order of the total scores; a topic already made is no longer in it | 08, 10 |
 | C2 | every score backed by evidence | Each of the seven lines cites a source, a date or a belief; a line without evidence fails the check | 08 |
 | C3 | every topic traceable to the viewer | Each topic carries a profile line, a kind, a forecast with its reason, and its source | 09 |
 | C4 | bad topics kept out | A debt topic, a bad-news topic, an advice topic, a topic not for him, an incorrect one, a repeat, and one failing "said out loud" or "safe to send" are each refused, naming the filter | 07 |

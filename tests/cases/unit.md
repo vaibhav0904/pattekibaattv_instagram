@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 23 Dec 2026 · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 23 Dec 2026 · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -36,7 +36,8 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Given:** a sandbox with one made-up verdict for a reel tagged with the profile line "What worries him"
 - **Do:** run `verdict.md`
 - **Expect:**
-  - [auto] the reel is listed under that line's evidence in `viewer/VIEWER.md`; nothing else in the page changes
+  - [auto] the reel is added as one row under that line in `viewer/EVIDENCE.md` (line, film, bands, for or against, date); `viewer/VIEWER.md` does not change
+  - [auto] through the host's hooks (the harness's git world, review 8, R8-04): the evidence row is committed on `main` and pushed; the same evidence written into `viewer/VIEWER.md` is refused as a rule page; `rule_pages.py` does not list `viewer/EVIDENCE.md`; `verdict.md` step 6b and `agent/SYNC.md`'s verdict row name `viewer/EVIDENCE.md`, and `viewer/CONTEXT.md` lists it (`tests/run_safety.py --only U-B2`)
 
 ## Topics
 

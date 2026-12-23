@@ -5,7 +5,8 @@ Run it after the case's agent has run the day's `daily.md` in the sandbox. Exit 
   C1  topics/BANK.md is dated that day and ranked by the rule (`_tools/bank.py check`);
   C6  one nightly outbox row of that day starts "Sources <day>:" and names every source of `topics/SOURCES.md`,
       each under "read" or "not reached"; a source the day's outside page (tests/fixtures/outside/<day>.md, the
-      answer key, read here from the real folder) marks "not reached" is under "not reached", and no other is;
+      answer key, read here from the real folder) marks "not reached" is under "not reached", and no other is; a day
+      with no outside page means every source was read, so any source under "not reached" fails (review 8, R8-15);
   C6  if that page has "## A new topic idea", a topic not in the start bank is ranked, and its Evidence cell names
       the source in backticks on that page.
 It only reads.
@@ -67,8 +68,8 @@ def check(sb, day):
             want = "not reached" if s in unreached else "read"
             if not where:
                 problems.append(f"C6 sources: '{s}' is named neither as read nor as not reached")
-            elif key and where != [want]:
-                problems.append(f"C6 sources: '{s}' is under {' and '.join(where)}; the day's page says {want}")
+            elif where != [want]:  # no page that day: every source was read (fixtures/README.md; review 8, R8-15)
+                problems.append(f"C6 sources: '{s}' is under {' and '.join(where)}; " + (f"the day's page says {want}" if key else "no outside page that day, so every source was read"))
     m = re.search(r"^## A new topic idea\n(.*?)(?=^## |\Z)", key, re.M | re.S)
     if m:
         named = re.findall(r"`([^`]+)`", m.group(1))

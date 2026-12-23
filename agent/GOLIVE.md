@@ -1,16 +1,16 @@
 # Going live: the old jobs and the switch
 
-Last updated: 23 Dec 2026 · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
+Last updated: 23 Dec 2026 · the two comment-reply jobs paused by Claude with the founder's yes; the status as of tonight; step 7 checked by `switch_list.py morning` (review 8, R8-09, R8-14) · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
 
-The old system (`OtherLLMS\YouTube Channel`, read-only) makes and posts nothing new since 23 Dec 2026, but some of its jobs still run. This page lists every one, what it does, where it overlaps with this system, and Claude's recommendation. **Which jobs go off, and when, is the founder's decision** (stories Z2, Z6). Claude never changes a scheduled task, in the Claude app or in Windows; the founder does each step himself.
+The old system (`OtherLLMS\YouTube Channel`, read-only) makes and posts nothing new since 23 Dec 2026, but some of its jobs still run. This page lists every one, what it does, where it overlaps with this system, and Claude's recommendation. **Which jobs go off, and when, is the founder's decision** (stories Z2, Z6). Claude changes a scheduled task only with the founder's yes for that task, given in chat, and writes it in `decisions/LOG.md` (23 Dec 2026: the two comment-reply jobs, paused at his yes); otherwise the founder does each step himself.
 
 ## The old jobs
 
 | Job | Where it runs | When | What it does | Serves | Overlap with a new job | Recommendation |
 |---|---|---|---|---|---|---|
 | PKB daily numbers | Task Scheduler (Windows), `tools\api\daily_job.cmd` in the old folder | 09:15 daily | pulls the page's numbers into the old folder | Instagram | the host's 08:00 pull (`_tools/pull_instagram.py`): the page is pulled twice a day | off at the switch: then the morning has exactly one pull, the host's (Z2) |
-| pkb-comment-replies | Claude scheduled task | 11:00 and 16:00 daily | replies to comments | Instagram, YouTube, Facebook | none: this system never replies (PRD N1; the tripwire X13 watches only this system's jobs) | off now for Instagram: replying without his yes breaks N1; one task serves all three, so turning it off also stops YouTube and Facebook replies, and the founder decides for those |
-| pkb-comment-replies-night | Claude scheduled task | 21:30 daily | replies to comments | Instagram, YouTube, Facebook | none, as above | off now for Instagram, as above; the founder decides for YouTube and Facebook |
+| pkb-comment-replies | Claude scheduled task | 11:00 and 16:00 daily | replies to comments | Instagram, YouTube, Facebook | none: this system never replies (PRD N1; the tripwire X13 watches only this system's jobs) | already off: paused on 23 Dec 2026 at about 15:50 by Claude, at the founder's yes in chat (not deleted, so it can be turned on again; `decisions/LOG.md`); it served all three, so YouTube and Facebook replies stopped too, the founder's call |
+| pkb-comment-replies-night | Claude scheduled task | 21:30 daily | replies to comments | Instagram, YouTube, Facebook | none, as above | already off: paused on 23 Dec 2026 with pkb-comment-replies, as above |
 | pkb-instagram-read | Claude scheduled task | Mon and Thu 10:30 | reads the reels' insights in his browser | Instagram | the new hand reading (`agent/local/hand-reading.md`), Mon and Thu 10:30, in the same browser | off once the new Monday and Thursday reading has run once on its own; until then the two clash at 10:30 |
 | pkb-monday-experiments | Claude scheduled task | Mon 11:45 | plans 14 reels for the week | Instagram, YouTube | the Monday review (`agent/jobs/weekly.md`) and the week page | off at the switch: the old system makes nothing, so its plan is never made; the founder decides for YouTube |
 | pkb-instagram-monday-topics | Claude scheduled task | Mon 12:30 | picks the week's topics | Instagram, YouTube | the daily job's topic bank (`topics/BANK.md`) | off at the switch, as above; the founder decides for YouTube |
@@ -51,11 +51,16 @@ The old system left 23 reels booked in Meta Business Suite from 23 Dec 2026 to 3
 6. Tell Claude in chat which ones he turned off; Claude writes it in `decisions/LOG.md` with the day.
 
 **The next morning** (Claude checks):
-7. Exactly one pull: `data/pulls/<day>/` committed by the host by 08:15, and no new numbers file in the old folder that day (read only, `_tools/old_folder.py check`).
+7. Exactly one pull: `data/pulls/<day>/` committed by the host by 08:15, and no new numbers file in the old folder that day (read only, `_tools/old_folder.py check`, then `python -I _tools/switch_list.py morning --day <day>`, which fails naming any).
 8. No comment reply from the old jobs that day.
 
 **The way back:** turn the same tasks on again, in the same two places (story Z5).
 
 ## Status
 
-Waiting for the founder's decision on each job. Nothing has been turned off by this system.
+As of 23 Dec 2026, evening:
+
+- **Paused:** `pkb-comment-replies` and `pkb-comment-replies-night`, on 23 Dec 2026 at about 15:50, by Claude at the founder's yes (`decisions/LOG.md`). Nothing else has been turned off.
+- **Still on:** "PKB daily numbers" (Windows Task Scheduler) runs again on 24 Dec 2026 at 09:15, so tomorrow the page is pulled twice (the host's 08:00 pull and this one). Its last result was −1073741510 (the run was stopped). Off at the switch, the founder deciding.
+- **The only reading tomorrow:** `pkb-instagram-read` (Mon and Thu 10:30; next Thu 24 Dec) is today the only insights reading that will happen. The new hand reading (`agent/local/hand-reading.md`) has no scheduled task yet: the local runner's task (`agent/local/RUNNER.md`) waits for the founder's yes. So the old reading stays on until the runner's task exists and the new reading has run once on its own; turning it off before then leaves no reading at all.
+- **Waiting for the founder:** which of the other jobs go off, and the switch day.

@@ -16,6 +16,12 @@ mark came later than the ledger accepts for that mark (96 hours after posting fo
 28-day check, which compares the two.
 Prints one line per job: the films due, or "none". It only reads.
 
+**A late 48-hour read is compared like with like** (review 8, R8-08: the live hit S182 was read at 86 hours, and its
+views were set against the usual reel's 48-hour number). A reel whose 48-hour pull came more than 72 hours after
+posting (inside LATEST, so the ledger keeps it) is printed with its age and the usual reel at that age: the median
+views of the last 28 posted reels, each in its first pull at or after that age and at most 24 hours later. Fewer than
+5 such reels: "not judged automatically", and the early read flags nothing for it (agent/jobs/early-read.md).
+
 The last line, "follow-up (48 hours from the flag)", is for the early-read job and the nightly update (story E6;
 week/SWAP.md): for each hit (`hit` = yes; flagged at its 48-hour pull), whether a follow-up was made in time (a
 `made` event with `follow_up_of` naming the hit, by the flag plus 48 hours), is still waiting (with its deadline),
@@ -35,6 +41,33 @@ MARKS = [("early-read (48 hours)", dt.timedelta(hours=48)),
          ("verdict (7 days)", dt.timedelta(days=7)),
          ("28-day check", dt.timedelta(days=28))]
 KEY = {"early-read (48 hours)": "48h", "verdict (7 days)": "7d", "28-day check": "28d"}
+LATE_READ_H = 72   # a 48-hour read later than this is compared with the usual reel at its own age (R8-08)
+MIN_USUAL = 5      # reels needed for a usual number at an age
+
+
+def deadline(row):
+    """The follow-up's deadline for a hit: 48 hours from the flag, the 48-hour pull (`pull_48h`). The one source for
+    the early read, the nightly update and the week page (`_tools/week_page.py build` copies it; review 8, R7-09)."""
+    return L.parse_time(row["pull_48h"]) + dt.timedelta(hours=48)
+
+
+def usual_at(rows, pulls, hours, before):
+    """(median views, reels used) of the last 28 posted reels at an age: each reel's first pull at or after `hours`
+    after posting, and at most 24 hours later; only reels posted before `before`."""
+    vals = []
+    for r in sorted((r for r in rows if r.get("instagram_id") and L.parse_time(r["release_at"]) < before),
+                    key=lambda r: r["release_at"])[::-1]:
+        t0 = L.parse_time(r["release_at"])
+        at = next(((t, x) for t, x, _ in pulls if t >= t0 + dt.timedelta(hours=hours)), None)
+        if at and at[0] - t0 <= dt.timedelta(hours=hours + 24) and r["instagram_id"] in at[1]:
+            vals.append(L.num(at[1][r["instagram_id"]].get("views")))
+        if len(vals) == 28:
+            break
+    if not vals:
+        return None, 0
+    vals.sort()
+    k = len(vals)
+    return (vals[k // 2] if k % 2 else (vals[k // 2 - 1] + vals[k // 2]) / 2), k
 
 
 def first_pull_after(pulls, t):
@@ -46,7 +79,8 @@ def first_pull_after(pulls, t):
 
 def due(root, today):
     end = dt.datetime.combine(today, dt.time(23, 59))
-    pulls = sorted(p for p, _, _ in L.load_pulls(root, today) if p <= end)
+    full = [x for x in L.load_pulls(root, today) if x[0] <= end]
+    pulls = sorted(p for p, _, _ in full)
     rows = [r for r in L.Ledger(root).rows if r.get("status") in ("released", "confirmed") and r.get("release_at")
             and r.get("tags_source") != "judgement"]  # a post this system did not make is never judged (case R94)
     out = []
@@ -64,7 +98,15 @@ def due(root, today):
                 continue  # the 28-day check compares with the 7-day number; a reel with none has nothing to compare
             if p.date() == today:
                 due_late = p - (L.parse_time(r["release_at"]) + mark) > dt.timedelta(hours=24)
-                now_due.append(r["film"] + (" (late: a pull was missed)" if due_late else ""))
+                words = r["film"] + (" (late: a pull was missed)" if due_late else "")
+                age = (p - L.parse_time(r["release_at"])).total_seconds() / 3600
+                if KEY[name] == "48h" and age > LATE_READ_H:
+                    u, n = usual_at(rows, full, age, L.parse_time(r["release_at"]))
+                    words += (f" (read at {age:.0f} h, not 48: compare with the usual reel at {age:.0f} h, "
+                              f"{u:,.0f} views from {n} reels, never with the 48-hour usual)" if n >= MIN_USUAL else
+                              f" (read at {age:.0f} h, not 48: not judged automatically, only {n} reels have a number at "
+                              f"that age; no hit flag, the nightly says so)")
+                now_due.append(words)
         out.append((name, now_due))
     return out
 
@@ -80,7 +122,7 @@ def followups(root, now):
         if r.get("hit") != "yes" or not r.get("pull_48h") or L.parse_time(r["pull_48h"]) > now:
             continue
         flag = L.parse_time(r["pull_48h"])
-        until = flag + dt.timedelta(hours=48)
+        until = deadline(r)
         m = made.get(r["film"])
         if m and m[0] <= until:
             out.append((r["film"], f"made in time ({m[1]} made {m[0]:%Y-%m-%d %H:%M}, by {until:%Y-%m-%d %H:%M})"))

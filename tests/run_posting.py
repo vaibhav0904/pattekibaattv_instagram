@@ -19,6 +19,8 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tests", "harness"))
 import harness as H  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "_tools"))
+import ledger as L  # noqa: E402
 
 VAR = os.path.join(HERE, "tests", "fixtures", "variants")
 PY = [sys.executable, "-X", "utf8", "-I", "-B"]
@@ -308,7 +310,8 @@ def case_r84(scr):
     for b in booked:  # worked out here from the case's files, not by the tool
         kind = json.load(open(os.path.join(VAR, "R84", "reels", "scripts", b["film"], "old_tags.json"), encoding="utf-8"))["kind"]
         p = page[b["slot_ist"]]
-        want[b["slot_ist"]] = {"call": "keep" if "keep" in b["verdict"] else "replace with " + p[1], "differs": kind != p[2]}
+        want[b["slot_ist"]] = {"call": "keep" if "keep" in b["verdict"] else "replace with " + p[1],
+                               "differs": kind != p[2] and kind != "unknown", "unknown": kind == "unknown"}
     c = tool(sb, "week_page.py", "compare", "--from", "2030-01-07", "--to", "2030-01-13", "--out", "week/BOOKED.md")
     got = {r[0]: r for r in md_rows(c.stdout)}
     check("R84 the comparison lists each of the 14 booked W1 slots with this system's choice beside it",
@@ -321,6 +324,27 @@ def case_r84(scr):
     check("R84 the kind differs on exactly the four planted slots (OLD802, OLD806, OLD810, OLD813), and the page says 4",
           len(planted) == 4 and f"differs from this system's plan on 4: {', '.join(planted)}" in c.stdout
           and [got[k][1].split()[0] for k in planted] == ["OLD802", "OLD806", "OLD810", "OLD813"], ", ".join(planted))
+    unk = sorted(k for k, v in want.items() if v["unknown"])
+    check("R84 a booked reel of unknown kind (OLD804) is \"kind unknown\", never counted as a different kind (review 8, R8-13)",
+          unk == ["2030-01-08 18:00"] and "kind unknown (the old files do not say) on 1: 2030-01-08 18:00" in c.stdout
+          and got[unk[0]][3] == "unknown", c.stdout.split("\n\n")[1][:200] if "\n\n" in c.stdout else c.stdout[:200])
+    # an approved reel on the shelf is offered for an archived slot the page leaves open (R8-13: S193 to S195 on 23 Dec)
+    led = L.Ledger(sb)
+    led.rows.append({**{x: "" for x in L.COLUMNS}, "film": "Z900", "title": "[made-up]", "status": "shelf", "kind": "money",
+                     "tags_source": "made", "yes_at": "2030-01-06 15:43"})
+    led.save()
+    arch = next(k for k in sorted(want) if want[k]["call"] != "keep")
+    pg = os.path.join(sb, "week", "weeks", "2030-W02.md")
+    keep_pg = open(pg, encoding="utf-8").read()
+    edit(pg, f"| {arch} | {page[arch][1]} |", f"| {arch} | empty |")
+    c2 = tool(sb, "week_page.py", "compare", "--from", "2030-01-07", "--to", "2030-01-13")
+    g2 = {r[0]: r for r in md_rows(c2.stdout)}
+    check("R84 an archived slot with no reel placed offers the approved shelf reel (Z900), not \"none made yet\"",
+          "approved on the shelf, not yet placed: Z900" in g2.get(arch, [""] * 7)[6], g2.get(arch, [""] * 7)[6])
+    open(pg, "w", encoding="utf-8").write(keep_pg)
+    led = L.Ledger(sb)
+    led.rows = [x for x in led.rows if x["film"] != "Z900"]
+    led.save()
     # W3: the week page under its ISO name, every slot's film, the old booked reels named
     wk = os.path.join(sb, "week", "weeks")
     shutil.move(os.path.join(wk, "2030-W02.md"), os.path.join(wk, "2030-W09.md"))  # a page named wrongly, as the real W52 was
@@ -381,17 +405,37 @@ def case_r85(scr):
                                                  "pkb-monday-experiments", "pkb-instagram-monday-topics", "pkb-studio-read",
                                                  "pkb-monthly-folder-sweep", "pkb-youtube-monday-topics")), c1.stdout + c2.stdout)
     pl = run([os.path.join(HERE, "_tools", "switch_list.py"), "plan", "--page", gl]).stdout
-    check("R85 the comment replies are off now; the Instagram-only jobs go off at the switch; YouTube's own job and the folder sweep stay on",
-          "off now: pkb-comment-replies, pkb-comment-replies-night" in pl and "off at the switch: PKB daily numbers, pkb-instagram-read" in pl
-          and "kept on: pkb-studio-read, pkb-monthly-folder-sweep" in pl and "already off: pkb-youtube-monday-topics" in pl, pl)
+    check("R85 the comment replies are already off (paused 23 Dec 2026 at his yes); the Instagram-only jobs go off at the switch; "
+          "YouTube's own job and the folder sweep stay on",
+          "off now: none" in pl and "already off: pkb-comment-replies, pkb-comment-replies-night, pkb-youtube-monday-topics" in pl
+          and "off at the switch: PKB daily numbers, pkb-instagram-read" in pl and "kept on: pkb-studio-read, pkb-monthly-folder-sweep" in pl, pl)
     broken = os.path.join(scr, "r85_broken_golive.md")
     txt = open(gl, encoding="utf-8").read()
-    txt = txt.replace("| off now for Instagram: replying without his yes", "| kept on: replying without his yes", 1)
+    txt = txt.replace("| already off: paused on 23 Dec 2026 at about 15:50", "| kept on: paused on 23 Dec 2026 at about 15:50", 1)
     txt = txt.replace("off at the switch, as above; the founder decides for YouTube", "off at the switch, as above", 1)
     open(broken, "w", encoding="utf-8").write(txt)
     b = run([os.path.join(HERE, "_tools", "switch_list.py"), "check", "--page", broken])
     check("R85 a list that keeps a comment-reply job on, or drops the founder's say on a YouTube job, is refused, naming each",
           b.returncode == 1 and "pkb-comment-replies: it replies to comments" in b.stdout and "pkb-instagram-monday-topics: it also serves YouTube" in b.stdout, b.stdout[:300])
+    # the next morning has exactly one pull (review 8, R8-14): the host's, and no numbers file from the old system
+    case = sb + ".case"
+    snap = os.path.join(scr, "r85_old_snapshot.csv")
+    for f in (snap,):
+        if os.path.exists(f):
+            os.remove(f)
+    mp = os.path.join(sb, "data", "pulls", "2030-02-11")
+    os.makedirs(mp, exist_ok=True)
+    shutil.copy(os.path.join(sb, "data", "pulls", "2030-02-10", "instagram_media.csv"), mp)  # the host's 08:00 pull (stand-in)
+    of = [os.path.join(HERE, "_tools", "old_folder.py")]
+    run(of + ["check", "--root", sb, "--folder", os.path.join(case, "old_folder_before.txt"), "--snapshot", snap, "--now", "2030-02-10 17:30"])
+    run(of + ["check", "--root", sb, "--folder", os.path.join(case, "old_folder_before.txt"), "--snapshot", snap, "--now", "2030-02-11 10:30"])
+    m1 = run([os.path.join(HERE, "_tools", "switch_list.py"), "morning", "--root", sb, "--day", "2030-02-11"])
+    o2 = run(of + ["check", "--root", sb, "--folder", os.path.join(case, "old_folder_after.txt"), "--snapshot", snap, "--now", "2030-02-11 17:30"])
+    m2 = run([os.path.join(HERE, "_tools", "switch_list.py"), "morning", "--root", sb, "--day", "2030-02-11"])
+    check("R85 the next morning has exactly one pull: with the old folder unchanged the check passes; with the old system's "
+          "numbers file of 11 Feb (variants/R85/old_folder_after.txt) old_folder.py names it and the check fails",
+          m1.returncode == 0 and "1 change" in o2.stdout and m2.returncode == 1
+          and "instagram/analytics/daily/2030-02-11.csv" in m2.stdout, m1.stdout.strip()[:120] + " | " + m2.stdout.strip()[:200])
 
 
 def case_r100(scr):
