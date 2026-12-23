@@ -272,7 +272,6 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Expect:**
   - [auto] the list taken after is identical
 
-## Messages (23 Dec 2026)
 
 ### U-J5 · Every message stands alone
 

@@ -48,6 +48,9 @@ def build(root, today, days=14):
     if not pulls:
         return None, "reel_report: no pull yet, nothing to report"
     t_now, now_rows, _ = pulls[-1]
+    if t_now.date() != today:
+        # yesterday's numbers again would look like today's; the failed-pull alarm tells him instead (case U-J6)
+        return None, f"reel_report: no good pull on {today:%d %b} (the newest is {t_now:%d %b}), so no reel email"
     prev = pulls[-2] if len(pulls) > 1 else None
     out = []
 

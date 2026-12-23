@@ -2,7 +2,7 @@
 
 Usage (from the folder root; --root <folder> and --now "YYYY-MM-DD HH:MM" go BEFORE the command, for example
 `python -I _tools/outbox.py --root <sandbox> --now "2030-01-15 10:00" ping`):
-  python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting
+  python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting [--matters "..."]
   python -I _tools/outbox.py ping [--pr "PR<n> <title>" ...]       the collated ping (agent/jobs/pings.md)
   python -I _tools/outbox.py add --kind reply|update|summary|alarm|ping --channel whatsapp|email|ping|nightly --text "..."
   python -I _tools/outbox.py unsent                                rows not yet sent, for the sender
@@ -62,14 +62,15 @@ def add(root, now, kind, channel, text):
     return rid
 
 
-def notice(root, now, page, before, after, because, status):
+def notice(root, now, page, before, after, because, status, matters=""):
     when = now.strftime("%Y-%m-%d %H:%M")
     head = (f"Needs your decision: {after}" if status != "done" else f"Changed: {after}")[:120]
     todo = ("nothing. This change is already made; it is for your information. If you disagree, tell Claude in the "
             "project chat and it is undone." if status == "done" else
             "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how("YES <the film or PR named above>"))
-    text = (f"{head}\n\nCHANGE · {when}\nWhat changed: {after}\nBefore: {before or 'nothing'}\nWhy: {because}\n"
-            f"Where it is written: {page}\n\nWhat you need to do: {todo}")
+    text = (f"{head}\n\nWhat happened: {after} (before: {before or 'nothing'}). Changed on {now:%a %d %b, %H:%M}; "
+            f"written in {page}.\n\nWhy it matters: {matters or 'it changes what the system plans or believes from now on.'}"
+            f"\n\nWhat it is based on: {because}\n\nWhat you need to do: {todo}")
     rid = add(root, now, "notice", "whatsapp", text)
     p = os.path.join(root, "reports", "CHANGES.md")
     line = f"| {when} | {page} | {before} → {after} | {because} | {'done' if status == 'done' else 'waiting'} |"
@@ -166,6 +167,7 @@ def main():
     for k in ("page", "before", "after", "because"):
         n.add_argument("--" + k, required=True)
     n.add_argument("--status", choices=["done", "waiting"], required=True)
+    n.add_argument("--matters", default="", help="why it matters, in one plain sentence (reports/PLAIN.md)")
     pg = sub.add_parser("ping")
     pg.add_argument("--pr", action="append", default=[], help='an open pull request, "PR<n> <title>"; repeat for each')
     a = sub.add_parser("add")
@@ -176,7 +178,7 @@ def main():
     args = ap.parse_args()
     now = dt.datetime.strptime(args.now, "%Y-%m-%d %H:%M") if args.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     if args.cmd == "notice":
-        print("notice", notice(args.root, now, args.page, args.before, args.after, args.because, args.status))
+        print("notice", notice(args.root, now, args.page, args.before, args.after, args.because, args.status, args.matters))
     elif args.cmd == "ping":
         for pr in args.pr:
             num, _, what = pr.partition(" ")

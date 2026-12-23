@@ -629,7 +629,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Expect:**
   - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`
 
-### R97 · The test week (live)
+### R99 · The test week (live)
 - **Stories:** Z8, A2, J1, J2, J6, P2, P6, F1
 - **When:** 7 days from the first test-week day the founder names
 - **Given:** the real host, the real computer, the old system no longer making new reels

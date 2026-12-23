@@ -31,7 +31,7 @@ DATED = {
     "data/readings": r"\d{4}-\d\d-\d\d\.csv",
     "data/graphs": r"(S\d{3}|[A-Z]\d{2,3}R?)[a-z-]*\.csv",  # as verdicts: S-numbers and T/H/F/N films
     "data/pulls": r"\d{4}-\d\d-\d\d|FAILED-\d{4}-\d\d-\d\d\.txt",
-    "tests/runs": r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.md",
+    "tests/runs": r"\d{4}-\d\d-\d\d-[a-z0-9-]+\.(md|csv)",
 }
 
 

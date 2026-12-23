@@ -201,7 +201,7 @@ def case_outbox(scr):
     ch = open(os.path.join(sb, "reports", "CHANGES.md"), encoding="utf-8").read().splitlines()
     top = ch[ch.index(next(x for x in ch if x.startswith("|---"))) + 1]
     check("notice: one WhatsApp row in the outbox in the FORMATS.md shape, and its line at the top of CHANGES.md",
-          len(rows) == 1 and rows[0]["channel"] == "whatsapp" and rows[0]["text"].startswith("Changed: N09R at Fri 18:00\n\nCHANGE · 2030-01-10 20:05\nWhat changed:")
+          len(rows) == 1 and rows[0]["channel"] == "whatsapp" and rows[0]["text"].startswith("Changed: N09R at Fri 18:00\n\nWhat happened: N09R at Fri 18:00 (before: T011 at Fri 18:00). Changed on Thu 10 Jan, 20:05")
           and "What you need to do: nothing" in rows[0]["text"]
           and top.startswith("| 2030-01-10 20:05 | week/weeks/2030-W02.md |"), top[:60])
     r = outbox(sb, "ping", now="2030-01-11 10:00")

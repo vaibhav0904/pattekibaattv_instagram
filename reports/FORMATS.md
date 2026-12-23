@@ -38,17 +38,14 @@ The first weekly summary after a monthly review adds one line under part 6: the 
 
 Sent at once, not saved for the night, whenever the agent rewrites a page, moves a belief, changes a score or a rank outside the daily re-rank, moves a slot, drops a topic, or proposes a rule change.
 
-Written by `_tools/outbox.py notice` from the agent's four plain sentences (before, after, because, page) and the status:
+Written by `_tools/outbox.py notice` from the agent's plain sentences (before, after, because, an optional "why it matters", the page) and the status, in the four parts of `PLAIN.md`:
 
 ```
 Changed: <after>            (or "Needs your decision: <after>")
 
-CHANGE · <date time>
-What changed: <what it is now, in plain words, reels by number and title>
-Before: <what it was, or "nothing">
-Why: <the reels and numbers that caused it, each compared in words>
-Where it is written: <path>
-
+What happened: <after> (before: <before>). Changed on <day, time>; written in <page>.
+Why it matters: <one plain sentence>
+What it is based on: <the reels and numbers that caused it, each compared in words>
 What you need to do: nothing, it is done (and how to undo it) | your yes is needed, and how to give it
 ```
 
