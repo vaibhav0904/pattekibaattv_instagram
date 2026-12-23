@@ -8,3 +8,7 @@ id,when,kind,channel,text
 5. What it needs from you: shelf has 0 approved reels (alarm); no reels held at the desk for yes.
 6. Tomorrow (Thu 24 Dec): 12:00 money — empty, no approved shelf reel of that kind; 6 PM ambition — empty, no approved shelf reel of that kind. Default from PLAN.md.
 7. What failed: no pull today (newest pull 21 Dec 09:58). Computer looks off since no event recorded (last_computer_event null). No reels refused. No outbox rows on nightly channel. Instruction from LOG.md 22 Dec: ""Whether to stop the old folder's scheduled jobs is open, for the founder"" — did not follow, decision is open."
+2026-12-23T08:05-0003,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-22 18:01 (id 18440834428195073) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0004,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-22 12:01 (id 17920838586515621) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0005,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 18:01 (id 18116878099892023) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0006,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 12:00 (id 18082366142459252) was not scheduled by this system. If the old folder's jobs still post, stop them."
