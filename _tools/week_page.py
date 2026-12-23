@@ -20,6 +20,11 @@ the hit's 48-hour pull), the one source (review 8, R7-09: the page said 25 Dec 0
 writes it in the request's Lapses cell and in a note's "(<day> <time>)" after "48 hours", and `check` fails a page
 whose deadline differs. `compare` is story Z1 (decision 23 Dec 2026): for each old booked reel, its rating (keep or
 archive) and what this system would put in that slot instead. It writes only week pages (and --out).
+The repeat filter for the old booked reels (review 10, R10-06; topics/RULES.md filter 4): a new reel on the same topic
+as an old booked reel (same_topic: `agent/GOLIVE.md`'s "<new> is <old>'s natural replacement" lines, or the same
+topic_id in the old reel's `old_tags.json` and the new reel's tags) is offered only for that booked reel's own slot
+while it is still booked (not moved to Drafts): `compare` never lists it for another slot, and `check` fails a page that
+puts it in one. S194 (TB-05) and S116 "CTC vs in-hand pay" on 23 Dec 2026.
 """
 import argparse
 import datetime as dt
@@ -39,6 +44,49 @@ ROW = re.compile(r"^\| (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([^|]*)\|(.*)$")
 DAY = re.compile(r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 HEAD = "| Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |"
+
+
+TWIN = re.compile(r"\*\*([A-Z]+\d+[a-z]?) is ([A-Z]+\d+[a-z]?)'s natural replacement")
+
+
+def same_topic(root):
+    """{new film: the old booked film on its topic} (the repeat filter, R10-06)."""
+    import json
+    out = {}
+    gp = os.path.join(root, "agent", "GOLIVE.md")
+    if os.path.exists(gp):
+        for new, old in TWIN.findall(open(gp, encoding="utf-8").read()):
+            out[new] = old
+
+    def topic(film, name):
+        try:
+            return str(json.load(open(os.path.join(root, "reels", "scripts", film, name), encoding="utf-8")).get("topic_id") or "").strip()
+        except (OSError, ValueError, AttributeError):
+            return ""
+    old = {}
+    for b in E.old_booked(root):
+        t = topic(b["film"], "old_tags.json")
+        if t:
+            old.setdefault(t, b["film"])
+    if old:
+        films = {r["film"]: (r.get("topic_id") or "").strip() for r in L.Ledger(root).rows}
+        sd = os.path.join(root, "reels", "scripts")
+        for f in sorted(os.listdir(sd)) if os.path.isdir(sd) else []:
+            films[f] = films.get(f) or topic(f, "tags.json")
+        for f, t in films.items():
+            if t in old and old[t] != f:
+                out.setdefault(f, old[t])
+    return out
+
+
+def twin_blocks(root, film, slot, events, twins=None):
+    """The old booked film whose topic `film` repeats, if `film` in `slot` would repeat it: it is still booked (not moved
+    to Drafts) and `slot` is not its own slot. Else None."""
+    old = (twins if twins is not None else same_topic(root)).get(film)
+    if not old or old in E.drafted(events):
+        return None
+    b = next((x for x in E.old_booked(root) if x["film"] == old), None)
+    return old if b and b["slot"] != slot else None
 
 
 def iso_name(monday):
@@ -275,6 +323,13 @@ def check(root, today):
         if fix_deadlines(p["rest"], hits) != p["rest"]:
             problems.append(f"week/weeks/{n}.md: a follow-up's deadline differs from _tools/due.py's "
                             + ", ".join(f"{f} {t:%d %b %Y %H:%M}" for f, t in hits.items() if f in "\n".join(p["rest"])))
+    twins = same_topic(root)
+    for n, p in have.items():
+        for slot, v in sorted(p["slots"].items()):
+            old = twin_blocks(root, v.get("film"), slot, events, twins) if v.get("film") else None
+            if old:
+                problems.append(f"week/weeks/{n}.md {slot}: {v['film']} repeats the topic of the old booked reel {old}, which is "
+                                f"still booked; it goes only in {old}'s slot (after DRAFT {old}) or waits (agent/GOLIVE.md; R10-06)")
     for b in E.old_booked(root):
         if not b["slot"] or b["film"] in gone or b["slot"][:10] < today.isoformat():
             continue
@@ -297,6 +352,7 @@ def compare(root, start=None, end=None):
     have = pages(root)
     booked = [b for b in E.old_booked(root) if (not start or b["slot"][:10] >= start) and (not end or b["slot"][:10] <= end)]
     old_films = {b["film"] for b in E.old_booked(root)}
+    twins = same_topic(root)
     rows = []
     for b in booked:
         p = next((p for n, p in have.items() if p["monday"] == monday_of(dt.date.fromisoformat(b["slot"][:10]))), None)
@@ -313,8 +369,11 @@ def compare(root, start=None, end=None):
                 bk = json.load(open(tp, encoding="utf-8")).get("kind", "")
         # an approved reel waiting on the shelf is a candidate for an archived slot (review 8, R8-13: S193 to S195)
         ready = [r["film"] for r in led.rows if r["status"] == "shelf" and r.get("yes_at")
-                 and (not new_kind or r["kind"] in ("", "unknown") or r["kind"] == new_kind.split(" ")[0])]
-        call = "keep" if b["verdict"] == "keep" else ("replace with " + new if new else
+                 and (not new_kind or r["kind"] in ("", "unknown") or r["kind"] == new_kind.split(" ")[0])
+                 and not twin_blocks(root, r["film"], b["slot"], events, twins)]  # never a booked reel's topic twice (R10-06)
+        mine = [f for f, o in twins.items() if o == b["film"] and b["film"] not in E.drafted(events)]
+        call = ("keep" + (f"; same topic as {', '.join(mine)}: it may replace this reel here only (DRAFT {b['film']}), "
+                          f"or waits" if mine else "")) if b["verdict"] == "keep" else ("replace with " + new if new else
                                                          (f"replace with a new {new_kind} reel" if new_kind else "replace")
                                                          + (f": approved on the shelf, not yet placed: {', '.join(ready)}" if ready else
                                                             " (none made yet)" if new_kind else "; archive, nothing planned"))

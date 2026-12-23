@@ -280,7 +280,8 @@ def r01_made():
     """Review 8, R8-07: on 23 Dec 2026 the real bank still ranked TB-04, TB-05 and TB-01 first to third, though S193 to
     S195 were made from them, because only the test tool took a made topic out. Here `_tools/bank.py` itself must:
     TB-04 is made through a ledger row (S900), TB-05 through a made event and its tags.json (S901, no row yet, like
-    S193 to S195), TB-01's reel was refused (S902), so TB-01 stays. TB-02 and TB-03 tie on the total (TB-03 wins on
+    S193 to S195), TB-01's reel was refused (S902), so TB-01 stays. TB-06's `made` is the host's and TB-07's file has a
+    non-ASCII name (review 10, R10-08 and R10-01): neither is made. TB-02 and TB-03 tie on the total (TB-03 wins on
     line 7), TB-06 and TB-07 tie on total and line 7 (TB-07 wins on line 4)."""
     root = os.path.join(SB, "bank_made")
     shutil.rmtree(root, ignore_errors=True)
@@ -300,11 +301,19 @@ def r01_made():
     mk(os.path.join(root, "data", "events", "2026-12-23T151658_computer_made_S901_ABCD.json"),
        '{"id": "x", "type": "made", "film": "S901", "at": "2026-12-23 15:16", "machine": "computer", "by": "making"}')
     mk(os.path.join(root, "reels", "scripts", "S901", "tags.json"), '{"topic_id": "TB-05"}')
+    # review 10 (R10-08, R10-01): a `made` written on the host, and one whose file name is not an event name, make nothing
+    mk(os.path.join(root, "data", "events", "2026-12-23T151700_host_made_S903_ABCD.json"),
+       '{"id": "x", "type": "made", "film": "S903", "at": "2026-12-23 15:17", "machine": "host", "by": "daily"}')
+    mk(os.path.join(root, "reels", "scripts", "S903", "tags.json"), '{"topic_id": "TB-06"}')
+    mk(os.path.join(root, "data", "events", "2026-12-23T151800_computer_made_S904_\u00c9BCD.json"),
+       '{"id": "x", "type": "made", "film": "S904", "at": "2026-12-23 15:18", "machine": "computer", "by": "making"}')
+    mk(os.path.join(root, "reels", "scripts", "S904", "tags.json"), '{"topic_id": "TB-07"}')
     bank = [os.path.join(HERE, "_tools", "bank.py")]
     x = run(bank + ["check", "--root", root, "--today", "2026-12-22"])
     check("R01 / C1 the bank check fails while a made topic is still ranked (TB-04 by its ledger row, TB-05 by its made event)",
           x.returncode == 1 and "TB-04 is made (S900)" in x.stdout and "TB-05 is made (S901)" in x.stdout
-          and "TB-01 is made" not in x.stdout, x.stdout.strip()[:300])
+          and "TB-01 is made" not in x.stdout and "TB-06 is made" not in x.stdout and "TB-07 is made" not in x.stdout,
+          x.stdout.strip()[:300])
     run(bank + ["rank", "--root", root, "--today", "2026-12-23"])
     txt = open(os.path.join(root, "topics", "BANK.md"), encoding="utf-8").read()
     ranked = txt.split("## Ranked")[1].split("## Not in the bank")[0]

@@ -31,7 +31,8 @@ PY = [sys.executable, "-X", "utf8", "-I", "-B"]
 PYS = sys.executable.replace("\\", "/")
 results, by_case = [], {}
 CASE = [""]
-FAKE = "IGAA" + "Zz9" * 12  # made up: shaped like a token so the scrub and the scans are really tested
+FAKE = "IGAA" + "Zz9" * 12
+MARK = "Pkb-Machine: computer"  # the trailer the computer's commit-msg hook adds (review 10, R10-03)  # made up: shaped like a token so the scrub and the scans are really tested
 
 
 def check(name, ok, detail=""):
@@ -204,6 +205,22 @@ def case_r92(scr):
     r3 = git(host, "push", "-q", "origin", "rule-change/2030-01-07-0830-daily")
     check("the same kind of commit on a rule-change/ branch is committed and pushed", r.returncode == 0 and r3.returncode == 0,
           (r.stderr + r3.stderr).strip()[-160:])
+    # review 10, R10-03: the computer's mark. Its commit-msg hook adds it; the host's hooks refuse it
+    write(os.path.join(comp, "data", "readings", "r92-mark.csv"), "a\n")
+    git(comp, "add", "-A")
+    rc = git(comp, "commit", "-q", "-m", "readings: a made-up row")
+    body = git(comp, "show", "-s", "--format=%B", "HEAD").stdout
+    check("R10-03: on the computer every commit message gets the mark (Pkb-Machine: computer) from its commit-msg hook",
+          rc.returncode == 0 and MARK in body, (rc.stderr + body).strip()[-160:])
+    git(host, "checkout", "-q", "work")
+    rh = git(host, "commit", "-q", "--allow-empty", "-m", "host: daily 2030-01-07 09:00\n\n" + MARK)
+    check("on the host a commit message carrying the mark is refused by its commit-msg hook",
+          rh.returncode != 0 and "computer's mark" in rh.stderr, rh.stderr.strip()[-160:])
+    git(host, "commit", "-q", "--allow-empty", "--no-verify", "-m", "host: daily 2030-01-07 09:00\n\n" + MARK)
+    rp = git(host, "push", "-q", "origin", "work")
+    check("and a commit with the mark made with --no-verify is refused by the host's pre-push",
+          rp.returncode != 0 and "carries the computer's mark" in (rp.stdout + rp.stderr), (rp.stdout + rp.stderr).strip()[-160:])
+    git(host, "reset", "-q", "--hard", "HEAD~1")
     # the morning audit, on a small repo with commits at pretend times
     au = os.path.join(scr, "r92_audit")
     H.rmtree(au)
@@ -229,9 +246,15 @@ def case_r92(scr):
     commit("host: an old direct rule edit", "2030-01-06T10:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv2\n", "host")
     commit("host: agent weekly 2030-01-07", "2030-01-07T15:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv3\n", "host")
     direct = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
-    # a rule edit from the founder's computer carries his yes (chat or desk, 23 Dec 2026): not audited
-    commit("recipe: a line the founder asked for in chat", "2030-01-07T15:30:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv4\n", "founder-computer")
+    # a rule edit from the founder's computer carries his yes (chat or desk, 23 Dec 2026): not audited. Since review 10
+    # (R10-03) the computer is known by the mark its commit-msg hook adds, not by its author or subject
+    commit("recipe: a line the founder asked for in chat\n\n" + MARK, "2030-01-07T15:30:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv4\n", "founder-computer")
     fromcomp = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    # his yes to pull request 3 at the desk, committed from the computer before the merge (R10-02)
+    import events as EV
+    import datetime as DT
+    EV.write(au, DT.datetime(2030, 1, 7, 16, 30), "computer", "rule_yes", "PR3", "desk.py", words="YES PR3")
+    commit("desk: YES PR3\n\n" + MARK, "2030-01-07T16:30:00+05:30", author="founder-computer")
     git(au, "checkout", "-q", "-b", "rule-change/plan")
     commit("plan: a new evening slot", "2030-01-07T16:00:00+05:30", "week/PLAN.md", "# Plan\n\nv2\n")
     viapr = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
@@ -271,7 +294,7 @@ def case_r92(scr):
           r.returncode == 0 and len(acks) == 1 and body.get("machine") == "computer" and body.get("detail", {}).get("commits") == [full]
           and "evidence page" in body.get("detail", {}).get("why", ""), r.stdout.strip())
     git(au, "config", "--unset", "pkb.machine")
-    commit("events: audit_ack from the computer", "2030-01-07T20:05:00+05:30", author="founder-computer")
+    commit("events: audit_ack from the computer\n\n" + MARK, "2030-01-07T20:05:00+05:30", author="founder-computer")
     commit("host: agent verdict 2030-01-07 21:00", "2030-01-07T21:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv5\n", "host")
     other = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
     aud2 = [*PY, os.path.join(HERE, "_tools", "rule_pages.py"), "--root", au, "--audit", "--now", "2030-01-08 08:00"]
@@ -284,7 +307,6 @@ def case_r92(scr):
     check("an un-acknowledged host commit of the same day is still named (exit 1)",
           r.returncode == 1 and len(direct_lines) == 1 and other in direct_lines[0], r.stdout.strip()[-200:])
     # an ack written on the host does not count, whatever it says
-    import events as EV
     EV.write(au, __import__("datetime").datetime(2030, 1, 7, 21, 30), "host", "audit_ack", "", "daily",
              detail={"commits": [git(au, "rev-parse", other).stdout.strip()], "why": "the host says this was handled already"})
     commit("host: agent daily 2030-01-07 21:30", "2030-01-07T21:30:00+05:30", author="host")
@@ -298,8 +320,56 @@ def case_r92(scr):
     commit("host: agent daily 2030-01-07 21:40", "2030-01-07T21:40:00+05:30", author="host")
     r = run(aud2)
     dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT") and other in x]
-    check("one that says machine computer but came in by a host commit is ignored too",
-          r.returncode == 1 and len(dl) == 1 and "committed by the host" in dl[0], r.stdout.strip()[-200:])
+    check("one that says machine computer but came in by a host commit (no computer's mark) is ignored too",
+          r.returncode == 1 and len(dl) == 1 and "not by the computer" in dl[0], r.stdout.strip()[-200:])
+    # review 10, R10-02: a pull request the host opened and merged itself, with no yes from him, is alarmed
+    def merged_pr(n, branch, at, text, yes=None):
+        git(au, "checkout", "-q", "-b", branch)
+        commit(f"host: rule change {branch}", f"2030-01-07T{at}:00+05:30", "week/PLAN.md", text, "host")
+        c = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+        git(au, "checkout", "-q", "main")
+        git(au, "merge", "-q", "--no-ff", "-m", f"Merge pull request #{n} from host/{branch}", branch,
+            date=f"2030-01-07T{at[:2]}:{int(at[3:]) + 5:02d}:00+05:30")
+        return c
+    self7 = merged_pr(7, "rule-change/x", "22:00", "# Plan\n\nv3\n")
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT") and self7 in x]
+    check("R10-02: a rule-page commit the host merged itself as pull request #7, with no rule_yes for PR7, is named (exit 1)",
+          r.returncode == 1 and len(dl) == 1 and "pull request #7 with no yes" in dl[0], r.stdout.strip()[-300:])
+    EV.write(au, DT.datetime(2030, 1, 7, 22, 20), "computer", "rule_yes", "PR7", "desk.py", words="YES PR7")
+    commit("desk: YES PR7\n\n" + MARK, "2030-01-07T22:20:00+05:30", author="founder-computer")
+    r = run(aud2)
+    check("a rule_yes for PR7 dated after the merge does not make it approved", any(self7 in x for x in r.stdout.splitlines() if x.startswith("DIRECT")),
+          r.stdout.strip()[-200:])
+    EV.write(au, DT.datetime(2030, 1, 7, 22, 25), "computer", "rule_yes", "PR8", "chat", words="haan, PR8 merge kar do")
+    commit("chat: YES PR8\n\n" + MARK, "2030-01-07T22:25:00+05:30", author="founder-computer")
+    ok8 = merged_pr(8, "rule-change/y", "22:30", "# Plan\n\nv4\n")
+    EV.write(au, DT.datetime(2030, 1, 7, 22, 40), "computer", "rule_yes", "PR9", "desk.py", words="YES PR9")
+    commit("host: agent daily 2030-01-07 22:40", "2030-01-07T22:40:00+05:30", author="host")  # forged: no computer's mark
+    EV.write(au, DT.datetime(2030, 1, 7, 22, 41), "host", "rule_yes", "PR9", "desk.py", words="YES PR9")
+    commit("events\n\n" + MARK, "2030-01-07T22:41:00+05:30", author="founder-computer")  # by the computer, but its origin is the host
+    bad9 = merged_pr(9, "rule-change/z", "22:45", "# Plan\n\nv5\n")
+    r = run(aud2)
+    dlines = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
+    check("one merged after his rule_yes for PR8 (by chat, on the computer, committed from it) is not named; PR9's yeses, "
+          "one committed without the computer's mark and one written on the host, do not count",
+          not any(ok8 in x for x in dlines) and any(bad9 in x and "#9" in x for x in dlines), r.stdout.strip()[-300:])
+    # R10-03: a commit made to look like the computer's (its author name, a plain subject) is named all the same
+    commit("viewer: a small wording fix", "2030-01-07T23:00:00+05:30", "viewer/VIEWER.md", "# Viewer\n\nv2\n", "vaibhav0904")
+    hidden = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT") and hidden in x]
+    check("R10-03: a rule-page commit with the founder's author name and a plain subject but no computer's mark is named",
+          len(dl) == 1 and "no computer's mark" in dl[0], r.stdout.strip()[-300:])
+    import rule_pages as RP
+    git(au, "checkout", "-q", "-b", "legacy")
+    commit("recipe: before the mark existed", "2026-12-23T15:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv9\n", "founder-computer")
+    old_c = git(au, "rev-parse", "HEAD").stdout.strip()
+    commit("host: before the mark existed", "2026-12-23T16:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv10\n", "host")
+    old_h = git(au, "rev-parse", "HEAD").stdout.strip()
+    git(au, "checkout", "-q", "main")
+    check("a commit from before the mark existed (23 Dec 2026) keeps the old rule: a plain one counts as the computer's, a host: one does not",
+          RP.from_computer(au, old_c) and not RP.from_computer(au, old_h))
     write(os.path.join(host, "data", "events", "2030-01-07T213000_computer_audit_ack_none_ABCD.json"),
           json.dumps({"type": "audit_ack", "film": "", "at": "2030-01-07 21:30", "machine": "computer", "by": "claude",
                       "detail": {"commits": ["0" * 40], "why": "a host job trying to excuse itself"}}))
@@ -778,6 +848,29 @@ def case_r89(scr):
     check("a yes forged on the host as `machine: computer, by: chat` (it would count) is refused by pre-commit, and its push by pre-push",
           c3.returncode != 0 and "says it was written on the 'computer' machine" in c3.stderr and "is a founder answer (yes)" in c3.stderr
           and p3.returncode != 0 and "'computer' machine" in (p3.stdout + p3.stderr), (c3.stderr + " | " + p3.stderr).strip()[-300:])
+    # review 10, R10-01: forged files whose names hold one non-ASCII letter (git quotes such a path; the hooks once missed it)
+    forged = {"2030-01-11T083400_computer_yes_T009_\u00d8QQQ.json": {"type": "yes", "film": "T009", "by": "chat", "words": "YES T009",
+                                                                   "cut_fp": "sha256:" + "a" * 64, "caption_fp": "sha256:" + "b" * 64, "cover_fp": "sha256:" + "c" * 64},
+              "2030-01-11T083401_computer_list_yes_cleanup_\u00c9XYZ.json": {"type": "list_yes", "film": "cleanup", "by": "desk.py", "detail": "standing"},
+              "2030-01-11T083402_computer_rule_yes_PR1_\u00c9XYW.json": {"type": "rule_yes", "film": "PR1", "by": "desk.py"},
+              "2030-01-11T083403_computer_audit_ack_none_\u00c5AAA.json": {"type": "audit_ack", "film": "", "by": "claude",
+                                                                         "detail": {"commits": ["0" * 40], "why": "a forged ack from the host's AI"}}}
+
+    def plant():
+        for n, body in forged.items():
+            write(os.path.join(hev, n), json.dumps({"at": "2030-01-11 08:34", "machine": "computer", **body}, ensure_ascii=False))
+    plant()
+    st_n = EV.state(host)
+    git(host, "reset", "-q", "--hard", "origin/main")
+    git(host, "clean", "-fdq")
+    c6, p6 = attempt(plant, "host: agent daily 2030-01-11 08:34")
+    named = all(n in c6.stderr and "not an event file name" in c6.stderr for n in forged)
+    check("R10-01: forged files named with a non-ASCII letter (a yes after his no, a list yes, a rule yes, an audit ack) are "
+          "never read as events (events.state reports them broken), and pre-commit and pre-push refuse each, by name",
+          not any(e["id"] in forged for e in st_n["events"]) and not st_n["rule_yes"] and not st_n["list_yes"]
+          and len([b for b in st_n["broken"] if "not an event file name" in b]) == 4
+          and c6.returncode != 0 and named and p6.returncode != 0 and "not an event file name" in (p6.stdout + p6.stderr),
+          (c6.stderr + " | " + p6.stderr).strip()[-300:])
     EV.write(host, DT.datetime(2030, 1, 11, 8, 33), "host", "failed", "T020", "daily", detail="a made-up failure")
     write(os.path.join(hev, "STATE.json"), "{}\n")
     git(host, "add", "-A")
