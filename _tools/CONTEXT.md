@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -55,17 +55,11 @@ Each script's top lines say what it does and how to run it.
 
 ## How the folder is kept in shape
 
-1. **One fact, one place.** A rule or number is written on one page; other pages point to it.
-2. **The map changes only when a folder is added, removed or renamed,** with the founder's yes and a line in `decisions/LOG.md`.
-3. **A new page is added to its folder's `CONTEXT.md`** in the same change.
-4. **One owner per file.** Others propose.
-5. **Every page has a "Last updated" line** with the date and what changed.
-6. **Size limits:** `CLAUDE.md` 1 line; `AGENTS.md` about 60 lines; a `CONTEXT.md` about 60 lines; any other page about 150 lines. A page over its limit is split or trimmed.
-7. **Retire, don't delete.** A replaced page moves to `_archive/` with the date and the reason.
-8. **Dated files are named by date, week or film:** `2030-01-21.md`, `2030-W04.md`, `S190.md`.
-9. **Dated folders are rolled up.** Daily reports and raw pulls older than 90 days are folded into one file per month.
-10. **No heavy files** outside `studio/`: nothing over 1 MB.
-11. **No temporary files** in the folder.
-12. **Dropped beliefs stay** in the playbook, marked dropped.
+1. **One fact, one place.** A rule or number is written on one page; other pages point to it. 2. **The map changes only when a folder is added, removed or renamed,** with the founder's yes and a line in `decisions/LOG.md`.
+3. **A new page is added to its folder's `CONTEXT.md`** in the same change. 4. **One owner per file.** Others propose.
+5. **Every page has a "Last updated" line** with the date and what changed. 6. **Size limits:** `CLAUDE.md` 1 line; `AGENTS.md` about 60 lines; a `CONTEXT.md` about 60 lines; any other page about 150 lines. A page over its limit is split or trimmed.
+7. **Retire, don't delete.** A replaced page moves to `_archive/` with the date and the reason. 8. **Dated files are named by date, week or film:** `2030-01-21.md`, `2030-W04.md`, `S190.md`.
+9. **Dated folders are rolled up.** Daily reports and raw pulls older than 90 days are folded into one file per month. 10. **No heavy files** outside `studio/`: nothing over 1 MB.
+11. **No temporary files** in the folder. 12. **Dropped beliefs stay** in the playbook, marked dropped.
 
 `check_folder.py` checks rules 3, 5, 6, 8 and 10, and that `CLAUDE.md` is one line. It runs before every push, and the agent runs it every Monday.

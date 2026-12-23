@@ -59,7 +59,7 @@ def u_j5(scr):
     rows = list(csv.DictReader(open(media, encoding="utf-8")))
     fake = dict(rows[0])
     fake.update({"ig_id": "99999999999999999", "posted_ist": "2030-01-10 21:00", "views": "321",
-                 "permalink": "https://www.instagram.com/reel/TEST/"})
+                 "permalink": "https://www.instagram.com/reel/TEST/", "caption": "A reel nobody planned"})
     with open(media, "a", encoding="utf-8", newline="") as f:
         csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n").writerow(fake)
     # the 12:00 check: T010 is near its deadline; then 13:00 on a day whose pull failed

@@ -20,7 +20,7 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 | verdicts, early read | Host | after the pull that makes them due | `learning/verdicts/`, `learning/PLAYBOOK.md`, `viewer/VIEWER.md` (evidence column), the ledger |
 | `nightly.md` | Host | 22:00 | `reports/daily/` |
 | `weekly.md` | Host | Monday 09:00 | `learning/weekly/`, `week/weeks/`, `reports/weekly/`, `viewer/TEST_GROUPS.md`, `learning/PLAYBOOK.md` (new guesses), proposals as pull requests |
-| `monthly.md` | Host | month end | `learning/monthly/`, `topics/SOURCES.md` (the source scorecard), `data/graph_checks.csv` (the graph re-check), one alarm in the outbox, proposals as pull requests |
+| `monthly.md` | Host | month end | `learning/monthly/`, `topics/SOURCES.md` (the source scorecard), `data/graph_checks.csv` (the graph re-check), `reports/daily/` (the roll-up only), one alarm in the outbox, proposals as pull requests |
 | `scouting.md` | Host | Monday 21:00 | `visuals/IDEAS.md`, swatch make requests on the week page |
 | `making.md` | Computer | each hour 10:30–17:30 while it is on (local runner) | `reels/scripts/<film>/`, events |
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |

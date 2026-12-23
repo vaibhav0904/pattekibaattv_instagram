@@ -152,8 +152,7 @@ def active(root, now):
     if len(approved_shelf) < 4:
         k = len(approved_shelf)
         names = ", ".join(name(f) for f in approved_shelf) or "none"
-        out["shelf-low"] = ("ping", f"The shelf is running low: fewer than 4 finished reels that you have said yes to are waiting for a posting time. "
-                            f"Only {k} {'is' if k == 1 else 'are'} there now ({names}). The system likes to keep at least 4, so that a day "
+        out["shelf-low"] = ("ping", f"Only {k} finished reel{'' if k == 1 else 's'} with your yes {'is' if k == 1 else 'are'} waiting to be posted ({names}). The system likes to keep at least 4, so that a day "
                             "without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your "
                             "computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.")
     # 103k: the folder check

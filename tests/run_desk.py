@@ -215,7 +215,7 @@ def case_outbox(scr):
     rows = list(csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")))
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""
     check("ping: what was answered, or whose slot has passed, is not listed; alarms meant for the ping are",
-          "YES T010" not in p and "T009" not in p and "finished reel" in p and "waiting for a posting time" in p, p[:160])
+          "YES T010" not in p and "T009" not in p and "finished reel" in p and "waiting to be posted" in p, p[:160])
     check("alarms go through the same outbox", any(x["kind"] == "alarm" for x in rows))
 
 
