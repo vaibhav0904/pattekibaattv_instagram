@@ -307,14 +307,14 @@ def r87():
     made = [e for e in E.read_all(sb)[0] if e.get("type") == "made" and e.get("film") == "F001"]
     fps = E.reel_fps(sb, "F001")
     flag = dt.datetime(2030, 1, 17, 8, 0)
-    ok = (len(made) == 1 and made[0].get("follow_up_of") == "T015" and fps
+    ok = bool(len(made) == 1 and made[0].get("follow_up_of") == "T015" and fps
           and all(made[0].get(k) == v for k, v in fps.items()) and flag <= L.parse_time(made[0]["at"]) <= flag + dt.timedelta(hours=48))
     check("R87 / E6 F001 has one `made` event naming T015, within 48 hours of the flag, its fingerprints equal to its files",
           ok, f"{made[0]['at'] if made else 'no made event'}; follow_up_of {made[0].get('follow_up_of') if made else '-'}")
     w, _ = D.waiting(sb)
     f1 = next((x for x in w if x["film"] == "F001"), None)
     check("R87 / E6 F001 waits at the desk (made, no yes yet; its slot is chosen at the yes, by the swap: R03)",
-          bool(f1) and f1["made"], f"waiting, slot {f1['slot'] or 'not yet chosen'}" if f1 else "not waiting")
+          bool(f1 and f1["made"]), f"waiting, slot {f1['slot'] or 'not yet chosen'}" if f1 else "not waiting")
     y = run([os.path.join(HERE, "_tools", "due.py"), "--root", sb, "--today", "2030-01-17", "--now", "2030-01-17 16:45"]).stdout
     fu = next((ln for ln in y.splitlines() if ln.startswith("follow-up")), "")
     check("R87 / E6 due.py: T015's follow-up made in time (F001)", "T015 made in time (F001" in fu, fu)
