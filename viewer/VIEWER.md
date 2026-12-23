@@ -15,7 +15,7 @@ How sure: **guess** (our belief, not yet checked), **research** (outside researc
 | What he does today | Works a private job; lives in a PG, shared flat or on rent; pays by UPI all day; scrolls reels in the evening | research | |
 | His money | Take-home about ₹20,000 to ₹1,00,000; rent, a phone or bike EMI, a first credit card, PF cut from salary, maybe a small SIP | guess | |
 | What he wants | A raise or a job switch; his own place; to send money home with pride; maybe his own business one day | guess | |
-| What worries him | "Why is my in-hand so low?", tax and TDS he does not follow, PF rules, CIBIL, a layoff | backed (salary and PF fears) | S109, S122, S182, S186, S123, S124 |
+| What worries him | "Why is my in-hand so low?", tax and TDS he does not follow, PF rules, CIBIL, a layoff | backed (salary and PF fears) | S109, S122 (views above usual, follows above, 2026-12-23), S131 (views usual, follows below, 2026-12-23), S182, S186, S123, S124 |
 | What he likes | Humour, scenes from his own life, his own number worked out in front of him | research; backed for his own number | S122, S134 |
 | What he dislikes | Being sold to, "tips", lectures, jargon | research; backed for lectures | S110 (jargon, 294 views at day 7) |
 | His year | Tax-proof season (January), Budget (1 Feb), appraisal and bonus (March to April), Form 16 and tax filing (June to July), job switches | known dates | `topics/CALENDAR.md` |
