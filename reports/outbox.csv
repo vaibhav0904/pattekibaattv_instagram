@@ -38,3 +38,7 @@ After: make request for S182 follow-up added
 Because: S182 hit at 48-hour read (4,599 views, 3x usual 1,528)
 Status: waiting for your yes at the desk"
 2026-12-23T09:25-0019,2026-12-23 09:25,update,whatsapp,Follow-up request for S182 is coming to the desk. Yes needed by 25 Dec 2026 09:23 if it is to post in the earliest slot.
+2026-12-23T10:01-0020,2026-12-23 10:01,ping,whatsapp,"Waiting at the desk on your computer (Wed 23 Dec 10:01):
+- no reel waits
+- rule change PR1 Some title (YES PR1 or NO PR1 <reason>), no deadline
+Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing."
