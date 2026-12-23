@@ -9,7 +9,13 @@ A reel's three files, as making leaves them (reels/MAKING.md steps 10 and 11):
 A fingerprint is "sha256:" and the SHA-256 of the file's exact bytes.
 
 What the events add up to (state()):
-  - a founder answer (any of FOUNDER_TYPES) counts only by its origin (founder_origin(); founder, 23 Dec 2026):
+  - in a git folder, a founder answer (any of FOUNDER_TYPES) counts only if its file came in by the computer's commit
+    (provenance(); review 11, R11-01): the commit that last changed the file on the branch's first-parent line carries
+    the computer's exact mark (or is a merge the computer made, which brings in its side's files). One added by a host
+    commit, or by GitHub's merge of a pull request (a held/ branch), counts for nothing and is reported. A file not yet
+    committed counts only on the computer (its own answer, just written). Outside git (a test sandbox) this cannot be
+    checked: the state says so (st["provenance"]) and counts by origin alone, as before;
+  - a founder answer counts only by its origin (founder_origin(); founder, 23 Dec 2026):
     `by` "desk.py" (typed at the desk) or "chat" (his own message in his Claude chat, recorded by _tools/answer.py)
     only from machine "computer"; `by` "whatsapp" only from machine "host" and only once the WhatsApp gateway exists
     (WHATSAPP_GATEWAY). Any other is ignored and reported: a founder answer written on the host by its AI never counts
@@ -23,6 +29,7 @@ What the events add up to (state()):
 """
 import datetime as dt
 import glob
+import sys
 import hashlib
 import json
 import os
@@ -158,13 +165,76 @@ def read_all(root):
     return good, sorted(broken)
 
 
+def _git(root, *a):
+    import subprocess
+    try:
+        return subprocess.run(["git", "-c", "core.quotePath=false", *a], cwd=root, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def is_git_root(root):
+    r = _git(root, "rev-parse", "--show-toplevel")
+    if not r or r.returncode != 0:
+        return False
+    return os.path.normcase(os.path.realpath(r.stdout.strip())) == os.path.normcase(os.path.realpath(root))
+
+
+def event_origins(root, ref="HEAD", me=None):
+    """{event file name: (the commit that last added or changed it on ref's first-parent line, does that commit count as
+    the computer's)} (review 11, R11-01). A merge is read against its first parent, so a file a merge brings in is the
+    merge's: it counts only if the computer made the merge. None if root is not the top of a git folder."""
+    if not is_git_root(root):
+        return None
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mark as M
+    if me is None:
+        me = _git(root, "config", "user.name").stdout.strip() if _git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
+    if _git(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}").returncode != 0:
+        return {}
+    ok = {sha: M.commit_is_computer(when, who, subj, body, me) for sha, _, when, who, subj, body in M.first_parent(root, ref)}
+    out = _git(root, "log", "--first-parent", "--diff-merges=first-parent", "--full-history", "--no-renames",
+               "--name-status", "--reverse", "--format=@%H", ref, "--", "data/events/").stdout
+    last, cur = {}, None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            cur = line[1:].strip()
+            continue
+        parts = line.split("\t")
+        if len(parts) < 2 or not cur:
+            continue
+        name = parts[-1].strip().rsplit("/", 1)[-1]
+        if parts[0].startswith("D"):
+            last.pop(name, None)
+        else:
+            last[name] = (cur, ok.get(cur, False))
+    return last
+
+
+def provenance(root, ref="HEAD", me=None):
+    """The set of event file names that came into ref by a commit counting as the computer's (event_origins), or None
+    outside git (R11-01)."""
+    o = event_origins(root, ref, me)
+    return None if o is None else {n for n, (_, good) in o.items() if good}
+
+
 def state(root, known_films=()):
     """Replay every event, oldest first, into the state the host works from. Pure: the same files give the same state."""
     events, broken = read_all(root)
     known = set(known_films) | {e["film"] for e in events if e["type"] == "made" and e.get("film")}
     st = {"films": {}, "ignored": [], "held": [], "broken": broken, "away": [], "failed": [], "rule_yes": [],
           "rule_no": [], "look_pick": [], "list_yes": [], "list_no": [], "listed": [], "stale_yes": [], "last_computer_at": None, "events": events,
-          "draft_yes": []}
+          "draft_yes": [], "provenance": "checked"}
+    orig = event_origins(root)
+    if orig is None:
+        st["provenance"] = ("not checked: this folder is not a git folder, so founder answers count by their origin alone "
+                            "(events.provenance needs git; review 11, R11-01)")
+        dirty, on_computer = set(), False
+    else:
+        r = _git(root, "status", "--porcelain", "-z", "-uall", "--no-renames", "--", "data/events/")
+        dirty = {x[3:].rsplit("/", 1)[-1] for x in (r.stdout if r else "").split("\0") if len(x) > 3}
+        on_computer = _git(root, "config", "pkb.machine").stdout.strip() == "computer"
 
     pending = {}
 
@@ -176,6 +246,15 @@ def state(root, known_films=()):
         if e.get("machine") == "computer":
             st["last_computer_at"] = e["at"]
         why = founder_origin(e) if kind in FOUNDER_TYPES else None
+        if not why and kind in FOUNDER_TYPES and orig is not None:
+            o = orig.get(e["id"])
+            if e["id"] in dirty and on_computer:
+                pass  # the computer's own answer, written and not yet committed (desk.py and answer.py commit at once)
+            elif e["id"] in dirty:
+                why = "a founder answer not committed (or changed since) in this folder, which is not the computer: counts for nothing"
+            elif not o or not o[1]:
+                why = (f"a founder answer that came in by {o[0][:8] if o else 'no commit'}, not by the computer's commit on this "
+                       f"branch's first-parent line (a host commit, or a merge GitHub or the host made): counts for nothing (R11-01)")
         if why:
             st["ignored"].append((e["id"], why))
             continue

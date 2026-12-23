@@ -151,10 +151,10 @@ def case_r102(scr):
     w2 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=f"T010={up['T010']}", words="ok")
     w3 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=both, words="haan, daal do")
     w4 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=f"T010={up['T010']}", words="yes to all of them")
-    check("R102 refused when his words are not a yes ('theek hai, jo tumhe sahi lage'; 'ok'), name no reel while two were shared, or say all",
-          len(events(sb)) == n0 and all(x.returncode == 1 for x in (w1, w2, w3, w4))
-          and "hold no yes" in w1.stdout and "hold no yes" in w2.stdout and "do not say which one" in w3.stdout
-          and "\"all\" counts as nothing" in w4.stdout, " | ".join(x.stdout.strip()[-80:] for x in (w1, w2, w3, w4)))
+    check("R102 refused when his words are not a yes ('theek hai, jo tumhe sahi lage'; 'ok'), name no reel while two were shared, or say all; "
+          "each asks him to send just: yes T010 (R11-06)",
+          len(events(sb)) == n0 and all(x.returncode == 1 and "send just: yes T010" in x.stdout for x in (w1, w2, w3, w4)),
+          " | ".join(x.stdout.strip()[-80:] for x in (w1, w2, w3, w4)))
     # review 10, R10-04: a message holding a no is never a yes, though it names the reel and holds an approval word
     neg = [chat(sb, ["YES T010"], "2030-01-11 08:14", shared=both, words=w)
            for w in ("T009 yes, T010 no", "haan T009, T010 nahi", "T010 bilkul nahi", "T010 approve mat karna", "don't post T010 yet, yes later")]
@@ -163,10 +163,25 @@ def case_r102(scr):
     lst = A.words_problem("YES LIST 2030-01-11", "do not delete the list, yes I read it", {})
     check("R102 (R10-04) refused when his words hold a no: 'T009 yes, T010 no', 'haan T009, T010 nahi', 'T010 bilkul nahi', "
           "'T010 approve mat karna', 'don't post T010 yet', and for the list 'do not delete the list, yes I read it'; each asks for a plain yes",
-          len(events(sb)) == n0 and all(x.returncode == 1 and "hold a no" in x.stdout and 'plain "yes T010"' in x.stdout for x in neg)
-          and lst and "hold a no" in lst, " | ".join(x.stdout.strip()[-70:] for x in neg) + f" | {lst}")
+          len(events(sb)) == n0 and all(x.returncode == 1 and "send just: yes T010" in x.stdout for x in neg)
+          and lst and "send just: yes LIST 2030-01-11" in lst, " | ".join(x.stdout.strip()[-70:] for x in neg) + f" | {lst}")
+    # review 11, R11-06: the seven messages review 11 recorded as YES S194 (here T009 for S193, T010 for S194), and the
+    # plain forms; only the plain form is a yes
+    seven = ("haan T009, T010 nhi", "yes T009, T010 later", "haan T009, T010 rehne do", "T010 bilkul bekaar hai",
+             "yes T009, skip T010", "T010 hold karo, T009 yes", "yes T009, T010 \u0928\u0939\u0940\u0902")
+    r7 = [chat(sb, ["YES T010"], "2030-01-11 08:15", shared=both, words=w) for w in seven]
+    alone = chat(sb, ["YES T010"], "2030-01-11 08:15", shared=f"T010={up['T010']}", words="haan")
+    other = chat(sb, ["YES T010"], "2030-01-11 08:15", shared=both, words="yes T009")
+    check("R102 (R11-06) the seven messages of review 11 are refused, each with 'send just: yes T010', and so are 'haan' alone "
+          "(one reel shared) and 'yes T009' for T010; nothing is written",
+          len(events(sb)) == n0 and all(x.returncode == 1 and "send just: yes T010" in x.stdout for x in r7 + [alone, other]),
+          " | ".join(x.stdout.strip()[-60:] for x in r7 + [alone, other]))
+    pl = [A.words_problem("YES T010", w, {}) for w in ("yes T010", "YES T010", "haan T010", "approve T010", "yes T009 T010",
+                                                        "  Yes T010!  ", "haan t010.")]
+    check("R102 (R11-06) the plain forms are a yes for T010: 'yes T010', 'YES T010', 'haan T010', 'approve T010', "
+          "'yes T009 T010', with spaces or punctuation around", all(x is None for x in pl), str(pl))
     # a re-cut after the chat yes makes it stale, as at the desk (R40)
-    ok1 = chat(sb, ["YES T010"], "2030-01-11 08:20", shared=both, words="haan ji, T010 daal do")
+    ok1 = chat(sb, ["YES T010"], "2030-01-11 08:20", shared=both, words="haan T010")
     first = events(sb, "yes", "T010")
     open(os.path.join(sb, up["T010"]), "ab").write(b" re-cut after the chat yes")
     sys.path.insert(0, os.path.join(sb, "_tools"))
@@ -177,11 +192,11 @@ def case_r102(scr):
     v = events(sb, "void", "T010")
     check("R102 a re-cut after the chat yes makes it stale: the yes is voided and T010 is not approved",
           len(first) == 1 and len(v) == 1 and v[0]["detail"]["voids"] == first[0]["id"] and "T010" not in st["approved"], a.stdout[-200:])
-    again = chat(sb, ["YES T010"], "2030-01-11 09:10", shared=f"T010={up['T010']}", words="haan")
+    again = chat(sb, ["YES T010"], "2030-01-11 09:10", shared=f"T010={up['T010']}", words="yes T010.")
     check("R102 a new chat yes, with the re-made file shown, counts for the new cut",
           again.returncode == 0 and len(events(sb, "yes", "T010")) == 2, again.stdout.strip()[-160:])
-    check("R102 his words count when they say yes and name the reel ('haan ji, T010 daal do', two shared), or say yes with only that reel shared ('haan')",
-          ok1.returncode == 0 and again.returncode == 0 and [e["words"] for e in events(sb, "yes", "T010")] == ["haan ji, T010 daal do", "haan"],
+    check("R102 his words count when they are the plain form and name the reel ('haan T010', two shared; 'yes T010.')",
+          ok1.returncode == 0 and again.returncode == 0 and [e["words"] for e in events(sb, "yes", "T010")] == ["haan T010", "yes T010."],
           ok1.stdout.strip()[-120:])
     # a host job's AI may not add a founder answer: job_guard refuses the commit
     g = os.path.join(scr, "r102_guard")
@@ -197,7 +212,8 @@ def case_r102(scr):
     no = E.write(g, DT(2030, 1, 11, 9, 20), "computer", "no", "T010", "desk.py", words="NO T010")
     gi("init", "-q")
     gi("add", "-A")
-    gi("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "seed")
+    gi("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m",
+       "seed\n\nPkb-Machine: computer")  # already on GitHub from the computer: its answers count (R11-01)
     guard = [os.path.join(HERE, "_tools", "job_guard.py"), "--root", g, "--job", "daily"]
 
     def reset():
@@ -229,8 +245,10 @@ def case_r102(scr):
     check("R102 job_guard refuses a host job that deletes his `no` (which would bring back the yes before it) or edits a `made` event",
           st_gone["films"]["T010"]["yes"] is not None and del_run.returncode == 1 and f"{no}: an event already written is deleted" in del_run.stdout
           and edit_run.returncode == 1 and "is changed on the host" in edit_run.stdout, (del_run.stdout + " | " + edit_run.stdout).strip()[-300:])
-    check("R102 job_guard refuses a forged yes that says `machine: computer, by: chat` (it would count: nothing in the file tells it from his)",
-          st_forged["films"]["T010"]["yes"] is not None and st_forged["films"]["T010"]["yes"]["id"] == forged and forge_run.returncode == 1
+    check("R102 job_guard refuses a forged yes that says `machine: computer, by: chat`; nothing in the file tells it from his, "
+          "but since review 11 (R11-01) it does not count either: no computer's commit brought it in",
+          st_forged["films"]["T010"]["yes"] is None and any(i[0] == forged and "counts for nothing" in i[1] for i in st_forged["ignored"])
+          and forge_run.returncode == 1
           and "says it was written on the 'computer' machine" in forge_run.stdout, forge_run.stdout.strip()[-300:])
     # review 10, R10-07: a page the daily job's Writes block only cites (after ": ") is not on its list
     os.makedirs(os.path.join(g, "week"), exist_ok=True)

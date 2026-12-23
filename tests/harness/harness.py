@@ -123,7 +123,8 @@ def git_world(sandbox, out):
     ident = ["-c", "user.name=harness", "-c", "user.email=harness@example.invalid"]
     git(seed, "init", "-q", "-b", "main")
     git(seed, "add", "-A")
-    git(seed, *ident, "commit", "-q", "-m", "harness: the sandbox as the remote's first commit", "--no-verify")
+    # the world's first commit is the computer's (it carries the mark, review 11): the founder's answers in it count
+    git(seed, *ident, "commit", "-q", "-m", "harness: the sandbox as the remote's first commit\n\nPkb-Machine: computer", "--no-verify")
     remote = os.path.join(out, "remote.git")
     git(out, "clone", "-q", "--bare", seed, remote)
     git(remote, "config", "receive.denyNonFastForwards", "true")
