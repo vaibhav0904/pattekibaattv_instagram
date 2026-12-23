@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import string
 
 # Where a founder answer may come from, and the machine each origin writes on (founder, 23 Dec 2026: "A yes over here or
@@ -41,6 +42,9 @@ NOT_FILMS = {"cleanup", "away", "look", ""}
 # the computer's note that the old reel folder changed (_tools/old_folder.py); Claude's note on the computer that a
 # host commit the morning rule audit would name was already handled (audit_ack, review 9 R9-09: rule_pages.py --audit)
 OTHER_TYPES = {"old_folder", "audit_ack"}
+# The only names write() gives an event file (review 10, R10-01): ASCII only, so git never quotes one and every hook
+# that lists changed paths sees it. A file in data/events/ named any other way is never read as an event.
+NAME_RE = re.compile(r"^\d{4}-\d\d-\d\dT\d{6}_(computer|host)_[a-z_]+_[A-Za-z0-9]+_[A-Z0-9]{4}\.json", re.ASCII)
 
 
 def founder_origin(e):
@@ -59,7 +63,7 @@ def founder_origin(e):
 def audit_acks(root):
     """{full commit id: (event, why)} from every `audit_ack` event written on the computer (review 9, R9-09). One
     written on the host never counts: the morning audit exists to catch the host, so the host cannot excuse itself
-    (rule_pages.py also checks that the commit adding the event file is not the host's)."""
+    (rule_pages.py also checks that the commit adding the event file carries the computer's mark, review 10)."""
     out = {}
     for e in read_all(root)[0]:
         if e.get("type") != "audit_ack" or e.get("machine") != "computer":
@@ -120,6 +124,8 @@ def write(root, at, machine, kind, film, by, **fields):
     while True:
         tail = "".join(random.choices(string.ascii_uppercase, k=4))
         name = f"{at:%Y-%m-%dT%H%M%S}_{machine}_{kind}_{film or 'none'}_{tail}.json"
+        if not NAME_RE.fullmatch(name):
+            raise ValueError(f"{name}: not an event file name (machine, type or film outside NAME_RE)")
         if not os.path.exists(os.path.join(folder(root), name)):
             break
     body = {"id": name, "type": kind, "film": film, "at": at.strftime("%Y-%m-%d %H:%M"), "machine": machine, "by": by}
@@ -130,11 +136,16 @@ def write(root, at, machine, kind, film, by, **fields):
 
 
 def read_all(root):
-    """Every event, oldest first (by `at`, then id). A file that does not parse is returned as broken."""
+    """Every event, oldest first (by `at`, then id). A file that does not parse is returned as broken, and so is one
+    whose name is not one write() gives (NAME_RE; review 10, R10-01: a forged name with a non-ASCII letter slipped past
+    the hooks): it is reported and never read."""
     good, broken = [], []
     for p in glob.glob(os.path.join(folder(root), "*.json")):
         name = os.path.basename(p)
         if name == "STATE.json":
+            continue
+        if not NAME_RE.fullmatch(name):
+            broken.append(name + " (not an event file name: never read)")
             continue
         try:
             e = json.load(open(p, encoding="utf-8"))

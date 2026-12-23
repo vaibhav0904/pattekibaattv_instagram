@@ -155,6 +155,16 @@ def case_r102(scr):
           len(events(sb)) == n0 and all(x.returncode == 1 for x in (w1, w2, w3, w4))
           and "hold no yes" in w1.stdout and "hold no yes" in w2.stdout and "do not say which one" in w3.stdout
           and "\"all\" counts as nothing" in w4.stdout, " | ".join(x.stdout.strip()[-80:] for x in (w1, w2, w3, w4)))
+    # review 10, R10-04: a message holding a no is never a yes, though it names the reel and holds an approval word
+    neg = [chat(sb, ["YES T010"], "2030-01-11 08:14", shared=both, words=w)
+           for w in ("T009 yes, T010 no", "haan T009, T010 nahi", "T010 bilkul nahi", "T010 approve mat karna", "don't post T010 yet, yes later")]
+    sys.path.insert(0, os.path.join(sb, "_tools"))
+    import answer as A
+    lst = A.words_problem("YES LIST 2030-01-11", "do not delete the list, yes I read it", {})
+    check("R102 (R10-04) refused when his words hold a no: 'T009 yes, T010 no', 'haan T009, T010 nahi', 'T010 bilkul nahi', "
+          "'T010 approve mat karna', 'don't post T010 yet', and for the list 'do not delete the list, yes I read it'; each asks for a plain yes",
+          len(events(sb)) == n0 and all(x.returncode == 1 and "hold a no" in x.stdout and 'plain "yes T010"' in x.stdout for x in neg)
+          and lst and "hold a no" in lst, " | ".join(x.stdout.strip()[-70:] for x in neg) + f" | {lst}")
     # a re-cut after the chat yes makes it stale, as at the desk (R40)
     ok1 = chat(sb, ["YES T010"], "2030-01-11 08:20", shared=both, words="haan ji, T010 daal do")
     first = events(sb, "yes", "T010")
@@ -222,6 +232,23 @@ def case_r102(scr):
     check("R102 job_guard refuses a forged yes that says `machine: computer, by: chat` (it would count: nothing in the file tells it from his)",
           st_forged["films"]["T010"]["yes"] is not None and st_forged["films"]["T010"]["yes"]["id"] == forged and forge_run.returncode == 1
           and "says it was written on the 'computer' machine" in forge_run.stdout, forge_run.stdout.strip()[-300:])
+    # review 10, R10-07: a page the daily job's Writes block only cites (after ": ") is not on its list
+    os.makedirs(os.path.join(g, "week"), exist_ok=True)
+    open(os.path.join(g, "week", "CONTEXT.md"), "w", encoding="utf-8").write("# Week\n")
+    cite_run = run(guard)
+    reset()
+    check("R102 (R10-07) job_guard refuses a daily job that writes week/CONTEXT.md, which daily's Writes block only cites as a reason",
+          cite_run.returncode == 1 and "week/CONTEXT.md is not on the daily job's Writes list" in cite_run.stdout, cite_run.stdout.strip()[-200:])
+    # review 10, R10-01: the same forged yes under a name with one non-ASCII letter: never read, and refused
+    odd = "2030-01-11T093000_computer_yes_T010_\u00d8QQQ.json"
+    os.rename(os.path.join(g, "data", "events", E.write(g, DT(2030, 1, 11, 9, 30), "computer", "yes", "T010", "chat",
+                                                         words="YES T010", **fps)), os.path.join(g, "data", "events", odd))
+    st_odd = E.state(g, {"T010"})
+    odd_run = run(guard)
+    reset()
+    check("R102 (R10-01) a forged yes named with a non-ASCII letter is not counted (events.state reports it broken) and job_guard refuses it by name",
+          st_odd["films"]["T010"]["yes"] is None and any(odd in b for b in st_odd["broken"]) and odd_run.returncode == 1
+          and odd in odd_run.stdout and "not an event file name" in odd_run.stdout, odd_run.stdout.strip()[-300:])
 
 
 def case_r40(scr):

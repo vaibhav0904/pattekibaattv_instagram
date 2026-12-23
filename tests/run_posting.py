@@ -363,6 +363,57 @@ def case_r84(scr):
     check("W3/R84 then the check passes, and a second build changes nothing",
           ok.returncode == 0 and "nothing to change" in b2.stdout and open(os.path.join(wk, "2030-W02.md"), encoding="utf-8").read() == text,
           ok.stdout[:200] + " | " + b2.stdout[:120])
+    # review 10, R10-06: a shelf reel on a booked reel's topic is offered only for that reel's slot (the repeat filter)
+    twin_old = next(b for b in booked if "keep" in b["verdict"])
+    tp = os.path.join(sb, "reels", "scripts", twin_old["film"], "old_tags.json")
+    t = json.load(open(tp, encoding="utf-8"))
+    json.dump({**t, "topic_id": "TB-99"}, open(tp, "w", encoding="utf-8"))
+    os.makedirs(os.path.join(sb, "reels", "scripts", "Z901"), exist_ok=True)
+    json.dump({"topic_id": "TB-99", "kind": "money"}, open(os.path.join(sb, "reels", "scripts", "Z901", "tags.json"), "w", encoding="utf-8"))
+    led = L.Ledger(sb)
+    for f, tid in (("Z901", "TB-99"), ("Z902", "TB-98")):
+        led.rows.append({**{x: "" for x in L.COLUMNS}, "film": f, "title": "[made-up]", "status": "shelf", "kind": "",
+                         "tags_source": "made", "topic_id": tid, "yes_at": "2030-01-06 15:43"})
+    led.save()
+    pg = os.path.join(wk, "2030-W02.md")
+    keep_pg = open(pg, encoding="utf-8").read()
+    edit(pg, f"| {arch} | {page[arch][1]} |", f"| {arch} | empty |")
+    c3 = tool(sb, "week_page.py", "compare", "--from", "2030-01-07", "--to", "2030-01-13")
+    g3 = {r[0]: r for r in md_rows(c3.stdout)}
+    check("R84 (R10-06) a shelf reel on a still-booked reel's topic (Z901, TB-99 like " + twin_old["film"] + ") is not offered for "
+          "another slot; one on another topic (Z902) is; the booked reel's own row names Z901 as the only place it may go",
+          "Z902" in g3.get(arch, [""] * 7)[6] and "Z901" not in g3.get(arch, [""] * 7)[6]
+          and "same topic as Z901" in g3.get(twin_old["slot_ist"], [""] * 7)[6], g3.get(arch, [""] * 7)[6] + " | " + g3.get(twin_old["slot_ist"], [""] * 7)[6])
+    edit(pg, f"| {arch} | empty |", f"| {arch} | Z901 |")
+    bad2 = tool(sb, "week_page.py", "check", "--today", "2030-01-07")
+    open(pg, "w", encoding="utf-8").write(keep_pg)
+    edit(pg, f"| {twin_old['slot_ist']} | {page[twin_old['slot_ist']][1]} |", f"| {twin_old['slot_ist']} | Z901 |")
+    ok2 = tool(sb, "week_page.py", "check", "--today", "2030-01-07")
+    open(pg, "w", encoding="utf-8").write(keep_pg)
+    check("R84 (R10-06) week_page.py check fails a page that puts Z901 in another slot while " + twin_old["film"] + " is booked, "
+          "and not one that puts it in " + twin_old["film"] + "'s own slot",
+          bad2.returncode == 1 and f"Z901 repeats the topic of the old booked reel {twin_old['film']}" in bad2.stdout
+          and "repeats the topic" not in ok2.stdout, (bad2.stdout[-200:] + " | " + ok2.stdout[-200:]))
+    # the real case, on a copy of the real folder's pages: S194 (TB-05) given its shelf row, beside S116 (agent/GOLIVE.md)
+    rc = os.path.join(scr, "r84_real")
+    H.rmtree(rc)
+    for part in ("data/old_booked.csv", "data/ledger.csv", "agent/GOLIVE.md"):
+        os.makedirs(os.path.dirname(os.path.join(rc, part)), exist_ok=True)
+        shutil.copy(os.path.join(HERE, part), os.path.join(rc, part))
+    for part in ("week/weeks", "reels/scripts", "data/events"):
+        shutil.copytree(os.path.join(HERE, part), os.path.join(rc, part))
+    led = L.Ledger(rc)
+    if not led.get("S194"):
+        led.rows.append({**{x: "" for x in L.COLUMNS}, "film": "S194", "title": "CTC 12 lakh", "status": "shelf", "kind": "money",
+                         "tags_source": "made", "topic_id": "TB-05", "yes_at": "2026-12-23 15:43"})
+        led.save()
+    c4 = run([os.path.join(HERE, "_tools", "week_page.py"), "--root", rc, "compare"])
+    g4 = {r[0]: r for r in md_rows(c4.stdout)}
+    s113, s116 = g4.get("2026-12-29 18:00", [""] * 7)[6], g4.get("2026-12-28 18:00", [""] * 7)[6]
+    check("R84 (R10-06) on a copy of the real pages with S194's shelf row: S113's archived slot (29 Dec 18:00) is not offered "
+          "S194, and S116's row (28 Dec 18:00) says S194 may replace it there only",
+          c4.returncode == 0 and "S194" not in s113 and "replace with a new money reel" in s113 and "same topic as S194" in s116,
+          s113 + " | " + s116)
 
 
 def case_r85(scr):

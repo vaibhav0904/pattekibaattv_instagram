@@ -12,6 +12,9 @@ Usage:  python -I _tools/answer.py --by chat --words "<his message, exactly>" \
              they hold an approval word (APPROVE: yes, haan, han, approve, approved, manzoor, bilkul, go ahead, kar do,
              daal do), and name the film (or PR<n>, or the list) unless that reel was the only one shared in the message.
              "ok", "theek hai", "jo tumhe sahi lage" or an emoji alone is not a yes, and "all" / "sab" counts as nothing.
+             A message holding a negation (NEGATE: no, not, nahi, nahin, na, mat, don't, do not, cancel, ruko, wait, ...)
+             is never a yes, wherever the word stands (review 10, R10-04: "S194 bilkul nahi" was read as a yes): he is
+             asked for a plain "yes <film>".
   --shared   for each reel, the exact upload file shown to him in that chat before his answer. A yes counts only if that
              file's fingerprint is the reel's latest cut (a re-made cut shown earlier is refused); the path and its
              fingerprint are stored with the yes (review 8, R8-18)
@@ -36,6 +39,11 @@ import events as E  # noqa: E402
 APPROVE_WORDS = {"yes", "haan", "han", "haanji", "approve", "approved", "manzoor", "bilkul"}
 APPROVE_PHRASES = ("go ahead", "kar do", "daal do", "post karo", "post kar do")
 ALL_WORDS = {"all", "sab", "sabhi", "saare", "sare", "everything"}
+# A word or phrase that says no, stop or not yet (R10-04). Any of them anywhere in his message, and the yes is refused:
+# "S193 yes, S194 no" or "S194 approve mat karna" holds an approval word and the film's name, and is still not a yes.
+NEGATE_WORDS = {"no", "not", "nahi", "nahin", "nahee", "nai", "na", "mat", "dont", "cancel", "ruko", "ruk", "wait",
+                "redo", "change", "dobara", "nope", "never"}
+NEGATE_PHRASES = ("do not", "abhi nahi", "hold on", "not yet")
 
 
 def words_problem(line, words, seen):
@@ -43,10 +51,15 @@ def words_problem(line, words, seen):
     parts = line.split()
     if not parts or parts[0].upper() != "YES":
         return None
-    low = " ".join(re.findall(r"[a-z0-9#]+", (words or "").lower()))
+    low = " ".join(re.findall(r"[a-z0-9#]+", re.sub(r"['\u2019`]", "", (words or "").lower())))
     toks = set(low.split())
     if toks & ALL_WORDS:
         return "\"all\" counts as nothing: his words approve everything at once; he must name each reel (YES <film>)"
+    neg = sorted(toks & NEGATE_WORDS) + [p for p in NEGATE_PHRASES if f" {p} " in f" {low} "]
+    if neg:
+        film = " ".join(parts[1:]).rstrip(".,!") or "<film>"
+        return (f"his words hold a no ({', '.join(repr(n) for n in neg)} in {(words or '')[:60]!r}): a message that says no, "
+                f"not or wait about anything is never read as a yes; ask him for a plain \"yes {film}\"")
     if not (toks & APPROVE_WORDS or any(f" {p} " in f" {low} " for p in APPROVE_PHRASES)):
         return ("his words hold no yes (" + repr((words or "")[:60]) + "): \"ok\", \"theek hai\" or \"as you think\" is "
                 "not an approval; ask him to say yes to the reel by name")

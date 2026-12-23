@@ -9,12 +9,22 @@ Usage:
       that carries a commit changing a rule page is refused, naming the page. GitHub Pro is not on the plan, so this
       hook and the daily audit below stand in for branch protection.
   python -I _tools/rule_pages.py [--root <folder>] --audit --now "YYYY-MM-DD HH:MM" [--ref HEAD] [--hours 24] [--outbox]
-      The daily audit (host_run.sh morning): every commit of the last day on the branch that changed a rule page and
-      did not come in through a merged pull request ("Merge pull request ..." merges, GitHub's or the desk's, and
-      squash merges ending "(#<n>)"). Prints one line per commit; with --outbox, one alarm row for all of them, not
-      raised again for commits an earlier alarm already named. Exit 1 if any was found. A commit named by an
-      `audit_ack` event (written on the computer by `_tools/events.py audit-ack`, committed by a commit that is not the
-      host's) is listed as ACKED with its reason and not alarmed (review 9, R9-09); an ack from the host never counts.
+      The daily audit (host_run.sh morning): every commit of the last day on the branch that changed a rule page,
+      unless it carries the computer's mark or came in through a pull request the founder said yes to. Review 10:
+        - a merged pull request ("Merge pull request [#]<n>" merges, GitHub's or the desk's, and squash merges ending
+          "(#<n>)") counts as approved only if a counted `rule_yes` for PR<n> (desk or chat, machine computer:
+          events.founder_origin) is dated at or before the merge, and its event file came in by a computer commit. The
+          host's key can open and merge its own pull request, so a merge alone proves nothing (R10-02);
+        - the computer's mark is the trailer "Pkb-Machine: computer", which only the computer's commit-msg hook adds
+          (the host's hooks refuse it). Every other commit is treated as the host's, whatever its subject or author
+          says (R10-03). Commits made before the mark existed (committed before TRAILER_FROM) keep the old rule: only
+          a "host:" subject or the host's own git user is audited.
+      Prints one line per commit; with --outbox, one alarm row for all of them, not raised again for commits an
+      earlier alarm already named. Exit 1 if any was found. A commit named by an `audit_ack` event (written on the
+      computer by `_tools/events.py audit-ack`, its file added by a commit with the computer's mark) is listed as ACKED
+      with its reason and not alarmed (review 9, R9-09); an ack from the host never counts.
+      What git cannot prove: a `--no-verify` commit and push from the host can carry a forged mark. Closing that needs
+      GitHub's own protection, the founder's (decisions/LOG.md, Open).
 The list of rule pages is read from the first paragraph of agent/SYNC.md section 3, so the rule lives in one place.
 """
 import argparse
@@ -26,6 +36,9 @@ import sys
 
 ZERO = "0" * 40
 RULE_BRANCHES = ("rule-change/", "held/")
+MARK = re.compile(r"^Pkb-Machine:\s*computer\s*$", re.M | re.I)  # added by the computer's commit-msg hook (R10-03)
+TRAILER_FROM = dt.datetime(2026, 12, 24, 0, 0)  # IST: commits before this were made before the computer's mark existed
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
 def rule_pages(root):
@@ -45,7 +58,7 @@ def is_rule(path, rules):
 
 
 def git(root, *a):
-    return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, encoding="utf-8")
+    return subprocess.run(["git", "-c", "core.quotePath=false", *a], cwd=root, capture_output=True, text=True, encoding="utf-8")
 
 
 def changed_in(root, rev_args):
@@ -78,52 +91,108 @@ def pre_push(root, lines):
 
 
 def pr_commits(root, rev_args):
-    """Commits that came in through a merged pull request: the side branch of each "Merge pull request" merge."""
-    out = git(root, "log", "--merges", "--format=%H %P\t%s", *rev_args).stdout
-    ok = set()
+    """{commit: [(n, merge time in IST)]} for the commits that came in through a "Merge pull request [#]<n>" merge (its
+    side branch). Whether the pull request was approved is the audit's question, not this one's."""
+    out = git(root, "log", "--merges", "--format=%H %P\t%cI\t%s", *rev_args).stdout
+    ok = {}
     for line in out.splitlines():
-        head, _, subject = line.partition("\t")
+        head, _, rest = line.partition("\t")
+        when, _, subject = rest.partition("\t")
         ids = head.split()
-        if len(ids) >= 3 and re.match(r"Merge pull request #?\d+", subject):
-            ok |= set(git(root, "rev-list", f"{ids[1]}..{ids[2]}").stdout.split())
+        m = re.match(r"Merge pull request #?(\d+)", subject)
+        if len(ids) >= 3 and m:
+            for c in git(root, "rev-list", f"{ids[1]}..{ids[2]}").stdout.split():
+                ok.setdefault(c, []).append((m.group(1), ist(when)))
     return ok
 
 
+def ist(iso):
+    """A git %cI time as a naive IST time, the clock event files are written in."""
+    try:
+        return dt.datetime.fromisoformat(iso.strip()).astimezone(IST).replace(tzinfo=None)
+    except ValueError:
+        return None
+
+
+def host_me(root):
+    return git(root, "config", "user.name").stdout.strip() if git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
+
+
+def from_computer(root, c, me=""):
+    """True if commit c carries the computer's mark (R10-03); before TRAILER_FROM, if it is not labelled the host's."""
+    info = git(root, "show", "-s", "--format=%cI%x00%an%x00%s%x00%B", c).stdout.split("\0", 3)
+    when, who, s, body = (info + ["", "", "", ""])[:4]
+    if MARK.search(body):
+        return True
+    t = ist(when)
+    return bool(t and t < TRAILER_FROM) and not (s.startswith("host:") or bool(me and who == me))
+
+
+def added_by(root, ref, name):
+    """The commit that added data/events/<name> on ref, or None."""
+    adds = git(root, "log", "--diff-filter=A", "--format=%H", ref, "--", "data/events/" + name).stdout.split()
+    return adds[-1] if adds else None
+
+
+def rule_yeses(root, ref="HEAD", me=""):
+    """{n: earliest time} of the founder's counted `rule_yes` for PR<n> (R10-02): its origin is the desk or his chat on
+    the computer (events.founder_origin) and its file came into ref by a commit with the computer's mark."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import events as E
+    out = {}
+    for e in E.read_all(root)[0]:
+        m = re.fullmatch(r"PR(\d+)", str(e.get("film") or "").upper())
+        if e.get("type") != "rule_yes" or not m or E.founder_origin(e):
+            continue
+        c = added_by(root, ref, e["id"])
+        if not c or not from_computer(root, c, me):
+            continue
+        t = dt.datetime.strptime(e["at"], "%Y-%m-%d %H:%M")
+        out[m.group(1)] = min(out.get(m.group(1), t), t)
+    return out
+
+
 def audit(root, now, ref="HEAD", hours=24):
+    """[(short id, when, who, subject, pages, full id, why)] of the rule-page commits to alarm (see the usage above)."""
     since = (now - dt.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%S")
     until = now.strftime("%Y-%m-%dT%H:%M:%S")
     hits = changed_in(root, [f"--since={since}", f"--until={until}", ref])
-    ok = pr_commits(root, [ref])
+    me = host_me(root)
+    via = pr_commits(root, [ref])
+    yes = rule_yeses(root, ref, me)
     found = []
-    me = git(root, "config", "user.name").stdout.strip() if git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
     for c, pages in hits.items():
-        if c in ok:
-            continue
         subj = git(root, "log", "-1", "--format=%cI\t%an\t%s", c).stdout.strip()
         when, who, s = (subj.split("\t") + ["", "", ""])[:3]
-        if re.search(r"\(#\d+\)$", s):  # a squash merge of a pull request
-            continue
-        # Only the host's own commits are audited: a commit from the founder's computer carries his yes, which since
-        # 23 Dec 2026 may be given in chat (decisions/LOG.md). The host signs every commit "host: ..." as its git user.
-        if not (s.startswith("host:") or (me and who == me)):
-            continue
-        found.append((c[:8], when[:16].replace("T", " "), who, s[:80], pages, c))
+        prs = list(via.get(c, []))
+        sq = re.search(r"\(#(\d+)\)$", s)  # a squash merge of a pull request
+        if sq:
+            prs.append((sq.group(1), ist(when)))
+        if any(n in yes and t and yes[n] <= t.replace(second=0, microsecond=0) for n, t in prs):
+            continue  # through a pull request the founder said yes to before it was merged
+        if from_computer(root, c, me):
+            continue  # the computer's own commit: it carries his yes, given at the desk or in his chat
+        why = "; ".join(f"merged as pull request #{n} with no yes from the founder before the merge (no counted rule_yes "
+                        f"for PR{n} dated by {t:%Y-%m-%d %H:%M})" if t else f"merged as pull request #{n} with no yes from the founder"
+                        for n, t in prs)
+        if not prs and not s.startswith("host:") and not (me and who == me):
+            why = "no computer's mark (Pkb-Machine trailer), so it is treated as the host's whatever its author or subject says"
+        found.append((c[:8], when[:16].replace("T", " "), who, s[:80], pages, c, why))
     return found
 
 
-def is_host_commit(root, c, me=""):
-    who, _, s = git(root, "log", "-1", "--format=%an\t%s", c).stdout.strip().partition("\t")
-    return s.startswith("host:") or bool(me and who == me)
+def join(a, b):
+    return "; ".join(x for x in (a, b) if x)
 
 
 def split_acked(root, found, ref="HEAD"):
     """(still to alarm, acknowledged) from the audit's commits (review 9, R9-09). A commit is acknowledged by an
     `audit_ack` event (_tools/events.py audit-ack) written on the computer, naming it, whose file came into the branch
-    by a commit that is not the host's. An ack written on the host, or not yet committed, does not count: the commit is
+    by a commit with the computer's mark. An ack written on the host, or not yet committed, does not count: the commit is
     still alarmed, and the line says why its ack was ignored."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import events as E
-    me = git(root, "config", "user.name").stdout.strip() if git(root, "config", "pkb.machine").stdout.strip() == "host" else ""
+    me = host_me(root)
     acks = E.audit_acks(root)
     host_acks = {}
     for e in E.read_all(root)[0]:
@@ -137,17 +206,17 @@ def split_acked(root, found, ref="HEAD"):
         hit = next((v for k, v in acks.items() if full.startswith(k) or k.startswith(full)), None)
         if not hit:
             h = next((e for k, e in host_acks.items() if full.startswith(k) or k.startswith(full)), None)
-            keep.append(f + ((f"an audit_ack for it ({h['id']}) was written on the {h.get('machine')!r} machine and is ignored",) if h else ("",)))
+            keep.append(f[:6] + (join(f[6], f"an audit_ack for it ({h['id']}) was written on the {h.get('machine')!r} machine and is ignored" if h else ""),))
             continue
         e, why = hit
-        rel = "data/events/" + e["id"]
-        adds = git(root, "log", "--diff-filter=A", "--format=%H", ref, "--", rel).stdout.split()
-        if not adds:
-            keep.append(f + (f"its audit_ack ({e['id']}) is not committed on this branch, so it does not count",))
-        elif is_host_commit(root, adds[-1], me):
-            keep.append(f + (f"its audit_ack ({e['id']}) was committed by the host ({adds[-1][:8]}) and is ignored",))
+        add = added_by(root, ref, e["id"])
+        if not add:
+            keep.append(f[:6] + (join(f[6], f"its audit_ack ({e['id']}) is not committed on this branch, so it does not count"),))
+        elif not from_computer(root, add, me):
+            keep.append(f[:6] + (join(f[6], f"its audit_ack ({e['id']}) was committed by {add[:8]}, not by the computer (no "
+                                            f"Pkb-Machine mark), and is ignored"),))
         else:
-            acked.append(f + (f"{why} (event {e['id']})",))
+            acked.append(f[:6] + (f"{why} (event {e['id']})",))
     return keep, acked
 
 
@@ -184,7 +253,7 @@ def main():
             if new:
                 lines = "; ".join(f"commit {c} of {when} by {who} changed {', '.join(p)}" for c, when, who, _, p, *_ in new)
                 text = ("ALARM: a rule page changed without your yes\n\nWhat happened: " + lines + ". None of these came "
-                        "through a pull request you approved at the desk.\n\nWhy it matters: rules change only with your "
+                        "through a pull request you said yes to (at the desk or in chat), and none was made on your computer.\n\nWhy it matters: rules change only with your "
                         "yes (agent/SYNC.md section 3). GitHub on this plan cannot block such a commit, so this daily "
                         "check is how you hear of it.\n\nWhat it is based on: the branch's history of the last day on "
                         "GitHub, read by _tools/rule_pages.py.\n\nWhat you need to do: tell Claude in the project chat "

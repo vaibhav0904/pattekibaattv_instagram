@@ -18,6 +18,11 @@ It compares the folder with the last commit (git) and refuses (exit 1) if:
     files (STATE.json, APPLIED.csv) are rewritten each run and are not events.
   - a new or changed file in data/events/ is an `audit_ack` (only Claude on the computer acknowledges a commit the
     morning rule audit names; review 9, R9-09). rule_pages.py --audit ignores a host-written one anyway.
+  - a path in data/events/ is not named as events.py names an event (NAME_RE: ASCII only; review 10, R10-01): git
+    quotes a path with a non-ASCII letter, and a quoted path once slipped past this check while events.state() read it.
+    Every path is read NUL-separated (`-z`), never in git's quoted form.
+On the host's pre-push, a commit carrying the computer's mark (the trailer "Pkb-Machine: computer", added only by the
+computer's commit-msg hook) is refused too: the morning rule audit trusts that mark (review 10, R10-03).
 The same event check runs in the host's pre-commit and pre-push hooks (`git config pkb.machine host`), so a commit or
 push the host's AI makes itself, outside this wrapper, is refused too. A `held/` branch is exempt: it is never live, and
 it is how the wrapper puts refused work aside for the founder. (A `--no-verify` commit and push skips every hook: that
@@ -32,7 +37,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from events import FOUNDER_TYPES  # noqa: E402
+from events import FOUNDER_TYPES, NAME_RE  # noqa: E402
 
 # Every job writes these through its own scripts: the outbox and its sent log, the change log, the event state.
 # scoreboard/NOW.md: host_run.sh rebuilds it after every agent job (U-A1), before this check runs.
@@ -49,10 +54,19 @@ HELD = "held/"
 
 
 def allowed_for(root, job):
+    """The paths the job's Writes block names. A path cited as a reason, after "(" or ": " (daily's `week/CONTEXT.md`),
+    or a script (`_tools/...`, `.py`) is not a page the job writes (review 10, R10-07; as tests/check_sync.py reads it)."""
     text = open(os.path.join(root, "agent", "jobs", job + ".md"), encoding="utf-8").read()
     m = re.search(r"^## Writes\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     block = m.group(1) if m else ""
-    paths = [p for p in re.findall(r"`([^`\s]+)`", block) if "/" in p or p.endswith((".md", ".csv"))]
+    paths = []
+    for part in re.split(r"(?<=[,;)])\s+|\.\s+", block):
+        for mm in re.finditer(r"`([^`\s]+)`", part):
+            p = mm.group(1)
+            if part[:mm.start()].endswith(("(", ": ")) or p.startswith("_tools/") or ".py" in p:
+                continue
+            if "/" in p or p.endswith((".md", ".csv")):
+                paths.append(p)
     for w, ps in WORDS.items():
         if w in block.lower():
             paths += ps
@@ -60,16 +74,27 @@ def allowed_for(root, job):
 
 
 def git(root, *a):
-    return subprocess.run(["git", "-C", root, *a], capture_output=True, text=True, encoding="utf-8").stdout
+    return subprocess.run(["git", "-C", root, "-c", "core.quotePath=false", *a], capture_output=True, text=True,
+                          encoding="utf-8").stdout
+
+
+def nul_pairs(out):
+    """[(status, path)] from `--name-status -z` output: status and path alternate, NUL-separated (R10-01)."""
+    t = out.split("\0")
+    return [(t[i], t[i + 1]) for i in range(0, len(t) - 1, 2) if t[i]]
 
 
 def event_problems(changes, read):
     """What the host may not do in data/events/ (R9-01). changes: [(A|M|D, path)]; read(path): a new file's text."""
     out = []
     for st, f in changes:
-        if not f.startswith(EVENTS) or f in REPLAY or not f.endswith(".json"):
+        if not f.startswith(EVENTS) or f in REPLAY:
             continue
         name = f.rsplit("/", 1)[-1]
+        if "/" in f[len(EVENTS):] or not NAME_RE.fullmatch(name):
+            out.append(f"{f}: not an event file name (events.py names each one date_machine_type_film_XXXX.json, ASCII "
+                       f"only); a file named otherwise is never committed in data/events/ on the host")
+            continue
         if st != "A":
             out.append(f"{f}: an event already written is {'deleted' if st == 'D' else 'changed'} on the host; events are "
                        f"never edited or removed (removing his no would bring back the yes before it)")
@@ -91,8 +116,10 @@ def event_problems(changes, read):
 def status_changes(root):
     """[(A|M|D, path)] of the working folder against the last commit."""
     out = []
-    for line in git(root, "status", "--porcelain", "-uall", "--no-renames").splitlines():
-        xy, f = line[:2], line[3:].strip().strip('"')
+    for e in git(root, "status", "--porcelain", "-z", "-uall", "--no-renames").split("\0"):
+        if len(e) < 4:
+            continue
+        xy, f = e[:2], e[3:]
         out.append(("D" if "D" in xy else "A" if xy == "??" or "A" in xy else "M", f))
     return out
 
@@ -100,13 +127,13 @@ def status_changes(root):
 def staged_problems(root, branch):
     if (branch or "").startswith(HELD):
         return []
-    ch = [(l.split("\t", 1)[0][:1], l.split("\t", 1)[1]) for l in
-          git(root, "diff", "--cached", "--name-status", "--no-renames").splitlines() if "\t" in l]
+    ch = [(s[:1], f) for s, f in nul_pairs(git(root, "diff", "--cached", "--name-status", "--no-renames", "-z"))]
     ch = [("M" if s not in ("A", "D") else s, f) for s, f in ch]
     return event_problems(ch, lambda f: git(root, "show", f":{f}"))
 
 
 ZERO = "0" * 40
+MARK = re.compile(r"^Pkb-Machine:\s*computer\s*$", re.M | re.I)
 
 
 def push_problems(root, lines):
@@ -119,12 +146,11 @@ def push_problems(root, lines):
         local, remote = parts[1], parts[3]
         rng = [local, "--not", "--remotes"] if remote == ZERO else [f"{remote}..{local}"]
         for c in git(root, "rev-list", *rng).split():
-            ch = []
-            for l in git(root, "diff-tree", "-r", "-c", "--root", "--no-commit-id", "--name-status", "--no-renames", c).splitlines():
-                if "\t" not in l:
-                    continue
-                s, f = l.split("\t", 1)
-                ch.append(("D" if "D" in s else "A" if set(s) == {"A"} else "M", f.split("\t")[-1]))
+            ch = [("D" if "D" in s else "A" if set(s) == {"A"} else "M", f) for s, f in
+                  nul_pairs(git(root, "diff-tree", "-r", "-c", "--root", "--no-commit-id", "--name-status", "--no-renames", "-z", c))]
+            if MARK.search(git(root, "show", "-s", "--format=%B", c)):
+                out.append(f"{c[:8]}: carries the computer's mark (Pkb-Machine: computer) but is pushed from the host: "
+                           f"only the computer's commit-msg hook adds it (review 10, R10-03)")
             out += [f"{c[:8]}: {p}" for p in event_problems(ch, lambda f, c=c: git(root, "show", f"{c}:{f}"))]
     return out
 

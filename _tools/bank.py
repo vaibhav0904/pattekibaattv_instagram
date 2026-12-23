@@ -15,7 +15,6 @@ The agent scores and adds topics; this script only orders, dates, takes out made
 import argparse
 import csv
 import datetime as dt
-import glob
 import json
 import os
 import re
@@ -29,8 +28,8 @@ NOT_MADE = ("refused", "dropped")  # a reel that never reached the desk, or that
 
 def made_topics(root):
     """{topic_id: film} of every made topic: a ledger row with a topic_id (not refused or dropped), or a reel with a
-    `made` event in data/events/ whose reels/scripts/<film>/tags.json names the topic (the host's ledger row may not
-    exist yet: S193 to S195 on 23 Dec 2026). Only reads."""
+    `made` event written on the computer (machine computer) in data/events/ whose reels/scripts/<film>/tags.json names
+    the topic (the host's ledger row may not exist yet: S193 to S195 on 23 Dec 2026). Only reads."""
     out, status = {}, {}
     lp = os.path.join(root, "data", "ledger.csv")
     if os.path.exists(lp):
@@ -38,16 +37,12 @@ def made_topics(root):
             status[r.get("film", "")] = r.get("status", "")
             if (r.get("topic_id") or "").strip() and r.get("status") not in NOT_MADE:
                 out.setdefault(r["topic_id"].strip(), r["film"])
-    for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
-        try:
-            e = json.load(open(p, encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(e, dict):
-            continue
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import events as E
+    for e in E.read_all(root)[0]:  # only files named as events.py names them (review 10, R10-01)
         f = e.get("film") or ""
-        if e.get("type") != "made" or not f or status.get(f) in NOT_MADE:
-            continue
+        if e.get("type") != "made" or e.get("machine") != "computer" or not f or status.get(f) in NOT_MADE:
+            continue  # a reel is made only on the computer: a `made` from the host's AI is not one (R10-08)
         tp = os.path.join(root, "reels", "scripts", f, "tags.json")
         try:
             tid = str(json.load(open(tp, encoding="utf-8")).get("topic_id") or "").strip()

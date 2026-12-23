@@ -1,6 +1,6 @@
 # Tests
 
-Last updated: 23 Dec 2026 · R89 through the host's hooks in run_safety.py (review 9) · review 9: R09, R81 and R92's acks in run_safety.py, R86 in run_posting.py, U-J4's order check in run_desk.py, check_sync.py's rule-page check · R84, R85, R100 in run_posting.py, R100's desk half in run_desk.py (review 7) · review 7: check_daily.py; run_units.py covers U-I3, R01's checker, R02, R87 · run_safety.py (review 7, r7c) · run_posting.py (batch 12) · run_messages.py · host_rehearsal.sh · round 5 fixes: the moment is just before its jobs; `--host-down`; desk events in the sandbox; sandboxes pass the folder check
+Last updated: 23 Dec 2026 · review 10: `merge_results.py`, one row per case; R10 lines in R84, R89, R92, R102 · R89 through the host's hooks in run_safety.py (review 9) · review 9: R09, R81 and R92's acks in run_safety.py, R86 in run_posting.py, U-J4's order check in run_desk.py, check_sync.py's rule-page check · R84, R85, R100 in run_posting.py, R100's desk half in run_desk.py (review 7) · review 7: check_daily.py; run_units.py covers U-I3, R01's checker, R02, R87 · run_safety.py (review 7, r7c) · run_posting.py (batch 12) · run_messages.py · host_rehearsal.sh · round 5 fixes: the moment is just before its jobs; `--host-down`; desk events in the sandbox; sandboxes pass the folder check
 
 The user stories, their test cases, made-up rehearsal data and test runs.
 
@@ -14,7 +14,8 @@ The user stories, their test cases, made-up rehearsal data and test runs.
 | `cases/system.md` | Cases for approval, sync, operations, alarms, learning health, the week and going live; each runs on a variant world | Founder |
 | `compute_expected.py` | Works out the expected slot moves, belief moves, verdict bands and learning-health values from the made-up data | |
 | `expected.json` | What `compute_expected.py` worked out; cases quote it | Script |
-| `results.csv` | The last result of every case that has been run | Whoever ran it |
+| `results.csv` | The last result of every case that has been run: one row per case (`check_tests.py` fails on two) | Whoever ran it |
+| `merge_results.py` | Merges a run's results file into `results.csv`, the newest row per case winning (review 10, R10-05) | |
 | `check_expected.py` | Checks an agent sandbox's belief statuses, the reels listed for and against each belief, and verdict bands against `expected.json`, at a moment (`--time`) | |
 | `build_trace.py` | Builds `TRACE.md` and fails if a requirement, story or case is left uncovered | |
 | `TRACE.md` | Requirement → story → case → result, with each story's status | Script |
