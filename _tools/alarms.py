@@ -206,10 +206,11 @@ def active(root, now):
                 "posting times, and it learns less from those reels, because it does not know their subject or what was expected of them. "
                 "Their numbers are still in your morning reel email.",
                 "this morning's list of posts from Instagram, compared with the new system's list of reels it made.",
-                "decide whether the old system keeps posting. (1) Keep it: the page stays active while the new system has no reels "
-                "of its own ready; this message then comes once a day. (2) Stop it: only reels you approve in the new system get posted. "
-                "Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it. "
-                "To answer, tell Claude in the project chat on your computer: keep the old system, or stop the old system."))
+                "decide whether the old system keeps posting.\n"
+                "- Keep it: the page stays active while the new system has no reels of its own ready. This message then comes once a day.\n"
+                "- Stop it: only reels you approve in the new system get posted.\n"
+                "Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it.\n"
+                "To answer: tell Claude in the project chat on your computer \"keep the old system\" or \"stop the old system\"."))
     # 103p: a computer job failed; the computer silent
     last_fail = {}
     for e in st["failed"]:

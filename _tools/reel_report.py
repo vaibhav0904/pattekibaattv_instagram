@@ -91,17 +91,19 @@ def build(root, today, days=14):
     recent.sort(reverse=True)
     full = [z for z in recent if (t_now.date() - z[0].date()).days <= 7]
     short = [z for z in recent if (t_now.date() - z[0].date()).days > 7]
-    out.append(f"YOUR REELS FROM THE LAST 7 DAYS (newest first): {len(full)}")
+    out.append(f"YOUR REELS FROM THE LAST 7 DAYS: {len(full)} reels, newest first")
+    if any(by_id.get(ig) is None for _, ig, _ in full):
+        out.append("\"Old system\" means the old reel system on your computer, which still posts by itself. This system did "
+                   "not make those reels, so it has no title for them.")
     out.append("")
     week_done, young = [], []
     for pt, ig, x in full:
         r = by_id.get(ig)
         age_d = (t_now.date() - pt.date()).days
         v = L.num(x.get("views"))
-        name = f"{r['film']} · {r['title']}" if r else f"Untitled reel posted {pt:%a %d %b} by the old reel system on your computer"
-        out.append(name if r else name + " (this system did not make it, so it has no title here)")
+        out.append(f"{r['film']} · {r['title']}" if r else f"Untitled reel from the old system, {pt:%a %d %b}")
         ago = "today" if age_d == 0 else "yesterday" if age_d == 1 else f"{age_d} days ago"
-        out.append(f"Posted {pt:%a %d %b, %H:%M} ({ago})")
+        out.append(f"Posted: {pt:%a %d %b, %H:%M} ({ago})")
         line = f"Views: {n(v)}"
         if prev and ig in prev[1]:
             line += f" ({v - L.num(prev[1][ig].get('views')):+,.0f} since the last numbers)"

@@ -1,6 +1,6 @@
 # Trace: requirement → story → case → result
 
-Last updated: 22 Dec 2026 · built by `build_trace.py`; do not edit by hand
+Last updated: 23 Dec 2026 · built by `build_trace.py`; do not edit by hand
 
 Statuses: **passed** every case passed · **partly** some passed · **stale** passed before the case changed · **blocked** its cases need a product piece not built yet (listed under the table) · **not run** · **no case**.
 
