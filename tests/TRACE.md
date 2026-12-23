@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 139 cases · blocked: 2 · failing: 4 · not run: 4 · partly: 32 · passed: 123 · stale: 1
+145 requirements · 166 stories · 140 cases · blocked: 1 · failing: 1 · not run: 5 · partly: 38 · passed: 120 · stale: 1
 
 ## By requirement
 
@@ -15,7 +15,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-01 | A1 | U-A1 | failing |
 | REQ-02 | A2 | R01, R16, R99 | partly |
 | REQ-03 | A3 | R26 | passed |
-| REQ-04 | B1, B2 | R09, U-B1, U-B2 | passed |
+| REQ-04 | B1, B2 | R09, U-B1, U-B2 | partly |
 | REQ-05 | B3 | R25 | passed |
 | REQ-06 | B4, I1 | R08, R09, R10, R83, U-I1 | passed |
 | REQ-07 | C4 | R21 | passed |
@@ -43,19 +43,19 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-27 | E3, G1 | R19, U-G1 | passed |
 | REQ-28 | H1, D6, E6 | R02, R03, R100, R87 | partly |
 | REQ-29 | Z3 | R85 | partly |
-| REQ-85 | P8 | R45, R98 | failing |
-| REQ-30 | P2, N1 | R27, R39, R47, R89, R94, R99 | partly |
-| REQ-32 | P1 | R39, R98 | failing |
-| REQ-86 | P2, P13, N4 | R27, R39, R89, R99 | partly |
+| REQ-85 | P8 | R45, R98 | partly |
+| REQ-30 | P2, N1 | R102, R27, R39, R47, R89, R94, R99 | partly |
+| REQ-32 | P1 | R39, R98 | partly |
+| REQ-86 | P2, P13, N4 | R102, R27, R39, R89, R99 | partly |
 | REQ-87 | P3, P4 | R40 | passed |
 | REQ-88 | P5 | R38 | passed |
 | REQ-31 | P6, P9 | R100, R40, R42, R43, R99 | partly |
 | REQ-89 | P7 | R41 | passed |
 | REQ-90 | P12 | R46 | passed |
 | REQ-91 | P11 | R47 | passed |
-| REQ-121 | P1, P13, W9 | R24, R39, R89, R98 | partly |
+| REQ-121 | P1, P13, W9 | R102, R24, R39, R89, R98 | partly |
 | REQ-122 | E6, D5 | R06, R100, R87 | partly |
-| REQ-123 | O16 | R93 | stale |
+| REQ-123 | O16 | R93 | partly |
 | REQ-92 | O5 | R60 | passed |
 | REQ-33 | F1, N2 | R01, R28, R53, R92, R99, U-F1 | partly |
 | REQ-34 | F4 | R16, R17, R65 | passed |
@@ -112,8 +112,8 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-127 | J5 | U-J5 | passed |
 | REQ-128 | J6 | R99, U-J6 | partly |
 | REQ-129 | J7 | U-J7 | passed |
-| REQ-130 | Z8 | R99 | blocked |
-| REQ-131 | Z9 | R98 | failing |
+| REQ-130 | Z8 | R99 | not run |
+| REQ-131 | Z9 | R98 | partly |
 | REQ-99 | S9 | R55 | passed |
 | REQ-76 | F1 | R01, R99, U-F1 | partly |
 | REQ-77 | O12 | U-O9 | not run |
@@ -123,7 +123,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-100 | O9 | U-O9 | not run |
 | REQ-81 | N1, P11 | R27, R47, R94 | passed |
 | REQ-82 | O14 | U-O14 | partly |
-| REQ-83 | N4 | R27, R39 | passed |
+| REQ-83 | N4 | R102, R27, R39 | partly |
 | REQ-84 | N5, X10 | R71, U-N5 | passed |
 | REQ-101 | O15 | R64 | passed |
 | REQ-102 | Q10, Q11 | R78 | passed |
@@ -163,10 +163,10 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Story | Cases | Case results | Status |
 |---|---|---|---|
 | A1 | U-A1 | U-A1 fail | failing |
-| A2 | R01, R16, R99 | R01 partly, R16 pass, R99 blocked (live) | partly |
+| A2 | R01, R16, R99 | R01 partly, R16 pass, R99 not run (live) | partly |
 | A3 | R26 | R26 pass | passed |
 | B1 | U-B1 | U-B1 pass | passed |
-| B2 | R09, U-B2 | R09 pass, U-B2 pass | passed |
+| B2 | R09, U-B2 | R09 pass, U-B2 partly | partly |
 | B3 | R25 | R25 pass | passed |
 | B4 | R09, R10 | R09 pass, R10 pass | passed |
 | C1 | R01 | R01 partly | partly |
@@ -188,7 +188,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | E5 | U-E5, R88 | U-E5 pass, R88 pass | passed |
 | E6 | R87, R100 | R87 partly, R100 pass | partly |
 | E7 | R88 | R88 pass | passed |
-| F1 | R01, U-F1, R99 | R01 partly, U-F1 partly, R99 blocked (live) | partly |
+| F1 | R01, U-F1, R99 | R01 partly, U-F1 partly, R99 not run (live) | partly |
 | F2 | U-F2 | U-F2 blocked | blocked |
 | F3 | U-F3 | U-F3 pass | passed |
 | F4 | R16, R17, R65 | R16 pass, R17 pass, R65 pass | passed |
@@ -209,12 +209,12 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | I3 | U-I3 | U-I3 partly | partly |
 | I4 | U-I4 | U-I4 pass | passed |
 | I5 | R23 | R23 pass | passed |
-| J1 | R01, R16, R37, R99 | R01 partly, R16 pass, R37 pass, R99 blocked (live) | partly |
-| J2 | R01, R72, R99 | R01 partly, R72 pass, R99 blocked (live) | partly |
+| J1 | R01, R16, R37, R99 | R01 partly, R16 pass, R37 pass, R99 not run (live) | partly |
+| J2 | R01, R72, R99 | R01 partly, R72 pass, R99 not run (live) | partly |
 | J3 | R02, R04, R08, R11, R15, R32 | R02 partly, R04 pass, R08 pass, R11 pass, R15 pass, R32 pass | partly |
 | J4 | U-J4 | U-J4 partly | partly |
 | J5 | U-J5 | U-J5 pass | passed |
-| J6 | U-J6, R99 | U-J6 pass, R99 blocked (live) | partly |
+| J6 | U-J6, R99 | U-J6 pass, R99 not run (live) | partly |
 | J7 | U-J7 | U-J7 pass | passed |
 | K1 | R30 | R30 pass | passed |
 | K2 | R29 | R29 pass | passed |
@@ -239,23 +239,23 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | V10 | R34 | R34 pass | passed |
 | V11 | R36 | R36 pass | passed |
 | N1 | R27, R47, R94 | R27 pass, R47 pass, R94 pass | passed |
-| N2 | R28, R53, R92 | R28 pass, R53 pass, R92 partly | partly |
+| N2 | R28, R53, R92 | R28 pass, R53 pass, R92 stale | partly |
 | N3 | R25, R51 | R25 pass, R51 pass | passed |
-| N4 | R27, R39 | R27 pass, R39 pass | passed |
+| N4 | R27, R39, R102 | R27 pass, R39 pass, R102 partly | partly |
 | N5 | U-N5, R71 | U-N5 pass, R71 pass | passed |
-| P1 | R39, R98 | R39 pass, R98 fail | failing |
-| P2 | R39, R89, R99 | R39 pass, R89 pass, R99 blocked (live) | partly |
+| P1 | R39, R98 | R39 pass, R98 partly (live) | partly |
+| P2 | R39, R89, R102, R99 | R39 pass, R89 pass, R102 partly, R99 not run (live) | partly |
 | P3 | R40 | R40 pass | passed |
 | P4 | R40 | R40 pass | passed |
 | P5 | R38 | R38 pass | passed |
-| P6 | R40, R42, R99, R100 | R40 pass, R42 pass, R99 blocked (live), R100 pass | partly |
+| P6 | R40, R42, R99, R100 | R40 pass, R42 pass, R99 not run (live), R100 pass | partly |
 | P7 | R41 | R41 pass | passed |
-| P8 | R45, R98 | R45 pass, R98 fail | failing |
+| P8 | R45, R98 | R45 pass, R98 partly (live) | partly |
 | P9 | R43 | R43 pass | passed |
 | P10 | R44 | R44 pass | passed |
 | P11 | R47 | R47 pass | passed |
 | P12 | R46 | R46 pass | passed |
-| P13 | R89 | R89 pass | passed |
+| P13 | R89, R102 | R89 pass, R102 partly | partly |
 | S1 | U-S1 | U-S1 pass | passed |
 | S2 | R42, R48, R91 | R42 pass, R48 pass, R91 pass | passed |
 | S3 | R48, R50 | R48 pass, R50 pass | passed |
@@ -267,7 +267,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | S9 | R55 | R55 pass | passed |
 | S10 | R90 | R90 partly | partly |
 | S11 | R91 | R91 pass | passed |
-| S12 | R92 | R92 partly | partly |
+| S12 | R92 | R92 stale | stale |
 | O1 | R56 | R56 pass | passed |
 | O2 | R57 | R57 pass | passed |
 | O3 | R58 | R58 pass | passed |
@@ -283,7 +283,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | O13 | R50 | R50 pass | passed |
 | O14 | U-O14 | U-O14 partly (live) | partly |
 | O15 | R64 | R64 pass | passed |
-| O16 | R93 | R93 stale | stale |
+| O16 | R93 | R93 partly | partly |
 | X1 | R57, R96 | R57 pass, R96 partly | partly |
 | X2 | R65 | R65 pass | passed |
 | X3 | R66 | R66 pass | passed |
@@ -326,12 +326,11 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Z5 | R85 | R85 partly | partly |
 | Z6 | R85 | R85 partly | partly |
 | Z7 | R11 | R11 pass | passed |
-| Z8 | R99 | R99 blocked (live) | blocked |
-| Z9 | R98 | R98 fail | failing |
+| Z8 | R99 | R99 not run (live) | not run |
+| Z9 | R98 | R98 partly (live) | partly |
 
 ## Blocked cases: what each needs
 
 | Case | Stories | Waits for |
 |---|---|---|
 | U-F2 | F2 | needs the founder's hand reading of three real reels and the agent's reading of the same graphs on the live host |
-| R99 | Z8, A2, J1, J2, J6, P2, P6, F1 | `_tools/business_suite.py` (the Business Suite browser adapter that `posting.py run --adapter` drives) |
