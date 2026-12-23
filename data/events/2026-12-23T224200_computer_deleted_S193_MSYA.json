@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-23T224200_computer_deleted_S193_MSYA.json",
+ "type": "deleted",
+ "film": "S193",
+ "at": "2026-12-23 22:42",
+ "machine": "computer",
+ "by": "cleanup",
+ "detail": {
+  "folder": "studio/work/S193",
+  "leftover": true
+ }
+}
