@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 23 Dec 2026 · the 08:00 run adds the old booked reels' rows and rebuilds the week pages; the `draft_yes` event (review 7) · review 7 (R7-19, R7-33): without GitHub Pro the host's own hooks refuse a rule page on the working branch and a morning audit alarms on any that slipped through; the local runner's row · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 23 Dec 2026 · who may write a founder answer: desk or chat on the computer, never the host (review 8, R8-01); the runner's task emails its alarms (R7-35) · the 08:00 run adds the old booked reels' rows and rebuilds the week pages; the `draft_yes` event (review 7) · review 7 (R7-19, R7-33): without GitHub Pro the host's own hooks refuse a rule page on the working branch and a morning audit alarms on any that slipped through; the local runner's row · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -26,7 +26,7 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
 | `posting.md` | Computer | each hour 10:30–17:30 while it is on | events |
 | `cleanup.md` | Computer | 17:30 while it is on | events |
-| the local runner (`local/RUNNER.md`) | Computer | each hour 10:30–17:30 while it is on (a scheduled task) | nothing: its log and state stay in `studio/runner/`; the jobs it starts push their own |
+| the local runner (`local/RUNNER.md`) | Computer | each hour 10:30–17:30 while it is on (a Claude desktop scheduled task, which also emails the watcher's alarms) | nothing: its log, state and mail queue stay in `studio/runner/`; the jobs it starts push their own |
 | insights reading (`local/hand-reading.md`) | Computer | Mon and Thu 10:30 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
 
 **A day the host was down** (case R57, REQ-107): at its next run the host catches up, and marks it late. `nightly.md` writes the missed day's update first ("late: written on <day>, the host was down on <day>"); `_tools/due.py` shows each check that came a day late, and `verdict.md` and `early-read.md` mark it so. Nothing is guessed: no number is made up for the missed day. The outside watcher has already told the founder by email (no push by 10:00; no nightly update by 23:30).
@@ -59,7 +59,7 @@ One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>
 | `film` | The reel (or the pull request number for `rule_yes`) |
 | `at` | India time of the action |
 | `machine` | `computer` or `host` |
-| `by` | `desk.py` for every founder answer (only events written by `_tools/desk.py` count as his), else the job's name |
+| `by` | For a founder answer: `desk.py` (typed at the desk) or `chat` (his own message in his Claude chat, recorded by `_tools/answer.py`), both written on `machine` `computer`; `whatsapp` (written on the `host`) counts only once a WhatsApp gateway exists (`events.WHATSAPP_GATEWAY`, off). Any other origin is ignored and reported, and a host job that adds a founder answer is refused by `_tools/job_guard.py` (founder, 23 Dec 2026; review 8, R8-01). Else the job's name |
 | `words` | The founder's exact typed words (desk events) |
 | `cut_fp`, `caption_fp`, `cover_fp` | SHA-256 of the exact upload file, the caption text and the cover image |
 | `detail` | Anything else (for example the slot, the error) |

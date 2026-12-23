@@ -121,8 +121,8 @@ def make_plan(root, now, listed=None):
         if not files or not E.same_cut(s["yes"], files) or not E.same_cut(s["made"], files):
             plan["refused"].append((f, "the yes is for another cut: its fingerprints do not match the upload file, caption and cover as they are now"))
             continue
-        if s["yes"].get("by") not in E.ANSWER_BY:
-            plan["refused"].append((f, "the yes did not come from the desk, his chat or his WhatsApp"))
+        if E.founder_origin(s["yes"]):
+            plan["refused"].append((f, "the yes did not come from the desk or his chat on the computer (events.founder_origin)"))
             continue
         row = led.get(f) or {"film": f, "kind": "", "why_now": "", "test": ""}
         due = D.deadline(row, slot)
@@ -245,8 +245,8 @@ def record(root, now, kind, film, slot=None, for_=None, step=None, why=None):
     if kind == "scheduled":
         s = st["films"].get(film) or {}
         files = E.reel_fps(root, film)
-        if not (s.get("yes") and s.get("yes", {}).get("by") == "desk.py" and E.same_cut(s["yes"], files)):
-            return None, f"refused: {film} has no yes from the desk for the files as they are now; record failed instead"
+        if not (s.get("yes") and not E.founder_origin(s["yes"]) and E.same_cut(s["yes"], files)):
+            return None, f"refused: {film} has no yes from the desk or his chat for the files as they are now; record failed instead"
         return E.write(root, now, "computer", "scheduled", film, "posting", **files, detail={"slot": slot}), f"scheduled {film} at {slot}"
     if kind == "drafted":
         b = next((x for x in E.old_booked(root) if x["film"] == film), None)

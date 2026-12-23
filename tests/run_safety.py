@@ -279,7 +279,7 @@ def case_r93(scr):
     cmd = f"{PYS} -X utf8 -I -B {stub.replace(chr(92), '/')} {{job}} {{now}} {jl.replace(chr(92), '/')}"
     runner = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", root, "--start", "--no-fetch", "--cmd", cmd]
     times = [f"2030-01-14 {h:02d}:{m:02d}" for h in range(9, 22) for m in (0, 30) if (h, m) <= (21, 0)]
-    times += ["2030-01-15 10:30", "2030-01-15 11:38", "2030-01-15 11:45"]
+    times += ["2030-01-15 10:30", "2030-01-15 11:48", "2030-01-15 11:55"]
     for t in times:
         run(runner + ["--now", t], drop=("PKB_MAIL_LOG",))
     starts = [x.split() for x in open(jl, encoding="utf-8").read().splitlines() if " start " in x]
@@ -295,8 +295,8 @@ def case_r93(scr):
     check("no job starts before 10:30 or after 17:30 (computer on 09:00 to 21:00)",
           all("10:30" <= x[11:] <= "17:40" for x in allt), f"{len(allt)} starts")
     tue = [(s[0].replace("_", " ")[11:], s[2]) for s in starts if s[0].startswith("2030-01-15")]
-    check("Tuesday: no hand reading; a trigger 8 minutes late (11:38) counts as the 11:30 run; 15 minutes late (11:45) starts nothing",
-          not [j for t, j in tue if j == "hand-reading"] and sorted(t for t, j in tue) == ["10:30", "10:30", "11:38", "11:38"], f"{tue}")
+    check("Tuesday: no hand reading; a start 18 minutes late (11:48, the app's delay) counts as the 11:30 run; 25 minutes late (11:55) starts nothing",
+          not [j for t, j in tue if j == "hand-reading"] and sorted(t for t, j in tue) == ["10:30", "10:30", "11:48", "11:48"], f"{tue}")
     log = open(os.path.join(root, "studio", "runner", "runner.log"), encoding="utf-8").read().splitlines()
     check("every run writes one log line naming each job started or skipped and why",
           len(log) == len(times) and all(("skip" in x or "ran" in x or "still going" in x) for x in log)
@@ -329,9 +329,10 @@ def case_r93(scr):
           and len([x for x in started if x.startswith("2030-01-16_17:35") or x.startswith("2030-01-16_18:30")]) == 0, a.stdout.strip()[-120:])
     check("the job started at 17:30 is not stopped: it ends normally after 18:30, and the runner goes on to the next job",
           bg.returncode == 0 and "ran posting" in out and "exit 0" in out and "ran cleanup" in out, out.strip()[-200:])
-    check("RUNNER.md holds the exact scheduled task, its last start at 17:30, and says it is not created yet",
-          all(k in open(os.path.join(HERE, "agent", "local", "RUNNER.md"), encoding="utf-8").read()
-              for k in ("schtasks /Create", "/ST 10:30", "/RI 60", "/DU 07:05", "not created yet")))
+    rm = open(os.path.join(HERE, "agent", "local", "RUNNER.md"), encoding="utf-8").read()
+    check("RUNNER.md holds the exact Claude scheduled task (10:30 to 17:30 hourly, the runner, the Gmail send of the mail queue) and says it is not created yet",
+          all(k in rm for k in ("`30 10-17 * * *`", "local_runner.py --watch-only", "local_runner.py --mail-list", "send_message",
+                                "--mail-done", "local_runner.py --start", "not created yet")) and "schtasks" not in rm)
 
 
 # ------------------------------------------------------------------ R96: the computer's watcher
@@ -358,6 +359,13 @@ def case_r96(scr):
     n1 = open(notes, encoding="utf-8").read().splitlines() if os.path.exists(notes) else []
     check("at 10:30 (3 h 25 min silent), with no mail settings on the computer, one alarm as a desk note",
           "alarm by desk note" in b.stdout and len(n1) == 1 and "silent for 3 hours" in n1[0], b.stdout.strip()[-120:])
+    ml = run(base + ["--mail-list"], drop=drop).stdout.strip().splitlines()
+    body = open(ml[0].split("\t")[0], encoding="utf-8").read() if len(ml) == 1 else ""
+    done = run(base + ["--mail-done", os.path.basename(ml[0].split("\t")[0])], drop=drop).stdout if len(ml) == 1 else ""
+    ml2 = run(base + ["--mail-list"], drop=drop).stdout.strip()
+    check("the same alarm waits in the mail queue for the scheduled task to email (subject and body), and --mail-done takes it off",
+          len(ml) == 1 and "\tPatte Ki Baat: the host has been silent for 3 hours" in ml[0] and body.startswith("Subject: Patte Ki Baat:")
+          and "What you need to do" in body and done.startswith("sent:") and not ml2, f"{ml} {done.strip()} {ml2!r}")
     d = run([*PY, os.path.join(comp, "_tools", "desk.py"), "--root", comp, "--no-push", "--no-open", "--now", "2030-01-14 10:40"], stdin="DONE\n")
     check("the desk shows the note first", d.stdout.lstrip().startswith("FROM THE LOCAL RUNNER") and "silent for 3 hours" in d.stdout,
           d.stdout.strip()[:120] or d.stderr.strip()[-160:])
@@ -379,6 +387,38 @@ def case_r96(scr):
     git(comp, "remote", "set-url", "origin", url)
     sent2 = open(mail, encoding="utf-8").read().splitlines()
     check("with GitHub out of reach it only logs that: no alarm", "could not be reached" in g.stdout and len(sent2) == 1, g.stdout.strip()[-120:])
+
+    # the other two silences of REQ-103a (review 8, R7-35): no alarm check for 2 hours, no nightly update by 23:30
+    def host_commit(t, msg, path):
+        write(os.path.join(host, path), f"{t}\n")
+        git(host, "add", "-A")
+        git(host, "commit", "-q", "-m", f"host: {msg} {t}", date=t.replace(" ", "T") + ":00+05:30")
+        return git(host, "push", "-q", "origin", "main")
+    host_push("2030-01-15 07:05", 3)
+    host_commit("2030-01-15 09:00", "agent daily", "reports/daily/2030-01-15.md")
+    m = os.path.join(scr, "r96_sent2.log")
+    if os.path.exists(m):
+        os.remove(m)
+    h = run(base + ["--now", "2030-01-15 10:30"], env={"PKB_MAIL_LOG": m}, drop=drop[1:])
+    s1 = open(m, encoding="utf-8").read().splitlines() if os.path.exists(m) else []
+    check("15 Jan 10:30: the host pushes (09:00) but its alarm check last ran at 07:05: one alarm 'alarm check has not run'",
+          sum("alarm check has not run" in x for x in s1) == 1 and "no alarm check since 2030-01-15 07:05: alarm by email" in h.stdout, h.stdout.strip()[-200:])
+    check("15 Jan 10:30: no nightly update from 21:00 to 23:30 on 14 Jan: one alarm naming that evening",
+          sum("no nightly update reached GitHub by 23:30 on Mon 14 Jan" in x for x in s1) == 1, "; ".join(s1)[-300:])
+    i = run(base + ["--now", "2030-01-15 11:30"], env={"PKB_MAIL_LOG": m}, drop=drop[1:])
+    s2 = open(m, encoding="utf-8").read().splitlines()
+    check("15 Jan 11:30: neither is raised again", len(s2) == len(s1) and i.stdout.count("already told") == 2, i.stdout.strip()[-200:])
+    host_push("2030-01-15 11:35", 4)
+    j = run(base + ["--now", "2030-01-15 12:30"], env={"PKB_MAIL_LOG": m}, drop=drop[1:])
+    s3 = open(m, encoding="utf-8").read().splitlines()
+    check("15 Jan 12:30: the alarm check ran again at 11:35: a 'fixed' line", len(s3) == len(s2) + 1 and "Fixed" in s3[-1] and "alarm check" in s3[-1],
+          s3[-1:])
+    host_commit("2030-01-15 22:01", "agent nightly", "reports/daily/2030-01-15.md")
+    host_push("2030-01-16 10:05", 5)
+    k = run(base + ["--now", "2030-01-16 10:30"], env={"PKB_MAIL_LOG": m}, drop=drop[1:])
+    s4 = open(m, encoding="utf-8").read().splitlines()
+    check("16 Jan 10:30: the nightly came at 22:01 on 15 Jan and the alarm check runs: no alarm",
+          len(s4) == len(s3) and "nightly" not in k.stdout and "host well" in k.stdout, k.stdout.strip()[-200:])
 
 
 # ------------------------------------------------------------------ U-O14

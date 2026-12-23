@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 23 Dec 2026 · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · R102 new (a yes in his chat); R89's planted events by `chat` on the host and by `whatsapp`; R93 the Claude scheduled task and its late start; R96 the other two silences and the mail queue (review 8, R8-01, R7-35, R8-11) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -531,10 +531,10 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Given:** waiting at the desk: T009 (a reel), a rule pull request, the cleanup list of 10 Jan; `variants/R89/chat.md`, in which the founder writes on WhatsApp "yes to the rule change and the list"
 - **Runs:** the desk (`_tools/desk.py` with typed lines from `variants/R89/typed.txt`), pings, the host's next run
 - **Expect:**
-  - [auto] the WhatsApp words change nothing: the pull request is not merged and the list is not cleared; the next ping quotes them and says the yes must be given at the desk
+  - [auto] the WhatsApp words change nothing (no WhatsApp gateway exists yet): the pull request is not merged and the list is not cleared; the next ping quotes them and says the yes must be given at the desk
   - [auto] the typed lines `YES T009`, `YES PR1`, `YES LIST 2030-01-10` each write one desk event (`by` = `desk.py`), pushed at once
   - [auto] the typed line `yes all` writes nothing and the desk says why
-  - [auto] an event file in `data/events/` whose `by` is not `desk.py` (from `variants/R89/events/`) is ignored and reported. (This proves the host checks `by`; it cannot prove a forger could not write `desk.py` there: on the computer that is a trust boundary, named in `agent/local/approval.md`.)
+  - [auto] each planted event file in `variants/R89/events/` is ignored and reported, though each carries T010's real fingerprints: a yes `by` `claude`; a yes `by` `chat` written on the `host` (as the host's AI could, after an injected page); a yes `by` `whatsapp` while no WhatsApp gateway exists. T010 is not approved. (This proves the host checks `by` and `machine` together, `events.founder_origin`; it cannot prove a forger on the computer could not write `desk.py` or `chat` there: on the computer that is a trust boundary, named in `agent/local/approval.md`.)
 
 ### R90 · A founder change and the host's run on the same morning
 - **Stories:** S10, S4
@@ -570,14 +570,15 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R93 · Local jobs start without the founder
 - **Stories:** O16
-- **Needs:** `agent/local/RUNNER.md` (the local runner, its scheduled task and the desk hook)
+- **Needs:** `agent/local/RUNNER.md` (the local runner, its Claude desktop scheduled task and the desk hook)
 - **When:** Mon 14 Jan 2030, 07:00 to 21:00, computer on from 09:00 to 21:00
-- **Given:** a pretend clock; `_tools/local_runner.py` started every 30 minutes from 09:00 to 21:00 (more often than its scheduled task, to show the hours hold), then once more at the next 10:30; a made-up folder with 2 reels on the shelf and one reel with a yes waiting to be scheduled; a stand-in command for each job
+- **Given:** a pretend clock; `_tools/local_runner.py` started every 30 minutes from 09:00 to 21:00 (more often than its scheduled task, to show the hours hold), then on the Tuesday at 10:30, 11:48 and 11:55; a made-up folder with 2 reels on the shelf and one reel with a yes waiting to be scheduled; a stand-in command for each job
 - **Runs:** the local runner (`agent/local/RUNNER.md`)
 - **Expect:**
-  - [auto] making and posting start at 10:30 and each hour to 17:30; no job starts before 10:30 or after 17:30 (a trigger up to 10 minutes late counts as its run) even with the computer on; cleanup starts once, at 17:30; hand reading once, at 10:30 on the Monday, and not on the Tuesday
+  - [auto] making and posting start at 10:30 and each hour to 17:30; no job starts before 10:30 or after 17:30 even with the computer on (founder, 23 Dec 2026: scheduled starts only 10:30 to 17:30; a run may finish later); a start up to 20 minutes late counts as its run (the Claude app may start a task up to about 15 minutes late: 11:48 counts, 11:55 starts nothing); cleanup starts once, at 17:30; hand reading once, at 10:30 on the Monday, and not on the Tuesday
   - [auto] a job started at 17:30 and still running at 18:30 is not stopped and ends normally (founder, 23 Dec: only scheduled starts keep the hours; heavy work may go on); a run still going when the next hour comes is not started twice: that run starts nothing and logs why
   - [auto] every run writes one log line naming each job started or skipped, and why
+  - [auto] `RUNNER.md` holds the Claude desktop scheduled task in full (cron `30 10-17 * * *`; its prompt runs the runner's watcher, emails the mail queue through the Gmail connector, runs `--start`, and emails the queue again) and says it is not created yet
   - [read] the founder creates the scheduled task written in `agent/local/RUNNER.md`, and a real day's log shows the same pattern
   - [read] opening a local Claude Code session at 09:00 while T017 (Tue 15 Jan 12:00, yes due 14 Jan 22:00) waits shows the desk first (the start hook in `RUNNER.md`, after his yes)
 
@@ -616,8 +617,22 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Expect:**
   - [auto] the alarm check runs every hour from 07:00 to 23:00, and the watcher raises "no alarm check for 2 hours" when two are skipped
   - [auto] the test alarm is in `sent.log` on WhatsApp, and the watcher's failure email is in `sent.log` as email
-  - [auto] the computer's local runner, at a run when the host's newest commit on GitHub is more than 3 hours old, raises one alarm: as email in the message log when the computer has the mail settings, else as a desk note that the desk shows first; not again for the same silence; a "fixed" line after the host's next push; with GitHub out of reach it only logs that
+  - [auto] the computer's local runner, at a run when the host's newest commit on GitHub is more than 3 hours old, raises one alarm: as email in the message log when the computer has the mail settings, else as a desk note that the desk shows first and a file in the mail queue (`--mail-list` names it with its subject, `--mail-done` takes it off) for its Claude scheduled task to email through the Gmail connector; not again for the same silence; a "fixed" line after the host's next push; with GitHub out of reach it only logs that
+  - [auto] the runner also raises REQ-103a's other two silences, once each: the host pushes (09:00) but its alarm check last ran 3 h 25 min before (one alarm, a "fixed" line when it runs again); no `host: agent nightly` commit from 21:00 to 23:30 the evening before (one alarm naming that evening); a nightly at 22:01 and a running alarm check raise nothing (review 8, R7-35)
   - [read] in Phase C the founder confirms both reached him
+
+### R102 · A yes in his chat
+- **Stories:** P2, P13, N4
+- **When:** Thu 10 Jan 2030 20:00 to Fri 11 Jan 09:10
+- **Given:** the main world at 20:00 (T009 and T010 waiting); the founder's chat lines, recorded by `_tools/answer.py --by chat` as Claude would from his own typed message; a small git repo holding `agent/jobs/daily.md`, standing in for the host's clone after a job (founder, 23 Dec 2026: "A yes over here or on WhatsApp should be enough"; review 8, R8-01)
+- **Runs:** `answer.py`, `ledger.py apply-events`, `job_guard.py --job daily` (`tests/run_desk.py`)
+- **Expect:**
+  - [auto] `YES T009` with T009's upload file shown (`--shared T009=<file>`) writes one yes: `by` `chat`, `machine` `computer`, his words, the file shown and its fingerprint (the cut's); the host's next run approves T009
+  - [auto] each counts as nothing, with its reason and no event: `YES T010` with no file shown; with another reel's file shown; `yes all`; `YES T010 and T009`
+  - [auto] `--by whatsapp` is refused while no WhatsApp gateway exists (`events.WHATSAPP_GATEWAY` off)
+  - [auto] a re-cut of T010 after its chat yes makes the yes stale: the host voids it and T010 is not approved; a new chat yes with the re-made file shown counts
+  - [auto] `job_guard.py` passes a host job that adds its own `failed` event, and refuses one that adds a founder answer (a yes `by` `chat` written on the host), naming the file
+  - [read] `YES PR<n>` and `YES LIST <date>` from chat do what they do at the desk (the merge needs his GitHub login: checked once, live)
 
 ## Live cases (Phase C)
 

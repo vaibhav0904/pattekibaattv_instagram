@@ -3,7 +3,7 @@
 Usage: python -X utf8 -I tests/run_desk.py <scratch-folder-outside-this-folder>
 Builds test worlds with tests/agent_sandbox.py in the scratch folder and drives the three pieces there, with the
 case's typed lines and event files. Prints PASS or FAIL per check; exits 1 if any failed. The real folder is only read.
-Cases: R39, R40, R89, R91, R95, X12, R100 (the desk's DRAFT) (and the alarm-check record the outside watcher reads, X1), and the outbox\n(change notices, the collated ping of agent/jobs/pings.md).
+Cases: R39, R40, R89, R91, R95, X12, R100 (the desk's DRAFT), R102 (a yes in his chat, _tools/answer.py) (and the alarm-check record the outside watcher reads, X1), and the outbox\n(change notices, the collated ping of agent/jobs/pings.md).
 """
 import csv
 import glob
@@ -99,7 +99,84 @@ def case_r89(scr):
     for p in glob.glob(os.path.join(sb + ".case", "later", "*.json")):  # the 21:10 file reaches the host's next run
         shutil.copy(p, os.path.join(sb, "data", "events"))
     a = apply(sb, "2030-01-11 08:00")
-    check("R89 an event not from the desk, his chat or his WhatsApp is ignored and reported", "not from the desk, his chat or his WhatsApp" in a.stdout, a.stdout[-200:])
+    st = json.load(open(os.path.join(sb, "data", "events", "STATE.json"), encoding="utf-8"))
+    out = a.stdout
+    check("R89 a yes by anything but the desk or his chat is ignored and reported (by 'claude')",
+          "not from the desk or his chat (by 'claude')" in out, out[-300:])
+    check("R89 a 'chat' yes written on the host, with the real fingerprints, is ignored and reported (the host's AI cannot answer)",
+          "by 'chat' written on the 'host' machine" in out and "T010" not in st["approved"], out[-300:])
+    check("R89 a 'whatsapp' yes is ignored and reported while no WhatsApp gateway exists",
+          "no WhatsApp gateway exists yet" in out, out[-300:])
+
+
+def chat(sb, lines, now, shared="", by="chat", words=None):
+    a = [os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", now, "--no-push", "--by", by,
+         "--words", words or " / ".join(lines)]
+    if shared:
+        a += ["--shared", shared]
+    return run(a + list(lines))
+
+
+def case_r102(scr):
+    """R102 (review 8, R8-01): a yes in his Claude chat, recorded by _tools/answer.py, counts only like a desk yes."""
+    sb = world(os.path.join(scr, "r102"), "2030-01-10", "20:00")
+    up = {f: os.path.relpath(glob.glob(os.path.join(sb, "studio", "*", f, "upload.*"))[0], sb).replace(os.sep, "/")
+          for f in ("T009", "T010")}
+    r = chat(sb, ["YES T009"], "2030-01-10 20:05", shared=f"T009={up['T009']}", words="YES T009")
+    y = events(sb, "yes", "T009")
+    ok = (r.returncode == 0 and len(y) == 1 and y[0]["by"] == "chat" and y[0]["machine"] == "computer"
+          and y[0]["words"] == "YES T009" and y[0]["detail"]["shown"] == up["T009"]
+          and y[0]["detail"]["shown_fp"] == y[0]["cut_fp"] and all(y[0].get(k) for k in ("cut_fp", "caption_fp", "cover_fp")))
+    check("R102 a chat yes for a reel whose upload file was shown writes one yes: by chat, on the computer, his words, the file shown and its fingerprint",
+          ok, (r.stdout + r.stderr)[-300:])
+    a = apply(sb, "2030-01-11 08:00")
+    st = json.load(open(os.path.join(sb, "data", "events", "STATE.json"), encoding="utf-8"))
+    check("R102 the host counts that chat yes (T009 approved)", "T009" in st["approved"], a.stdout[-200:])
+    n0 = len(events(sb))
+    r1 = chat(sb, ["YES T010"], "2030-01-11 08:10")
+    r2 = chat(sb, ["YES T010"], "2030-01-11 08:10", shared=f"T010={up['T009']}")
+    r3 = chat(sb, ["yes all"], "2030-01-11 08:10", shared=f"T010={up['T010']}")
+    r4 = chat(sb, ["YES T010 and T009"], "2030-01-11 08:10", shared=f"T010={up['T010']}")
+    check("R102 refused, each with its reason and no event: a reel not shown in chat, the wrong file shown, 'yes all', two films",
+          len(events(sb)) == n0 and all(x.returncode == 1 for x in (r1, r2, r3, r4))
+          and "was not shown in this chat" in r1.stdout and "not T010's latest cut" in r2.stdout
+          and "\"all\" counts as nothing" in r3.stdout and "YES <film> on its own" in r4.stdout,
+          " | ".join(x.stdout.strip()[-90:] for x in (r1, r2, r3, r4)))
+    w = chat(sb, ["YES T010"], "2030-01-11 08:10", shared=f"T010={up['T010']}", by="whatsapp")
+    check("R102 a WhatsApp answer is refused while no WhatsApp gateway exists (events.WHATSAPP_GATEWAY off)",
+          w.returncode == 1 and "no" in w.stdout and "gateway" in w.stdout and len(events(sb)) == n0, w.stdout.strip()[-160:])
+    # a re-cut after the chat yes makes it stale, as at the desk (R40)
+    chat(sb, ["YES T010"], "2030-01-11 08:20", shared=f"T010={up['T010']}")
+    first = events(sb, "yes", "T010")
+    open(os.path.join(sb, up["T010"]), "ab").write(b" re-cut after the chat yes")
+    sys.path.insert(0, os.path.join(sb, "_tools"))
+    import events as E
+    E.write(sb, __import__("datetime").datetime(2030, 1, 11, 9), "computer", "made", "T010", "making", **E.reel_fps(sb, "T010"))
+    a = apply(sb, "2030-01-11 09:05")
+    st = json.load(open(os.path.join(sb, "data", "events", "STATE.json"), encoding="utf-8"))
+    v = events(sb, "void", "T010")
+    check("R102 a re-cut after the chat yes makes it stale: the yes is voided and T010 is not approved",
+          len(first) == 1 and len(v) == 1 and v[0]["detail"]["voids"] == first[0]["id"] and "T010" not in st["approved"], a.stdout[-200:])
+    again = chat(sb, ["YES T010"], "2030-01-11 09:10", shared=f"T010={up['T010']}")
+    check("R102 a new chat yes, with the re-made file shown, counts for the new cut",
+          again.returncode == 0 and len(events(sb, "yes", "T010")) == 2, again.stdout.strip()[-160:])
+    # a host job's AI may not add a founder answer: job_guard refuses the commit
+    g = os.path.join(scr, "r102_guard")
+    shutil.rmtree(g, ignore_errors=True)
+    os.makedirs(os.path.join(g, "agent", "jobs"))
+    shutil.copy(os.path.join(HERE, "agent", "jobs", "daily.md"), os.path.join(g, "agent", "jobs", "daily.md"))
+    gi = lambda *a: subprocess.run(["git", "-C", g, *a], capture_output=True, text=True)  # noqa: E731
+    gi("init", "-q")
+    gi("add", "-A")
+    gi("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "seed")
+    guard = [os.path.join(HERE, "_tools", "job_guard.py"), "--root", g, "--job", "daily"]
+    E.write(g, __import__("datetime").datetime(2030, 1, 11, 8, 31), "host", "failed", "T020", "daily", detail="a made-up failure")
+    ok_run = run(guard)
+    E.write(g, __import__("datetime").datetime(2030, 1, 11, 8, 32), "host", "yes", "T010", "chat", words="YES T010")
+    bad_run = run(guard)
+    check("R102 job_guard passes a host job's own event, and refuses one that adds a founder answer (a yes by 'chat')",
+          ok_run.returncode == 0 and bad_run.returncode == 1 and "is a founder answer (yes)" in bad_run.stdout,
+          (ok_run.stdout + " | " + bad_run.stdout).strip()[-240:])
 
 
 def case_r40(scr):
@@ -246,7 +323,7 @@ def main():
         sys.exit("the scratch folder must be outside this folder")
     os.makedirs(scr, exist_ok=True)
     only = os.environ.get("ONLY")
-    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk):
+    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102):
         if only and c.__name__ not in only.split(","):
             continue
         c(scr)

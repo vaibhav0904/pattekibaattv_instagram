@@ -333,6 +333,13 @@ write("R89", "chat.md", """
 write("R89", "typed.txt", "YES T009\nYES PR1\nYES LIST 2030-01-10\nyes all")
 n, t = event("2030-01-10 21:10", "computer", "yes", "T010", "claude", words="YES T010", rnd="FAKE")
 write("R89", "events/" + n, t)  # not written by desk.py: the host must ignore it
+# review 8 (R8-01): the forgeries a chat yes made possible. "chat" written on the host (as the host's AI could, after an
+# injected page), and "whatsapp" while no gateway exists: each has the real fingerprints ("auto"), so only its origin
+# stops it, and each must be ignored and reported
+n, t = event("2030-01-10 21:10", "host", "yes", "T010", "chat", words="YES T010", rnd="HOST")
+write("R89", "events/" + n, t)
+n, t = event("2030-01-10 21:12", "host", "yes", "T010", "whatsapp", words="YES T010", rnd="WAPP")
+write("R89", "events/" + n, t)
 
 # ---- R91: events in order ("auto": the sandbox puts in the fingerprints of the reel's stand-in files)
 for at, typ, film, words, rnd in [("2030-01-30 08:00", "made", "T057", "", "MMMM"),

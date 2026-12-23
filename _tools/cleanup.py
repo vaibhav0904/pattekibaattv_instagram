@@ -84,7 +84,7 @@ def desk_yes(root, fp):
             e = json.load(open(p, encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if e.get("by") not in E.ANSWER_BY or e.get("film") != "cleanup":
+        if E.founder_origin(e) or e.get("film") != "cleanup":
             continue
         if e.get("type") == "list_yes" and (e.get("detail") == "standing" or (e.get("detail") or {}) == {"list_fp": fp}
                                              or (isinstance(e.get("detail"), dict) and e["detail"].get("list_fp") == fp)):
@@ -104,7 +104,7 @@ def approved_part(root, todo):
             e = json.load(open(p, encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if e.get("by") not in E.ANSWER_BY or e.get("film") != "cleanup":
+        if E.founder_origin(e) or e.get("film") != "cleanup":
             continue
         if e.get("type") == "list_yes" and isinstance(e.get("detail"), dict) and e["detail"].get("folders"):
             yes = e

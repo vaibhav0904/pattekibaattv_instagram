@@ -303,7 +303,7 @@ def show_notes(root):
     p = os.path.join(root, "studio", "runner", "desk_notes.txt")
     lines = [x.rstrip("\n") for x in open(p, encoding="utf-8")] if os.path.isfile(p) else []
     if lines:
-        print("FROM THE LOCAL RUNNER (no email from this computer, so it is told here):")
+        print("FROM THE LOCAL RUNNER (also emailed to you by its scheduled task, once that task exists):")
         for x in lines[-5:]:
             print("  " + x.replace("\t", "  ", 1))
         print()

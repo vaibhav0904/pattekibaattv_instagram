@@ -7,14 +7,21 @@ It compares the folder with the last commit (git) and refuses (exit 1) if:
   - a changed file is not on the job's "Writes" list (`agent/jobs/<job>.md`: every path in backticks; a few
     shared files every job may write are listed in SHARED), or
   - more than 10 rows of learning/PLAYBOOK.md changed, or
-  - more than 5 change notices were added to reports/CHANGES.md.
+  - more than 5 change notices were added to reports/CHANGES.md, or
+  - a new or changed file in data/events/ is a founder answer (events.FOUNDER_TYPES: yes, no, change, away, ...).
+    Only the founder answers, at the desk or in his chat on the computer; a host job's AI reads outside pages, so an
+    answer it writes is never his (founder, 23 Dec 2026; review 8, R8-01). events.state() ignores one anyway.
 It prints what it found, one problem per line, naming the file and the limit. It only reads.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from events import FOUNDER_TYPES  # noqa: E402
 
 # Every job writes these through its own scripts: the outbox and its sent log, the change log, the event state.
 # scoreboard/NOW.md: host_run.sh rebuilds it after every agent job (U-A1), before this check runs.
@@ -55,6 +62,14 @@ def main(argv=None):
     for f in changed:
         if not any(f == p or (p.endswith("/") and f.startswith(p)) for p in allowed):
             problems.append(f"{f} is not on the {a.job} job's Writes list")
+    for f in changed:
+        if f.startswith("data/events/") and f.endswith(".json") and os.path.isfile(os.path.join(a.root, f)):
+            try:
+                kind = json.load(open(os.path.join(a.root, f), encoding="utf-8")).get("type")
+            except (OSError, ValueError, AttributeError):
+                kind = None
+            if kind in FOUNDER_TYPES:
+                problems.append(f"{f} is a founder answer ({kind}) written by the {a.job} job: only the founder answers")
     diff = git(a.root, "diff", "HEAD", "--unified=0", "--", "learning/PLAYBOOK.md")
     rows = [l for l in diff.splitlines() if l.startswith("+| P-") or l.startswith("+| X-")]
     if len(rows) > PLAYBOOK_LIMIT:

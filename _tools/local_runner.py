@@ -3,20 +3,29 @@
 Usage:
   python -X utf8 -I _tools/local_runner.py [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--start] [--cmd "<command>"]
                                            [--state <folder>] [--quiet-hours 3] [--no-fetch] [--remote-ref origin/<branch>]
+                                           [--watch-only] [--mail-list] [--mail-done <name>]
 
-Started each hour at :30 by a Windows scheduled task (RUNNER.md has the exact task; the founder creates it). Each run:
+Started each hour at :30 by a Claude desktop scheduled task (RUNNER.md has its exact prompt; not created yet): the
+task runs --watch-only, emails every note --mail-list prints through the Gmail connector (to the founder himself) and
+marks each with --mail-done, then runs --start, and emails the queue once more. Each run:
   1. Decides by the clock and the folder which local jobs are due, in this order:
        hand-reading  Monday and Thursday, at the first run of the day (10:30)
        posting       each run, while a reel has a yes from the desk and is not yet scheduled (data/events/)
        making        each run, while the shelf holds fewer than 4 reels or the latest week page has a make request
        cleanup       once a day, at the 17:30 run
-     A scheduled job STARTS only from 10:30 to 17:30 India time (a trigger up to 10 minutes late still counts as its
-     run). A job started in time may go on past 18:00: heavy work is never stopped (founder, 23 Dec 2026). Each job
-     starts at most once per hourly run, and never while another run of the runner is still going (a lock).
-  2. Watches the host (the outside watcher, X1): after `git fetch`, if the newest "host: ..." commit on GitHub is older
-     than --quiet-hours, it raises one alarm for that silence: by email when the mail settings (SMTP_HOST, SMTP_PORT,
-     SMTP_USER, SMTP_APP_PASSWORD, REPORT_EMAIL_TO) are in the environment, else as a desk note that `desk.py` shows
-     first. It is not raised again until the host has pushed again. GitHub out of reach is logged, not alarmed.
+     A scheduled job STARTS only from 10:30 to 17:30 India time (a trigger up to 20 minutes late still counts as its
+     run: the Claude app may start a task up to about 15 minutes late). A job started in time may go on past 18:00:
+     heavy work is never stopped (founder, 23 Dec 2026). Each job starts at most once per hourly run, and never while
+     another run of the runner is still going (a lock).
+  2. Watches the host (the outside watcher, X1; REQ-103a), after `git fetch`, for three silences, each alarmed once:
+       - the newest "host: ..." commit on GitHub is older than --quiet-hours (3): the host has stopped;
+       - from 09:00 to 23:00, the newest line of reports/alarm_checks.log is over 2 hours old while the host still
+         pushes other work: its alarm check has stopped;
+       - no "host: agent nightly" commit from 21:00 to 23:30 on the last evening whose 23:30 has passed.
+     An alarm goes by email when the mail settings (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_APP_PASSWORD,
+     REPORT_EMAIL_TO) are in the environment; else (the usual case) it is a desk note that `desk.py` shows first, and
+     a file in <state>/mail/ that the scheduled task emails through the Gmail connector. A "fixed" line follows when
+     the host or its alarm check is back. GitHub out of reach is logged, not alarmed.
   3. Writes one log line to <state>/runner.log (default studio/runner/, never on GitHub).
 Without --start it only decides and logs ("would start"), and records nothing as started. With --start it runs each due job, one after another, with
 the job's command: --cmd, or by default `claude -p "<the job prompt>"`; {job} and {now} in --cmd are filled in.
@@ -36,8 +45,13 @@ import subprocess
 import sys
 from email.message import EmailMessage
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import events as E  # noqa: E402
+
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-FIRST, LAST, LATE = dt.time(10, 30), dt.time(17, 30), dt.timedelta(minutes=10)
+# LATE: the Claude app may start a scheduled task up to about 15 minutes after its time, so 20 minutes late still counts
+FIRST, LAST, LATE = dt.time(10, 30), dt.time(17, 30), dt.timedelta(minutes=20)
+CHECK_GAP, NIGHTLY_BY = dt.timedelta(hours=2), dt.time(23, 30)  # REQ-103a: no alarm check for 2 h; no nightly by 23:30
 JOBS = ("hand-reading", "posting", "making", "cleanup")
 MAIL = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_APP_PASSWORD", "REPORT_EMAIL_TO"]
 
@@ -84,7 +98,7 @@ def waiting_to_post(root):
     for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
         e = load(p, {})
         if e.get("type") in ("yes", "no", "change", "void", "scheduled", "unscheduled") and e.get("film"):
-            if e["type"] == "yes" and e.get("by") not in ("desk.py", "chat", "whatsapp"):  # events.ANSWER_BY
+            if e["type"] in E.FOUNDER_TYPES and E.founder_origin(e):  # the same origin rule as the host (R8-19)
                 continue
             last[e["film"]] = e["type"]
     return sorted(f for f, k in last.items() if k == "yes")
@@ -155,6 +169,29 @@ def last_host_commit(root, ref, fetch):
     return (sha, dt.datetime.fromisoformat(when).astimezone(IST).replace(tzinfo=None)), ref
 
 
+def host_times(root, ref, grep, n=60):
+    """Commit times (India time, newest first) of commits on ref whose message matches grep."""
+    r = git(root, "log", f"-{n}", "-E", "--format=%cI", f"--grep={grep}", ref)
+    if r.returncode != 0:
+        return []
+    return [dt.datetime.fromisoformat(x).astimezone(IST).replace(tzinfo=None) for x in r.stdout.split()]
+
+
+def last_alarm_check(root, ref):
+    """The time of the newest line of reports/alarm_checks.log on ref (the host's alarm check writes one each run)."""
+    r = git(root, "show", f"{ref}:reports/alarm_checks.log")
+    for line in reversed(r.stdout.splitlines() if r.returncode == 0 else []):
+        try:
+            return dt.datetime.strptime(line[:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            continue
+    return None
+
+
+def mail_dir(state_dir):
+    return os.path.join(state_dir, "mail")
+
+
 def alarm(root, state_dir, now, text):
     env = {k: os.environ.get(k, "").strip() for k in MAIL}
     subject = "Patte Ki Baat: " + text.splitlines()[0].replace("ALARM: ", "", 1)
@@ -175,15 +212,100 @@ def alarm(root, state_dir, now, text):
             text += f"\n\n(The email could not be sent: {type(e).__name__}.)"
     with open(os.path.join(state_dir, "desk_notes.txt"), "a", encoding="utf-8") as f:
         f.write(f"{now:%Y-%m-%d %H:%M}\t{text.replace(chr(10), ' ')}\n")
-    return "desk note"
+    # No mail settings on this computer (the usual case): the note waits in the mail queue, and the Claude scheduled
+    # task that starts this runner emails it to the founder through the Gmail connector (RUNNER.md; R7-35).
+    os.makedirs(mail_dir(state_dir), exist_ok=True)
+    k = 0
+    while os.path.exists(os.path.join(mail_dir(state_dir), f"{now:%Y-%m-%dT%H%M}_{k}.txt")):
+        k += 1
+    with open(os.path.join(mail_dir(state_dir), f"{now:%Y-%m-%dT%H%M}_{k}.txt"), "w", encoding="utf-8") as f:
+        f.write(f"Subject: {subject}\n\n{text}\n\n--\nSent by the local runner on the founder's computer. Replying does nothing.\n")
+    return "desk note and the mail queue"
+
+
+def mail_list(state_dir):
+    """The queued notes, oldest first: [(file name, subject)]."""
+    d = mail_dir(state_dir)
+    out = []
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if fn.endswith(".txt"):
+            first = open(os.path.join(d, fn), encoding="utf-8").readline().strip()
+            out.append((fn, first.replace("Subject: ", "", 1)))
+    return out
+
+
+def mail_done(state_dir, name):
+    """Move one queued note to mail/sent/ once the scheduled task has emailed it."""
+    src = os.path.join(mail_dir(state_dir), os.path.basename(name))
+    if not os.path.isfile(src):
+        return f"no queued note {name}"
+    os.makedirs(os.path.join(mail_dir(state_dir), "sent"), exist_ok=True)
+    os.replace(src, os.path.join(mail_dir(state_dir), "sent", os.path.basename(name)))
+    return f"sent: {name}"
 
 
 def watch(root, state_dir, now, state, hours, ref, fetch):
+    """The three silences of REQ-103a, each alarmed once: the host silent for --quiet-hours; no alarm check for 2 hours
+    (09:00 to 23:00) while the host still pushes; no nightly update by 23:30 the evening before."""
     got, info = last_host_commit(root, ref, fetch)
     if not got:
         return info
-    sha, when = got
     w = state.setdefault("watch", {})
+    out = [silence(root, state_dir, now, w, got, hours, info)]
+    out.append(alarm_check_gap(root, state_dir, now, w, got, info))
+    out.append(nightly_missing(root, state_dir, now, w, info))
+    return "; ".join(x for x in out if x)
+
+
+def alarm_check_gap(root, state_dir, now, w, got, ref):
+    last = last_alarm_check(root, ref)
+    if last is None or not (dt.time(9) <= now.time() <= dt.time(23)):
+        return None
+    if now - last <= CHECK_GAP:
+        if w.get("check_alarmed_for") and w["check_alarmed_for"] != f"{last:%Y-%m-%d %H:%M}":
+            w.pop("check_alarmed_for")
+            alarm(root, state_dir, now, f"Fixed: the host's hourly alarm check runs again (last at {last:%a %d %b %H:%M}).")
+            return "alarm check back"
+        return "alarm check well"
+    if got[1] <= last + dt.timedelta(minutes=30):
+        return f"no alarm check since {last:%H:%M}, but the host is silent too: the silence alarm covers it"
+    key = f"{last:%Y-%m-%d %H:%M}"
+    if w.get("check_alarmed_for") == key:
+        return f"no alarm check since {key}: already told"
+    hrs = int((now - last).total_seconds() // 3600)
+    via = alarm(root, state_dir, now,
+                f"ALARM: the host's alarm check has not run for {hrs} hours\n\nWhat happened: the host still sends its "
+                f"other work to GitHub (last at {got[1]:%a %d %b %H:%M}), but its hourly alarm check last ran at "
+                f"{last:%a %d %b %H:%M} (India time).\n\nWhy it matters: while it does not run, no alarm about a reel, a "
+                f"failed pull or a missed yes reaches you.\n\nWhat it is based on: the newest line of "
+                f"reports/alarm_checks.log on {ref}, read by the local runner on your computer.\n\nWhat you need to do: "
+                f"tell Claude in the project chat; it will look at the host's alarm job.")
+    w["check_alarmed_for"] = key
+    return f"no alarm check since {key}: alarm by {via}"
+
+
+def nightly_missing(root, state_dir, now, w, ref):
+    day = now.date() - dt.timedelta(days=0 if now.time() >= NIGHTLY_BY else 1)
+    start, end = dt.datetime.combine(day, dt.time(21)), dt.datetime.combine(day, NIGHTLY_BY)
+    if not [t for t in host_times(root, ref, "^host: ", 400) if t < start]:
+        return None  # the host was not live yet that evening
+    if any(start <= t <= end for t in host_times(root, ref, "^host: (agent )?nightly")):
+        return None
+    if w.get("nightly_alarmed_for") == day.isoformat():
+        return f"no nightly update on {day}: already told"
+    via = alarm(root, state_dir, now,
+                f"ALARM: no nightly update reached GitHub by 23:30 on {day:%a %d %b}\n\nWhat happened: the host's nightly "
+                f"job runs at 22:00 and sends its update to GitHub by 23:30; nothing from it arrived that evening.\n\n"
+                f"Why it matters: the nightly update is where the day's problems and tomorrow's reels are told to you.\n\n"
+                f"What it is based on: the commits named \"host: agent nightly\" on {ref}, read by the local runner on "
+                f"your computer.\n\nWhat you need to do: tell Claude in the project chat; it will look at the host's "
+                f"nightly job.")
+    w["nightly_alarmed_for"] = day.isoformat()
+    return f"no nightly update on {day}: alarm by {via}"
+
+
+def silence(root, state_dir, now, w, got, hours, info):
+    sha, when = got
     age = now - when
     if age <= dt.timedelta(hours=hours):
         if w.get("alarmed_for") and w["alarmed_for"] != sha:
@@ -221,15 +343,27 @@ def main():
     ap.add_argument("--quiet-hours", type=float, default=3)
     ap.add_argument("--no-fetch", action="store_true")
     ap.add_argument("--remote-ref")
+    ap.add_argument("--watch-only", action="store_true", help="only the host watcher and the log line; no job")
+    ap.add_argument("--mail-list", action="store_true", help="print the queued notes to email, one per line")
+    ap.add_argument("--mail-done", metavar="NAME", help="mark one queued note as emailed")
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(IST).replace(tzinfo=None, second=0, microsecond=0)
     sd = a.state or os.path.join(a.root, "studio", "runner")
     os.makedirs(sd, exist_ok=True)
+    if a.mail_list:
+        for fn, subject in mail_list(sd):
+            print(f"{os.path.join(mail_dir(sd), fn)}\t{subject}")
+        return
+    if a.mail_done:
+        print(mail_done(sd, a.mail_done))
+        return
     sp, lp = os.path.join(sd, "state.json"), os.path.join(sd, "lock.json")
     state = load(sp, {})
     lock = load(lp, None)
     parts = []
-    if lock and alive(lock.get("pid")) and now - dt.datetime.strptime(lock["since"], "%Y-%m-%d %H:%M") < dt.timedelta(hours=8):
+    if a.watch_only:
+        key, due = None, []
+    elif lock and alive(lock.get("pid")) and now - dt.datetime.strptime(lock["since"], "%Y-%m-%d %H:%M") < dt.timedelta(hours=8):
         parts.append(f"a run is still going ({lock.get('job')} since {lock['since']}): nothing started")
         key, due = None, []
     else:
@@ -239,12 +373,18 @@ def main():
         parts.append(watch(a.root, sd, now, state, a.quiet_hours, a.remote_ref, not a.no_fetch))
     except Exception as e:  # the watcher must never stop the jobs
         parts.append(f"watch failed: {type(e).__name__}")
+    # saved now, and later only the "started" record is merged in: a run still going from an earlier hour must not
+    # write back an older watcher state over this one (a second alarm for the same silence)
+    disk = load(sp, {})
+    disk["watch"] = state.get("watch", {})
+    json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
     for job, why in due:
         if not a.start:
             parts.append(f"would start {job} ({why})")
             continue
-        state.setdefault("started", {})[job] = key
-        json.dump(state, open(sp, "w", encoding="utf-8"), indent=1)
+        disk = load(sp, {})
+        disk.setdefault("started", {})[job] = key
+        json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
         json.dump({"job": job, "pid": os.getpid(), "since": now.strftime("%Y-%m-%d %H:%M")}, open(lp, "w", encoding="utf-8"))
         cmd = shlex.split(a.cmd.replace("{job}", job).replace("{now}", now.strftime("%Y-%m-%d_%H:%M")), posix=True) if a.cmd \
             else ["claude", "-p", prompt(job, now)]
@@ -255,7 +395,6 @@ def main():
             os.remove(lp)
         except OSError:
             pass
-    json.dump(state, open(sp, "w", encoding="utf-8"), indent=1)
     line = f"{now:%Y-%m-%d %H:%M}\t" + " | ".join(parts)
     with open(os.path.join(sd, "runner.log"), "a", encoding="utf-8") as f:
         f.write(line + "\n")

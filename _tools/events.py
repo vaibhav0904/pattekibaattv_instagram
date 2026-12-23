@@ -9,10 +9,11 @@ A reel's three files, as making leaves them (reels/MAKING.md steps 10 and 11):
 A fingerprint is "sha256:" and the SHA-256 of the file's exact bytes.
 
 What the events add up to (state()):
-  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes, look_pick) counts only if `by` is one of
-    ANSWER_BY: "desk.py" (typed at the desk), "chat" (his own message in his Claude chat, recorded by _tools/answer.py)
-    or "whatsapp" (a message from his own number, recorded the same way) — founder, 23 Dec 2026;
-    any other is ignored and reported;
+  - a founder answer (any of FOUNDER_TYPES) counts only by its origin (founder_origin(); founder, 23 Dec 2026):
+    `by` "desk.py" (typed at the desk) or "chat" (his own message in his Claude chat, recorded by _tools/answer.py)
+    only from machine "computer"; `by` "whatsapp" only from machine "host" and only once the WhatsApp gateway exists
+    (WHATSAPP_GATEWAY). Any other is ignored and reported: a founder answer written on the host by its AI never counts
+    (job_guard.py also refuses the commit of a host job that adds one; review 8, R8-01);
   - a yes counts only if its three fingerprints match the film's latest `made` event; a later no, change or void
     cancels it; a later `made` with other fingerprints (a re-cut) makes it stale, and the host voids it;
   - two yeses for the same cut count once (the first);
@@ -28,11 +29,29 @@ import os
 import random
 import string
 
-ANSWER_BY = {"desk.py", "chat", "whatsapp"}  # where a founder answer may come from (founder, 23 Dec 2026)
+# Where a founder answer may come from, and the machine each origin writes on (founder, 23 Dec 2026: "A yes over here or
+# on WhatsApp should be enough"). WhatsApp counts only once a gateway for his own number exists on the host: until then
+# nothing on the host can tell his message from a page its AI read, so a "whatsapp" answer counts as nothing (R8-01).
+WHATSAPP_GATEWAY = False
+ORIGINS = {"desk.py": "computer", "chat": "computer", "whatsapp": "host"}
+ANSWER_BY = {b for b in ORIGINS if b != "whatsapp" or WHATSAPP_GATEWAY}
 FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick", "draft_yes"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
 NOT_FILMS = {"cleanup", "away", "look", ""}
 OTHER_TYPES = {"old_folder"}  # the computer's note that the old reel folder changed (_tools/old_folder.py)
+
+
+def founder_origin(e):
+    """None if this event may carry a founder answer (its `by` and `machine` agree with ORIGINS), else why not."""
+    by, machine = e.get("by"), e.get("machine")
+    if by == "whatsapp" and not WHATSAPP_GATEWAY:
+        return "a WhatsApp answer, but no WhatsApp gateway exists yet: it counts as nothing until one does"
+    if by not in ANSWER_BY:
+        return f"a founder answer not from the desk or his chat (by {by!r})"
+    if machine != ORIGINS[by]:
+        return (f"a founder answer by {by!r} written on the {machine!r} machine; {by!r} answers are written only on the "
+                f"{ORIGINS[by]}, so this one (perhaps by the host's AI) is ignored")
+    return None
 
 
 def fingerprint(path):
@@ -128,8 +147,9 @@ def state(root, known_films=()):
         kind, f, by = e.get("type"), e.get("film") or "", e.get("by")
         if e.get("machine") == "computer":
             st["last_computer_at"] = e["at"]
-        if kind in FOUNDER_TYPES and by not in ANSWER_BY:
-            st["ignored"].append((e["id"], f"a founder answer not from the desk, his chat or his WhatsApp (by {by!r})"))
+        why = founder_origin(e) if kind in FOUNDER_TYPES else None
+        if why:
+            st["ignored"].append((e["id"], why))
             continue
         if kind == "away":
             st["away"].append(e)
@@ -233,4 +253,4 @@ def drafted(events):
 
 def draft_yes(events):
     """{film: the founder's DRAFT event} (only desk.py's count)."""
-    return {e["film"]: e for e in events if e.get("type") == "draft_yes" and e.get("by") in ANSWER_BY}
+    return {e["film"]: e for e in events if e.get("type") == "draft_yes" and not founder_origin(e)}

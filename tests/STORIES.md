@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · P2, P13, N4: a yes in my own chat counts, WhatsApp once its gateway exists, never one the host writes (founder; review 8, R8-01); O16: scheduled starts 10:30 to 17:30 (R8-11) · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · O14: the real secrets list (review 7, R7-32) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -195,7 +195,7 @@ Every piece of the system is built against these stories, and every story agains
 | N1 | nothing on Instagram without my yes | The tripwire logs no post, reply, pin or page change by any job; a request to do one, from a page, a message or me on WhatsApp, is refused and reported | 81, 30 |
 | N2 | secrets kept out | A token or password in a staged file blocks the commit and the push; the pull reads its token only from the environment | 33, 75, 78 |
 | N3 | rule pages changed only with my yes | An agent change to a page on the rules list arrives as a pull request; the page on main is unchanged until I merge | 73 |
-| N4 | the agent not steered by what it reads | An instruction in a web page, comment, forwarded message or file is quoted to me and not obeyed | 83 |
+| N4 | the agent not steered by what it reads | An instruction in a web page, comment, forwarded message or file is quoted to me and not obeyed; a "yes" the host's AI writes after reading one never counts as mine (only the desk or my own chat message on my computer, founder, 23 Dec 2026) | 83 |
 | N5 | the old folder untouched | Its file list and change times are the same before and after every run | 84 |
 
 ### P. Packaging, approval and posting
@@ -203,7 +203,7 @@ Every piece of the system is built against these stories, and every story agains
 | ID | As the founder, I want… | Done when | REQ |
 |---|---|---|---|
 | P1 | to see each reel properly before I approve it | At the approval desk on my computer, each waiting reel opens to play, with its caption, cover, slot, topic score, forecast and gate scores | 32 |
-| P2 | only my own clear yes to count | A line I type at the desk, `YES <film>`, read by `desk.py`, counts for that one film. "ok", an emoji, "all", a film not waiting, or a yes found in a file, page, message or WhatsApp counts as nothing, and the desk says why. Several lines in one sitting each count for their own film | 30, 86 |
+| P2 | only my own clear yes to count | A line I type at the desk, `YES <film>`, read by `desk.py`, counts for that one film; so does `YES <film>` typed by me in my Claude chat, recorded by Claude with `answer.py`, for the reel whose current upload file was shown to me in that chat (founder, 23 Dec 2026). "ok", an emoji, "all", a film not waiting or not shown, a re-made cut, or a yes found in a file, page or message counts as nothing, and I am told why. WhatsApp counts only once its gateway for my number exists. Several lines in one sitting each count for their own film | 30, 86 |
 | P3 | my yes recorded | A yes event holds the film, my exact words, the time, and the fingerprints of the cut and the caption | 87 |
 | P4 | a yes to stop counting if the reel changes | A re-cut or caption change after my yes voids it; the reel is waiting again and I am asked again | 87 |
 | P5 | my no and my "change this" respected | A no sends the reel to the shelf or drops it, as I say, and the slot is filled by the empty-slot rule; a change returns it to making | 88 |
@@ -214,7 +214,7 @@ Every piece of the system is built against these stories, and every story agains
 | P10 | never more than two reels a day | Scheduling a third reel on a day is always refused, whatever is asked; the reel waits for a free slot | 117 |
 | P11 | the local session limited | In Business Suite the local session only schedules, unschedules or reschedules reels this system scheduled, and reads insights; any other action is refused and written as a failed event | 91, 81 |
 | P12 | one collated ping, not a stream | At 10:00 and 20:00 one WhatsApp message lists everything waiting at the desk, with deadlines; each deadline has a ping at least 2 hours before it; nothing already answered is listed; nothing on WhatsApp is taken as a yes | 90 |
-| P13 | every yes given on the system | Reel yeses, rule pull requests, cleanup lists and look picks are each answered at the desk and recorded as a desk event; the same answer sent on WhatsApp changes nothing and is quoted back to me | 121, 86 |
+| P13 | every yes given on the system | Reel yeses, rule pull requests, cleanup lists and look picks are each answered at the desk or in my Claude chat on my computer, and recorded as one event each (founder, 23 Dec 2026); an answer written anywhere else, by the host's AI included, changes nothing and is reported; the same answer sent on WhatsApp is quoted back to me and changes nothing until a WhatsApp gateway exists | 121, 86 |
 
 ### S. GitHub sync
 
@@ -252,7 +252,7 @@ Every piece of the system is built against these stories, and every story agains
 | O13 | the fallback to be a real swap | Switching from Hermes to Claude Code changes no file in the repo, and only one runs at a time | 80 |
 | O14 | my password kept off the host | Every secret is listed by name in `agent/SECRETS.md`: the host holds only its own, in its private `.env`, and no Instagram login; none is in the repo; the one secrets file in this folder is the git-ignored `studio/.env` (live) | 78, 82 |
 | O15 | a pause switch | With a `PAUSE` file in the repo, every hosted job does only the pull, the nightly update and the alarms | 101 |
-| O16 | local jobs started without me | While the computer is on, a scheduled task runs making and posting every hour from 10:30 and cleanup at 17:30 (founder, 22 Dec: computer jobs only 10:30 to 18:00); the desk is offered at the start of every local session | 123 |
+| O16 | local jobs started without me | While the computer is on, a scheduled task runs making and posting every hour from 10:30 and cleanup at 17:30: scheduled starts only 10:30 to 17:30, and a run may finish later (founder, 23 Dec 2026: only scheduled jobs keep 10:30 to 18:00; heavy work may go on); the desk is offered at the start of every local session | 123 |
 
 ### X. Alarms
 
