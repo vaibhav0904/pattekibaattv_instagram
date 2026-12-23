@@ -15,7 +15,7 @@ Everything waiting for the founder, oldest deadline first:
 | A reel | The upload file, opened to play; caption; cover; slot; topic score; forecast; gate 1 and gate 2 | `YES <film>`, `NO <film> shelf|drop <reason>`, `CHANGE <film> <what>` |
 | A rule change (pull request) | The page, before and after, and why | `YES PR<n>`, `NO PR<n> <reason>` |
 | A cleanup list | Each folder, its size, and why it may go | `YES LIST <date>`, `NO LIST <date>` |
-| A look pick, a slot move needing a yes, a "stop and ask", an override | What is asked and what it costs | `YES <id>`, `NO <id>` |
+| A look pick, a slot move needing a yes, a "stop and ask", an override | What is asked and what it costs | `YES <id>`, `NO <id>`; a look pick is `PICK <look>` |
 | Away | | `AWAY <from> TO <to>` |
 | A note on a reel | | `NOTE <film> <text>` |
 

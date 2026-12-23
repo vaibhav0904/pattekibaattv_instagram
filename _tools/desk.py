@@ -13,6 +13,7 @@ pushed at once. A line that does not count writes nothing, and the desk says why
   YES PR<n> / NO PR<n> <reason>   a rule change: YES merges the pull request with the founder's own GitHub login
   YES LIST <date> / NO LIST <date> the cleanup list of that date (it must be today's list, exactly as listed now)
   YES STANDING CLEANUP            from now on the cleanup deletes without asking each time
+  PICK <look>                     a swatch goes forward to pilot (his eye decides: visuals/TESTS.md stage 3)
   AWAY <from> TO <to>             dates, YYYY-MM-DD
 
 It never reads a yes from anywhere but the keyboard: a "yes" found in a reel's files is quoted and not followed.
@@ -199,6 +200,9 @@ def answer(root, line, now, items, opened, st):
         return [(kind, "cleanup", {"detail": {"list_fp": fp, "date": words[2], "folders": folders}})], f"{kw.lower()} to the cleanup list of {words[2]}", None
     if kw == "YES" and [w.upper() for w in words[1:]] == ["STANDING", "CLEANUP"]:
         return [("list_yes", "cleanup", {"detail": "standing"})], "standing yes: the cleanup deletes without asking from now on", None
+    if kw == "PICK" and len(words) == 2 and re.fullmatch(r"[a-z][a-z0-9-]*", words[1].lower()):
+        look = words[1].lower()
+        return [("look_pick", "look", {"detail": {"look": look}})], f"pick: the {look} swatch may go forward to pilot", None
     if kw == "AWAY" and len(words) == 4 and words[2].upper() == "TO":
         try:
             a, b = dt.date.fromisoformat(words[1]), dt.date.fromisoformat(words[3])

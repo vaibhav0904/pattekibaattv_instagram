@@ -19,7 +19,7 @@ Last updated: 21 Dec 2026 · first version
 | `topics/` | Topic rules, the evergreen bank, trending news, his year, sources |
 | `reels/` | The recipe, tags, fact rules, the making steps, each reel's kept text files |
 | `visuals/` | The show's fixed rules, look and motion skills, visual tests, ideas |
-| `week/` | The 14 slots, the swap rule, the shelf, the profile |
+| `week/` | The slots, the swap rule, the shelf, the profile |
 | `data/` | The ledger (one row per reel), daily pulls, readings, graphs |
 | `learning/` | The playbook of beliefs, the learning budget, verdicts, reviews |
 | `agent/` | The agent's job files, local jobs, hosting notes, what needs a yes |

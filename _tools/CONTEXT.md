@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · check_making.py · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -15,6 +15,7 @@ The small scripts.
 | `cleanup.py` | Lists, then deletes, released reels' video files in `studio/` | Founder |
 | `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
 | `desk.py` | The approval desk (`agent/local/approval.md`): shows what waits; the founder's typed answers become event files, pushed at once | Founder |
+| `look_gate.py` | Refuses a look moving from swatch to pilot unless the desk wrote his `PICK <look>` (`visuals/CONTEXT.md`) | Founder |
 | `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
 | `email_html.py` | Lays out each message as a clear email page (headline band, labelled parts, reel cards); the text stays the record | Founder |
 | `reel_report.py` | The morning email of reel numbers in plain words (`reports/FORMATS.md`); only reads, adds one outbox row with --outbox | Founder |
