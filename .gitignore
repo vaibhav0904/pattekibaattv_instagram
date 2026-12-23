@@ -6,6 +6,7 @@ studio/
 *.env
 *token*
 *secret*
+!agent/SECRETS.md
 credentials*
 
 # Caches and temporary files
