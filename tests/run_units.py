@@ -593,6 +593,42 @@ def next_week():
           and wp("check", "--today", "2030-01-22").returncode == 0, "; ".join(rows[:4]))
 
 
+def next_week_moves():
+    """Review 13 (SHOULD 4, 5): the page build makes takes each slot's kind from this week's page, where the slot moves
+    already made are, not from PLAN.md's default layout; and a free slot on a day he is away is "empty: away", never
+    filled from the shelf (week/SWAP.md, story O5)."""
+    sb = os.path.join(SB, "nw")
+    wk = os.path.join(sb, "week", "weeks")
+    p4, p5 = os.path.join(wk, "2030-W04.md"), os.path.join(wk, "2030-W05.md")
+    t = open(p4, encoding="utf-8").read()
+    old = "| 2030-01-22 12:00 | T031 | ambition | 32 | none | none | - | - |"
+    open(p4, "w", encoding="utf-8", newline="\n").write(t.replace(old, old.replace("| none | none | - |", "| none | none | Sonu |")))
+    d = subprocess.run(PY + [os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-01-22 07:00", "--no-push",
+                             "--no-open"], capture_output=True, text=True, encoding="utf-8", input="AWAY 2030-02-01 TO 2030-02-02\nDONE\n")
+    if os.path.exists(p5):
+        os.remove(p5)
+    run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-01-22", "--root", sb])
+    page = open(p5, encoding="utf-8").read() if os.path.exists(p5) else ""
+    rows = {x.split(" | ")[0][2:]: x for x in page.splitlines() if re.match(r"^\| 2030-0[12]-\d\d \d\d:\d\d \|", x)}
+    check("review 13: next week's page takes each slot's kind from this week's page (Tuesday noon moved from ambition to "
+          "Sonu), not PLAN.md's default; the Sonu slot takes no shelf reel, and the ambition reel T022 goes to the next "
+          "ambition slot (Thu 6 PM)",
+          "| 2030-01-29 12:00 | empty | - | - | none | none | Sonu |" in page and "| 2030-01-31 18:00 | T022 |" in page
+          and "| 2030-01-28 18:00 | T018 |" in page, "; ".join(v for k, v in rows.items() if k[:10] in ("2030-01-29", "2030-01-31")))
+    away = [v for k, v in rows.items() if k[:10] in ("2030-02-01", "2030-02-02")]
+    check("review 13: with AWAY 2030-02-01 TO 2030-02-02 at the desk, every free slot of those days is 'empty: away' and no "
+          "shelf reel is put there; the days after are planned as usual",
+          "recorded: away 2030-02-01 to 2030-02-02" in d.stdout and len(away) == 4
+          and all(v.startswith(f"| {v[2:18]} | empty |") and v.rstrip().endswith("| empty: away |") for v in away)
+          and "| 2030-02-03 12:00 |" in page and "empty: away" not in rows.get("2030-02-03 12:00", "x"),
+          "; ".join(away) or d.stdout[-200:])
+    again = run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-01-22", "--root", sb])
+    check("review 13: a second build keeps the away marks and changes nothing; week_page.py check passes",
+          "nothing to change" in again.stdout and open(p5, encoding="utf-8").read() == page
+          and run([os.path.join(sb, "_tools", "week_page.py"), "check", "--today", "2030-01-22", "--root", sb]).returncode == 0,
+          again.stdout.strip()[-200:])
+
+
 # ---------------------------------------------------------------- U-I3: which score lines predicted results
 def ui3():
     """Review 7, R7-13: the made-up truth now gives each T reel a topic_id and seven line scores (fixtures/topic_lines.csv;
@@ -634,6 +670,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

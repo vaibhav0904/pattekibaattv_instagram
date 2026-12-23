@@ -13,7 +13,8 @@ What it names (one finding per commit or file):
         does not carry the computer's exact mark (or, made before the mark existed, is labelled the host's), unless it
         is a merge of pull request #<n> with a counted rule_yes for PR<n> dated before GitHub's push time of that merge,
         every commit of the pull request dated no later than his yes (and inside the head he approved, if the yes names
-        one), and nothing changed inside the merge itself. A commit named by a counted audit_ack is listed, not named.
+        one), and nothing changed inside the merge itself; a squash merge (one parent, subject ending "(#n)") only if
+        each rule page it changes is as at a head his yes names (review 13). A counted audit_ack's commit is not named.
   EVENT a founder answer (or audit_ack) on a working branch whose file was last changed by a commit that is not the
         computer's on that branch's first-parent line (a host commit, or GitHub's merge of a held/ branch).
   DATE  a commit in this push, without the mark, whose committer date is more than 2 hours from GitHub's push time
@@ -253,6 +254,16 @@ def watch(root, branches, push, push_time):
                               f"{', '.join(pages)}" if t else f"pull request #{n} merged with no yes; it changed {', '.join(pages)}"))
                 continue
             first = min(ok)
+            if len(c["parents"]) < 2:  # a squash merge (review 13): each rule page as at a head he approved
+                heads = [h for _, h in ok if h]
+                off = [p for p in pages if not any(
+                    git(root, "diff", "--quiet", h, c["sha"], "--", p, ok=True).returncode == 0 for h in heads)]
+                if off:
+                    found.append(("RULE", f"late:{c['sha'][:12]}",
+                                  f"pull request #{n}, squash-merged into {b} by {c['sha'][:8]}, holds text he never saw: "
+                                  f"{', '.join(off)} " + ("not as in the head he approved" if heads else
+                                                          "(his yes names no head to compare)")))
+                continue
             if len(c["parents"]) >= 2:
                 evil = [p for p in git(root, "diff-tree", "-r", "--cc", "--no-commit-id", "--name-only", c["sha"]).splitlines()
                         if p.strip() and is_rule(p.strip(), rules)]
@@ -306,13 +317,26 @@ def api(method, url, token, data=None):
         return json.loads(r.read().decode() or "null")
 
 
-def known_keys(repo, token):
+BOT = "github-actions[bot]"  # the author of the issues this watcher opens with GITHUB_TOKEN
+
+
+def keys_in(items):
+    """The finding keys earlier Watcher issues name: only real issues (no pull_request field) opened by the watcher
+    itself, never a pull request or an issue by anyone else, which could silence a finding in advance (review 13)."""
+    keys = set()
+    for i in items or []:
+        if (isinstance(i, dict) and "pull_request" not in i and (i.get("user") or {}).get("login") == BOT
+                and str(i.get("title", "")).startswith("Watcher:")):
+            keys |= set(re.findall(r"^key: (\S+)", i.get("body") or "", re.M))
+    return keys
+
+
+def known_keys(repo, token, get=None):
+    get = get or (lambda url: api("GET", url, token))
     keys = set()
     for page in range(1, 11):
-        got = api("GET", f"https://api.github.com/repos/{repo}/issues?state=all&per_page=100&page={page}", token)
-        for i in got or []:
-            if str(i.get("title", "")).startswith("Watcher:"):
-                keys |= set(re.findall(r"^key: (\S+)", i.get("body") or "", re.M))
+        got = get(f"https://api.github.com/repos/{repo}/issues?state=all&per_page=100&page={page}")
+        keys |= keys_in(got)
         if not got or len(got) < 100:
             break
     return keys

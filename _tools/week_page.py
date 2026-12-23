@@ -262,8 +262,8 @@ def week_rows(root, monday, src, events):
                 note = f"old booked, rated {b['verdict']}"
             elif b and b["film"] in gone and film != b["film"]:
                 note = f"old booked {b['film']} moved to Drafts"
-            if not note and have.get("note", "").startswith("make request"):
-                note = have["note"]  # a make request's slot keeps its note (review 12)
+            if not note and have.get("note", "").startswith(("make request", "empty: away")):
+                note = have["note"]  # a make request's slot keeps its note (review 12), an away day its mark (review 13)
             rows.append({"slot": slot, "film": film or "empty",
                          "kind": (r and r["kind"] not in ("", "unknown") and r["kind"]) or have.get("kind") or "",
                          "topic_score": (r and r["topic_score"]) or have.get("topic_score") or "",
@@ -381,13 +381,44 @@ def open_requests(have, monday, times):
     return out
 
 
+def page_kinds(have, monday):
+    """{(weekday 0-6, slot index 0-1): kind} from the Plan column of the page of the week before `monday`: the slot
+    moves already made (review 13); a slot with no plan there is left to week/PLAN.md's default layout."""
+    prev, by_day = monday - dt.timedelta(days=7), {}
+    for p in have.values():
+        if p["monday"] == prev:
+            for s, v in p["slots"].items():
+                by_day.setdefault(dt.date.fromisoformat(s[:10]), []).append((s, v))
+    out = {}
+    for d, got in by_day.items():
+        for n, (_, v) in enumerate(sorted(got)[:2]):
+            if v.get("plan"):
+                out.setdefault(((d - prev).days, n), v["plan"])
+    return out
+
+
+def away_days(root):
+    """[(from, to)] of his counted AWAY answers (dates), as outbox.py reads them (week/SWAP.md, story O5)."""
+    out = []
+    for e in E.state(root)["away"]:
+        d = e.get("detail") if isinstance(e.get("detail"), dict) else {}
+        try:
+            out.append((dt.date.fromisoformat(d["from"]), dt.date.fromisoformat(d["to"])))
+        except (KeyError, TypeError, ValueError):
+            pass
+    return out
+
+
 def new_week(root, monday, have, events):
     """The slots of a week no page holds yet (review 12: every weekly agent wrote next week's page by hand): each slot at
     week/PLAN.md's time with its kind from PLAN.md's default layout; a reel scheduled there or an old booked reel holds
     it (week_rows); an open make request names its slot; a free money or ambition slot takes a finished reel from the
     shelf (ledger status shelf: approved first, then the higher topic score, `week/SHELF.md` "Order"), never one another
-    page already places, never a booked reel's topic twice (R10-06). The Monday review may then change it."""
-    times, kinds = slot_times(root), plan_kinds(root)
+    page already places, never a booked reel's topic twice (R10-06). The Monday review may then change it.
+    Review 13: each slot's kind is this week's page's plan (the moves already made), else PLAN.md's default; a free slot
+    on a day he is away is "empty: away" (week/SWAP.md: only reels scheduled before he left post then)."""
+    times, kinds = slot_times(root), {**plan_kinds(root), **page_kinds(have, monday)}
+    away = away_days(root)
     occ, led = occupants(root, events)
     reqs = open_requests(have, monday, times)
     placed = {v.get("film") for p in have.values() for v in p["slots"].values() if v.get("film")}
@@ -402,6 +433,8 @@ def new_week(root, monday, have, events):
             row = {"film": "", "kind": "", "topic_score": "", "test": "", "pair": "", "plan": kind, "note": ""}
             if slot in occ:
                 pass
+            elif any(a <= day <= b for a, b in away):
+                row["note"] = "empty: away"
             elif slot in reqs:
                 film, what = reqs[slot]
                 row["film"] = film if FILM_ID.match(film) else ""
