@@ -9,7 +9,9 @@ A reel's three files, as making leaves them (reels/MAKING.md steps 10 and 11):
 A fingerprint is "sha256:" and the SHA-256 of the file's exact bytes.
 
 What the events add up to (state()):
-  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes, look_pick) counts only if `by` is "desk.py";
+  - a founder answer (yes, no, change, away, founder_note, rule_yes, list_yes, look_pick) counts only if `by` is one of
+    ANSWER_BY: "desk.py" (typed at the desk), "chat" (his own message in his Claude chat, recorded by _tools/answer.py)
+    or "whatsapp" (a message from his own number, recorded the same way) — founder, 23 Dec 2026;
     any other is ignored and reported;
   - a yes counts only if its three fingerprints match the film's latest `made` event; a later no, change or void
     cancels it; a later `made` with other fingerprints (a re-cut) makes it stale, and the host voids it;
@@ -24,6 +26,7 @@ import os
 import random
 import string
 
+ANSWER_BY = {"desk.py", "chat", "whatsapp"}  # where a founder answer may come from (founder, 23 Dec 2026)
 FOUNDER_TYPES = {"yes", "no", "change", "away", "founder_note", "rule_yes", "list_yes", "look_pick"}
 FILM_TYPES = {"made", "yes", "no", "change", "void", "scheduled", "unscheduled", "deleted", "failed", "founder_note"}
 NOT_FILMS = {"cleanup", "away", "look", ""}
@@ -122,8 +125,8 @@ def state(root, known_films=()):
         kind, f, by = e.get("type"), e.get("film") or "", e.get("by")
         if e.get("machine") == "computer":
             st["last_computer_at"] = e["at"]
-        if kind in FOUNDER_TYPES and by != "desk.py":
-            st["ignored"].append((e["id"], f"a founder answer not written by desk.py (by {by!r})"))
+        if kind in FOUNDER_TYPES and by not in ANSWER_BY:
+            st["ignored"].append((e["id"], f"a founder answer not from the desk, his chat or his WhatsApp (by {by!r})"))
             continue
         if kind == "away":
             st["away"].append(e)

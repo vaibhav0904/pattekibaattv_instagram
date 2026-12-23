@@ -106,8 +106,8 @@ def make_plan(root, now, listed=None):
         if not files or not E.same_cut(s["yes"], files) or not E.same_cut(s["made"], files):
             plan["refused"].append((f, "the yes is for another cut: its fingerprints do not match the upload file, caption and cover as they are now"))
             continue
-        if s["yes"].get("by") != "desk.py":
-            plan["refused"].append((f, "the yes was not written by desk.py"))
+        if s["yes"].get("by") not in E.ANSWER_BY:
+            plan["refused"].append((f, "the yes did not come from the desk, his chat or his WhatsApp"))
             continue
         row = led.get(f) or {"film": f, "kind": "", "why_now": "", "test": ""}
         due = D.deadline(row, slot)

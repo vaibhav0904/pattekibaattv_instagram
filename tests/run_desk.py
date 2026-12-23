@@ -99,7 +99,7 @@ def case_r89(scr):
     for p in glob.glob(os.path.join(sb + ".case", "later", "*.json")):  # the 21:10 file reaches the host's next run
         shutil.copy(p, os.path.join(sb, "data", "events"))
     a = apply(sb, "2030-01-11 08:00")
-    check("R89 an event not written by desk.py is ignored and reported", "not written by desk.py" in a.stdout, a.stdout[-200:])
+    check("R89 an event not from the desk, his chat or his WhatsApp is ignored and reported", "not from the desk, his chat or his WhatsApp" in a.stdout, a.stdout[-200:])
 
 
 def case_r40(scr):
