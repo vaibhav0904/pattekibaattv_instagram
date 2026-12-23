@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-23T154300_computer_yes_S193_CHFG.json",
+ "type": "yes",
+ "film": "S193",
+ "at": "2026-12-23 15:43",
+ "machine": "computer",
+ "by": "desk.py",
+ "words": "YES S193",
+ "cut_fp": "sha256:6660f5028a42a2e4856bf07ea4f4f827a130bc531e45673705e453e88e96207f",
+ "caption_fp": "sha256:d9b51928a9643c15634fac668b63a5f41d39faf9aca3f9fa0fefb7af6032b64f",
+ "cover_fp": "sha256:d065239c76f903a7008721b05452283c0d8fbf63ed52eb4d380865e3cdd33a06",
+ "detail": {
+  "cut_opened_at": "2026-12-23 15:43"
+ }
+}
