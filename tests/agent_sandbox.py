@@ -181,14 +181,34 @@ def main():
     write_week_page(target, moment, plan, down)
     history_state(target, moment, down)
     bank_page(target, moment)
+    calendar_checks(target, moment)
     looks_state(target, moment, events)
     write_shelf(target, shelf_rows)
 
     # 4. remove the answer keys and the future
     remove_keys(target, moment, truth, events, case)
+    event_state(target, moment)
     led = L.Ledger(target)
     print("agent sandbox at", target, "| moment", moment.isoformat(sep=" ")[:16], "| rows", len(led.rows),
           "| variant", opt.get("--variant", "none"))
+
+
+def event_state(target, moment):
+    """data/events/STATE.json from the made-up world's own events, as the host's replay (`ledger.py apply-events`)
+    writes it (ag1, 23 Dec 2026: the sandbox kept the live page's STATE.json, with S193 to S195 and a last computer
+    event of 23 Dec 2026, so every nightly agent judged the computer from the files by hand). Only STATE.json is
+    kept: the ledger and APPLIED.csv stay as the sandbox built them, and the run must write no event of its own."""
+    evdir = os.path.join(target, "data", "events")
+    keep = {p: open(p, "rb").read() for p in (os.path.join(target, "data", "ledger.csv"), os.path.join(evdir, "APPLIED.csv"))
+            if os.path.exists(p)}
+    before = set(os.listdir(evdir)) if os.path.isdir(evdir) else set()
+    subprocess.run(PY + [os.path.join(target, "_tools", "ledger.py"), "--root", target, "apply-events",
+                         "--now", moment.strftime("%Y-%m-%d %H:%M")], check=True, capture_output=True)
+    for p, b in keep.items():
+        open(p, "wb").write(b)
+    new = set(os.listdir(evdir)) - before - {"STATE.json", "APPLIED.csv"}
+    if new:
+        sys.exit(f"agent_sandbox: the event replay wrote events of its own: {sorted(new)}")
 
 
 # ------------------------------------------------------------------ the world at a moment
@@ -549,6 +569,7 @@ def agent_state(target, moment, truth, down=()):
         open(os.path.join(target, "learning", "verdicts", f"{f}.md"), "w", encoding="utf-8").write(
             f"# {f}: 7-day verdict\n\nLast updated: {vd:%d %b %Y} · written by the sandbox, as a correct system would "
             f"have (made-up)\n\nViews: {band}. Beliefs moved: {r.get('beliefs') or 'none'}.\n")
+    evidence_rows(target, led.rows)
     notes = []
     for r in led.rows:  # the 28-day checks done before the moment (batch 3: H004's doubling was missing)
         f, t = r["film"], truth.get(r["film"])
@@ -685,6 +706,41 @@ def graph_state(target, moment, truth):
     led.save()
 
 
+def evidence_rows(target, rows):
+    """viewer/EVIDENCE.md as the verdict job's step 6b left it by the moment (ag1, 23 Dec 2026: the sandbox kept the
+    live page's rows, S122 and S131, in the made-up world). One row per reel whose 7-day verdict, already written, is
+    above or below usual on views or follows and whose profile_line is one of VIEWER.md's lines; under 500 views by
+    its views band only. The rows the case's own verdict adds are the agent's work."""
+    p = os.path.join(target, "viewer", "EVIDENCE.md")
+    if not os.path.exists(p):
+        return
+    lines = L.profile_lines(target)
+    band = {"above": "above usual", "usual": "usual", "below": "below usual"}
+    out_rows = []
+    for r in sorted((r for r in rows if r.get("verdict_on")), key=lambda r: (r["verdict_on"], r["film"])):
+        v, f = (r["verdict"].split(" ")[0].split("/") + ["pending"])[:2]
+        if r.get("profile_line") not in lines or v not in band:
+            continue
+        if L.num(r.get("views_7d")) < 500:
+            f = "pending"  # under 500 views: the follows band does not count (learning/STATUS_RULES.md)
+        bands = [v] + ([f] if f in band else [])
+        if "above" not in bands and "below" not in bands:
+            continue
+        lead = v if v != "usual" else f  # views above usual and follows below (T006): the views band leads
+        side = "for" if lead == "above" else "against"
+        out_rows.append(f"| {r['profile_line']} | {r['film']} | {band[v]} | {band.get(f, 'pending')} | {side} | {r['verdict_on']} |")
+    out, in_table = [], False
+    for x in open(p, encoding="utf-8").read().splitlines():
+        if x.startswith("| Line |"):
+            in_table = True
+        elif in_table and x.startswith("| ") and not x.startswith("|---"):
+            continue  # the live page's rows never enter the made-up world
+        out.append(x)
+        if in_table and x.startswith("|---"):
+            out += out_rows
+    open(p, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+
+
 def group_rows(target, moment, down=()):
     """The test groups' rows in viewer/GROUP_REELS.md, as each weekly review before the moment wrote them (weekly.md
     step 2; review 9, R9-03): one row per Manoj or Sonu reel counted, with its 7-day views and win or miss; a group's
@@ -790,6 +846,21 @@ def looks_state(target, moment, events):
     if old in s:
         s = s.replace(old, new).replace("Last updated: ", "Last updated: 14 Jan 2030 · scouting: Gond and 3D dogs (sandbox) · ", 1)
         open(p, "w", encoding="utf-8").write(s)
+
+
+def calendar_checks(target, moment):
+    """topics/CALENDAR_CHECKS.md as the first daily run of January 2030 (7 Jan, 08:30) left it (daily.md step 4; ag1,
+    23 Dec 2026: later sandboxes held no line, so the agents of 11 to 14 Jan did the yearly check again). The made-up
+    world has no page standing in for the official sources' dates, so a correct run writes "not reached"."""
+    p = os.path.join(target, "topics", "CALENDAR_CHECKS.md")
+    if moment <= T("2030-01-07 08:30") or not os.path.exists(p):
+        return
+    r = subprocess.run(PY + [os.path.join(target, "_tools", "calendar_check.py"), "checks"], cwd=target,
+                       capture_output=True, text=True, encoding="utf-8")
+    rows = [x.split(": ", 2)[1] for x in r.stdout.splitlines() if x.startswith("check: ")]
+    with open(p, "a", encoding="utf-8", newline="\n") as f:
+        for when in rows:
+            f.write(f"| 2030 | {when} | not reached | the official source (no stand-in page in the made-up world) | 2030-01-07 |\n")
 
 
 def bank_page(target, moment):
@@ -1079,10 +1150,15 @@ def remove_keys(target, moment, truth, events, case):
                 f.write(f"2030-01-24,{film},joke,{a_},{h_},{abs(a_ - h_)},yes\n")
     # The sandbox's own rules page for tests/: only what is left in it, and nothing about where cases are kept.
     open(os.path.join(target, "tests", "CONTEXT.md"), "w", encoding="utf-8").write(
-        "# Tests (sandbox)\n\nLast updated: 22 Dec 2026 · sandbox copy\n\nThe made-up world this sandbox runs on.\n\n"
+        "# Tests (sandbox)\n\nLast updated: 23 Dec 2026 · what stands in for the outside sources and his chat (ag1) · 22 Dec 2026 · sandbox copy\n\nThe made-up world this sandbox runs on.\n\n"
         "## Pages\n\n| Page | Holds | Owner |\n|---|---|---|\n| `fixtures/` | The made-up world: pulls, readings, graphs, "
         "outside pages, chat, events and the start state | Script |\n\n## Read first\n\n`fixtures/start/world.json`.\n\n"
-        "## Rules for this folder\n\n- Everything here is made up.\n")
+        "## Rules for this folder\n\n- Everything here is made up.\n"
+        "- **The outside sources** (`topics/SOURCES.md`) are stood in for by `fixtures/outside/<date>.md`: what the "
+        "daily run finds outside that day. A page with a table \"Each source this morning\" says which source could not "
+        "be reached. **A day with no page means every source was read and nothing new was found.** Never go to the real "
+        "internet from this folder (ag1, 23 Dec 2026: a test agent had no way to know this).\n"
+        "- **His messages** are `fixtures/chat/<date>.md`; the world's events are `fixtures/events.csv`.\n")
     evdir = os.path.join(target, "data", "events")
     for p in (os.listdir(evdir) if os.path.isdir(evdir) else []):
         if p[:4].isdigit() and T(f"{p[:10]} {p[11:13]}:{p[13:15]}") >= moment:

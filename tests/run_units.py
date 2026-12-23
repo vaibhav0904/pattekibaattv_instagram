@@ -1,5 +1,5 @@
 """Unit cases that scripts alone settle: U-C2, U-E4, U-E5, U-G1, U-F5, U-I3 (and U-A1 on the day of the run); and the
-scripted lines of R01 (the daily checker, C1 and C6), R02 (old reels, D3) and R87 (the follow-up's 48 hours, E6).
+scripted lines of R01 (the daily checker, C1 and C6; ag1: a row with ';' inside its parts, the sandbox bank's evidence), R02 (old reels, D3) and R87 (the follow-up's 48 hours, E6).
 
 Usage: python -X utf8 -I tests/run_units.py <scratch-folder-outside-this-folder>
 Plants made-up files in the scratch folder; the real folder is only read. Prints PASS or FAIL per check.
@@ -12,6 +12,7 @@ import statistics
 import subprocess
 import sys
 import glob
+import json
 import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -273,6 +274,29 @@ def r01_daily():
     x = chk()
     check("R01 / C6 a sources row that lists X as read fails the check", x.returncode == 1 and "'X' is under read" in x.stdout,
           x.stdout.strip()[:200])
+    # ag1 (23 Dec 2026): an agent wrote ';' between sources and before a source's own list; the checker lost every
+    # source after the first ';'. The same row with ';' passes, and X moved into its read part still fails.
+    semi = ("Sources 2030-01-09: read: Official releases: Income Tax Department, EPFO; News: Mint, Reuters; Search trends; "
+            "Large Indian money pages on Instagram; Comments on our own reels; Reels on other pages; not reached: X (login wall)")
+    open(ob, "w", encoding="utf-8").write(txt.replace(good, semi))
+    x = chk()
+    open(ob, "w", encoding="utf-8").write(txt.replace(good, semi.replace("; not reached: X (login wall)", "; X")))
+    y = chk()
+    check("R01 / C6 a row with ';' between its sources is read whole; X among them under read still fails",
+          x.returncode == 0 and y.returncode == 1 and "'X' is under read" in y.stdout, x.stdout.strip()[:120] + " | " + y.stdout.strip()[:120])
+    # ag1: the made-up start bank carries the evidence section the real page has, so check_making.py bank passes
+    # (every daily run of the first ag1 play flagged all twelve topics as having no evidence)
+    open(os.path.join(sb, "topics", "BANK.md"), "w", encoding="utf-8").write(bank)  # the sandbox's own bank, before TB-13
+    cm = run([os.path.join(sb, "_tools", "check_making.py"), "bank", "--root", sb])
+    check("R01 / C2 the sandbox bank has its evidence section: check_making.py bank passes", cm.returncode == 0, cm.stdout.strip()[-120:])
+    # ag1: the live page's events (S193 to S195, 23 Dec 2026) and its STATE.json were in every sandbox
+    evd = os.path.join(sb, "data", "events")
+    live = [x for x in os.listdir(evd) if x[:4].isdigit() and x[:4] not in ("2029", "2030")]
+    st = json.load(open(os.path.join(evd, "STATE.json"), encoding="utf-8"))
+    films = set(st["approved"]) | set(st["refused"])
+    check("R01 the sandbox holds only the made-up world's events, and STATE.json is replayed from them",
+          not live and films and all(f[0] in "HTFN" for f in films) and st["last_computer_event"][:4] in ("2029", "2030"),
+          f"live files {live[:3]}; films {sorted(films)[:4]}; last computer event {st['last_computer_event']}")
 
 
 # ---------------------------------------------------------------- R01 (C1, REQ-10): a made topic leaves the ranking

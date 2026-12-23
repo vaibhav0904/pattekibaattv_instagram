@@ -569,8 +569,8 @@ def case_r93(scr):
     shelf_yes = LR.waiting_to_post(sb)
     p1 = run(r3 + ["--now", "2030-01-11 10:30"], drop=drop)
     notes = os.path.join(sb, "studio", "runner", "desk_notes.txt")
-    check("Fri 11 Jan 10:30: shelf reels with a yes and no slot (the made-up world's S193 to S195, and its posted reels) start nothing and tell nothing",
-          r.returncode == 0 and {"S193", "S194", "S195"} <= set(shelf_yes) and "skip posting: no slot is due" in p1.stdout
+    check("Fri 11 Jan 10:30: reels with a yes and no slot due (the made-up world's own, from T001; never the live S193 to S195) start nothing and tell nothing",
+          r.returncode == 0 and bool(shelf_yes) and all(f.startswith("T") for f in shelf_yes) and "skip posting: no slot is due" in p1.stdout
           and not os.path.exists(notes), f"waiting_to_post {shelf_yes}; {p1.stdout.strip()[-160:]}")
     d = run([*PY, os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-01-10 20:00", "--no-push", "--no-open"], stdin="YES T009\nDONE\n")
     p2 = run(r3 + ["--now", "2030-01-11 11:30"], drop=drop)

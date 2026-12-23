@@ -23,7 +23,8 @@ FIX = os.path.join(HERE, "tests", "fixtures")
 sys.path.insert(0, os.path.join(HERE, "_tools"))
 import ledger as L  # noqa: E402
 
-EMPTY = ["data/pulls", "data/readings", "data/graphs", "reports/daily", "reports/weekly",
+# data/events: the live page's events (S193 to S195's made and yes, 23 Dec 2026) are not the made-up world's (ag1)
+EMPTY = ["data/pulls", "data/readings", "data/graphs", "data/events", "reports/daily", "reports/weekly",
          "learning/verdicts", "learning/weekly", "learning/monthly", "week/weeks", "reels/scripts"]
 
 
@@ -151,6 +152,12 @@ def start_bank(target):
         lines.append(f"| {i} | {r['id']} | {r['topic']} | {r['kind']} | {r['profile_line']} | "
                      + " | ".join(r[k] for k in BANK_KEYS) + f" | **{r['total']}** | {r['last_scored']} | {r['evidence']} | "
                      f"{r['forecast_followers']}: {r['forecast_reason']} |")
+    # The evidence section the real page carries (`_tools/check_making.py bank`): the made-up start bank has one
+    # evidence note per topic, so it is cited for all seven lines (ag1, 23 Dec 2026: without it every daily run's
+    # `check_making.py bank` flagged all twelve topics, and daily.md step 4 says a flagged topic stays unranked).
+    lines += ["", "## The evidence behind each score", ""]
+    lines += [f"- **{r['id']}.** 1, 2, 3, 4, 5, 6 and 7: {r['evidence']} (the made-up start bank gives one note for "
+              "all seven lines)." for r in rows]
     lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|", "| | | |"]
     open(os.path.join(target, "topics", "BANK.md"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 
