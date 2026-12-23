@@ -1,13 +1,19 @@
 """Check the folder rules (_tools/CONTEXT.md, "How the folder is kept in shape"). Runs before every push.
 
 Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--soft-ok] [--message <file>]
-                                        [--computer-main a b c]
+                                        [--computer-main a b c] [--host-commit <branch> a b c] [--agents-dated]
   --files: check only these files for secrets and size (for example, the files about to be pushed).
   --soft-ok: on the host, a page problem (a missing "Last updated" line, an unlisted page) is printed as NOTE and does
     not fail the check, so one broken page never stops the day's data (case R52); a secret or a file over 1 MB still fails.
   --message: check a commit message file for a secret (the commit-msg hook, case R92); the message is never printed.
   --computer-main: the paths a commit on the computer's main changes; fails if any is not one the computer writes
     (agent/SYNC.md section 2; cases R49, R90).
+  --host-commit: the branch and the paths a commit on the host changes; fails if any is a rule page (agent/SYNC.md
+    section 3) and the branch is not a `rule-change/...` or `held/...` branch (the pre-commit hook; case U-L1, R7-17).
+  --agents-dated: if the staged AGENTS.md differs from the last commit's, its 'Last updated' line must differ too
+    (the pre-commit hook, on every machine; case U-L1).
+The full check also holds the secrets rule (agent/SECRETS.md, case U-O14): no `.env` file anywhere outside `studio/`,
+and `studio/.env` ignored by git.
 Exit 0 if every rule holds, 1 if not. Prints one line per problem.
 """
 import argparse
@@ -94,6 +100,10 @@ def check(root, only=None):
             continue
         if r.startswith("studio/"):
             continue
+        base = os.path.basename(r)
+        if base == ".env" or base.endswith(".env"):
+            p.append(f"{r} is a secrets file; secrets never enter git, and the one secrets file allowed in this folder is "
+                     f"the git-ignored studio/.env (agent/SECRETS.md)")
         size = os.path.getsize(f)
         if size > 1_000_000:
             p.append(f"{r} is {size / 1e6:.1f} MB; nothing over 1 MB outside studio/")
@@ -113,6 +123,9 @@ def check(root, only=None):
                     p.append(f"{r} has no 'Last updated' line near the top")
     if only:
         return p
+    if not env_ignored(root):
+        p.append("studio/.env would not be ignored by git: .gitignore must keep studio/ (or .env) out, or the ElevenLabs "
+                 "secret could reach GitHub (agent/SECRETS.md)")
 
     for d, pattern in DATED.items():
         full = os.path.join(root, d)
@@ -153,6 +166,53 @@ def check(root, only=None):
     return p
 
 
+def env_ignored(root):
+    """Is studio/.env ignored by the repo's own .gitignore? Asks git in a git folder; elsewhere (a sandbox) reads .gitignore."""
+    import subprocess
+    try:
+        inside = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root, capture_output=True, text=True)
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True).stdout.strip()
+        if inside.returncode == 0 and top and os.path.samefile(top, root):
+            # only the repo's own .gitignore counts: a personal global ignore file is not on the other machine
+            return subprocess.run(["git", "-c", "core.excludesFile=.git/no-global-ignore", "check-ignore", "-q", "--no-index",
+                                   "studio/.env"], cwd=root).returncode == 0
+    except (OSError, ValueError):
+        pass
+    gi = os.path.join(root, ".gitignore")
+    lines = [x.strip() for x in open(gi, encoding="utf-8")] if os.path.isfile(gi) else []
+    return any(x in ("studio/", "studio", "/studio/", "studio/.env", ".env", "*.env") for x in lines)
+
+
+def host_commit(root, branch, paths):
+    """A commit on the host may change a rule page only on a rule-change/ (or held/) branch (agent/SYNC.md section 3)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import rule_pages as RP
+    if branch.startswith(RP.RULE_BRANCHES):
+        return []
+    rules = RP.rule_pages(root)
+    return [f"{x} is a rule page; on the host it is committed only on a rule-change/ branch, as a pull request for the "
+            f"founder's yes, never on {branch or 'a detached head'} (agent/SYNC.md section 3)" for x in paths if RP.is_rule(x, rules)]
+
+
+def last_updated(text):
+    m = re.search(r"^Last updated:.*$", text or "", re.M)
+    return m.group(0) if m else None
+
+
+def agents_dated(root):
+    """The staged AGENTS.md, if changed, must carry a new 'Last updated' line (review 7, R7-17)."""
+    import subprocess
+    def show(spec):
+        r = subprocess.run(["git", "show", spec], cwd=root, capture_output=True, text=True, encoding="utf-8")
+        return r.stdout if r.returncode == 0 else None
+    staged, head = show(":AGENTS.md"), show("HEAD:AGENTS.md")
+    if staged is None or head is None or staged == head:
+        return []
+    if last_updated(staged) == last_updated(head):
+        return ["AGENTS.md changed but its 'Last updated' line did not: say on it what changed and when"]
+    return []
+
+
 COMPUTER_WRITES = ("data/events/", "data/readings/", "data/graphs/", "reels/scripts/")
 
 
@@ -174,7 +234,15 @@ def main():
     ap.add_argument("--soft-ok", action="store_true")
     ap.add_argument("--message")
     ap.add_argument("--computer-main", nargs="*")
+    ap.add_argument("--host-commit", nargs="+")
+    ap.add_argument("--agents-dated", action="store_true")
     a = ap.parse_args()
+    if a.host_commit or a.agents_dated:
+        problems = (host_commit(a.root, a.host_commit[0], a.host_commit[1:]) if a.host_commit else []) + \
+                   (agents_dated(a.root) if a.agents_dated else [])
+        for x in problems:
+            print("FAIL", x)
+        sys.exit(1 if problems else 0)
     if a.message:
         text = open(a.message, encoding="utf-8", errors="replace").read()
         if SECRET.search(text):

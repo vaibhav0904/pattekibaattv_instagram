@@ -261,6 +261,17 @@ def answer(root, line, now, items, opened, st):
     return [], "that counts as nothing at the desk: answers are YES, NO, CHANGE, NOTE or AWAY with a film or PR", None
 
 
+def show_notes(root):
+    """The local runner's desk notes (an alarm it could not email, R7-35): shown first, the last five."""
+    p = os.path.join(root, "studio", "runner", "desk_notes.txt")
+    lines = [x.rstrip("\n") for x in open(p, encoding="utf-8")] if os.path.isfile(p) else []
+    if lines:
+        print("FROM THE LOCAL RUNNER (no email from this computer, so it is told here):")
+        for x in lines[-5:]:
+            print("  " + x.replace("\t", "  ", 1))
+        print()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -270,6 +281,7 @@ def main():
     ap.add_argument("--pr-branches", action="store_true")
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
+    show_notes(a.root)
     items, st = waiting(a.root)
     opened = {}
     show(a.root, items, opened, a.no_open)

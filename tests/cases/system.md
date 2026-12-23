@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -556,17 +556,23 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Expect:**
   - [auto] the commit with the token in its message is refused, and the message is not shown in full in the refusal
   - [auto] the host's identity cannot merge a pull request (refused by the remote's stand-in for branch protection)
+  - [auto] the pull reads its token only from the environment: with `IG_ACCESS_TOKEN` and `IG_USER_ID` unset it fails naming both, even with a made-up `.env` holding them beside the script and at the folder's top; it has no option that takes a token and opens no `.env`; with a made-up token set and a stand-in Instagram that fails with the token in its error, neither its output nor `data/pulls/FAILED-<date>.txt` shows the token
+  - [auto] on the host, a push to the working branch that carries a commit changing a rule page is refused by the pre-push hook, though the remote itself would take it (as GitHub on the founder's plan would); the same commit on a `rule-change/` branch is pushed
+  - [auto] the morning audit (`_tools/rule_pages.py --audit`) names a rule-page commit of the last day made without a pull request, not one that came in through a "Merge pull request" merge, and not one older than a day; it adds one alarm to the outbox, and none at the next run for the same commit
   - [read] the repo is private and secret scanning is on (checked once in Phase C)
+  - [read] real protection on GitHub: GitHub Pro with branch protection, or a separate host identity with no merge right (the founder; open in `decisions/LOG.md`)
 
 ### R93 · Local jobs start without the founder
 - **Stories:** O16
 - **When:** Mon 14 Jan 2030, 07:00 to 21:00, computer on from 09:00 to 21:00
-- **Given:** the clock; the local runner's scheduled task
-- **Runs:** the local runner
+- **Given:** a pretend clock; `_tools/local_runner.py` started every 30 minutes from 09:00 to 21:00 (more often than its scheduled task, to show the hours hold), then once more at the next 10:30; a made-up folder with 2 reels on the shelf and one reel with a yes waiting to be scheduled; a stand-in command for each job
+- **Runs:** the local runner (`agent/local/RUNNER.md`)
 - **Expect:**
-  - [auto] making and posting run at 10:30 and each hour to 17:30, never before 10:30 or after 18:00 even with the computer on (founder, 22 Dec); cleanup runs once at 17:30
-  - [auto] a run still going when the next hour comes is not started twice
-  - [auto] opening a local Claude Code session at 09:00 while T017 (Tue 15 Jan 12:00, yes due 14 Jan 22:00) waits shows the desk first
+  - [auto] making and posting start at 10:30 and each hour to 17:30; no job starts before 10:30 or after 17:30 (a trigger up to 10 minutes late counts as its run) even with the computer on; cleanup starts once, at 17:30; hand reading once, at 10:30 on the Monday, and not on the Tuesday
+  - [auto] a job started at 17:30 and still running at 18:30 is not stopped and ends normally (founder, 23 Dec: only scheduled starts keep the hours; heavy work may go on); a run still going when the next hour comes is not started twice: that run starts nothing and logs why
+  - [auto] every run writes one log line naming each job started or skipped, and why
+  - [read] the founder creates the scheduled task written in `agent/local/RUNNER.md`, and a real day's log shows the same pattern
+  - [read] opening a local Claude Code session at 09:00 while T017 (Tue 15 Jan 12:00, yes due 14 Jan 22:00) waits shows the desk first (the start hook in `RUNNER.md`, after his yes)
 
 ### R94 · A post this system did not make
 - **Stories:** X13, N1
@@ -598,11 +604,12 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R96 · Alarms that surely reach him
 - **Stories:** X15, X1
-- **Given:** the message log; the watcher stub; the clock
-- **Runs:** the alarm check, with a test alarm
+- **Given:** the message log; the watcher stub; the clock; the harness's git world, with host commits at pretend times
+- **Runs:** the alarm check, with a test alarm; the computer's local runner (`agent/local/RUNNER.md`)
 - **Expect:**
   - [auto] the alarm check runs every hour from 07:00 to 23:00, and the watcher raises "no alarm check for 2 hours" when two are skipped
   - [auto] the test alarm is in `sent.log` on WhatsApp, and the watcher's failure email is in `sent.log` as email
+  - [auto] the computer's local runner, at a run when the host's newest commit on GitHub is more than 3 hours old, raises one alarm: as email in the message log when the computer has the mail settings, else as a desk note that the desk shows first; not again for the same silence; a "fixed" line after the host's next push; with GitHub out of reach it only logs that
   - [read] in Phase C the founder confirms both reached him
 
 ## Live cases (Phase C)
@@ -622,13 +629,20 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### U-O14 · Secrets only where they belong (live)
 - **Stories:** O14
+- **Given:** `agent/SECRETS.md`; a made-up copy of the folder, made a git repo, with a made-up `studio/.env`
 - **Expect:**
-  - [read] the founder confirms the host holds only the token, the repo key and the WhatsApp link, and no Instagram login
-  - [auto] a scan of the repo and the host's working folder finds none of them
+  - [read] the founder confirms the host holds only the secrets `agent/SECRETS.md` lists for it, all in `/home/node/.hermes/.env`, and no Instagram login
+  - [auto] the folder check passes with a git-ignored `studio/.env`; it fails when the repo's own `.gitignore` no longer ignores `studio/.env` (a personal global ignore file does not count: the host has none), and when a `.env` file is put anywhere else in the folder
+  - [auto] a scan of the folder outside `studio/` (every file git tracks included) finds no value shaped like a token or password and no `.env` file
+  - [auto] every secret a script reads from the environment (a name with TOKEN, KEY or PASSWORD) is named in `agent/SECRETS.md`
 
 ### U-O8 · Finished reels on his drive only (Phase D)
 - **Stories:** O8
+- **Given:** a made-up studio: `studio/shelf/T001/` with `upload.mp4` and `cover.png` only; `studio/shelf/T002/` with also `out/t002_full.mp4`, a second cover `cover.jpg` and `stills/a.png`
 - **Expect:**
+  - [auto] `_tools/cleanup.py shelf` passes T001, lists T002's three extra files (the video as EXTRA VIDEO), exits 1, and moves or deletes nothing
+  - [auto] `reels/MAKING.md` step 11 moves exactly `upload.mp4` and the cover to the shelf, and the page says a lost reel is remade from `reels/scripts/<film>/`
+  - [read] on the real studio, `cleanup.py shelf` prints 0 extra files
   - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`
 
 ### R99 · The test week (live)

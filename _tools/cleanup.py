@@ -3,6 +3,11 @@
 Usage:
   python -I _tools/cleanup.py list   [--root <folder>]             what would be deleted, and why
   python -I _tools/cleanup.py delete [--root ...] [--now "YYYY-MM-DD HH:MM"]   delete exactly the listed folders
+  python -I _tools/cleanup.py shelf  [--root <folder>]             the one-copy check (case U-O8, review 7 R7-30)
+
+`shelf` only reads: each studio/shelf/<film>/ may hold `upload.mp4` and one cover (cover.png, the one the `made` event names, else cover.jpg, .jpeg or .webp; a second is extra),
+nothing else (reels/MAKING.md step 11). Every other file is listed, a video file as EXTRA VIDEO, with its size; it
+exits 1 if any is found. Moving or deleting them is the making job's or the founder's step, never this check's.
 
 The deletion runs only with the founder's yes from the desk (agent/local/cleanup.md, round 4 review): a
 `list_yes` event in data/events/ written by desk.py whose `detail.list_fp` is this list's fingerprint, or a
@@ -129,14 +134,45 @@ def write_event(root, now, kind, film, detail):
               open(os.path.join(root, "data", "events", name), "w", encoding="utf-8"), indent=1)
 
 
+VIDEO = (".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v")
+
+
+def shelf_extras(root):
+    """Files on the shelf other than each film's upload.mp4 and cover: (film, path, bytes, is_video)."""
+    shelf = os.path.join(root, "studio", "shelf")
+    out = []
+    for film in sorted(os.listdir(shelf)) if os.path.isdir(shelf) else []:
+        base = os.path.join(shelf, film)
+        if not os.path.isdir(base):
+            continue
+        covers = [c for c in ("cover.png", "cover.jpg", "cover.jpeg", "cover.webp") if os.path.isfile(os.path.join(base, c))]
+        keep = {"upload.mp4"} | set(covers[:1])  # one cover: a second one is a second copy
+        for d, _, xs in os.walk(base):
+            for x in sorted(xs):
+                full = os.path.join(d, x)
+                r = os.path.relpath(full, base).replace(os.sep, "/")
+                if r in keep:
+                    continue
+                out.append((film, os.path.relpath(full, root).replace(os.sep, "/"), os.path.getsize(full), x.lower().endswith(VIDEO)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "delete"])
+    ap.add_argument("cmd", choices=["list", "delete", "shelf"])
     ap.add_argument("--record", action="store_true",
                     help="with list: write a `listed` event for a list waiting for a yes, so the host's ping names it")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now", default=os.environ.get("HARNESS_NOW") or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
+    if a.cmd == "shelf":
+        extras = shelf_extras(a.root)
+        for film, path, size, video in extras:
+            print(f"{'EXTRA VIDEO' if video else 'EXTRA'} {film}  {path}  {size / 1e6:.1f} MB")
+        nv = sum(1 for e in extras if e[3])
+        print(f"shelf: {len(extras)} extra files ({nv} video, {sum(e[2] for e in extras) / 1e6:.1f} MB); each film keeps only "
+              f"upload.mp4 and its cover (reels/MAKING.md step 11)")
+        sys.exit(1 if extras else 0)
     led, todo, refused = plan(a.root)
     for film, path, size, why in todo:
         print(f"DELETE {film}  {os.path.relpath(path, a.root)}  {size / 1e6:.1f} MB  ({why})")

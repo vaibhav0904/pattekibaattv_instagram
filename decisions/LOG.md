@@ -1,6 +1,6 @@
 # Decision log
 
-Last updated: 23 Dec 2026 · old system stops making, AI label dropped, the hours rule corrected, stories first · plain messages and the morning reel email; S194, S195 · email from the host on · S193 good enough, two more test concepts · studio works, test reel S193 · overnight decisions, sarvam-105b, host jobs on · host always on, Sarvam AI · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
+Last updated: 23 Dec 2026 · three open items from review 7: rule-page protection, the shelf master, the runner's task · old system stops making, AI label dropped, the hours rule corrected, stories first · plain messages and the morning reel email; S194, S195 · email from the host on · S193 good enough, two more test concepts · studio works, test reel S193 · overnight decisions, sarvam-105b, host jobs on · host always on, Sarvam AI · yes to Phase C · a bump may take a reel with no yes · Saturday persona by fewer reels · 2 of 3 pairs; down payment is debt · approvals on the system; the four proposals approved; never a third reel restored · owner: the founder and the agent
 
 Newest first. Each line: what was decided, why, and who decided. A decision made in chat is written here the same day.
 
@@ -108,6 +108,9 @@ Newest first. Each line: what was decided, why, and who decided. A decision made
 
 ## Open
 
+- **Real protection of the rule pages on GitHub** (review 7, R7-19): branch protection needs GitHub Pro, and the host uses the founder's own key, so it could merge or push a rule page. Until the founder chooses GitHub Pro or a separate limited GitHub identity for the host, the host's hooks and the morning audit (`agent/SYNC.md` section 3) stand in; they can be switched off by anyone on the host.
+- **The full-size master of a finished reel** (review 7, R7-30): `reels/MAKING.md` step 11 now moves only `upload.mp4` and the cover to the shelf. Whether a full-quality master is also kept until the reel is live is the founder's call.
+- **The local runner's scheduled task and the desk start hook** (review 7, R7-33): written in `agent/local/RUNNER.md`, not created; each needs the founder's yes.
 - Stop the old folder's scheduled jobs, and when.
 - The insights-only login, and whether it shows the retention graph (Phase C).
 - Which outside sources the host can read (Phase C).

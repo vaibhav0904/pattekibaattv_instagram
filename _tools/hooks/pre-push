@@ -6,6 +6,11 @@
 root="$(git rev-parse --show-toplevel)"
 py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
+# On the host a push that carries a rule-page change to any branch but rule-change/ or held/ is refused (R7-19: GitHub on
+# this plan cannot protect a branch, so this hook and the daily audit in host_run.sh stand in for it).
+if [ "$(git config --get pkb.machine)" = "host" ]; then
+  "$py" -X utf8 -I "$root/_tools/rule_pages.py" --root "$root" --pre-push || { echo "push blocked: a rule page on the working branch" >&2; exit 1; }
+fi
 soft=""; [ "$(git config --get pkb.machine)" = "host" ] && soft="--soft-ok"
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" $soft || {
   echo "push blocked: fix the problems above (_tools/CONTEXT.md, 'How the folder is kept in shape')" >&2
