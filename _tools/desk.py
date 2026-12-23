@@ -21,6 +21,10 @@ pushed at once. A line that does not count writes nothing, and the desk says why
 It never reads a yes from anywhere but the keyboard: a "yes" found in a reel's files is quoted and not followed.
 Claude never runs the desk for the founder; on this computer the desk is the trust boundary (approval.md).
 --pr-branches is for tests: pull request <n> is the branch pr/<n> on origin, merged here and pushed.
+A YES PR<n> records the pull request's head commit (`head`, from `gh pr view <n> --json headRefOid`): his yes is for that
+exact head, and a commit pushed after it is not approved (the merge passes `--match-head-commit`, and the watcher and
+the audit read `head`; review 12). If the head cannot be read (gh missing, GitHub out of reach, no such pull request),
+nothing is recorded and the desk says why. PKB_GH names the gh command, for tests only (a stand-in).
 """
 import argparse
 import datetime as dt
@@ -195,23 +199,51 @@ def push(root, names, msg, now):
     return "push refused twice: the events are committed here; the sync alarm will say so"
 
 
-def merge_pr(root, n, pr_branches, now):
+def gh_cmd():
+    """The gh command: `gh`, or PKB_GH (a stand-in, for tests only)."""
+    import shlex
+    return shlex.split(os.environ.get("PKB_GH", "gh"), posix=True)
+
+
+def pr_head(root, n, pr_branches=False):
+    """(head commit of pull request <n>, None) or (None, why it cannot be read)."""
+    if pr_branches:
+        git(root, "fetch", "-q", "origin")
+        r = git(root, "rev-parse", "--verify", "-q", f"origin/pr/{n}^{{commit}}")
+        sha = r.stdout.strip()
+        return (sha, None) if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else (None, f"there is no branch pr/{n}")
+    try:
+        r = subprocess.run(gh_cmd() + ["pr", "view", str(n), "--json", "headRefOid"], cwd=root, capture_output=True,
+                           text=True, encoding="utf-8", timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as x:
+        return None, f"gh could not be run ({x.__class__.__name__}: {str(x)[:80]})"
+    if r.returncode != 0:
+        return None, "gh pr view failed: " + ((r.stderr or r.stdout).strip().splitlines() or ["no answer"])[-1][:160]
+    try:
+        sha = str(json.loads(r.stdout).get("headRefOid") or "")
+    except (ValueError, AttributeError):
+        sha = ""
+    return (sha, None) if re.fullmatch(r"[0-9a-f]{40}", sha) else (None, "gh pr view gave no head commit")
+
+
+def merge_pr(root, n, pr_branches, now, head=None):
     if pr_branches:
         iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
         env = {"GIT_AUTHOR_DATE": iso, "GIT_COMMITTER_DATE": iso}
         git(root, "pull", "-q", "--rebase", "--autostash", "origin", "main")  # the host may have pushed since this computer last pulled (R90)
         git(root, "fetch", "-q", "origin")
-        m = git(root, "merge", "-q", "--no-ff", "-m", f"Merge pull request {n} (approved at the desk)", f"origin/pr/{n}", env=env)
+        m = git(root, "merge", "-q", "--no-ff", "-m", f"Merge pull request {n} (approved at the desk)", head or f"origin/pr/{n}", env=env)
         if m.returncode != 0:
             git(root, "merge", "--abort")
             return f"PR{n} could not be merged: " + (m.stderr or m.stdout).strip()[:160]
         p = git(root, "push", "-q", "origin", "HEAD")
         return f"PR{n} merged" if p.returncode == 0 else f"PR{n} merged here but the push was refused: " + p.stderr.strip()[:160]
-    r = subprocess.run(["gh", "pr", "merge", str(n), "--merge", "--delete-branch"], cwd=root, capture_output=True, text=True)
+    r = subprocess.run(gh_cmd() + ["pr", "merge", str(n), "--merge", "--delete-branch"] + (["--match-head-commit", head] if head else []),
+                       cwd=root, capture_output=True, text=True)
     return f"PR{n} merged" if r.returncode == 0 else f"PR{n} could not be merged: " + (r.stderr or r.stdout).strip()[:160]
 
 
-def answer(root, line, now, items, opened, st):
+def answer(root, line, now, items, opened, st, pr_branches=False):
     """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason)."""
     words = line.split()
     wait = {w["film"]: w for w in items}
@@ -222,7 +254,11 @@ def answer(root, line, now, items, opened, st):
         return [], "\"all\" counts as nothing: give one yes per reel, after looking at it (YES <film>)", None
     if kw == "YES" and len(words) == 2 and re.fullmatch(r"PR\d+", words[1].upper()):
         n = words[1].upper()[2:]
-        return [("rule_yes", f"PR{n}", {})], f"yes to pull request {n}: merging it", ("merge", n)
+        head, why = pr_head(root, n, pr_branches)
+        if not head:
+            return [], (f"the yes to pull request {n} is not recorded: its head commit could not be read ({why}). Your yes is "
+                        f"for that exact head, so it is recorded only once GitHub can be reached: try again"), None
+        return [("rule_yes", f"PR{n}", {"detail": {"head": head}})], f"yes to pull request {n} at its head {head[:8]}: merging it", ("merge", n, head)
     if kw == "NO" and len(words) >= 2 and re.fullmatch(r"PR\d+", words[1].upper()):
         return [("no", words[1].upper(), {"detail": {"reason": " ".join(words[2:])}})], f"no to {words[1].upper()}", None
     if kw in ("YES", "NO") and len(words) == 3 and words[1].upper() == "LIST":
@@ -329,7 +365,7 @@ def main():
         line = raw.strip()
         if line.upper() == "DONE":
             break
-        evs, reply, after = answer(a.root, line, now, items, opened, st)
+        evs, reply, after = answer(a.root, line, now, items, opened, st, a.pr_branches)
         if not evs:
             if reply:
                 print(f"> {line}\n  counts as nothing: {reply}")
@@ -342,7 +378,7 @@ def main():
             names.append(E.write(a.root, now, "computer", kind, film, "desk.py", words=line, **extra))
         print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
         if after and after[0] == "merge":
-            print("  " + merge_pr(a.root, after[1], a.pr_branches, now))
+            print("  " + merge_pr(a.root, after[1], a.pr_branches, now, after[2]))
         if not a.no_push:
             print("  " + push(a.root, names, f"desk: {line}", now))
         items, st = waiting(a.root)

@@ -120,6 +120,14 @@ def git_world(sandbox, out):
     os.makedirs(out)
     seed = os.path.join(out, "seed")
     shutil.copytree(sandbox, seed, ignore=shutil.ignore_patterns(".git", "studio", "__pycache__"))
+    if os.path.exists(os.path.join(sandbox, ".git")):
+        # a world made from the real folder (a git folder; sandboxes have no .git) never carries the live page's events
+        # or their replay (S193 to S195's made, yes and deleted, the 23 Dec list yes): they are not the made-up world's
+        # (review 12; sandbox.py does the same)
+        ev = os.path.join(seed, "data", "events")
+        rmtree(ev)
+        os.makedirs(ev)
+        open(os.path.join(ev, ".gitkeep"), "w").close()
     ident = ["-c", "user.name=harness", "-c", "user.email=harness@example.invalid"]
     git(seed, "init", "-q", "-b", "main")
     git(seed, "add", "-A")

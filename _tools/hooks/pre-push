@@ -3,6 +3,9 @@
 # Blocks the push if the folder rules fail: a secret in a file, a file over 1 MB, an unlisted page, a missing date.
 # On the host (git config pkb.machine host) a page problem alone does not block: the day's data must reach GitHub, and the
 # nightly update names the page (case R52). A secret or a big file still blocks.
+# On the computer the same holds for a push that only adds new event files (the desk's and chat's answers, the making
+# events; _tools/job_guard.py --events-only-push): one broken page must not keep his yeses on the computer (review 12).
+# Any other push from the computer is still refused while a page has a problem.
 root="$(git rev-parse --show-toplevel)"
 py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
@@ -10,13 +13,16 @@ py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c
 # this plan cannot protect a branch, so this hook and the daily audit in host_run.sh stand in for it).
 # The same push is refused if any commit in it changes or deletes an event already written, or adds a founder answer or
 # a computer event (_tools/job_guard.py; review 9, R9-01): a commit the host's AI made itself is checked here too.
+lines="$(cat)"
 if [ "$(git config --get pkb.machine)" = "host" ]; then
-  lines="$(cat)"
   printf '%s\n' "$lines" | "$py" -X utf8 -I "$root/_tools/rule_pages.py" --root "$root" --pre-push || { echo "push blocked: a rule page on the working branch" >&2; exit 1; }
   printf '%s\n' "$lines" | "$py" -X utf8 -I "$root/_tools/job_guard.py" --root "$root" --push-events || {
     echo "push blocked: an event changed or removed, or a founder answer or computer event added, on the host" >&2; exit 1; }
 fi
 soft=""; [ "$(git config --get pkb.machine)" = "host" ] && soft="--soft-ok"
+if [ -z "$soft" ] && printf '%s\n' "$lines" | "$py" -X utf8 -I "$root/_tools/job_guard.py" --root "$root" --events-only-push >&2; then
+  soft="--soft-ok"
+fi
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" $soft || {
   echo "push blocked: fix the problems above (_tools/CONTEXT.md, 'How the folder is kept in shape')" >&2
   exit 1

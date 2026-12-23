@@ -71,6 +71,18 @@ def group(t):
 
 
 # ------------------------------------------------------------------ slots
+def per_reel(review):
+    """{group: (followers per reel, reels)} over the 4 weeks before a review: the reels of each slot group posted in
+    the 28 days before it whose 7-day number exists by then."""
+    out = {}
+    for t in TRUTH:
+        g = group(t)
+        if g is None or t["removed"] == "yes" or verdict_day(t) > review or posted(t).date() < review - dt.timedelta(days=28):
+            continue
+        out.setdefault(g, []).append(float(t["follows_7d_true"]))
+    return {g: (sum(v) / len(v), len(v)) for g, v in out.items()}
+
+
 def slots():
     since = {g: PLAN_START for g in SLOT_GROUPS}
     split = {"money": 9, "ambition": 3, "tests": 2}
@@ -92,7 +104,15 @@ def slots():
             giver = losses[0] if losses else None
             move = {"to": gainer, "from": giver or "fewest followers per reel over 4 weeks"}
         elif losses:
-            move = {"to": "group with the most followers per reel over 4 weeks", "from": losses[0]}
+            # week/PLAN.md: "Where a lost slot goes, if no group gains: the group with the most followers per reel over
+            # the last 4 weeks". On 28 Jan Sonu and Manoj both have 7.0; the tie rule (more reels in those 4 weeks) is
+            # Claude's proposal in decisions/LOG.md, Open (review 12), not yet a rule
+            fpr = per_reel(review)
+            best = sorted((g for g in fpr if g != losses[0]), key=lambda g: (-fpr[g][0], -fpr[g][1], g))
+            move = {"to": best[0] if best else "group with the most followers per reel over 4 weeks", "from": losses[0],
+                    "why": "no group gained; the lost slot goes to the most followers per reel over the last 4 weeks"
+                           + (f" ({', '.join(f'{g} {fpr[g][0]:.1f} from {fpr[g][1]} reels' for g in best)}; on a tie the "
+                              f"group with more reels, the proposal in decisions/LOG.md)" if best else "")}
         if move:
             for g in (move["to"], move["from"]):
                 if g in since:

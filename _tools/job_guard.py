@@ -4,6 +4,8 @@ Usage (from the folder root, after the job ran and before the wrapper commits):
   python -I _tools/job_guard.py --job weekly [--root <folder>]
   python -I _tools/job_guard.py --staged-events <branch> [--root <folder>]   the host's pre-commit hook
   python -I _tools/job_guard.py --push-events [--root <folder>]              the host's pre-push hook (git's lines on stdin)
+  python -I _tools/job_guard.py --events-only-push [--root <folder>]         the computer's pre-push: exit 0 if the push only
+                                                                             adds new event files (git's lines on stdin)
 
 It compares the folder with the last commit (git) and refuses (exit 1) if:
   - a changed file is not on the job's "Writes" list (`agent/jobs/<job>.md`: every path in backticks; a few
@@ -161,13 +163,46 @@ def push_problems(root, lines):
     return out
 
 
+def events_only_push(root, lines):
+    """None if the push (git's pre-push lines) only adds new event files: every commit it sends adds files directly under
+    data/events/ named as events.py names one (NAME_RE), and changes or deletes nothing. Otherwise the first reason it
+    is not. The computer's pre-push lets such a push through a page problem (review 12: one broken page kept the
+    founder's desk yeses on his computer; ag2 R52), still printing the problems."""
+    sent = 0
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 4:
+            continue
+        if parts[1] == ZERO:
+            return "a branch is deleted"
+        local, remote = parts[1], parts[3]
+        rng = [local, "--not", "--remotes"] if remote == ZERO else [f"{remote}..{local}"]
+        for c in git(root, "rev-list", *rng).split():
+            sent += 1
+            ch = nul_pairs(git(root, "diff-tree", "-r", "-m", "--root", "--no-commit-id", "--name-status", "--no-renames", "-z", c))
+            if len(git(root, "rev-list", "--parents", "-n", "1", c).split()) > 2:
+                return f"{c[:8]} is a merge"
+            for st, f in ch:
+                name = f[len(EVENTS):] if f.startswith(EVENTS) else ""
+                if st != "A":
+                    return f"{c[:8]} {'deletes' if st == 'D' else 'changes'} {f}"
+                if not name or "/" in name or not NAME_RE.fullmatch(name):
+                    return f"{c[:8]} adds {f}, not a new event file"
+    return None if sent else "the push sends no commit"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--job")
     ap.add_argument("--staged-events", metavar="BRANCH", nargs="?", const="")
     ap.add_argument("--push-events", action="store_true")
+    ap.add_argument("--events-only-push", action="store_true")
     a = ap.parse_args(argv)
+    if a.events_only_push:
+        why = events_only_push(a.root, sys.stdin.read().splitlines())
+        print("events only: page problems do not hold it back" if why is None else f"not events only: {why}")
+        return 0 if why is None else 1
     if a.staged_events is not None or a.push_events:
         bad = (staged_problems(a.root, a.staged_events) if a.staged_events is not None
                else push_problems(a.root, sys.stdin.read().splitlines()))

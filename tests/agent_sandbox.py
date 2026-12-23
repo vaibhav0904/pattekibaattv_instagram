@@ -631,11 +631,11 @@ def write_week_page(target, moment, plan, down=()):
     for monday in [r for r in REVIEWS if dt.datetime.combine(r, dt.time(9)) < moment and r not in down]:
         nxt = monday + dt.timedelta(days=7)  # each review also writes next week's page (agent/jobs/weekly.md step 5)
         if any(monday + dt.timedelta(days=7) <= T(s).date() < monday + dt.timedelta(days=14) for s in plan):
-            one_week_page(target, moment, plan, nxt)
+            one_week_page(target, moment, plan, nxt, written=monday)
         one_week_page(target, moment, plan, monday)
 
 
-def one_week_page(target, moment, plan, monday):
+def one_week_page(target, moment, plan, monday, written=None):
     world = json.load(open(os.path.join(target, "tests", "fixtures", "start", "world.json"), encoding="utf-8"))
     counts = dict(world["week_split_at_start"])  # a variant may change it (R82)
     for s in CE.slots():  # the main world's one move (28 Jan: ambition to Sonu); a variant's own moves are the case's
@@ -650,7 +650,7 @@ def one_week_page(target, moment, plan, monday):
     iso = monday.isocalendar()
     rows_ = [(s, t) for s, t in sorted(plan.items()) if monday <= T(s).date() < monday + dt.timedelta(days=7)]
     lines = [f"# Week {iso[0]}-W{iso[1]:02d}", "",
-             f"Last updated: {monday:%d %b %Y} · planned by the Monday review at 09:00; swaps after it are shown", "",
+             f"Last updated: {written or monday:%d %b %Y} · planned by the Monday review at 09:00; swaps after it are shown", "",
              f"Split this week: {split}.", "",
              "| Slot | Film | Kind | Topic score | Test | Pair |", "|---|---|---|---|---|---|"]
     lines += [f"| {s} | {t['film']} | {t['kind']} | {t['topic_score']} | {t.get('test') or 'none'} | "
@@ -761,7 +761,8 @@ def group_rows(target, moment, down=()):
                 f, mark = x[:-1], x[-1]
                 seen.setdefault((g, f), (mark, day))
             if s_["move"] and s_["move"]["to"] == g:
-                verdict[g] = ("gains a slot (three wins)", day)
+                verdict[g] = ("gains a slot (three wins)" if not s_["move"].get("why") else
+                              f"takes the slot {s_['move']['from']} lost (the most followers per reel over 4 weeks)", day)
     rows = []
     for (g, f), (mark, day) in sorted(seen.items(), key=lambda k: (k[0][0], truth.get(k[0][1], {}).get("slot", ""))):
         t = truth.get(f, {})

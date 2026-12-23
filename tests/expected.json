@@ -11,9 +11,6 @@
      "H025-",
      "H028-"
     ],
-    "sonu": [
-     "H026W"
-    ],
     "ambition": [
      "H013-",
      "H017M",
@@ -22,6 +19,9 @@
     ],
     "manoj": [
      "H012M"
+    ],
+    "sonu": [
+     "H026W"
     ]
    }
   },
@@ -35,10 +35,6 @@
      "T011M",
      "T014M"
     ],
-    "sonu": [
-     "H026W",
-     "T012W"
-    ],
     "ambition": [
      "H027-",
      "T003-",
@@ -46,7 +42,11 @@
      "T013M"
     ],
     "manoj": [
-     "H012M"
+     "H012M",
+     "T012W"
+    ],
+    "sonu": [
+     "H026W"
     ]
    }
   },
@@ -54,7 +54,8 @@
    "review": "2030-01-28",
    "move": {
     "to": "sonu",
-    "from": "ambition"
+    "from": "ambition",
+    "why": "no group gained; the lost slot goes to the most followers per reel over the last 4 weeks (sonu 7.0 from 2 reels, manoj 7.0 from 1 reels, money 2.9 from 22 reels; on a tie the group with more reels, the proposal in decisions/LOG.md)"
    },
    "counted_last4": {
     "money": [
@@ -63,11 +64,6 @@
      "T025M",
      "T028-"
     ],
-    "sonu": [
-     "H026W",
-     "T012W",
-     "T026W"
-    ],
     "ambition": [
      "T008M",
      "T013M",
@@ -75,7 +71,12 @@
      "T027M"
     ],
     "manoj": [
-     "H012M"
+     "H012M",
+     "T012W"
+    ],
+    "sonu": [
+     "H026W",
+     "T026W"
     ]
    }
   },
@@ -89,12 +90,13 @@
      "T039M",
      "T042-"
     ],
-    "sonu": [],
     "ambition": [],
     "manoj": [
      "H012M",
+     "T012W",
      "T040M"
-    ]
+    ],
+    "sonu": []
    }
   }
  ],
@@ -218,7 +220,7 @@
    "start_status": "guess",
    "in_start_playbook": [],
    "listed_not_counted": [],
-   "final": "backed",
+   "final": "guess",
    "moves": [
     {
      "reel": "H026",
@@ -228,18 +230,11 @@
      "after": "guess"
     },
     {
-     "reel": "T012",
-     "for": true,
-     "decided_on": "2030-01-20 08:30:00",
-     "before": "guess",
-     "after": "guess"
-    },
-    {
      "reel": "T026",
      "for": true,
      "decided_on": "2030-01-27 08:30:00",
      "before": "guess",
-     "after": "backed"
+     "after": "guess"
     }
    ]
   }

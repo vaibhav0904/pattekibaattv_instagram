@@ -139,7 +139,7 @@ def main():
             names.append(E.write(a.root, now, machine, kind, f, a.by, words=a.words, **extra))
         print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
         if after and after[0] == "merge":
-            print("  " + D.merge_pr(a.root, after[1], False, now))
+            print("  " + D.merge_pr(a.root, after[1], False, now, after[2]))
         if not a.no_push:
             print("  " + D.push(a.root, names, f"{a.by}: {line}", now))
         items, st = D.waiting(a.root)

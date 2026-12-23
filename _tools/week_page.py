@@ -1,7 +1,7 @@
 """The week pages' names and slot films (story W3; review 7, R7-37 and R7-09, 23 Dec 2026). The host runs it.
 
 Usage (from the folder root, or with --root for a copy):
-  python -I _tools/week_page.py build   [--today 2026-12-24]   this week's and next week's pages
+  python -I _tools/week_page.py build   [--today 2026-12-24] [--review]   this week's and next week's pages
   python -I _tools/week_page.py check   [--today 2026-12-24]   names and slot films; exit 1 with the problems
   python -I _tools/week_page.py compare [--from D --to D] [--out week/BOOKED.md]   the old booked reels beside the new choice
 
@@ -14,6 +14,9 @@ reel scheduled or posted at that time, else the old system's booked reel (data/o
 the kind week/PLAN.md wants there. A reel the page puts in a slot an old booked reel still holds is noted
 "replaces old booked <film>: needs DRAFT <film> at the desk" (posting will not take the slot before that yes).
 
+`build` makes next week's page when none exists (review 12; every weekly agent wrote it by hand): from Tuesday on, or on
+a Monday with --review (the weekly job, after its 09:00 review): week/PLAN.md's slots and kinds, the reels scheduled or
+booked there, the open make requests' target slots, then the shelf for a free money or ambition slot (new_week).
 `build` reads every page, also one named wrongly (an older page might call 28 Dec "W52"), keeps its films, its make
 requests and its notes, writes the page under its right name and removes the wrong one. A second run with the same
 files changes nothing. A follow-up's make request takes its deadline from `_tools/due.py` (`deadline`: 48 hours from
@@ -259,6 +262,8 @@ def week_rows(root, monday, src, events):
                 note = f"old booked, rated {b['verdict']}"
             elif b and b["film"] in gone and film != b["film"]:
                 note = f"old booked {b['film']} moved to Drafts"
+            if not note and have.get("note", "").startswith("make request"):
+                note = have["note"]  # a make request's slot keeps its note (review 12)
             rows.append({"slot": slot, "film": film or "empty",
                          "kind": (r and r["kind"] not in ("", "unknown") and r["kind"]) or have.get("kind") or "",
                          "topic_score": (r and r["topic_score"]) or have.get("topic_score") or "",
@@ -313,6 +318,104 @@ def fix_deadlines(rest, hits):
     return out
 
 
+FILM_ID = re.compile(r"^[A-Z]{1,3}\d{2,3}(?:R|[a-z])?$")
+
+
+def plan_kinds(root):
+    """{(weekday 0-6, slot index 0-1): kind} from week/PLAN.md's default layout (its rows "12 noon" and "6 PM")."""
+    p = os.path.join(root, "week", "PLAN.md")
+    out, days = {}, None
+    for line in (open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and cells[1:8] == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]:
+            days, n = cells[1:8], 0
+            continue
+        if days is not None and line.startswith("|") and not line.startswith("|---") and len(cells) >= 8:
+            for i, k in enumerate(cells[1:8]):
+                out[(i, n)] = k
+            n += 1
+            if n == 2:
+                break
+        elif days is not None and not line.startswith("|"):
+            days = None
+    return out
+
+
+def target_slot(cell, monday, times):
+    """A make request's Target slot ("2030-01-28 12:00", "Mon 28 Jan 12:00", "Mon 28 Jan 2030 12 noon") as "YYYY-MM-DD HH:MM"."""
+    m = re.search(r"(\d{4}-\d\d-\d\d) (\d\d:\d\d)", cell)
+    if m:
+        return f"{m.group(1)} {m.group(2)}"
+    m = re.search(r"(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?,? (\d{1,2}(?::\d\d)?\s*(?:noon|AM|PM|am|pm)?)", cell)
+    if not m:
+        return ""
+    y = int(m.group(3)) if m.group(3) else monday.year
+    d = dt.date(y, MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    if not m.group(3) and abs((d - monday).days) > 180:
+        d = d.replace(year=y + (1 if d.month == 1 else -1))
+    t = m.group(4).strip().lower()
+    hh = int(re.match(r"\d+", t).group(0))
+    hh += 12 if "pm" in t and hh < 12 else 0
+    return f"{d} {times[nearest(f'{d} {hh:02d}:00', times)]}"
+
+
+def open_requests(have, monday, times):
+    """{slot: (film cell, what)} of every open make request on any page whose target slot is in the week of `monday`."""
+    out = {}
+    for p in have.values():
+        col = None
+        for line in p["rest"]:
+            if line.startswith("| Requested |"):
+                col = [c.strip() for c in line.strip().strip("|").split("|")]
+                continue
+            if not (col and line.startswith("|")) or line.startswith("|---"):
+                col = col if line.startswith("|") else None
+                continue
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) != len(col) or "Target slot" not in col or "Film" not in col:
+                continue
+            st = c[col.index("Status")].lower() if "Status" in col else "open"
+            slot = target_slot(c[col.index("Target slot")], monday, times)
+            if st in ("open", "waiting") and slot and monday <= dt.date.fromisoformat(slot[:10]) < monday + dt.timedelta(days=7):
+                out.setdefault(slot, (c[col.index("Film")], c[col.index("What")] if "What" in col else ""))
+    return out
+
+
+def new_week(root, monday, have, events):
+    """The slots of a week no page holds yet (review 12: every weekly agent wrote next week's page by hand): each slot at
+    week/PLAN.md's time with its kind from PLAN.md's default layout; a reel scheduled there or an old booked reel holds
+    it (week_rows); an open make request names its slot; a free money or ambition slot takes a finished reel from the
+    shelf (ledger status shelf: approved first, then the higher topic score, `week/SHELF.md` "Order"), never one another
+    page already places, never a booked reel's topic twice (R10-06). The Monday review may then change it."""
+    times, kinds = slot_times(root), plan_kinds(root)
+    occ, led = occupants(root, events)
+    reqs = open_requests(have, monday, times)
+    placed = {v.get("film") for p in have.values() for v in p["slots"].values() if v.get("film")}
+    shelf = sorted((r for r in led.rows if r["status"] == "shelf" and r["film"] not in placed),
+                   key=lambda r: (not r.get("yes_at"), -int(r["topic_score"] or 0) if str(r["topic_score"] or "0").isdigit() else 0, r["film"]))
+    twins = same_topic(root)
+    src = {}
+    for i in range(7):
+        day = monday + dt.timedelta(days=i)
+        for n, t in enumerate(times):
+            slot, kind = f"{day} {t}", kinds.get((i, n), "")
+            row = {"film": "", "kind": "", "topic_score": "", "test": "", "pair": "", "plan": kind, "note": ""}
+            if slot in occ:
+                pass
+            elif slot in reqs:
+                film, what = reqs[slot]
+                row["film"] = film if FILM_ID.match(film) else ""
+                row["note"] = f"make request: {what or film} (open)"
+            else:
+                want = kind.strip().lower()  # only a plain money or ambition slot: never a test or a look pair's half
+                pick = next((r for r in shelf if want in ("money", "ambition") and r["kind"] == want and not twin_blocks(root, r["film"], slot, events, twins)), None)
+                if pick:
+                    shelf.remove(pick)
+                    row["film"] = pick["film"]
+            src[slot] = row
+    return src
+
+
 def render(monday, rows, rest, updated, today):
     sunday = monday + dt.timedelta(days=6)
     was = f" · before: {updated}" if updated and "week_page.py" not in updated else ""
@@ -328,7 +431,7 @@ def render(monday, rows, rest, updated, today):
     return "\n".join(out + ([""] + body if body else [])) + "\n"
 
 
-def build(root, today):
+def build(root, today, review=False):
     events = E.read_all(root)[0]
     have = pages(root)
     d = os.path.join(root, "week", "weeks")
@@ -339,9 +442,18 @@ def build(root, today):
     hits = hit_deadlines(root)
     for monday in (this, this + dt.timedelta(days=7)):
         srcs = [(n, p) for n, p in have.items() if p["monday"] == monday]
-        if not srcs and monday not in booked_weeks:
+        # next week's page, when none exists, from Tuesday on, or on Monday once the review has run (--review; the
+        # weekly job runs it after its review, at 09:00, so the host's 08:00 build never makes it before the review)
+        fresh = not srcs and monday != this and (today.weekday() > 0 or review)
+        if not srcs and monday not in booked_weeks and not fresh:
             continue
         right = iso_name(monday)
+        if fresh:
+            srcs = [(right, {"slots": new_week(root, monday, have, events), "updated": "", "monday": monday,
+                             "rest": ["## Notes", "", f"- Made by `_tools/week_page.py build` on {today:%d %b %Y} from "
+                                      f"`week/PLAN.md`'s slots, the reels already scheduled or booked, the open make "
+                                      f"requests and the shelf; the Monday review may change it."]})]
+            lines.append(f"made week/weeks/{right}.md: no page held {monday:%d %b} to {monday + dt.timedelta(days=6):%d %b %Y}")
         srcs.sort(key=lambda x: x[0] != right)  # the rightly named page first; a wrongly named one adds what it holds
         slots, rest, updated = {}, [], ""
         for n, p in srcs:
@@ -474,10 +586,11 @@ def main():
     ap.add_argument("--from", dest="start")
     ap.add_argument("--to", dest="end")
     ap.add_argument("--out")
+    ap.add_argument("--review", action="store_true", help="build: the Monday review has run (makes next week's page on a Monday)")
     a = ap.parse_args()
     today = dt.date.fromisoformat(a.today)
     if a.cmd == "build":
-        lines = build(a.root, today)
+        lines = build(a.root, today, a.review)
         print("week_page: " + ("\n  ".join([""] + lines) if lines else "nothing to change"))
     elif a.cmd == "check":
         p = check(a.root, today)

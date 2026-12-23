@@ -53,7 +53,7 @@
   },
   "test_slots": {
     "Wed 18:00": "the challenger half of the running look pair (house half is Wed 12:00, same script)",
-    "Sat 18:00": "the persona test (Manoj or Sonu) or a visual-first reel"
+    "Sat 18:00": "the persona test (Manoj or Sonu: the one with fewer reels posted since the plan began; on a tie, the one not in this slot last week, week/PLAN.md) or a visual-first reel"
   },
   "usual_reel": "Median 7-day views of the last 28 reels that have 7-day numbers, as of the morning pull.",
   "hit_rule": "At the first pull at least 48 hours after posting, views of 3 times the usual reel or more.",

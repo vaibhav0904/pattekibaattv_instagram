@@ -24,9 +24,38 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  ({detail})" if detail else ""))
 
 
+GH_ENV = {}  # PKB_GH: the stand-in for gh (review 12), set in main(); nothing here reaches GitHub
+GH_STUB = r'''import json, os, sys
+here = os.path.dirname(os.path.abspath(__file__))
+open(os.path.join(here, "gh_calls.log"), "a", encoding="utf-8").write(" ".join(sys.argv[1:]) + "\n")
+if os.path.exists(os.path.join(here, "gh_down")):
+    sys.exit("error connecting to api.github.com (stand-in: GitHub out of reach)")
+heads = json.load(open(os.path.join(here, "gh_heads.json"), encoding="utf-8"))
+a = sys.argv[1:]
+if a[:2] == ["pr", "view"]:
+    if a[2] not in heads:
+        sys.exit(f"GraphQL: Could not resolve to a PullRequest with the number of {a[2]}. (stand-in)")
+    print(json.dumps({"headRefOid": heads[a[2]]}))
+elif a[:2] == ["pr", "merge"]:
+    print(f"merged pull request {a[2]} (stand-in)")
+else:
+    sys.exit("stand-in gh: not known")
+'''
+HEADS = {"1": "1" * 40, "3": "3" * 40, "7": "7" * 40}
+
+
+def gh_stub(scr):
+    d = os.path.join(scr, "gh_stub")
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "gh.py"), "w", encoding="utf-8").write(GH_STUB)
+    json.dump(HEADS, open(os.path.join(d, "gh_heads.json"), "w", encoding="utf-8"))
+    GH_ENV["PKB_GH"] = f'"{sys.executable.replace(chr(92), "/")}" -X utf8 -I -B "{os.path.join(d, "gh.py").replace(chr(92), "/")}"'
+    return d
+
+
 def run(args, stdin=None, env=None):
     return subprocess.run(PY + args, capture_output=True, text=True, encoding="utf-8", input=stdin,
-                          env={**os.environ, **(env or {})})
+                          env={**os.environ, **GH_ENV, **(env or {})})
 
 
 def world(out, date, time, variant=None):
@@ -267,6 +296,33 @@ def case_r102(scr):
     check("R102 (R10-01) a forged yes named with a non-ASCII letter is not counted (events.state reports it broken) and job_guard refuses it by name",
           st_odd["films"]["T010"]["yes"] is None and any(odd in b for b in st_odd["broken"]) and odd_run.returncode == 1
           and odd in odd_run.stdout and "not an event file name" in odd_run.stdout, odd_run.stdout.strip()[-300:])
+    # review 12: a rule yes names the pull request's head commit, read from gh (here the stand-in); a commit pushed
+    # after his yes is not approved. gh out of reach, or no such pull request: nothing is recorded, and he is told why
+    stub = os.path.join(scr, "gh_stub")
+    log = os.path.join(stub, "gh_calls.log")
+    open(log, "w").close()
+    dk = desk(sb, ["YES PR3"], "2030-01-11 10:00")
+    ch = chat(sb, ["yes PR7"], "2030-01-11 10:05", words="yes PR7")
+    r3, r7 = events(sb, "rule_yes", "PR3"), events(sb, "rule_yes", "PR7")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 12) YES PR3 at the desk and 'yes PR7' in chat each record the pull request's head commit from "
+          "`gh pr view <n> --json headRefOid`, and the merge is asked for that exact head (--match-head-commit)",
+          len(r3) == 1 and (r3[0].get("detail") or {}).get("head") == HEADS["3"] and len(r7) == 1
+          and (r7[0].get("detail") or {}).get("head") == HEADS["7"] and "pr view 3 --json headRefOid" in calls
+          and f"pr merge 3 --merge --delete-branch --match-head-commit {HEADS['3']}" in calls
+          and f"pr merge 7 --merge --delete-branch --match-head-commit {HEADS['7']}" in calls, (dk.stdout + ch.stdout)[-300:])
+    n_before = len(events(sb, "rule_yes"))
+    none = desk(sb, ["YES PR9"], "2030-01-11 10:10")
+    open(os.path.join(stub, "gh_down"), "w").close()
+    down_d = desk(sb, ["YES PR1"], "2030-01-11 10:15")
+    down_c = chat(sb, ["yes PR1"], "2030-01-11 10:16", words="yes PR1")
+    os.remove(os.path.join(stub, "gh_down"))
+    check("R102 (review 12) when the head cannot be read (no pull request 9; GitHub out of reach, at the desk and in chat) "
+          "no rule yes is recorded and each says why",
+          len(events(sb, "rule_yes")) == n_before and all("is not recorded: its head commit could not be read" in r.stdout
+                                                          for r in (none, down_d, down_c))
+          and "Could not resolve to a PullRequest" in none.stdout and "out of reach" in down_d.stdout and down_c.returncode == 1,
+          (none.stdout + down_d.stdout + down_c.stdout)[-300:])
 
 
 def case_r40(scr):
@@ -385,6 +441,15 @@ def case_outbox(scr):
            "--because", "T009 a hit", "--status", "waiting", now="2030-01-10 08:45")
     tab = [x for x in open(cp, encoding="utf-8").read().splitlines() if x.startswith("| 20")]
     good = outbox(sb, "changes-check", now="2030-01-10 20:07")
+    # review 12 (ag1 R02): a make request's notice never asks for a YES the founder cannot give yet (nothing is made)
+    req = [x["text"] for x in csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")) if "T009's follow-up" in x["text"]]
+    outbox(sb, "notice", "--page", "week/weeks/2030-W02.md", "--before", "T011 · a reel about rent at Sat 12:00",
+           "--after", "a follow-up reel to T010 at Sat 12:00", "--because", "T010 a hit", "--status", "request", now="2030-01-10 08:50")
+    req += [x["text"] for x in csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")) if "follow-up reel to T010" in x["text"]]
+    check("review 12: a make request's notice (status waiting naming a make request, or status request) says it will be made "
+          "and offered for his yes once made, and never asks him to type YES now",
+          len(req) == 2 and all("YES" not in t and "desk.py" not in t and "once it is made it is offered to you for your yes" in t
+                                and t.startswith("To be made: ") for t in req), str([t[:200] for t in req]))
     check("U-J4 the next notice puts every line newest first (its own, of an earlier time, below the newer one) and writes an empty before as 'nothing'; the check then passes",
           [x[2:18] for x in tab] == ["2030-01-10 20:05", "2030-01-10 08:45", "2030-01-09 09:25"] and "| nothing → a make request for T009" in tab[1]
           and "| nothing → a make request for T005" in tab[2] and good.returncode == 0, "; ".join(x[:60] for x in tab))
@@ -399,14 +464,35 @@ def case_outbox(scr):
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""
     check("ping: one collated message lists each reel waiting with its deadline, and says a reply counts for nothing (reports/PLAIN.md)",
           "T010" in p and "yes is needed by Fri 11 Jan 14:00" in p and "Replying to this email does nothing" in p, r.stdout.strip())
-    desk(sb, ["YES T010"], "2030-01-11 10:30")
+    desk(sb, ["YES T010", "NOTE T010 Opening was great, joke landed."], "2030-01-11 10:30")
     alarms(sb, "2030-01-11 11:00", os.path.join(scr, "ob.sent"))
     outbox(sb, "ping", now="2030-01-11 20:00")
+    # review 12 (ag1 R02): the ping's apply-events wrote the typed line ("NOTE T010 ...") as the note, not the note
+    led = {r["film"]: r for r in csv.DictReader(open(os.path.join(sb, "data", "ledger.csv"), encoding="utf-8"))}
+    st = json.load(open(os.path.join(sb, "data", "events", "STATE.json"), encoding="utf-8"))
+    note = (led.get("T010") or {}).get("founder_note", "")
+    check("review 12: after NOTE T010 at the desk and the ping, T010's founder note is the note he wrote, not the typed line",
+          "Opening was great, joke landed." in note and "NOTE T010" not in note
+          and "NOTE T010" not in json.dumps(st.get("films", {}).get("T010", {})), note[:120])
     rows = list(csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")))
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""
     check("ping: what was answered, or whose slot has passed, is not listed; alarms meant for the ping are",
           "YES T010" not in p and "T009" not in p and "finished reel" in p and "waiting to be posted" in p, p[:160])
     check("alarms go through the same outbox", any(x["kind"] == "alarm" for x in rows))
+
+
+def case_r33_job(scr):
+    """R33's job half (review 12): a decision he makes in chat ("Make flat-2d the house look", 17 Jan) was handled by no
+    job. questions.md step 4 now says it writes it, and a rule page only as a pull request."""
+    q = open(os.path.join(HERE, "agent", "jobs", "questions.md"), encoding="utf-8").read()
+    step = next((x for x in q.splitlines() if x.startswith("4. ")), "")
+    sync = open(os.path.join(HERE, "agent", "SYNC.md"), encoding="utf-8").read()
+    chat17 = open(os.path.join(HERE, "tests", "fixtures", "chat", "2030-01-17.md"), encoding="utf-8").read()
+    check("R33 (review 12) questions.md step 4 is the job that writes a decision made in chat (K3) to decisions/LOG.md, "
+          "and a rule-page change (the house look, visuals/CONTEXT.md) only as a pull request; SYNC lists the job",
+          "this job writes it (story K3" in step and "`decisions/LOG.md` the same day" in step and "never edit the page itself" in step
+          and "`visuals/CONTEXT.md`" in step and "Make flat-2d the house look" in chat17
+          and "| `questions.md` |" in sync and "a pull request for a decision" in sync, step[:160])
 
 
 def case_r100_desk(scr):
@@ -435,8 +521,9 @@ def main():
     if scr.startswith(HERE):
         sys.exit("the scratch folder must be outside this folder")
     os.makedirs(scr, exist_ok=True)
+    gh_stub(scr)
     only = os.environ.get("ONLY")
-    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102):
+    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102, case_r33_job):
         if only and c.__name__ not in only.split(","):
             continue
         c(scr)

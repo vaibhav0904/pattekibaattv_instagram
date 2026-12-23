@@ -1,6 +1,6 @@
 # Report formats
 
-Last updated: 23 Dec 2026 · every report follows `PLAIN.md`; the reel numbers have their own morning email; the change notice says what to do (founder: the messages were too short to understand) · nightly part 6 names each slot's reel (host rehearsal: the agent wrote only the kind) · the learning-health line in the weekly summary (REQ-61) · part 3: 'moved' only for a status change; a freak reel is worth watching (batch 4) · first version, from the build plan · owner: the founder
+Last updated: 23 Dec 2026 · a make request's notice: "To be made", no yes asked before the reel exists (review 12) · every report follows `PLAIN.md`; the reel numbers have their own morning email; the change notice says what to do (founder: the messages were too short to understand) · nightly part 6 names each slot's reel (host rehearsal: the agent wrote only the kind) · the learning-health line in the weekly summary (REQ-61) · part 3: 'moved' only for a status change; a freak reel is worth watching (batch 4) · first version, from the build plan · owner: the founder
 
 Each report is sent on the founder's chat channel and saved here, so the record survives the chat. Every report is written the way `PLAIN.md` says: it stands alone, in plain words, names each reel by its number and title, says what each number is compared to, and ends with what he must do.
 
@@ -41,12 +41,12 @@ Sent at once, not saved for the night, whenever the agent rewrites a page, moves
 Written by `_tools/outbox.py notice` from the agent's plain sentences (before, after, because, an optional "why it matters", the page) and the status, in the four parts of `PLAIN.md`:
 
 ```
-Changed: <after>            (or "Needs your decision: <after>")
+Changed: <after>            (or "Needs your decision: <after>"; or "To be made: <after>" for a reel still to be made)
 
 What happened: <after> (before: <before>). Changed on <day, time>; written in <page>.
 Why it matters: <one plain sentence>
 What it is based on: <the reels and numbers that caused it, each compared in words>
-What you need to do: nothing, it is done (and how to undo it) | your yes is needed, and how to give it
+What you need to do: nothing, it is done (and how to undo it) | your yes is needed, and how to give it | nothing yet: it is made, then offered for your yes (a make request, `--status request`; never "type YES" before the reel exists)
 ```
 
 Routine re-ranking of the topic bank is summed up in the nightly update instead.

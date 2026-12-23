@@ -551,6 +551,48 @@ def r90():
           and "2030-01-22 12:00" not in after and page() == after and wp("check", "--today", "2030-01-21").returncode == 0)
 
 
+# ---------------------------------------------------------------- review 12: week_page.py build makes next week's page
+def next_week():
+    """ag1 R01: week_page.py build only rewrote pages that existed, so every weekly agent wrote next week's page by hand.
+    Now build makes it when missing, from Tuesday on, or on the Monday with --review (after the 09:00 review): PLAN.md's
+    slots and kinds, the reels scheduled or booked there, an open make request's slot, then the shelf."""
+    sb = os.path.join(SB, "nw")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-22", "--time", "08:00"])
+    assert r.returncode == 0, r.stderr[-400:]
+    wk = os.path.join(sb, "week", "weeks")
+    os.remove(os.path.join(wk, "2030-W05.md"))
+    open(os.path.join(wk, "2030-W04.md"), "a", encoding="utf-8").write(
+        "\n## Make requests\n\n| Requested | Film | What | From | Target slot | Lapses | Status |\n|---|---|---|---|---|---|---|\n"
+        "| 2030-01-22 08:30 | follow-up to T029 | follow-up to the hit T029 | `reels/scripts/T029/script.txt` | Mon 28 Jan 12:00 | 24 Jan 2030 08:00 | open |\n")
+    wp = lambda *a: run([os.path.join(sb, "_tools", "week_page.py"), *a, "--root", sb])  # noqa: E731
+    p5 = os.path.join(wk, "2030-W05.md")
+    wp("build", "--today", "2030-01-21")
+    mon = os.path.exists(p5)
+    wp("build", "--today", "2030-01-21", "--review")
+    rev = os.path.exists(p5)
+    if os.path.exists(p5):
+        os.remove(p5)
+    b = wp("build", "--today", "2030-01-22")
+    page = open(p5, encoding="utf-8").read() if os.path.exists(p5) else ""
+    rows = [x for x in page.splitlines() if re.match(r"^\| 2030-0[12]-\d\d \d\d:\d\d \|", x)]
+    again = wp("build", "--today", "2030-01-22")
+    check("review 12: on Monday the 08:00 build makes no next-week page before the review; with --review (after it), and on "
+          "Tuesday when missing, build makes 2030-W05 from week/PLAN.md: 14 slots at its times, each with PLAN.md's kind",
+          not mon and rev and len(rows) == 14 and all(x.split(" | ")[0][13:18] in ("12:00", "18:00") for x in rows)
+          and "| 2030-01-30 18:00 | empty | - | - | none | none | test: look challenger |" in page
+          and "| 2030-02-02 18:00 | empty | - | - | none | none | test: persona or visual-first |" in page
+          and "made week/weeks/2030-W05.md" in b.stdout, f"monday {mon}, review {rev}, {len(rows)} rows; {b.stdout.strip()[-120:]}")
+    check("review 12: the open make request's target slot (Mon 28 Jan 12:00) names it and takes no shelf reel; the shelf's "
+          "reels fill the first free plain money and ambition slots, approved first (T018, T022, then T024); a look pair's "
+          "half and the test slots stay free; a second build changes nothing and week_page.py check passes",
+          "| 2030-01-28 12:00 | empty | - | - | none | none | money | make request: follow-up to the hit T029 (open) |" in page
+          and "| 2030-01-28 18:00 | T018 |" in page and "| 2030-01-29 12:00 | T022 |" in page and "| 2030-01-29 18:00 | T024 |" in page
+          and "| 2030-01-30 12:00 | empty |" in page and "nothing to change" in again.stdout
+          and wp("check", "--today", "2030-01-22").returncode == 0, "; ".join(rows[:4]))
+
+
 # ---------------------------------------------------------------- U-I3: which score lines predicted results
 def ui3():
     """Review 7, R7-13: the made-up truth now gives each T reel a topic_id and seven line scores (fixtures/topic_lines.csv;
@@ -592,6 +634,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

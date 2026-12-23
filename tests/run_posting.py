@@ -12,6 +12,7 @@ import csv
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -615,6 +616,24 @@ def case_r100(scr):
           in_time.returncode == 0 and len(dr) == 1 and dr[0]["detail"].get("run_started") == "2030-01-15 17:30" and dr[0]["at"] == "2030-01-15 18:10"
           and late_start.returncode == 1 and "started at 18:05" in late_start.stderr and future.returncode == 1
           and len(events(c2, "unscheduled", "OLD812")) == 1, (in_time.stdout + in_time.stderr + " | " + late_start.stderr).strip()[-300:])
+    # review 12: a rehearsal's posting agent stamped the real clock; posting.md now says every record takes --now there,
+    # and its example, run as written, is dated at the pretend time
+    pm = open(os.path.join(HERE, "agent", "local", "posting.md"), encoding="utf-8").read()
+    para = next((x for x in pm.splitlines() if x.startswith("**In a rehearsal sandbox**")), "")
+    ex = re.search(r"`(python -I _tools/posting\.py record [^`]*--now[^`]*)`", para)
+    c3 = os.path.join(scr, "r100_now")
+    shutil.rmtree(c3, ignore_errors=True)
+    shutil.copytree(comp, c3, ignore=shutil.ignore_patterns(".git"))
+    args = ex.group(1).split(" ", 3)[3] if ex else ""
+    args = args.replace("<film>", "OLD812").replace("<slot>", "2030-01-20 18:00").replace("record scheduled", "record drafted")
+    import shlex
+    got = run([os.path.join(c3, "_tools", "posting.py"), *shlex.split(args.replace("_tools/posting.py ", "")), "--for", "T028", "--root", c3, "--no-push"]) if ex else None
+    dn = events(c3, "unscheduled", "OLD812")
+    check("review 12: posting.md tells a rehearsal to give every plan and record line --now (the pretend time) and --run-started; "
+          "its example, run as written, writes its event at the pretend time, not the real clock",
+          '--now "<the pretend time>"' in para and "every `posting.py record`" in para and "--run-started" in (ex.group(1) if ex else "")
+          and got is not None and got.returncode == 0 and len(dn) == 1 and dn[0]["at"].startswith("2030-01-17"),
+          (got.stdout + got.stderr).strip()[-200:] if got else para[:120])
     # the host: rows for the booked reels, the events applied, the week page rebuilt
     pull(host)
     tool(host, "ledger.py", "import-booked")

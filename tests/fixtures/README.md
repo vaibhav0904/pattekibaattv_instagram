@@ -1,6 +1,6 @@
 # The made-up rehearsal world
 
-Last updated: 23 Dec 2026 · review 7: `topic_lines.csv`, an outside page with a source not reached, variants R02 (old reels) and R87 (computer off) · 22 Dec 2026 · variants are laid before the replay; the 5 Sonu-slot reels carry the valid tag `persona:sonu`
+Last updated: 23 Dec 2026 · review 12: T012 is a Manoj reel (the Saturday persona by `week/PLAN.md`), same numbers · review 7: `topic_lines.csv`, an outside page with a source not reached, variants R02 (old reels) and R87 (computer off) · 22 Dec 2026 · variants are laid before the replay; the 5 Sonu-slot reels carry the valid tag `persona:sonu`
 
 **Everything in this folder is invented.** It exists only to test the system before it runs on the real page. Nothing here is a real reel, number or account.
 

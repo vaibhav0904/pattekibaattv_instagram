@@ -5,6 +5,8 @@ Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--sof
   --files: check only these files for secrets and size (for example, the files about to be pushed).
   --soft-ok: on the host, a page problem (a missing "Last updated" line, an unlisted page) is printed as NOTE and does
     not fail the check, so one broken page never stops the day's data (case R52); a secret or a file over 1 MB still fails.
+    The computer's pre-push uses it too for a push that only adds new event files (`job_guard.py --events-only-push`;
+    review 12, case R89), so one broken page never keeps the founder's answers on the computer.
   --message: check a commit message file for a secret (the commit-msg hook, case R92); the message is never printed.
   --computer-main: the paths a commit on the computer's main changes; fails if any is not one the computer writes
     (agent/SYNC.md section 2; cases R49, R90).

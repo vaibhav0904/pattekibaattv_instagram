@@ -590,6 +590,12 @@ def case_r93(scr):
           all(k in rm for k in ("`30 10,14,17 * * *`", "local_runner.py --watch-only", "local_runner.py --mail-list", "send_message",
                                 "--mail-done", "local_runner.py --start", "created 23 Dec 2026", "--permission-mode auto")) and "schtasks" not in rm
           and "--permission-mode\", \"auto\"" in open(os.path.join(HERE, "_tools", "local_runner.py"), encoding="utf-8").read())
+    # review 12: RUNNER.md said there was no GitHub Action after the watcher on GitHub was built (R103)
+    wl = open(os.path.join(HERE, ".github", "workflows", "watch.yml"), encoding="utf-8").read()
+    check("RUNNER.md names the GitHub watcher (watch.yml: every push and every 6 hours, rule pages and his answers) and keeps "
+          "its own host check as the only one that the host is alive; it no longer says there is no GitHub Action",
+          "no GitHub Action" not in rm and "`.github/workflows/watch.yml`" in rm and "every push and every 6 hours" in rm
+          and "only one that tells him the host has stopped" in rm and "push:" in wl and "schedule:" in wl)
 
 
 # ------------------------------------------------------------------ R96: the computer's watcher
@@ -807,8 +813,8 @@ def case_r09(scr):
           "viewer/TEST_GROUPS.md" not in allowed and not any(a.endswith("/") and "viewer/TEST_GROUPS.md".startswith(a) for a in allowed))
     rh = open(os.path.join(HERE, "tests", "cases", "rehearsal.md"), encoding="utf-8").read()
     r09 = rh.split("## R09 ", 1)[1].split("\n## ", 1)[0]
-    line = next((x for x in r09.splitlines() if "the three reels are added" in x), "")
-    check("R09 expects the three reels in the file step 2 names, not in TEST_GROUPS.md",
+    line = next((x for x in r09.splitlines() if "reels are added as rows under Sonu" in x), "")
+    check("R09 expects the group reels in the file step 2 names, not in TEST_GROUPS.md",
           bool(target) and f"`{target}`" in line and "added as rows under Sonu in `viewer/TEST_GROUPS.md`" not in line
           and "evidence under Sonu in `viewer/TEST_GROUPS.md`" not in line, line[:120])
     # a weekly run that follows step 2 on the host: job_guard, then the host's hooks on main
@@ -831,9 +837,33 @@ def case_r09(scr):
     rows = re.findall(r"^\| (Manoj|Sonu) \| ([A-Z]\d{3}) \|", g, re.M)
     tg_same = r.returncode == 0 and open(os.path.join(sb, "viewer", "TEST_GROUPS.md"), encoding="utf-8").read() == \
         open(os.path.join(HERE, "viewer", "TEST_GROUPS.md"), encoding="utf-8").read()
-    check("the 28 Jan 09:00 sandbox's GROUP_REELS.md holds H012 (Manoj), H026 and T012 (Sonu) and none of the live rows; TEST_GROUPS.md is the real page",
-          sorted(rows) == [("Manoj", "H012"), ("Sonu", "H026"), ("Sonu", "T012")] and "S118" not in g and "S191" not in g and tg_same,
+    check("the 28 Jan 09:00 sandbox's GROUP_REELS.md holds H012 and T012 (Manoj) and H026 (Sonu) and none of the live rows; TEST_GROUPS.md is the real page",
+          sorted(rows) == [("Manoj", "H012"), ("Manoj", "T012"), ("Sonu", "H026")] and "S118" not in g and "S191" not in g and tg_same,
           f"{rows}; {r.stderr.strip()[-160:]}")
+    # review 12 (ag1 R01): week/PLAN.md gives the Saturday persona slot to the persona with fewer reels posted since the
+    # plan began (24 Dec 2029); on a tie, to the one not posted in the Saturday slot last week. The world had Sonu on
+    # 12 and 19 Jan (T012, T026) against it; every weekly agent wrote Manoj
+    import csv as _csv
+    import datetime as _dt
+    truth = sorted(_csv.DictReader(open(os.path.join(HERE, "tests", "fixtures", "reels_truth.csv"), encoding="utf-8")), key=lambda t: t["slot"])
+    bad, seen, last_sat = [], [], None
+    for t in truth:
+        when = _dt.datetime.strptime(t["slot"], "%Y-%m-%d %H:%M")
+        sat = when.weekday() == 5 and when.hour == 18
+        who = t["test"].split(":")[1] if t["test"].startswith("persona:") else None
+        if sat and who:
+            n = {p: sum(1 for x in seen if x == p) for p in ("manoj", "sonu")}
+            want = ({min(n, key=n.get)} if n["manoj"] != n["sonu"] else
+                    ({"manoj", "sonu"} - {last_sat} if last_sat in ("manoj", "sonu") else {"manoj", "sonu"}))
+            if who not in want:
+                bad.append(f"{t['film']} {t['slot']} {who} (counts {n}, last Saturday {last_sat})")
+        if who:
+            seen.append(who)
+        if sat:
+            last_sat = who
+    check("review 12: every Saturday persona reel of the made-up world follows week/PLAN.md (fewer reels since the plan "
+          "began; on a tie, the one not in the Saturday slot last week)", not bad and "fewer reels posted since the plan began"
+          in open(os.path.join(HERE, "week", "PLAN.md"), encoding="utf-8").read(), "; ".join(bad))
 
 
 # ------------------------------------------------------------------ R81 through the host's hooks (review 9, R9-04)
@@ -904,6 +934,9 @@ def case_r89(scr):
     CASE[0] = "R89"
     out, host, comp = world(scr, "r89_git")
     ev = os.path.join(comp, "data", "events")
+    live = [x for x in os.listdir(ev) if x != ".gitkeep"]
+    check("review 12: the git world made from the real folder holds none of the live page's events (S193 to S195, the 23 Dec "
+          "list yes) nor their STATE.json", not live, str(live[:3]))
     import events as EV
     import datetime as DT
     yes = EV.write(comp, DT.datetime(2030, 1, 10, 17, 40), "computer", "yes", "T009", "desk.py", words="YES T009",
@@ -1005,6 +1038,35 @@ def case_r89(scr):
     yes_c = [e for e in EV.read_all(host)[0] if e["type"] == "yes" and e["film"] == "T009" and e["id"] != name]
     check("R11-01: his own yes, brought in by the computer's commit (with the mark), still counts as his",
           bool(yes_c) and not [i for i, _ in st_m["ignored"] if i == yes_c[0]["id"]], str(st_m["ignored"])[:200])
+    # review 12 (ag2 R52): one page with no date line on the computer must not keep his desk yeses there
+    git(comp, "pull", "-q", "--rebase")
+    plan = os.path.join(comp, "week", "PLAN.md")
+    keep = open(plan, encoding="utf-8").read()
+    write(plan, "\n".join(l for l in keep.splitlines() if not l.startswith("Last updated")) + "\n")
+    EV.write(comp, DT.datetime(2030, 1, 11, 9, 10), "computer", "yes", "T010", "desk.py", words="YES T010",
+             cut_fp="sha256:" + "d" * 64, caption_fp="sha256:" + "e" * 64, cover_fp="sha256:" + "f" * 64)
+    git(comp, "add", "data/events")
+    ce = git(comp, "commit", "-q", "-m", "desk: YES T010")
+    pe = git(comp, "push", "-q", "origin", "main")
+    check("review 12: on the computer, with a page missing its date line, a push that only adds the desk's new event goes "
+          "through, and the page problem is still printed",
+          ce.returncode == 0 and pe.returncode == 0 and "week/PLAN.md" in (pe.stdout + pe.stderr) and "events only" in pe.stderr,
+          (ce.stderr + " | " + pe.stdout + pe.stderr).strip()[-300:])
+    write(os.path.join(comp, "data", "readings", "2030-01-11.csv"), "film,at,views\nT009,2030-01-11 09:00,10\n")
+    git(comp, "add", "data/readings")
+    cr = git(comp, "commit", "-q", "-m", "reading: 11 Jan")
+    pr = git(comp, "push", "-q", "origin", "main")
+    write(os.path.join(comp, "data", "events", "notes.json"), "{}\n")
+    git(comp, "add", "data/events")
+    git(comp, "commit", "-q", "-m", "events: a file not named as an event")
+    pn = git(comp, "push", "-q", "origin", "main")
+    write(plan, keep)
+    pk = git(comp, "push", "-q", "origin", "main")
+    check("review 12: any other push from the computer is still refused while the page is broken (a reading; a file in "
+          "data/events/ not named as an event), and goes once the page is mended",
+          cr.returncode == 0 and pr.returncode != 0 and "not events only" in pr.stderr and "push blocked" in pr.stderr
+          and pn.returncode != 0 and "not a new event file" in pn.stderr and pk.returncode == 0,
+          (pr.stderr + " | " + pn.stderr + " | " + pk.stderr).strip()[-300:])
 
 
 # ------------------------------------------------------------------ R103 the watcher on GitHub (review 11)

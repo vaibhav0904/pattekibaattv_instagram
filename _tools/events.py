@@ -327,7 +327,9 @@ def state(root, known_films=()):
                 r["deleted"] = e  # a leftover's deletion (working copies, the reel still on the shelf) is not the reel's
             r["last_good"] = e
         elif kind == "founder_note":
-            r["notes"].append(e.get("words") or (e.get("detail") or ""))
+            # the note is the detail; `words` is the line he typed ("NOTE T015 ..."), kept as the record (review 12, ag1 R02)
+            d = e.get("detail")
+            r["notes"].append(d if isinstance(d, str) and d else e.get("words") or "")
     st["stale_yes"] = [y for y in st["stale_yes"]
                        if not any(y in st["films"][f]["voided"] for f in st["films"])]
     return st

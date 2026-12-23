@@ -1,6 +1,6 @@
 # Local job: the approval desk
 
-Last updated: 23 Dec 2026 · a chat yes is only the plain "yes <film>" (review 11, R11-06); a founder answer counts only if it came in by the computer's own commit (R11-01) · a chat yes needs his words to say yes and name the reel; the host's hooks refuse an erased or forged answer (review 9, R9-05, R9-01) · who may write an answer: desk or chat on the computer, WhatsApp only once its gateway exists; the file shown in chat is fingerprinted (review 8, R8-01, R8-18) · DRAFT <film> for an old booked reel (review 7) · a yes in chat or on WhatsApp counts (founder) · desk.py built
+Last updated: 23 Dec 2026 · a rule yes records the pull request's head commit, or is not recorded (review 12) · a chat yes is only the plain "yes <film>" (review 11, R11-06); a founder answer counts only if it came in by the computer's own commit (R11-01) · a chat yes needs his words to say yes and name the reel; the host's hooks refuse an erased or forged answer (review 9, R9-05, R9-01) · who may write an answer: desk or chat on the computer, WhatsApp only once its gateway exists; the file shown in chat is fingerprinted (review 8, R8-01, R8-18) · DRAFT <film> for an old booked reel (review 7) · a yes in chat or on WhatsApp counts (founder) · desk.py built
 
 **Every yes is given on the founder's computer: here, or in his own Claude chat (below). WhatsApp only tells him something is waiting, until a WhatsApp gateway exists.**
 
@@ -34,4 +34,4 @@ A noon reel needs its yes by 22:00 the evening before; an evening reel by 14:00 
 
 ## Writes
 
-Events only, through `desk.py`. For `YES PR<n>`, `desk.py` also merges that pull request at once with the founder's own GitHub login on this computer; for `NO PR<n>` it closes it.
+Events only, through `desk.py`. For `YES PR<n>`, `desk.py` first reads the pull request's head commit (gh pr view, its headRefOid) and records it in the rule yes as its head: his yes is for that exact head, and a commit pushed after it is not approved; then it merges that head at once (gh's match-head-commit) with the founder's own GitHub login on this computer. If the head cannot be read (GitHub out of reach, no such pull request), nothing is recorded and the desk says why (review 12). For `NO PR<n>` it closes it.

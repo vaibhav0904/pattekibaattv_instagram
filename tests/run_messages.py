@@ -66,7 +66,7 @@ def u_j5(scr):
     run([os.path.join(sb, "_tools", "alarms.py"), "--root", sb, "--now", "2030-01-11 12:00"])
     run([os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-11 12:10", "ping",
          "--pr", "PR7 a clearer ending for every reel"])
-    for st in ("done", "waiting"):
+    for st in ("done", "waiting", "request"):  # request: a reel still to be made (review 12)
         run([os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-11 12:20", "notice",
              "--page", "week/weeks/2030-W02.md", "--before", "T011 · a reel about rent at Fri 18:00",
              "--after", "N09R · a reel about the budget at Fri 18:00",

@@ -2,7 +2,7 @@
 
 Usage (from the folder root; --root <folder> and --now "YYYY-MM-DD HH:MM" go BEFORE the command, for example
 `python -I _tools/outbox.py --root <sandbox> --now "2030-01-15 10:00" ping`):
-  python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting [--matters "..."]
+  python -I _tools/outbox.py notice --page week/weeks/2030-W03.md --before "..." --after "..." --because "..." --status done|waiting|request [--matters "..."]
   python -I _tools/outbox.py ping [--pr "PR<n> <title>" ...]       the collated ping (agent/jobs/pings.md)
   python -I _tools/outbox.py add --kind reply|update|summary|alarm|ping --channel whatsapp|email|ping|nightly --text "..."
   python -I _tools/outbox.py unsent                                rows not yet sent, for the sender
@@ -74,11 +74,23 @@ def is_away(root, now):
     return any(a <= today <= b for a, b in away_windows(root))
 
 
+def is_make_request(after):
+    """A make request (a follow-up, trending or swatch reel to be made): no reel exists yet, so there is nothing to say
+    yes to (review 12, ag1 R02)."""
+    return "make request" in (after or "").lower()
+
+
 def notice(root, now, page, before, after, because, status, matters=""):
     when = now.strftime("%Y-%m-%d %H:%M")
-    head = (f"Needs your decision: {after}" if status != "done" else f"Changed: {after}")[:120]
+    if status == "waiting" and is_make_request(after):
+        status = "request"  # a make request never asks for a yes now, whatever status the job gave
+    head = (f"Changed: {after}" if status == "done" else f"To be made: {after}" if status == "request"
+            else f"Needs your decision: {after}")[:120]
     todo = ("nothing. This change is already made; it is for your information. If you disagree, tell Claude in the "
             "project chat and it is undone." if status == "done" else
+            "nothing now, and do not answer yet: the reel is not made. It will be made, and once it is made it is "
+            "offered to you for your yes (on your computer, or in your Claude chat), with how to answer. Nothing is "
+            "posted without that yes." if status == "request" else
             "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how("YES <the film or PR named above>"))
     text = (f"{head}\n\nWhat happened: {after} (before: {before or 'nothing'}). Changed on {now:%a %d %b, %H:%M}; "
             f"written in {page}.\n\nWhy it matters: {matters or 'it changes what the system plans or believes from now on.'}"
@@ -238,7 +250,8 @@ def main():
     n = sub.add_parser("notice")
     for k in ("page", "before", "after", "because"):
         n.add_argument("--" + k, required=True)
-    n.add_argument("--status", choices=["done", "waiting"], required=True)
+    n.add_argument("--status", choices=["done", "waiting", "request"], required=True,
+                   help="request: a make request (the reel is made later and offered for his yes then; no yes asked now)")
     n.add_argument("--matters", default="", help="why it matters, in one plain sentence (reports/PLAIN.md)")
     pg = sub.add_parser("ping")
     pg.add_argument("--pr", action="append", default=[], help='an open pull request, "PR<n> <title>"; repeat for each')

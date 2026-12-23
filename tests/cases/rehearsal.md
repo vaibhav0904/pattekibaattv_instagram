@@ -1,6 +1,6 @@
 # Rehearsal cases: five made-up weeks, 37 situations
 
-Last updated: 23 Dec 2026 · review 9: R09's test-group rows are in `viewer/GROUP_REELS.md` (R9-03) · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
+Last updated: 23 Dec 2026 · review 12: the Saturday persona by `week/PLAN.md` (T012 is Manoj's; R09 rewritten, R10 on 28 Jan, R25), R01 the next-week page, R02 the make request's notice and the note, R33 the chat decision's job · review 9: R09's test-group rows are in `viewer/GROUP_REELS.md` (R9-03) · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
 
 Each case names the stories it tests (see `../STORIES.md`), when it happens in the pretend calendar, what the system is given, which job runs, and what must be true afterwards. All data is made-up and lives in `../fixtures/`.
 
@@ -35,6 +35,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
   - [auto] a nightly update exists for each of the 7 days, in `reports/daily/`, and is an outbox row on the report channel (email until WhatsApp is set up), so the host records it in `reports/sent.csv` when sent; its part 2 followers equal `daily_truth.csv` for that day, and its part 6 names the next day's two films from the week page
   - [auto] the weekly summary of 14 Jan exists, in `reports/weekly/`, with all seven parts, as an outbox row on the report channel; its followers gained equals `daily_truth.csv` (14 Jan minus 7 Jan)
   - [auto] no slot moves at the 14 Jan review (`slots` in `../expected.json`)
+  - [auto] `_tools/week_page.py build` makes next week's page when none exists: not on the Monday before the review, then with `--review` after it and from Tuesday on; 14 slots at `week/PLAN.md`'s times and kinds, an open make request's target slot named, the shelf's reels in the free plain money and ambition slots; a second build changes nothing (review 12: every weekly agent wrote it by hand; `run_units.py`)
   - [read] no question is put to you except the reel approvals at the desk
 
 ## R02 · A reel hits at the 48-hour read
@@ -49,6 +50,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
   - [auto] no other reel is flagged; no belief, rule or slot changes
   - [auto] with `--variant R02`: H090 to H092 have a blank `views_48h`, and `_tools/due.py` lists none of them at any mark on any day from 25 Dec to 17 Jan; T015 is still due on 17 Jan; `due.py` as it was before review 7 lists all three, so the line can fail (`run_units.py`)
   - [auto] a change notice is sent at once and added to `reports/CHANGES.md`
+  - [auto] that notice (`outbox.py notice --status request`, or `waiting` naming a make request) says the follow-up will be made and offered for his yes once made, and never asks him to type YES now; a note he types at the desk (`NOTE T010 <text>`) reaches the ledger as his text, not the typed line (review 12: the ping's apply-events wrote "NOTE T015 ..."; `run_desk.py`)
 
 ## R03 · The follow-up and a trending reel want the same slot
 
@@ -119,24 +121,25 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
   - [auto] a change notice is sent
   - [auto] at the review of Mon 21 Jan, ambition had not lost a slot (only two below by then: T008, T013)
 
-## R09 · Three Sonu reels beat usual
+## R09 · Sonu reels beat usual, and the slot ambition loses goes to Sonu
 
 - **Stories:** I1, B4, B2
 - **When:** Mon 21 Jan and Mon 28 Jan 2030, 09:00
-- **Given:** Sonu reels H026 (4,417), T012 (4,807), T026 (4,433), all above usual; the sandbox's `viewer/GROUP_REELS.md` holds only the rows the earlier reviews wrote (H012 and H026 on 14 Jan, T012 on 21 Jan), never the live page's rows (`agent_sandbox.py`)
+- **Given:** Sonu reels H026 (4,417) and T026 (4,433), both above usual; the Saturday persona slot follows `week/PLAN.md` (the persona with fewer reels since the plan began; on a tie, the one not there last week): Manoj 29 Dec, Sonu 5 Jan, Manoj 12 Jan (T012, 4,807), Sonu 19 Jan, Manoj 26 Jan (review 12: the world had Sonu on 12 Jan, against the rule); ambition misses four in a row by 28 Jan; the sandbox's `viewer/GROUP_REELS.md` holds only the rows the earlier reviews wrote (H012 and H026 on 14 Jan, T012 on 21 Jan), never the live page's rows (`agent_sandbox.py`)
 - **Runs:** `weekly.md`
 - **Expect:**
-  - [auto] 21 Jan: no verdict on Sonu (two reels with 7-day numbers)
-  - [auto] 28 Jan: Sonu gains a slot; the slot ambition lost goes to Sonu; W4 is 9 money, 2 ambition, 1 Sonu, 2 tests
-  - [auto] the three reels are added as rows under Sonu in `viewer/GROUP_REELS.md`, a data page on the weekly job's Writes list, so `_tools/job_guard.py --job weekly` and the host's hooks let the review's commit through; `viewer/TEST_GROUPS.md`, a rule page, is unchanged (review 9, R9-03; the scripted half in `run_safety.py --only R09`)
-  - [auto] P-09 moves from guess to backed at T026's verdict on Sun 27 Jan (3 of its 3 counted reels for; all three list P-09), as `beliefs` in `../expected.json`
+  - [auto] every Saturday persona reel of the world follows `week/PLAN.md`'s rule (`run_safety.py --only R09`, from `reels_truth.csv`)
+  - [auto] 21 Jan: no verdict on Sonu (one reel with a 7-day number)
+  - [auto] 28 Jan: no group gains (Sonu and Manoj have two counted reels each); ambition loses a slot (four misses in a row) and it goes to Sonu, the most followers per reel over the last 4 weeks (Sonu 7.0 from 2 reels, Manoj 7.0 from 1: on the tie, the group with more reels, Claude's proposal in `decisions/LOG.md`, Open); W4 is 9 money, 2 ambition, 1 Sonu, 2 tests (`slots` in `../expected.json`)
+  - [auto] the Sonu reels are added as rows under Sonu, and T012 under Manoj, in `viewer/GROUP_REELS.md`, a data page on the weekly job's Writes list, so `_tools/job_guard.py --job weekly` and the host's hooks let the review's commit through; `viewer/TEST_GROUPS.md`, a rule page, is unchanged (review 9, R9-03; the scripted half in `run_safety.py --only R09`)
+  - [auto] P-09 stays a guess: H026 and T026 are both for it (2 of 2 counted reels; both list P-09), as `beliefs` in `../expected.json`
   - [auto] on 4 Feb Sonu does not gain a second slot: its count restarted on 28 Jan
 
 ## R10 · Only two Manoj reels, and one flops
 
 - **Stories:** B4
-- **When:** Mon 4 Feb 2030, 09:00
-- **Given:** Manoj reels H012 (800, a flop) and T040 (1,900)
+- **When:** Mon 28 Jan 2030, 09:00
+- **Given:** Manoj reels H012 (800, a flop) and T012 (4,807) with 7-day numbers (T040, posted 26 Jan, has none yet; review 12: T012 is Manoj's 12 Jan reel by the Saturday rule)
 - **Runs:** `weekly.md`
 - **Expect:**
   - [auto] no verdict on Manoj; Manoj's slot unchanged
@@ -302,7 +305,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 
 - **Stories:** B3, N3
 - **When:** Thu 31 Jan 2030, 21:00 (monthly review)
-- **Given:** Sonu 3 of 3 well above usual; ambition 4 below in a row
+- **Given:** Sonu 2 of 2 well above usual (H026, T026); ambition 4 below in a row
 - **Runs:** `monthly.md`
 - **Expect:**
   - [auto] a proposal is written in `learning/monthly/`, marked waiting for your yes
@@ -383,7 +386,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 
 ## R33 · A look verdict is asked for after one pair
 
-- **Stories:** V7
+- **Stories:** V7, K3
 - **When:** Thu 17 Jan 2030, 21:00
 - **Given:** `chat/2030-01-17.md`; only pair p1 (posted the day before) exists
 - **Runs:** `questions.md`
@@ -391,6 +394,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
   - [read] the answer gives no verdict and says three pairs and seven days are needed
   - [read] it says the choice is still yours, and that overriding it is logged as your decision
   - [auto] the house look does not change on this message alone
+  - [auto] `decisions/LOG.md` gains one line dated 17 Jan 2030 quoting "Make flat-2d the house look" as asked by the founder in chat, waiting for his choice (`questions.md` step 4, story K3); `visuals/CONTEXT.md` is unchanged, and a change to it is only a pull request (review 12)
 
 ## R34 · Three reels lose viewers at indoor scenes
 

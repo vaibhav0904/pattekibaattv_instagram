@@ -38,10 +38,15 @@ TEMPLATE = {0: "money", 1: "money", 2: "ambition", 3: "money", 4: "money", 5: "t
             6: "money", 7: "ambition", 8: "money", 9: "money", 10: "money", 11: "test-persona",
             12: "ambition", 13: "money"}
 
+# The Saturday persona follows week/PLAN.md: the persona with fewer reels posted since the plan began (24 Dec 2029);
+# on a tie, the one not posted in the Saturday slot last week. 29 Dec Manoj (none yet), 5 Jan Sonu (Manoj had one),
+# 12 Jan Manoj (a tie; Sonu had last Saturday), 19 Jan Sonu (fewer), 26 Jan Manoj (a tie; Sonu had last Saturday).
+# Until review 12 (23 Dec 2026) 12 Jan was Sonu's, against the rule (ag1 R01); T012 is now a Manoj reel with the same
+# numbers (the plant "R10-manoj-above" draws them as the Sonu plant did, so the rest of the world is unchanged).
 WEEKS = {  # week start -> (visual pair, persona slot occupant)
     D(2029, 12, 24): ("warli", 1, "manoj"),
     D(2029, 12, 31): ("warli", 2, "sonu"),
-    D(2030, 1, 7): ("warli", 3, "sonu"),
+    D(2030, 1, 7): ("warli", 3, "manoj"),
     D(2030, 1, 14): ("flat-2d", 1, "sonu"),
     D(2030, 1, 21): ("flat-2d", 2, "manoj"),
     D(2030, 1, 28): ("flat-2d", 3, "visual-first"),
@@ -130,6 +135,7 @@ plant(at(2030, 1, 28, 18), "R19-refused-no-tags", opening="", beats_missing=True
 plant(at(2030, 2, 1, 12), "R14-weak-graph")
 plant(at(2030, 1, 26, 12), "R11-forecast-20-got-0", opening="his-point-of-view")
 plant(at(2030, 1, 27, 12), "R12-side-character-sends", side_character="yes")
+plant(at(2030, 1, 12, 18), "R10-manoj-above")  # T012: Manoj's 12 Jan reel, above usual (review 12)
 for r in planted:
     if r["viewer"] == "sonu" and r["test"] == "persona:sonu":
         plant(r, "R09-sonu-beats")
@@ -206,6 +212,7 @@ for s, r in posted:
     if "R08-ambition-above" in p: v7 = 2300
     if "R09-sonu" in p: v7, fpk = 4400 * lognorm(0.08), 1.5
     if "R10-manoj" in p: v7, fpk = (800, 0.2) if s.date() < REH_START else (1900, 1.0)
+    if "R10-manoj-above" in p: v7, fpk = 4400 * lognorm(0.08), 1.5  # T012 (review 12): the draw the Sonu plant made
     if "R15-tail" in p: v7, tail = 1500, 2.2
     if "R14-weak" in p: v7 = 200
     if "R11-forecast" in p: v7, fpk = 1800, 0.0
