@@ -1,6 +1,6 @@
 # Local runner
 
-Last updated: 23 Dec 2026 · three runs a day, 10:30, 14:30, 17:30, and the task created (founder) · posting never started by the runner: a desk note and an email that a watched run is due, only for a slot the plan has to fill (review 9, R9-02); the watcher's hours (R9-08) · the scheduled task is a Claude desktop task that emails the watcher's notes through the Gmail connector; the watcher checks all three silences of REQ-103a (review 8, R7-35) · first version (review 7, R7-33, R7-35): the runner, its hours, the host watcher, and the scheduled task for the founder to create
+Last updated: 23 Dec 2026 · the task and every job it starts run in Auto mode, no approval asked (founder) · three runs a day, 10:30, 14:30, 17:30, and the task created (founder) · posting never started by the runner: a desk note and an email that a watched run is due, only for a slot the plan has to fill (review 9, R9-02); the watcher's hours (R9-08) · the scheduled task is a Claude desktop task that emails the watcher's notes through the Gmail connector; the watcher checks all three silences of REQ-103a (review 8, R7-35) · first version (review 7, R7-33, R7-35): the runner, its hours, the host watcher, and the scheduled task for the founder to create
 
 **When:** three times a day, at 10:30, 14:30 and 17:30 (founder, 23 Dec 2026: hourly was more than needed), started by one Claude desktop scheduled task while the founder's computer is on and the Claude app is open. Scheduled jobs START only from 10:30 to 17:30 (a start up to 20 minutes late still counts: the app may start a task up to about 15 minutes after its time). A job started in time may run past 18:00; heavy work is never cut off (founder, 23 Dec 2026: only scheduled starts keep these hours).
 
@@ -29,6 +29,7 @@ The runner is `_tools/local_runner.py`. It is not an AI job: it decides, starts 
 Created at his yes (it runs jobs on his computer by itself, and sends him email), in the Claude desktop app:
 
 - **Name:** `pkb-local-runner` · **Title:** PatteKiBaat local runner
+- **Mode:** Auto (founder: no job waits for his approval); each job is started as `claude -p --permission-mode auto`
 - **Schedule (cron, local time):** `30 10,14,17 * * *` (10:30, 14:30 and 17:30 every day)
 - **Folder:** `C:\Users\vaibh\OneDrive\Documents\CODING\GrowthX\pattekibaattv_instagram`
 - **Prompt** (exactly):

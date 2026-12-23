@@ -32,7 +32,7 @@ marks each with --mail-done, then runs --start, and emails the queue once more. 
      the host or its alarm check is back. GitHub out of reach is logged, not alarmed.
   3. Writes one log line to <state>/runner.log (default studio/runner/, never on GitHub).
 Without --start it only decides and logs ("would start"), and records nothing as started. With --start it runs each due job, one after another, with
-the job's command: --cmd, or by default `claude -p "<the job prompt>"`; {job} and {now} in --cmd are filled in.
+the job's command: --cmd, or by default `claude -p --permission-mode auto "<the job prompt>"` (Auto mode, founder 23 Dec 2026: no job waits for his approval to run; the Auto-mode check still stops what looks unsafe); {job} and {now} in --cmd are filled in.
 Tests: --now is a pretend clock; PKB_MAIL_LOG=<file> stands in for the mail server (one line per email).
 Secrets are read from the environment only, and never printed.
 """
@@ -440,7 +440,7 @@ def main():
         json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
         json.dump({"job": job, "pid": os.getpid(), "since": now.strftime("%Y-%m-%d %H:%M")}, open(lp, "w", encoding="utf-8"))
         cmd = shlex.split(a.cmd.replace("{job}", job).replace("{now}", now.strftime("%Y-%m-%d_%H:%M")), posix=True) if a.cmd \
-            else ["claude", "-p", prompt(job, now)]
+            else ["claude", "-p", "--permission-mode", "auto", prompt(job, now)]  # Auto mode: no prompt for him (founder, 23 Dec 2026)
         r = subprocess.run(cmd, cwd=a.root)
         parts.append(f"ran {job} ({why}): exit {r.returncode}")
     if a.start and [j for j, _ in due if j != "posting"]:
