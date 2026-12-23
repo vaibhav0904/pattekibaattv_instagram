@@ -233,6 +233,24 @@ def r01_daily():
     check("R01 / C1 C6 with no daily run on 9 Jan the check fails: bank not dated, no sources row, no new topic",
           x.returncode == 1 and "C1 bank" in x.stdout and "C6 sources" in x.stdout and "C6 new topic" in x.stdout,
           " | ".join(x.stdout.strip().splitlines())[:300])
+    # 8 Jan has no outside page, so every source was read that day (review 8, R8-15): "not reached" there fails
+    allsrc = ("Sources 2030-01-08: read: Official releases, News, Search trends, Large Indian money pages on Instagram, "
+              "Comments on our own reels, Reels on other pages")
+    ob8 = os.path.join(sb, "reports", "outbox.csv")
+    keep8 = open(ob8, encoding="utf-8").read() if os.path.exists(ob8) else None
+    run([os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-08 08:40", "add", "--kind", "update",
+         "--channel", "nightly", "--text", allsrc + "; not reached: X (login wall)"])
+    x8 = run([os.path.join(HERE, "tests", "check_daily.py"), sb, "2030-01-08"])
+    if keep8 is None:
+        os.remove(ob8)
+    else:
+        open(ob8, "w", encoding="utf-8").write(keep8)
+    run([os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-08 08:40", "add", "--kind", "update",
+         "--channel", "nightly", "--text", allsrc + ", X"])
+    y8 = run([os.path.join(HERE, "tests", "check_daily.py"), sb, "2030-01-08"])
+    check("R01 / C6 on a day with no outside page (8 Jan) a source listed as not reached fails; every source read passes",
+          x8.returncode == 1 and "'X' is under not reached" in x8.stdout and y8.returncode == 0,
+          x8.stdout.strip()[:160] + " | " + y8.stdout.strip()[:160])
     # the daily run, played as daily.md steps 3 and 4 say
     row = ("| 99 | TB-13 | Notice period buyout: nayi company degi ya salary se katega | money | What worries him | 4 | 4 | 4 | 5 | "
            "4 | 3 | 4 | **28** | 2030-01-09 | money page `paisa_gyaan_fake` (2,100 comments); search trends up 3 times (made-up) | "
@@ -255,6 +273,109 @@ def r01_daily():
     x = chk()
     check("R01 / C6 a sources row that lists X as read fails the check", x.returncode == 1 and "'X' is under read" in x.stdout,
           x.stdout.strip()[:200])
+
+
+# ---------------------------------------------------------------- R01 (C1, REQ-10): a made topic leaves the ranking
+def r01_made():
+    """Review 8, R8-07: on 23 Dec 2026 the real bank still ranked TB-04, TB-05 and TB-01 first to third, though S193 to
+    S195 were made from them, because only the test tool took a made topic out. Here `_tools/bank.py` itself must:
+    TB-04 is made through a ledger row (S900), TB-05 through a made event and its tags.json (S901, no row yet, like
+    S193 to S195), TB-01's reel was refused (S902), so TB-01 stays. TB-02 and TB-03 tie on the total (TB-03 wins on
+    line 7), TB-06 and TB-07 tie on total and line 7 (TB-07 wins on line 4)."""
+    root = os.path.join(SB, "bank_made")
+    shutil.rmtree(root, ignore_errors=True)
+    head = ("# The evergreen bank\n\nLast updated: 22 Dec 2026 · made-up bank (run_units)\n\n## Ranked\n\n"
+            "| Rank | ID | Topic | Kind | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Status |\n"
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+    rows = [("TB-01", [3, 4, 4, 5, 5, 3, 5]), ("TB-02", [4, 4, 4, 4, 4, 4, 3]), ("TB-03", [4, 4, 4, 4, 4, 3, 4]),
+            ("TB-04", [5, 4, 4, 5, 4, 5, 5]), ("TB-05", [5, 5, 4, 5, 4, 4, 5]), ("TB-06", [4, 4, 4, 3, 4, 2, 4]),
+            ("TB-07", [4, 4, 3, 4, 4, 2, 4])]
+    body = "".join(f"| {n} | {t} | [made-up topic {t}] | money | " + " | ".join(map(str, sc)) + f" | **{sum(sc)}** | made |\n"
+                   for n, (t, sc) in enumerate(rows, 1))
+    mk(os.path.join(root, "topics", "BANK.md"), head + body + "\n## Not in the bank\n\n| ID | Topic | Why |\n|---|---|---|\n| | | |\n")
+    led = ",".join(L.COLUMNS) + "\n"
+    for f, tid, st in (("S900", "TB-04", "shelf"), ("S902", "TB-01", "refused")):
+        led += ",".join({"film": f, "topic_id": tid, "status": st}.get(c, "") for c in L.COLUMNS) + "\n"
+    mk(os.path.join(root, "data", "ledger.csv"), led)
+    mk(os.path.join(root, "data", "events", "2026-12-23T151658_computer_made_S901_ABCD.json"),
+       '{"id": "x", "type": "made", "film": "S901", "at": "2026-12-23 15:16", "machine": "computer", "by": "making"}')
+    mk(os.path.join(root, "reels", "scripts", "S901", "tags.json"), '{"topic_id": "TB-05"}')
+    bank = [os.path.join(HERE, "_tools", "bank.py")]
+    x = run(bank + ["check", "--root", root, "--today", "2026-12-22"])
+    check("R01 / C1 the bank check fails while a made topic is still ranked (TB-04 by its ledger row, TB-05 by its made event)",
+          x.returncode == 1 and "TB-04 is made (S900)" in x.stdout and "TB-05 is made (S901)" in x.stdout
+          and "TB-01 is made" not in x.stdout, x.stdout.strip()[:300])
+    run(bank + ["rank", "--root", root, "--today", "2026-12-23"])
+    txt = open(os.path.join(root, "topics", "BANK.md"), encoding="utf-8").read()
+    ranked = txt.split("## Ranked")[1].split("## Not in the bank")[0]
+    made = txt.split("## Made")[1] if "## Made" in txt else ""
+    order = re.findall(r"^\| \d+ \| (TB-\d+) ", ranked, re.M)
+    check("R01 / C1 bank.py rank moves TB-04 and TB-05 to Made with their film and line scores; TB-01 (refused reel) stays",
+          order == ["TB-01", "TB-03", "TB-02", "TB-07", "TB-06"]
+          and "| TB-04 | [made-up topic TB-04] | S900 | 5 | 4 | 4 | 5 | 4 | 5 | 5 | 32 |" in made
+          and "| TB-05 | [made-up topic TB-05] | S901 | 5 | 5 | 4 | 5 | 4 | 4 | 5 | 32 |" in made, f"ranked {order}")
+    x = run(bank + ["check", "--root", root, "--today", "2026-12-23"])
+    check("R01 / C1 after the rank the check passes (tie rule kept: TB-03 over TB-02 on line 7, TB-07 over TB-06 on line 4)",
+          x.returncode == 0 and "made, out of the ranking: TB-04 (S900), TB-05 (S901)" in txt, x.stdout.strip()[:200])
+    run(bank + ["rank", "--root", root, "--today", "2026-12-24"])
+    again = open(os.path.join(root, "topics", "BANK.md"), encoding="utf-8").read()
+    check("R01 / C1 a second rank adds no second Made row", again.count("| TB-04 |") == 1 and again.count("| TB-05 |") == 1)
+
+
+# ---------------------------------------------------------------- D3/H1 (review 8, R8-08): a late 48-hour read
+def late_read():
+    """The live hit S182 was read at 86 hours (posted 19 Dec 18:01, first pull after 48 hours on 23 Dec 08:00) and set
+    against the usual 48-hour number. Made-up world: L001 posted 1 Jan 2030 18:00, pulls on 2 Jan and 5 Jan only (the
+    3rd and 4th failed), so its 48-hour read is at 86 hours. P001 to P006 were posted earlier; each has a pull 86 to 110
+    hours after posting. With two of their pulls removed, fewer than 5 reels have a number at that age."""
+    root = os.path.join(SB, "late_read")
+    shutil.rmtree(root, ignore_errors=True)
+    posts = {"P001": "2029-12-20 18:00", "P002": "2029-12-21 12:00", "P003": "2029-12-22 18:00", "P004": "2029-12-23 12:00",
+             "P005": "2029-12-24 18:00", "P006": "2029-12-25 12:00", "L001": "2030-01-01 18:00"}
+    led = ",".join(L.COLUMNS) + "\n"
+    for f, t in posts.items():
+        led += ",".join({"film": f, "status": "confirmed", "release_at": t, "instagram_id": "ig" + f, "tags_source": "made",
+                         "title": "[made-up]"}.get(c, "") for c in L.COLUMNS) + "\n"
+    mk(os.path.join(root, "data", "ledger.csv"), led)
+    # views by pull day: P reels 1,000 to 1,500 when they are 86 to 110 hours old; L001 3,000 at 86 hours
+    pulls = {"2029-12-24": {"P001": 1000}, "2029-12-25": {"P002": 1100}, "2029-12-26": {"P003": 1200},
+             "2029-12-27": {"P004": 1300}, "2029-12-28": {"P005": 1400}, "2029-12-29": {"P006": 1500},
+             "2030-01-02": {"L001": 400}, "2030-01-05": {"L001": 3000}}
+    for d, v in pulls.items():
+        mk(os.path.join(root, "data", "pulls", d, "instagram_media.csv"),
+           "ig_id,views\n" + "".join(f"ig{f},{n}\n" for f, n in v.items()))
+    y = run([os.path.join(HERE, "_tools", "due.py"), "--root", root, "--today", "2030-01-05"]).stdout
+    er = next((ln for ln in y.splitlines() if ln.startswith("early-read")), "")
+    check("D3 / H1 a 48-hour read at 86 hours is compared with the usual reel at 86 hours (1,250 from 6 reels), "
+          "never with the 48-hour usual", "L001" in er and "read at 86 h, not 48" in er and "1,250 views from 6 reels" in er, er)
+    shutil.rmtree(os.path.join(root, "data", "pulls", "2029-12-28"))
+    shutil.rmtree(os.path.join(root, "data", "pulls", "2029-12-29"))
+    y = run([os.path.join(HERE, "_tools", "due.py"), "--root", root, "--today", "2030-01-05"]).stdout
+    er = next((ln for ln in y.splitlines() if ln.startswith("early-read")), "")
+    check("D3 / H1 with only 4 reels known at that age the late read is not judged automatically (no hit flag)",
+          "L001" in er and "not judged automatically, only 4 reels" in er, er)
+
+
+# ---------------------------------------------------------------- E6 (review 8, R7-09): one follow-up deadline
+def deadline_one_source():
+    """On 23 Dec 2026 due.py said S182's follow-up was due 25 Dec 08:00 (48 hours from the 08:00 pull) and the week
+    page said 25 Dec 09:23 (the time the job ran). On a copy of this branch's data and week pages, week_page.py check
+    must fail on that, and build must write due.py's deadline into the request and the note."""
+    root = os.path.join(SB, "deadline")
+    shutil.rmtree(root, ignore_errors=True)
+    for d in ("data", "week"):
+        shutil.copytree(os.path.join(HERE, d), os.path.join(root, d))
+    wp = [os.path.join(HERE, "_tools", "week_page.py")]
+    x = run(wp + ["check", "--root", root, "--today", "2026-12-24"])
+    check("E6 week_page.py check fails while the week page's follow-up deadline (25 Dec 09:23) differs from due.py's",
+          x.returncode == 1 and "S182 25 Dec 2026 08:00" in x.stdout, x.stdout.strip()[:200])
+    run(wp + ["build", "--root", root, "--today", "2026-12-24"])
+    w53 = open(os.path.join(root, "week", "weeks", "2026-W53.md"), encoding="utf-8").read()
+    y = run([os.path.join(HERE, "_tools", "due.py"), "--root", root, "--today", "2026-12-24"]).stdout
+    check("E6 after the build the request and the note carry due.py's deadline (25 Dec 08:00), and check passes",
+          "25 Dec 2026 08:00 (48 hours from the flag, `_tools/due.py`)" in w53 and "(25 Dec 08:00, `_tools/due.py`)" in w53
+          and "09:23" not in w53 and "to be made by 2026-12-25 08:00" in y
+          and run(wp + ["check", "--root", root, "--today", "2026-12-24"]).returncode == 0, w53.split("## Make requests")[-1][:300])
 
 
 # ---------------------------------------------------------------- R02 (D3): old reels with no 48-hour number
@@ -379,6 +500,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r02_old(); r87(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

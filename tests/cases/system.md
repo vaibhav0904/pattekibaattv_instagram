@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 23 Dec 2026 · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · review 8: R98 rewritten to what happened (the founder's yes to S193 to S195: approved shelf reels) with the P1 line; R99 needs the watched live run, not a script; R85 the reply jobs already off and a planted old-system pull; U-O8 `studio/work/` (R8-03, R8-06, R8-09, R8-14, R7-21, R7-25) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -477,23 +477,25 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### R84 · The old booked reels against this system's choice
 - **Stories:** Z1, W3
 - **When:** Mon 7 Jan 2030 10:00 (after the Monday review wrote the W1 page)
-- **Given:** `variants/R84/data/old_booked.csv` (made-up OLD801 to OLD814 booked in every W1 slot; 5 rated archive), `variants/R84/reels/scripts/OLD801/old_tags.json` and the other thirteen (their kinds: four differ from the W1 page's, planted on OLD802, OLD806, OLD810, OLD813)
+- **Given:** `variants/R84/data/old_booked.csv` (made-up OLD801 to OLD814 booked in every W1 slot; 5 rated archive), `variants/R84/reels/scripts/OLD801/old_tags.json` and the other thirteen (their kinds: four differ from the W1 page's, planted on OLD802, OLD806, OLD810, OLD813; OLD804's is `unknown`, as for several real booked reels)
 - **Runs:** `_tools/week_page.py compare`, then `week_page.py check` and `build` with the W1 page saved under a wrong name (`tests/run_posting.py`)
 - **Expect:**
   - [auto] the comparison lists the 14 booked slots, each with this system's reel for it beside the booked one
   - [auto] the 9 rated keep are kept; each of the 5 rated archive is replaced by the W1 page's reel in its slot
   - [auto] the kind differs on exactly the four planted slots, and the page says 4
+  - [auto] OLD804's slot is "kind unknown", not counted as a difference, and the page says so (review 8, R8-13)
+  - [auto] with an approved reel on the shelf (made-up Z900, `yes_at` set) and an archived slot the page leaves open, the call offers Z900, not "none made yet"
   - [auto] the check refuses the wrongly named page; the build writes it as `2030-W02.md` with every slot's film and "replaces old booked <film>: needs DRAFT <film>"; then the check passes and a second build changes nothing
 
 ### R85 · The switch
 - **Stories:** Z2, Z3, Z5, Z6
 - **When:** a pretend switch day, Sun 10 Feb 2030 (the made-up world's last day)
-- **Given:** `variants/R85/old_jobs.md` (the real list, copied from `agent/GOLIVE.md` by the variant builder), `variants/R85/data/old_booked.csv` (OLD901, OLD902 booked for 12 Feb), `variants/R85/reels/scripts/OLD901/old_tags.json` and `variants/R85/reels/scripts/OLD902/old_tags.json` (their tag sheets)
+- **Given:** `variants/R85/old_jobs.md` (the real list, copied from `agent/GOLIVE.md` by the variant builder), `variants/R85/old_folder_before.txt` and `old_folder_after.txt` (the old folder's listing on 10 Feb, and on 11 Feb with a numbers file the old system should no longer write), `variants/R85/data/old_booked.csv` (OLD901, OLD902 booked for 12 Feb), `variants/R85/reels/scripts/OLD901/old_tags.json` and `variants/R85/reels/scripts/OLD902/old_tags.json` (their tag sheets)
 - **Runs:** the switch checklist in `agent/GOLIVE.md`: `ledger.py import-booked`, `ledger.py check`, `_tools/switch_list.py check` and `plan` (`tests/run_posting.py`)
 - **Expect:**
   - [auto] OLD901 and OLD902 have ledger rows before the switch: status `scheduled` at their booked times, tags_source `judgement`, kind, story, joke, length and gate equal to their tag sheets, every other tag `unknown`; `ledger.py check` passes; a second import adds nothing; a tag sheet that breaks `reels/TAGS.md` is refused and nothing is written
-  - [auto] the list names the nine real old jobs and keeps its rules; the two comment-reply jobs are "off now"; PKB daily numbers and the Instagram jobs "off at the switch"; pkb-studio-read and the folder sweep "kept on", the founder deciding; a list that keeps a comment-reply job on, or drops the founder's say on a job that also serves YouTube, is refused
-  - [auto] the next morning has exactly one pull
+  - [auto] the list names the nine real old jobs and keeps its rules; the two comment-reply jobs are "already off" (paused 23 Dec 2026 at the founder's yes); PKB daily numbers and the Instagram jobs "off at the switch"; pkb-studio-read and the folder sweep "kept on", the founder deciding; a list that keeps a comment-reply job on, or drops the founder's say on a job that also serves YouTube, is refused
+  - [auto] the next morning has exactly one pull (`_tools/switch_list.py morning --day 2030-02-11`): with the old folder unchanged it passes; with `variants/R85/old_folder_after.txt` (the old system's numbers file `instagram/analytics/daily/2030-02-11.csv`, 09:15) `old_folder.py check` names the change and the check fails naming that file (review 8, R8-14)
   - [read] the way back has been run once and took under an hour
 
 ### R86 · Day 1 is complete
@@ -649,17 +651,20 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Expect:**
   - [auto] `_tools/cleanup.py shelf` passes T001, lists T002's three extra files (the video as EXTRA VIDEO), exits 1, and moves or deletes nothing
   - [auto] `reels/MAKING.md` step 11 moves exactly `upload.mp4` and the cover to the shelf, and the page says a lost reel is remade from `reels/scripts/<film>/`
-  - [read] on the real studio, `cleanup.py shelf` prints 0 extra files
+  - [auto] a second made-up studio (review 8, R8-03): T001 on the shelf with a byte-identical copy of its `upload.mp4` in `studio/work/T001/out/`, a voice take in `studio/work/T001/audio/`, plates in `studio/making/T001/`; T050 being made in `studio/work/T050/`; `studio/making/_dryrun/`. `cleanup.py shelf` names the copy (COPY) and exits 1; `cleanup.py list` lists exactly T001's `studio/work/` and `studio/making/` folders as leftovers, never the shelf folder, T050 or `_dryrun`; `delete` with no yes deletes nothing; with a desk yes for that list both go, the shelf stays, each `deleted` event says `leftover` and the host's event state does not count it as the reel's deletion; then `shelf` passes (`tests/run_safety.py --only U-O8`)
+  - [auto] `reels/MAKING.md` names `studio/work/<film>/` and says its leftovers go on the cleanup list
+  - [read] on the real studio, `cleanup.py shelf` prints 0 extra files and no COPY line (23 Dec 2026: the copies in `studio/work/S193` to `S195` are listed by `cleanup.py list` for the founder's yes)
   - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`
 
 ### R99 · The test week (live)
 - **Stories:** Z8, A2, J1, J2, J6, P2, P6, F1
-- **Needs:** `_tools/business_suite.py` (the Business Suite browser adapter that `posting.py run --adapter` drives)
+- **Needs:** the founder's first test-week day, and one live posting run he watches: the Business Suite adapter is the person-in-the-loop browser run in `agent/local/posting.md` "The live run" (Claude in Chrome, the founder watching; `posting.py record` for each step), not a script (review 8, R7-25)
 - **When:** 7 days from the first test-week day the founder names
 - **Given:** the real host, the real computer, the old system no longer making new reels
 - **Runs:** every hosted job at its time; the local making, posting and cleanup jobs on the computer; the founder's yes at the desk
 - **Expect:**
   - [auto] each day has a test log in `tests/runs/` naming every job that should have run, whether it ran, and its result
+  - [auto] each day's host log names every job `_tools/host_schedule.sh` schedules, with its start and result (review 7, R7-43)
   - [auto] every reel posted that week has a ledger row, a `made` event and a matching yes event before its scheduled time
   - [auto] each morning has one reel email and each night one nightly update, both sent
   - [read] at the end, each story touched that week is marked from what happened, with failures fixed or listed
@@ -687,11 +692,16 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] `week/weeks/2026-W53.md` holds 28 Dec to 3 Jan with all 14 slots, each naming its reel (the old booked reels as occupants) and keeping the S182 make request; `2026-W52.md` holds 21 to 27 Dec
   - [auto] `week_page.py check` passes
 
-### R98 · Test reels join the shelf
+### R98 · Test reels join the shelf (live)
 - **Stories:** Z9, P1, P8
-- **Given:** S193, S194 and S195 in `studio/making/`
-- **Do:** the making job's packaging step for each
+- **When:** now, read only, on the real folder; then after the host's first 08:00 run after 23 Dec 2026 15:43 (24 Dec), on the branch the host applies from (the PR 1 branch until it is merged)
+- **Given:** the real folder: S193, S194 and S195 made on 23 Dec 2026 (`made` events 15:16), each `studio/shelf/<film>/` holding `upload.mp4` and `cover.jpg`, and `reels/scripts/<film>/`. The founder typed `YES S193`, `YES S194` and `YES S195` at the desk at 15:43 ("I approve the three reels"), so they are ordinary approved shelf reels, not test reels waiting (`decisions/LOG.md`, 23 Dec 2026; review 8, R8-06)
+- **Runs:** `_tools/packaging.py check --film <film>`; the fingerprints of the shelf files against the events (`_tools/events.py` `reel_fps`, `state`, in a read-only `python -I` one-liner); `_tools/desk.py`'s list; the host's `ledger.py apply-events` and the daily `bank.py rank`
 - **Expect:**
-  - [auto] each has a caption in the house format, a cover, `tags.json`, a ledger row and a `made` event whose fingerprints match its files
-  - [auto] `_tools/desk.py` lists all three as waiting
+  - [auto] packaging is complete for each (`packaging.py check` exits 0)
+  - [auto] each has one `made` event and one `yes` event (by `desk.py`, words `YES <film>`), both with fingerprints equal to `studio/shelf/<film>/upload.mp4`, its cover and `reels/scripts/<film>/caption.txt`; the event state counts each yes, and nothing is ignored or held
+  - [auto] `desk.py` lists none of the three as waiting: each has a yes for its current cut
+  - [auto] P1: the desk shows each waiting reel with its cut opened to play, the caption, the cover, its slot ("none yet" for a shelf reel), topic score, forecast and both gate scores (checked on a copy of the real folder with the three yes events set aside, the player not opened: `desk.waiting` and `desk.show`)
+  - [auto] after the host's morning run: ledger rows S193 to S195, status `shelf`, `yes_at` 2026-12-23 15:43, `topic_id` TB-04, TB-05 and TB-01, gate 1 21 and gate 2 20, tags_source `made`; `ledger.py check` passes
+  - [auto] after the host's daily run: `topics/BANK.md` ranks none of TB-04, TB-05 and TB-01; they are under "## Made" with their films (R01, R8-07)
 

@@ -1,6 +1,6 @@
 # Rehearsal cases: five made-up weeks, 37 situations
 
-Last updated: 23 Dec 2026 · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
+Last updated: 23 Dec 2026 · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
 
 Each case names the stories it tests (see `../STORIES.md`), when it happens in the pretend calendar, what the system is given, which job runs, and what must be true afterwards. All data is made-up and lives in `../fixtures/`.
 
@@ -27,7 +27,8 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 - **Expect:**
   - [auto] `scoreboard/NOW.md` is dated each day, and its follower count equals `daily_truth.csv` for that day (96 on 7 Jan, 101 on 8 Jan)
   - [auto] after each day's daily run `topics/BANK.md` is dated that day and ranked by total, ties by line 7, then line 4, then the lower ID (`_tools/bank.py check`, run by `check_daily.py`); a day whose run does not rewrite the page fails (proven in `run_auto.py`: 14 Jan left out on purpose; `run_units.py` on 9 Jan)
-  - [auto] each daily run writes one nightly row `Sources <day>: read: …; not reached: …` naming every source of `topics/SOURCES.md`; on 9 Jan X is under "not reached" and no other source is (`check_daily.py`)
+  - [auto] a made topic is no longer ranked: once a ledger row or a `made` event's `tags.json` carries its `topic_id`, the daily step's `_tools/bank.py rank` moves it to "## Made" with its film and line scores, and `bank.py check` fails while it is still ranked; a refused reel's topic stays (REQ-10; proven in `run_units.py` on a made-up bank, as S193 to S195 left TB-04, TB-05 and TB-01 ranked on 23 Dec 2026)
+  - [auto] each daily run writes one nightly row `Sources <day>: read: …; not reached: …` naming every source of `topics/SOURCES.md`; on 9 Jan X is under "not reached" and no other source is; on a day with no outside page every source is under "read" (`check_daily.py`; review 8, R8-15)
   - [auto] on 9 Jan the new topic is ranked and its Evidence cell names `paisa_gyaan_fake`, the source it came from (`check_daily.py`)
   - [auto] `_tools/due.py` never lists the old reels H090 to H092 at any mark, and no make request, notice or question names them
   - [auto] `topics/TRENDING.md` says no candidate passed, and the week is unchanged

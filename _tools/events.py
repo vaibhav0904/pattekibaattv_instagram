@@ -196,7 +196,8 @@ def state(root, known_films=()):
             r["status_event"] = e
             r["last_good"] = e
         elif kind == "deleted":
-            r["deleted"] = e
+            if not (isinstance(e.get("detail"), dict) and e["detail"].get("leftover")):
+                r["deleted"] = e  # a leftover's deletion (working copies, the reel still on the shelf) is not the reel's
             r["last_good"] = e
         elif kind == "founder_note":
             r["notes"].append(e.get("words") or (e.get("detail") or ""))

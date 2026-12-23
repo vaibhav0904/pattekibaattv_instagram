@@ -15,7 +15,10 @@ the kind week/PLAN.md wants there. A reel the page puts in a slot an old booked 
 
 `build` reads every page, also one named wrongly (an older page might call 28 Dec "W52"), keeps its films, its make
 requests and its notes, writes the page under its right name and removes the wrong one. A second run with the same
-files changes nothing. `compare` is story Z1 (decision 23 Dec 2026): for each old booked reel, its rating (keep or
+files changes nothing. A follow-up's make request takes its deadline from `_tools/due.py` (`deadline`: 48 hours from
+the hit's 48-hour pull), the one source (review 8, R7-09: the page said 25 Dec 09:23, due.py 25 Dec 08:00): `build`
+writes it in the request's Lapses cell and in a note's "(<day> <time>)" after "48 hours", and `check` fails a page
+whose deadline differs. `compare` is story Z1 (decision 23 Dec 2026): for each old booked reel, its rating (keep or
 archive) and what this system would put in that slot instead. It writes only week pages (and --out).
 """
 import argparse
@@ -166,6 +169,40 @@ def week_rows(root, monday, src, events):
     return rows
 
 
+def hit_deadlines(root):
+    """{hit film: its follow-up deadline} from the ledger, by _tools/due.py's own rule."""
+    import due as D
+    return {r["film"]: D.deadline(r) for r in L.Ledger(root).rows if r.get("hit") == "yes" and r.get("pull_48h")}
+
+
+NOTE_TIME = re.compile(r"\((\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d{4})? \d\d:\d\d)\)")
+
+
+def fix_deadlines(rest, hits):
+    """The page's other lines with each follow-up request's deadline set from due.py (Lapses cell, and a note's time
+    after "48 hours"). Returns the new lines."""
+    out, col = [], None
+    for line in rest:
+        if line.startswith("| Requested |"):
+            col = [c.strip() for c in line.strip().strip("|").split("|")]
+            out.append(line)
+            continue
+        if col and line.startswith("|") and not line.startswith("|---") and "Lapses" in col and "Film" in col:
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) == len(col) and c[col.index("Film")] in hits and c[col.index("What")].lower().startswith("follow-up"):
+                c[col.index("Lapses")] = f"{hits[c[col.index('Film')]]:%d %b %Y %H:%M} (48 hours from the flag, `_tools/due.py`)"
+                line = "| " + " | ".join(c) + " |"
+            out.append(line)
+            continue
+        if not line.startswith("|"):
+            col = None
+        for f, t in hits.items():
+            if re.search(rf"\b{re.escape(f)}\b", line) and "48 hours" in line:
+                line = NOTE_TIME.sub(f"({t:%d %b %H:%M}, `_tools/due.py`)", line)
+        out.append(line)
+    return out
+
+
 def render(monday, rows, rest, updated, today):
     sunday = monday + dt.timedelta(days=6)
     was = f" · before: {updated}" if updated and "week_page.py" not in updated else ""
@@ -189,6 +226,7 @@ def build(root, today):
     lines, writes, removes = [], [], []
     this = monday_of(today)
     booked_weeks = {monday_of(dt.date.fromisoformat(b["slot"][:10])) for b in E.old_booked(root) if b["slot"]}
+    hits = hit_deadlines(root)
     for monday in (this, this + dt.timedelta(days=7)):
         srcs = [(n, p) for n, p in have.items() if p["monday"] == monday]
         if not srcs and monday not in booked_weeks:
@@ -203,6 +241,7 @@ def build(root, today):
                     cur[k] = cur.get(k) or x
             rest += [x for x in p["rest"] if x not in rest or not x.strip()]
             updated = updated or p["updated"]
+        rest = fix_deadlines(rest, hits)
         writes.append((right, render(monday, week_rows(root, monday, slots, events), rest, updated, today)))
         for n, _ in srcs:
             if n != right:
@@ -231,6 +270,11 @@ def check(root, today):
         if n != iso_name(p["monday"]):
             problems.append(f"week/weeks/{n}.md holds {p['monday']:%d %b %Y} onward, ISO week {iso_name(p['monday'])}: wrong name")
     by_week = {p["monday"]: p for n, p in have.items() if n == iso_name(p["monday"])}
+    hits = hit_deadlines(root)
+    for n, p in have.items():
+        if fix_deadlines(p["rest"], hits) != p["rest"]:
+            problems.append(f"week/weeks/{n}.md: a follow-up's deadline differs from _tools/due.py's "
+                            + ", ".join(f"{f} {t:%d %b %Y %H:%M}" for f, t in hits.items() if f in "\n".join(p["rest"])))
     for b in E.old_booked(root):
         if not b["slot"] or b["film"] in gone or b["slot"][:10] < today.isoformat():
             continue
@@ -267,18 +311,27 @@ def compare(root, start=None, end=None):
             if os.path.exists(tp):
                 import json
                 bk = json.load(open(tp, encoding="utf-8")).get("kind", "")
+        # an approved reel waiting on the shelf is a candidate for an archived slot (review 8, R8-13: S193 to S195)
+        ready = [r["film"] for r in led.rows if r["status"] == "shelf" and r.get("yes_at")
+                 and (not new_kind or r["kind"] in ("", "unknown") or r["kind"] == new_kind.split(" ")[0])]
         call = "keep" if b["verdict"] == "keep" else ("replace with " + new if new else
-                                                         f"replace with a new {new_kind} reel (none made yet)" if new_kind else "archive; nothing planned")
+                                                         (f"replace with a new {new_kind} reel" if new_kind else "replace")
+                                                         + (f": approved on the shelf, not yet placed: {', '.join(ready)}" if ready else
+                                                            " (none made yet)" if new_kind else "; archive, nothing planned"))
+        unknown = not bk or bk == "unknown"
         rows.append({"slot": b["slot"], "booked": b["film"], "title": b["title"], "rated": b["verdict"], "booked_kind": bk or "unknown",
                      "new": new or "-", "new_kind": new_kind or "-", "call": call,
-                     "kind_differs": bool(new_kind and bk and bk != "unknown" and new_kind.split(" ")[0] != bk) or bool(new_kind and bk == "unknown"),
+                     "kind_differs": bool(new_kind and not unknown and new_kind.split(" ")[0] != bk),
+                     "kind_unknown": bool(new_kind and unknown),  # the old files do not say: not counted as a difference
                      "moved": b["film"] in E.drafted(events)})
     keep = sum(r["call"] == "keep" for r in rows)
     diff = [r["slot"] for r in rows if r["kind_differs"]]
+    unk = [r["slot"] for r in rows if r["kind_unknown"]]
     text = ["# The old booked reels against this system's choice", "",
             "Last updated: written by `_tools/week_page.py compare` (story Z1, decision 23 Dec 2026)", "",
             f"{len(rows)} booked slots: keep {keep}, replace {len(rows) - keep}. The kind differs from this system's plan on "
-            f"{len(diff)}" + (": " + ", ".join(diff) if diff else "") + ".", "",
+            f"{len(diff)}" + (": " + ", ".join(diff) if diff else "") + "; kind unknown (the old files do not say) on "
+            f"{len(unk)}" + (": " + ", ".join(unk) if unk else "") + ".", "",
             "| Slot | Booked reel | Rated | Its kind | This system's choice | Its kind | Call | Moved to Drafts |",
             "|---|---|---|---|---|---|---|---|"]
     text += [f"| {r['slot']} | {r['booked']} \"{r['title']}\" | {r['rated']} | {r['booked_kind']} | {r['new']} | {r['new_kind']} | "

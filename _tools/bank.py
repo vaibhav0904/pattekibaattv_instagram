@@ -8,17 +8,80 @@ Usage (from the folder root):
       agent re-scores it first if it has fresh evidence: topics/RULES.md). Writes today's date at the head of the
       "Last updated" line with what changed, so a page left alone is never mistaken for a job that ran.
   python -X utf8 -I _tools/bank.py check --today 2026-12-24 [--root <folder>]
-      Exit 1 if the "Last updated" line does not start with today's date, or the ranked order or rank numbers break
-      the rule above. Only reads. The cases use it after each daily run (R01).
-The agent scores and adds topics; this script only orders, dates and drops by age.
+      Exit 1 if the "Last updated" line does not start with today's date, the ranked order or rank numbers break
+      the rule above, or a made topic is still ranked. Only reads. The cases use it after each daily run (R01).
+The agent scores and adds topics; this script only orders, dates, takes out made topics and drops by age.
 """
 import argparse
+import csv
 import datetime as dt
+import glob
+import json
 import os
 import re
 import sys
 
 TIE_RULE = "total, then line 7, then line 4, then the lower ID"
+MADE_HEAD = "## Made (kept for the monthly score-line check)"
+MADE_TABLE = ["| ID | Topic | Made as | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+NOT_MADE = ("refused", "dropped")  # a reel that never reached the desk, or that the founder dropped, leaves its topic open
+
+
+def made_topics(root):
+    """{topic_id: film} of every made topic: a ledger row with a topic_id (not refused or dropped), or a reel with a
+    `made` event in data/events/ whose reels/scripts/<film>/tags.json names the topic (the host's ledger row may not
+    exist yet: S193 to S195 on 23 Dec 2026). Only reads."""
+    out, status = {}, {}
+    lp = os.path.join(root, "data", "ledger.csv")
+    if os.path.exists(lp):
+        for r in csv.DictReader(open(lp, encoding="utf-8-sig")):
+            status[r.get("film", "")] = r.get("status", "")
+            if (r.get("topic_id") or "").strip() and r.get("status") not in NOT_MADE:
+                out.setdefault(r["topic_id"].strip(), r["film"])
+    for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
+        try:
+            e = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(e, dict):
+            continue
+        f = e.get("film") or ""
+        if e.get("type") != "made" or not f or status.get(f) in NOT_MADE:
+            continue
+        tp = os.path.join(root, "reels", "scripts", f, "tags.json")
+        try:
+            tid = str(json.load(open(tp, encoding="utf-8")).get("topic_id") or "").strip()
+        except (OSError, ValueError, AttributeError):
+            tid = ""
+        if tid:
+            out.setdefault(tid, f)
+    return out
+
+
+def add_made(lines, entries):
+    """Add rows to the "## Made" table (made at the end of the page if missing); an ID already there is not added
+    again. entries: [(id, topic, film, [line 1..7])]. Returns the IDs added."""
+    at = next((i for i, x in enumerate(lines) if x.strip().startswith("## Made")), None)
+    if at is None:
+        while lines and lines[-1] == "":
+            lines.pop()
+        lines += ["", MADE_HEAD, ""] + MADE_TABLE
+        at = len(lines) - 4
+    sep = next(i for i in range(at, len(lines)) if lines[i].startswith("|---"))
+    end = sep + 1
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    have = {cells(lines[i])[0] for i in range(sep + 1, end)}
+    added = []
+    for tid, topic, film, sc in entries:
+        if tid in have:
+            continue
+        lines.insert(end, f"| {tid} | {topic} | {film} | " + " | ".join(str(v) for v in sc)
+                     + f" | {sum(num(str(v)) for v in sc)} |")
+        end += 1
+        have.add(tid)
+        added.append(tid)
+    return added
 
 
 def cells(line):
@@ -59,6 +122,9 @@ def rank(root, today, note=""):
     lines = open(p, encoding="utf-8").read().split("\n")
     head, h, idx = table(lines)
     rows = [cells(lines[i]) for i in idx]
+    made_now = made_topics(root)
+    made = [c for c in rows if c[h.index("ID")] in made_now]
+    rows = [c for c in rows if c[h.index("ID")] not in made_now]
     gone = []
     if "Last scored" in h:
         ls = h.index("Last scored")
@@ -77,6 +143,9 @@ def rank(root, today, note=""):
     moved = before != [c[h.index("ID")] for c in rows]
     new = ["| " + " | ".join(c) + " |" for c in rows]
     lines[idx[0]:idx[-1] + 1] = new
+    if made:
+        add_made(lines, [(c[h.index("ID")], c[h.index(next(x for x in h if x.startswith("Topic")))],
+                          made_now[c[h.index("ID")]], [c[h.index(str(n))].replace("*", "") for n in range(1, 8)]) for c in made])
     if gone:
         ni = next((i for i, x in enumerate(lines) if x.strip() == "## Not in the bank"), None)
         if ni is None:
@@ -91,6 +160,8 @@ def rank(root, today, note=""):
                                   f"{fmt(dt.date.fromisoformat(c[ls]) + dt.timedelta(days=56))}: 8 weeks unpicked since "
                                   f"it was scored on {c[ls]}, no fresh evidence (`topics/RULES.md`) |")
     what = [note] if note else []
+    if made:
+        what.append("made, out of the ranking: " + ", ".join(f"{c[h.index('ID')]} ({made_now[c[h.index('ID')]]})" for c in made))
     if gone:
         what.append("dropped " + ", ".join(c[h.index("ID")] for c in gone) + " (8 weeks unpicked)")
     what.append("re-ranked" + ("" if moved else ", order unchanged") + ("" if note else ", no new topic"))
@@ -120,6 +191,10 @@ def check(root, today):
     for a, b in zip(rows, rows[1:]):
         if key(h, a) > key(h, b):
             problems.append(f"{a[h.index('ID')]} is ranked above {b[h.index('ID')]} against the rule ({TIE_RULE})")
+    made_now = made_topics(root)
+    for c in rows:
+        if c[h.index("ID")] in made_now:
+            problems.append(f"{c[h.index('ID')]} is made ({made_now[c[h.index('ID')]]}) and still ranked (REQ-10)")
     if "Last scored" in h:
         ls = h.index("Last scored")
         for c in rows:

@@ -3,6 +3,10 @@
 Usage:
   python -I _tools/switch_list.py check [--page agent/GOLIVE.md]   the list's rules; exit 1 with the problems
   python -I _tools/switch_list.py plan  [--page agent/GOLIVE.md]   what goes off now, at the switch, and what stays on
+  python -I _tools/switch_list.py morning --day YYYY-MM-DD [--root <folder>]   the morning after the switch: exactly one
+      pull (GOLIVE.md step 7): the host's `data/pulls/<day>/`, and no old-system numbers file that day, which is any
+      file `_tools/old_folder.py check` saw added or changed that day whose name holds the date (its `old_folder`
+      events). Exit 1 otherwise, naming each (case R85; review 8, R8-14).
 
 The list is the first table on the page with the columns
   | Job | Where it runs | When | What it does | Serves | Overlap with a new job | Recommendation |
@@ -62,11 +66,38 @@ def problems(path):
     return out, rows
 
 
+def morning(root, day):
+    """(problems, lines) for the morning after the switch: one pull, the host's."""
+    import glob
+    import json
+    host = os.path.isfile(os.path.join(root, "data", "pulls", day, "instagram_media.csv"))
+    old = []
+    for p in sorted(glob.glob(os.path.join(root, "data", "events", "*_old_folder_*.json"))):
+        try:
+            e = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for c in (e.get("detail") or {}).get("changes", []):
+            if c.get("kind") in ("added", "changed") and (c.get("after") or "")[:10] == day and day in c.get("path", ""):
+                old.append(c["path"])
+    lines = [f"pulls on {day}: the host's {'data/pulls/' + day + '/' if host else 'none'}; the old system's "
+             + (", ".join(old) if old else "none")]
+    probs = ([] if host else [f"no pull by the host on {day}"]) + \
+            [f"the old system also pulled on {day}: {x} (a job marked off is still on)" for x in old]
+    return probs, lines
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "plan"])
+    ap.add_argument("cmd", choices=["check", "plan", "morning"])
     ap.add_argument("--page", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent", "GOLIVE.md"))
+    ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument("--day")
     a = ap.parse_args()
+    if a.cmd == "morning":
+        probs, lines = morning(a.root, a.day)
+        print("\n".join(lines + probs))
+        sys.exit(1 if probs else 0)
     p, rows = problems(a.page)
     if a.cmd == "check":
         print("\n".join(p) if p else f"switch list: {len(rows)} jobs, every rule kept")

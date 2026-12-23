@@ -6,8 +6,9 @@ Usage:
   python -I _tools/cleanup.py shelf  [--root <folder>]             the one-copy check (case U-O8, review 7 R7-30)
 
 `shelf` only reads: each studio/shelf/<film>/ may hold `upload.mp4` and one cover (cover.png, the one the `made` event names, else cover.jpg, .jpeg or .webp; a second is extra),
-nothing else (reels/MAKING.md step 11). Every other file is listed, a video file as EXTRA VIDEO, with its size; it
-exits 1 if any is found. Moving or deleting them is the making job's or the founder's step, never this check's.
+nothing else (reels/MAKING.md step 11). Every other file is listed, a video file as EXTRA VIDEO, with its size. It also
+looks everywhere else under studio/ (studio/work/, studio/making/, ...) for a file with the same bytes as a shelf
+upload.mp4 (same size, then the same SHA-256), listed as COPY (review 8, R8-03). It exits 1 if any is found. Moving or deleting them is the making job's or the founder's step, never this check's.
 
 The deletion runs only with the founder's yes from the desk (agent/local/cleanup.md, round 4 review): a
 `list_yes` event in data/events/ written by desk.py whose `detail.list_fp` is this list's fingerprint, or a
@@ -16,9 +17,14 @@ Each deleted reel gets a `deleted` event; the host fills files_deleted_on from i
 computer job never writes the ledger).
 
 What is listed (agent/local/cleanup.md):
-  - studio/making/<film>/ or studio/shelf/<film>/ of a reel confirmed live (status confirmed, confirmed_on set);
+  - studio/making/<film>/, studio/work/<film>/ or studio/shelf/<film>/ of a reel confirmed live (status confirmed,
+    confirmed_on set);
   - the folder of a trending reel dropped after its 48 hours (status dropped);
-  - unused openings: studio/making/<film>/openings-unused/ of a confirmed reel (inside the same folder).
+  - unused openings: studio/making/<film>/openings-unused/ of a confirmed reel (inside the same folder);
+  - leftovers of a finished reel already on the shelf (studio/shelf/<film>/upload.mp4 exists): its studio/work/<film>/
+    (working copies: voice, plates, builds, full-size renders; reels/MAKING.md "studio/work/") and studio/making/<film>/.
+    The shelf folder itself stays until the reel is live (review 8, R8-03: 2.4 GB in studio/work/ on 23 Dec 2026 was
+    on no list). Their `deleted` event says `leftover`, so the host never takes it for the reel's own deletion.
 What is never listed:
   - anything outside studio/;
   - a reel whose four text files are not all in reels/scripts/<film>/;
@@ -46,7 +52,7 @@ def plan(root):
     todo, refused = [], []
     for r in led.rows:
         film = r["film"]
-        folders = [os.path.join(studio, part, film) for part in ("making", "shelf")]
+        folders = [os.path.join(studio, part, film) for part in ("making", "work", "shelf")]
         folders = [f for f in folders if os.path.isdir(f)]
         if not folders:
             continue
@@ -68,6 +74,28 @@ def plan(root):
                 continue
             size = sum(os.path.getsize(os.path.join(d, x)) for d, _, xs in os.walk(real) for x in xs)
             todo.append((film, real, size, why))
+    # leftovers of a finished reel waiting on the shelf: its working copies are a second copy (O8, review 8 R8-03)
+    done = {t[1] for t in todo}
+    gone = {r["film"] for r in led.rows if r["status"] in ("confirmed", "dropped")}
+    for part in ("work", "making"):
+        base = os.path.join(studio, part)
+        for film in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            f = os.path.join(base, film)
+            if not os.path.isdir(f) or film in gone or os.path.realpath(f) in done:
+                continue
+            if not os.path.isfile(os.path.join(studio, "shelf", film, "upload.mp4")):
+                continue  # still being made, or not a reel (a dry run, a scene test): not listed
+            missing = [fn for fn in L.TEXT_FILES if not os.path.isfile(os.path.join(root, "reels", "scripts", film, fn))]
+            if missing:
+                refused.append((film, f"studio/{part}/{film}: text files missing in reels/scripts: " + ", ".join(missing)))
+                continue
+            real = os.path.realpath(f)
+            if not real.startswith(studio + os.sep):
+                refused.append((film, f"{f} is outside studio/"))
+                continue
+            size = sum(os.path.getsize(os.path.join(d, x)) for d, _, xs in os.walk(real) for x in xs)
+            todo.append((film, real, size, f"leftover: working copies of a finished reel; {film} is on the shelf "
+                                           f"(studio/shelf/{film}/upload.mp4), which stays until it is live"))
     return led, todo, refused
 
 
@@ -157,6 +185,33 @@ def shelf_extras(root):
     return out
 
 
+def shelf_copies(root):
+    """Files elsewhere under studio/ with the same bytes as a shelf upload.mp4: (film, path, bytes)."""
+    shelf = os.path.join(root, "studio", "shelf")
+    ups = {}
+    for film in sorted(os.listdir(shelf)) if os.path.isdir(shelf) else []:
+        u = os.path.join(shelf, film, "upload.mp4")
+        if os.path.isfile(u):
+            ups.setdefault(os.path.getsize(u), []).append((film, E.fingerprint(u)))
+    out = []
+    for d, dirs, xs in os.walk(os.path.join(root, "studio")):
+        if os.path.realpath(d).startswith(os.path.realpath(shelf)):
+            dirs[:] = []
+            continue
+        for x in sorted(xs):
+            full = os.path.join(d, x)
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                continue
+            if size in ups:
+                fp = E.fingerprint(full)
+                for film, ufp in ups[size]:
+                    if fp == ufp:
+                        out.append((film, os.path.relpath(full, root).replace(os.sep, "/"), size))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["list", "delete", "shelf"])
@@ -169,10 +224,13 @@ def main():
         extras = shelf_extras(a.root)
         for film, path, size, video in extras:
             print(f"{'EXTRA VIDEO' if video else 'EXTRA'} {film}  {path}  {size / 1e6:.1f} MB")
+        copies = shelf_copies(a.root)
+        for film, path, size in copies:
+            print(f"COPY {film}  {path}  {size / 1e6:.1f} MB  (the same bytes as studio/shelf/{film}/upload.mp4)")
         nv = sum(1 for e in extras if e[3])
-        print(f"shelf: {len(extras)} extra files ({nv} video, {sum(e[2] for e in extras) / 1e6:.1f} MB); each film keeps only "
-              f"upload.mp4 and its cover (reels/MAKING.md step 11)")
-        sys.exit(1 if extras else 0)
+        print(f"shelf: {len(extras)} extra files ({nv} video, {sum(e[2] for e in extras) / 1e6:.1f} MB); {len(copies)} copies of a "
+              f"shelf upload elsewhere in studio/; each film keeps only upload.mp4 and its cover (reels/MAKING.md step 11)")
+        sys.exit(1 if extras or copies else 0)
     led, todo, refused = plan(a.root)
     for film, path, size, why in todo:
         print(f"DELETE {film}  {os.path.relpath(path, a.root)}  {size / 1e6:.1f} MB  ({why})")
@@ -194,9 +252,10 @@ def main():
         for film, path, _, _ in todo:
             if (film, path) not in {(f, p) for f, p, _, _ in go}:
                 print(f"WAIT   {film}  (not on the list he said yes to; it goes on today's list for a new yes)")
-        for film, path, _, _ in go:
+        for film, path, _, why in go:
             shutil.rmtree(path)
-            write_event(a.root, a.now, "deleted", film, {"folder": os.path.relpath(path, a.root).replace(os.sep, "/")})
+            rel = os.path.relpath(path, a.root).replace(os.sep, "/")
+            write_event(a.root, a.now, "deleted", film, {"folder": rel, **({"leftover": True} if why.startswith("leftover") else {})})
         print("deleted; one `deleted` event per reel written to data/events/")
 
 

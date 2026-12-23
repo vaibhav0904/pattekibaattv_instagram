@@ -1,5 +1,6 @@
 """Checks for the safety and local-running pieces of review 7 (r7c): U-L1, R92 (new lines), R93, R96 (the computer's
-watcher), U-O14, U-O8.
+watcher), U-O14, U-O8 (studio/work/ leftovers and copies, review 8 R8-03), U-B2 (the verdict's evidence through the
+host's hooks, review 8 R8-04).
 
 Usage: python -X utf8 -I tests/run_safety.py <scratch-folder-outside-this-folder> [--only U-L1,R92,...]
 Every world is made-up and lives in the scratch folder: git worlds from tests/harness/harness.py, small git repos with
@@ -428,6 +429,41 @@ def case_uo14(scr):
           f"named in the scripts: {sorted(names)}; missing: {missing or 'none'}")
 
 
+# ------------------------------------------------------------------ U-B2 through the host's hooks (review 8, R8-04)
+def case_ub2(scr):
+    """The verdict job's evidence must reach main like any data: on 23 Dec 2026 it was written in viewer/VIEWER.md, a
+    rule page, so since r7c the host's hooks held every such verdict on a rule-change/ branch."""
+    CASE[0] = "U-B2"
+    out, host, comp = world(scr, "ub2_git")
+    ev = os.path.join(host, "viewer", "EVIDENCE.md")
+    vw = os.path.join(host, "viewer", "VIEWER.md")
+    before = open(vw, encoding="utf-8").read()
+    s = open(ev, encoding="utf-8").read()
+    write(ev, s.rstrip("\n") + "\n| What worries him | T015 | above usual | above usual | for | 2030-01-21 |\n")
+    r = run([*PY, os.path.join(host, "_tools", "rule_pages.py"), "--root", host])
+    check("rule_pages.py does not count the evidence row as a rule-page change (host_run.sh keeps it on the working branch)",
+          r.returncode == 0 and "viewer/EVIDENCE.md" not in r.stdout, r.stdout.strip()[:120])
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent verdict 2030-01-21 08:50", date="2030-01-21T08:50:00+05:30")
+    pu = git(host, "push", "-q", "origin", "main")
+    check("with the host's hooks on, the verdict's evidence row is committed on main and pushed",
+          c.returncode == 0 and pu.returncode == 0, (c.stderr + pu.stderr).strip()[-160:])
+    write(vw, before.replace("| What worries him |", "| What worries him | T015 (made-up) |", 1))
+    git(host, "add", "-A")
+    c = git(host, "commit", "-q", "-m", "host: agent verdict 2030-01-21 09:00", date="2030-01-21T09:00:00+05:30")
+    check("the same evidence written into viewer/VIEWER.md (a rule page) is refused on main", c.returncode != 0 and "rule page" in c.stderr,
+          c.stderr.strip()[-160:])
+    git(host, "checkout", "-q", "--", "viewer/VIEWER.md")
+    vd = open(os.path.join(HERE, "agent", "jobs", "verdict.md"), encoding="utf-8").read()
+    step = [x for x in vd.splitlines() if x.startswith("6b.")]
+    sync = open(os.path.join(HERE, "agent", "SYNC.md"), encoding="utf-8").read()
+    row = [x for x in sync.splitlines() if x.startswith("| verdicts, early read |")]
+    ctx = open(os.path.join(HERE, "viewer", "CONTEXT.md"), encoding="utf-8").read()
+    check("verdict.md step 6b and SYNC's verdict row write viewer/EVIDENCE.md, never VIEWER.md; viewer/CONTEXT.md lists it",
+          step and "`viewer/EVIDENCE.md`" in step[0] and "Never change `viewer/VIEWER.md`" in step[0]
+          and row and "`viewer/EVIDENCE.md`" in row[0] and "VIEWER.md" not in row[0] and "| `EVIDENCE.md` |" in ctx)
+
+
 # ------------------------------------------------------------------ U-O8
 def case_uo8(scr):
     CASE[0] = "U-O8"
@@ -447,14 +483,65 @@ def case_uo8(scr):
           r.returncode == 1 and len(ex) == 3 and not [x for x in ex if "T001" in x]
           and any(x.startswith("EXTRA VIDEO T002") and "t002_full.mp4" in x for x in ex)
           and any("cover.jpg" in x for x in ex) and before == after, "; ".join(ex))
+    # review 8, R8-03: the working copies moved off the shelf to studio/work/ (23 Dec 2026) were on no list
+    w = os.path.join(scr, "o8w")
+    H.rmtree(w)
+    up = os.urandom(4000)
+    files = {"studio/shelf/T001/upload.mp4": up, "studio/shelf/T001/cover.png": os.urandom(500),
+             "studio/work/T001/out/t001_ig_upload_small.mp4": up, "studio/work/T001/audio/voice.wav": os.urandom(800),
+             "studio/making/T001/plates/p1.png": os.urandom(300),
+             "studio/work/T050/audio/voice.wav": os.urandom(700),  # T050 is still being made: never listed
+             "studio/making/_dryrun/x.mp4": os.urandom(200)}       # not a reel: never listed
+    for f in ("script.txt", "shots.md", "research.md", "beats.csv", "caption.txt"):
+        files[f"reels/scripts/T001/{f}"] = b"made-up\n"
+    for p_, b in files.items():
+        os.makedirs(os.path.dirname(os.path.join(w, p_)), exist_ok=True)
+        open(os.path.join(w, p_), "wb").write(b)
+    import ledger as LG
+    write(os.path.join(w, "data", "ledger.csv"), ",".join(LG.COLUMNS) + "\n" + ",".join(
+        {"film": "T001", "status": "shelf", "yes_at": "2030-01-07 15:43"}.get(c, "") for c in LG.COLUMNS) + "\n")
+    before = sorted((d, f) for d, _, fs in os.walk(w) for f in fs)
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "shelf", "--root", w])
+    check("cleanup.py shelf finds the copy of T001's upload.mp4 in studio/work/ (same bytes) and exits 1",
+          r.returncode == 1 and "COPY T001  studio/work/T001/out/t001_ig_upload_small.mp4" in r.stdout, r.stdout.strip()[-200:])
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "list", "--root", w])
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DELETE")]
+    check("cleanup.py list puts T001's studio/work/ and studio/making/ leftovers on the list for his yes; the shelf folder, "
+          "T050 (being made) and _dryrun are not listed",
+          len(dl) == 2 and all("leftover" in x for x in dl) and any("work" in x for x in dl) and any("making" in x for x in dl)
+          and not [x for x in dl if "shelf" in x.split("(")[0] or "T050" in x or "_dryrun" in x], "; ".join(dl)[:300])
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "delete", "--root", w, "--now", "2030-01-07 17:30"])
+    after = sorted((d, f) for d, _, fs in os.walk(w) for f in fs)
+    check("without the founder's yes nothing is deleted", r.returncode != 0 and before == after, r.stdout.strip()[-120:] + r.stderr.strip()[-120:])
+    fp = [x for x in run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "list", "--root", w]).stdout.splitlines()
+          if "list sha256:" in x][0].split("list ")[-1]
+    write(os.path.join(w, "data", "events", "2030-01-07T173500_computer_list_yes_cleanup_ABCD.json"), json.dumps(
+        {"type": "list_yes", "film": "cleanup", "at": "2030-01-07 17:35", "machine": "computer", "by": "desk.py",
+         "words": "YES CLEANUP", "detail": {"list_fp": fp}}))
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "delete", "--root", w, "--now", "2030-01-07 17:36"])
+    ev = [json.load(open(x, encoding="utf-8")) for x in glob.glob(os.path.join(w, "data", "events", "*_deleted_*.json"))]
+    import events as EV
+    st = EV.state(w, {"T001"})
+    check("with his yes the leftovers go, the shelf copy stays, each `deleted` event says leftover, and the host does not "
+          "take it for the reel's own deletion",
+          r.returncode == 0 and not os.path.exists(os.path.join(w, "studio", "work", "T001"))
+          and not os.path.exists(os.path.join(w, "studio", "making", "T001"))
+          and os.path.isfile(os.path.join(w, "studio", "shelf", "T001", "upload.mp4"))
+          and os.path.isdir(os.path.join(w, "studio", "work", "T050"))
+          and len(ev) == 2 and all(e["detail"].get("leftover") for e in ev) and st["films"]["T001"]["deleted"] is None,
+          f"{len(ev)} deleted events; {r.stdout.strip()[-120:]}")
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "shelf", "--root", w])
+    check("after the cleanup the shelf check passes: one copy per film under studio/", r.returncode == 0, r.stdout.strip()[-160:])
     mk = open(os.path.join(HERE, "reels", "MAKING.md"), encoding="utf-8").read()
+    check("reels/MAKING.md names studio/work/ (working copies) and that its leftovers go on the cleanup list",
+          "`studio/work/<film>/`" in mk and "cleanup list" in mk.split("`studio/work/<film>/`", 1)[1][:600])
     step = [x for x in mk.splitlines() if x.startswith("| 11 |")]
     check("MAKING.md step 11 moves exactly upload.mp4 and the cover, and a lost reel is remade from reels/scripts/<film>/",
           step and "exactly two files" in step[0] and "`upload.mp4`" in step[0] and "cover" in step[0] and "cleanup.py shelf" in step[0]
           and "made again from `reels/scripts/<film>/`" in mk)
 
 
-CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8}
+CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2}
 
 
 def main():

@@ -757,25 +757,22 @@ def bank_page(target, moment):
     if not os.path.exists(os.path.join(target, "topics", "bank_start.csv")):
         return
     import bank as B  # the product tool itself (_tools/bank.py), not a copy in the test
-    d = dt.date(2030, 1, 7)
-    while dt.datetime.combine(d, dt.time(8, 30)) < moment:
-        B.rank(target, d)
-        d += dt.timedelta(days=1)
-    # The topics already made stay in the bank below the ranked ones, with their line scores, so the monthly job can
-    # match each reel to its topic (agent/jobs/monthly.md "Score lines"; review 7, R7-13)
+    # The made-up world's history: the T reels' topics (tests/fixtures/topic_lines.csv) were made before the bank
+    # existed, so they were never ranked. They are laid into the product's own "## Made" table first, with their line
+    # scores, so the monthly job can match each reel to its topic (agent/jobs/monthly.md "Score lines"; review 7,
+    # R7-13). Taking a ranked topic out once it is made is bank.py rank's own work (review 8, R8-07), not the sandbox's.
     made = [r for r in L.Ledger(target).rows if r.get("topic_id")]
     if made:
         tl = topic_lines(target)
         p = os.path.join(target, "topics", "BANK.md")
-        txt = open(p, encoding="utf-8").read().rstrip("\n")
-        lines = ["", "## Made (kept for the monthly score-line check)", "",
-                 "| ID | Topic | Made as | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |", "|---|---|---|---|---|---|---|---|---|---|---|"]
-        for r in sorted(made, key=lambda r: r["topic_id"]):
-            x = tl[r["film"]]
-            sc = [x[f"line{n}"] for n in range(1, 8)]
-            lines.append(f"| {x['topic_id']} | [made-up topic of {r['film']}] | {r['film']} | " + " | ".join(sc)
-                         + f" | {sum(int(v) for v in sc)} |")
-        open(p, "w", encoding="utf-8", newline="\n").write(txt + "\n" + "\n".join(lines) + "\n")
+        lines = open(p, encoding="utf-8").read().rstrip("\n").split("\n")
+        B.add_made(lines, [(tl[r["film"]]["topic_id"], f"[made-up topic of {r['film']}]", r["film"],
+                            [tl[r["film"]][f"line{n}"] for n in range(1, 8)]) for r in sorted(made, key=lambda r: r["topic_id"])])
+        open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+    d = dt.date(2030, 1, 7)
+    while dt.datetime.combine(d, dt.time(8, 30)) < moment:
+        B.rank(target, d)
+        d += dt.timedelta(days=1)
 
 
 def write_shelf(target, shelf_rows):
