@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · blocked: 1 · not run: 4 · partly: 42 · passed: 119
+145 requirements · 166 stories · 141 cases · blocked: 1 · not run: 4 · partly: 33 · passed: 128
 
 ## By requirement
 
@@ -15,21 +15,21 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-01 | A1 | U-A1 | passed |
 | REQ-02 | A2 | R01, R16, R99 | partly |
 | REQ-03 | A3 | R26 | passed |
-| REQ-04 | B1, B2 | R09, U-B1, U-B2 | partly |
+| REQ-04 | B1, B2 | R09, U-B1, U-B2 | passed |
 | REQ-05 | B3 | R25 | passed |
-| REQ-06 | B4, I1 | R08, R09, R10, R83, U-I1 | partly |
+| REQ-06 | B4, I1 | R08, R09, R10, R83, U-I1 | passed |
 | REQ-07 | C4 | R21 | passed |
-| REQ-08 | C1, C2 | R01, U-C2 | partly |
+| REQ-08 | C1, C2 | R01, U-C2 | passed |
 | REQ-09 | C3, Q7 | R76, U-C3 | passed |
-| REQ-10 | C1, C5 | R01, R22 | partly |
-| REQ-11 | C6 | R01, R76 | partly |
-| REQ-12 | W5 | R81 | partly |
+| REQ-10 | C1, C5 | R01, R22 | passed |
+| REQ-11 | C6 | R01, R76 | passed |
+| REQ-12 | W5 | R81 | passed |
 | REQ-13 | D1 | R04, R07 | passed |
 | REQ-14 | D2, D4 | R03, R04, R05 | passed |
 | REQ-15 | D5, M4 | R06, R80, U-M4 | passed |
 | REQ-16 | D6 | R03 | passed |
-| REQ-17 | D3 | R01, R37 | partly |
-| REQ-18 | I1, W7 | R08, R09, R83, U-I1 | partly |
+| REQ-17 | D3 | R01, R37 | passed |
+| REQ-18 | I1, W7 | R08, R09, R83, U-I1 | passed |
 | REQ-116 | W6 | R82 | passed |
 | REQ-19 | W1 | R38, R41 | passed |
 | REQ-20 | W2, M4 | R06, R80, U-M4 | passed |
@@ -69,7 +69,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-41 | Q4, Q9 | R70, R77 | passed |
 | REQ-42 | G5 | R14 | passed |
 | REQ-43 | G4 | R13, R34, R77 | passed |
-| REQ-44 | H1 | R02 | partly |
+| REQ-44 | H1 | R02 | passed |
 | REQ-45 | H2, H3, Z7 | R11, U-H2 | passed |
 | REQ-46 | W8 | R11 | passed |
 | REQ-47 | H3, H4, Q6 | R11, R12, R13, R75 | passed |
@@ -163,21 +163,21 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Story | Cases | Case results | Status |
 |---|---|---|---|
 | A1 | U-A1 | U-A1 pass | passed |
-| A2 | R01, R16, R99 | R01 partly, R16 pass, R99 not run (live) | partly |
+| A2 | R01, R16, R99 | R01 pass, R16 pass, R99 not run (live) | partly |
 | A3 | R26 | R26 pass | passed |
 | B1 | U-B1 | U-B1 pass | passed |
-| B2 | R09, U-B2 | R09 partly, U-B2 partly | partly |
+| B2 | R09, U-B2 | R09 pass, U-B2 pass | passed |
 | B3 | R25 | R25 pass | passed |
-| B4 | R09, R10 | R09 partly, R10 pass | partly |
-| C1 | R01 | R01 partly | partly |
+| B4 | R09, R10 | R09 pass, R10 pass | passed |
+| C1 | R01 | R01 pass | passed |
 | C2 | U-C2 | U-C2 pass | passed |
 | C3 | U-C3 | U-C3 pass | passed |
 | C4 | R21 | R21 pass | passed |
 | C5 | R22 | R22 pass | passed |
-| C6 | R01, R76 | R01 partly, R76 pass | partly |
+| C6 | R01, R76 | R01 pass, R76 pass | passed |
 | D1 | R04, R07 | R04 pass, R07 pass | passed |
 | D2 | R03, R04 | R03 pass, R04 pass | passed |
-| D3 | R01, R37 | R01 partly, R37 pass | partly |
+| D3 | R01, R37 | R01 pass, R37 pass | passed |
 | D4 | R03, R04, R05 | R03 pass, R04 pass, R05 pass | passed |
 | D5 | R06 | R06 pass | passed |
 | D6 | R03 | R03 pass | passed |
@@ -188,7 +188,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | E5 | U-E5, R88 | U-E5 pass, R88 pass | passed |
 | E6 | R87, R100 | R87 partly, R100 pass | partly |
 | E7 | R88 | R88 pass | passed |
-| F1 | R01, U-F1, R99 | R01 partly, U-F1 partly, R99 not run (live) | partly |
+| F1 | R01, U-F1, R99 | R01 pass, U-F1 partly, R99 not run (live) | partly |
 | F2 | U-F2 | U-F2 blocked | blocked |
 | F3 | U-F3 | U-F3 pass | passed |
 | F4 | R16, R17, R65 | R16 pass, R17 pass, R65 pass | passed |
@@ -198,20 +198,20 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | G3 | U-G3 | U-G3 pass | passed |
 | G4 | R13, R34, R77 | R13 pass, R34 pass, R77 pass | passed |
 | G5 | R14 | R14 pass | passed |
-| H1 | R02 | R02 partly | partly |
+| H1 | R02 | R02 pass | passed |
 | H2 | U-H2 | U-H2 pass | passed |
 | H3 | R11 | R11 pass | passed |
 | H4 | R11, R12, R13, R75 | R11 pass, R12 pass, R13 pass, R75 pass | passed |
 | H5 | R15 | R15 pass | passed |
 | H6 | R12 | R12 pass | passed |
-| I1 | R08, R09, U-I1, R83 | R08 pass, R09 partly, U-I1 pass, R83 pass | partly |
+| I1 | R08, R09, U-I1, R83 | R08 pass, R09 pass, U-I1 pass, R83 pass | passed |
 | I2 | R24, R36 | R24 pass, R36 pass | passed |
 | I3 | U-I3 | U-I3 partly | partly |
 | I4 | U-I4 | U-I4 pass | passed |
 | I5 | R23 | R23 pass | passed |
-| J1 | R01, R16, R37, R99 | R01 partly, R16 pass, R37 pass, R99 not run (live) | partly |
-| J2 | R01, R72, R99 | R01 partly, R72 pass, R99 not run (live) | partly |
-| J3 | R02, R04, R08, R11, R15, R32 | R02 partly, R04 pass, R08 pass, R11 pass, R15 pass, R32 pass | partly |
+| J1 | R01, R16, R37, R99 | R01 pass, R16 pass, R37 pass, R99 not run (live) | partly |
+| J2 | R01, R72, R99 | R01 pass, R72 pass, R99 not run (live) | partly |
+| J3 | R02, R04, R08, R11, R15, R32 | R02 pass, R04 pass, R08 pass, R11 pass, R15 pass, R32 pass | passed |
 | J4 | U-J4 | U-J4 partly | partly |
 | J5 | U-J5 | U-J5 pass | passed |
 | J6 | U-J6, R99 | U-J6 pass, R99 not run (live) | partly |
@@ -314,7 +314,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | W2 | R80 | R80 pass | passed |
 | W3 | R79, R84, R100, R101 | R79 partly, R84 pass, R100 pass, R101 partly (live) | partly |
 | W4 | R47 | R47 pass | passed |
-| W5 | R81 | R81 partly | partly |
+| W5 | R81 | R81 pass | passed |
 | W6 | R82 | R82 pass | passed |
 | W7 | R08, R83 | R08 pass, R83 pass | passed |
 | W8 | R11 | R11 pass | passed |
