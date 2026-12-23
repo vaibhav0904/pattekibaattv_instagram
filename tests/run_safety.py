@@ -585,9 +585,11 @@ def case_r93(scr):
           and len(ml) == 1 and "\tPatte Ki Baat: a watched posting run is due: T009" in ml[0]
           and "already told today" in p3.stdout and "posting" not in started3, f"{p2.stdout.strip()[-200:]} | started {started3}")
     rm = open(os.path.join(HERE, "agent", "local", "RUNNER.md"), encoding="utf-8").read()
-    check("RUNNER.md holds the exact Claude scheduled task (10:30 to 17:30 hourly, the runner, the Gmail send of the mail queue) and says it is not created yet",
-          all(k in rm for k in ("`30 10-17 * * *`", "local_runner.py --watch-only", "local_runner.py --mail-list", "send_message",
-                                "--mail-done", "local_runner.py --start", "not created yet")) and "schtasks" not in rm)
+    # founder, 23 Dec 2026: three runs a day (10:30, 14:30, 17:30), created at his yes, in Auto mode (no approval to run)
+    check("RUNNER.md holds the exact Claude scheduled task (10:30, 14:30 and 17:30, the runner, the Gmail send of the mail queue), says it was created, and that it and its jobs run in Auto mode",
+          all(k in rm for k in ("`30 10,14,17 * * *`", "local_runner.py --watch-only", "local_runner.py --mail-list", "send_message",
+                                "--mail-done", "local_runner.py --start", "created 23 Dec 2026", "--permission-mode auto")) and "schtasks" not in rm
+          and "--permission-mode\", \"auto\"" in open(os.path.join(HERE, "_tools", "local_runner.py"), encoding="utf-8").read())
 
 
 # ------------------------------------------------------------------ R96: the computer's watcher
