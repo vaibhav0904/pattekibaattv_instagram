@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+R98,fail,2026-12-23,"live, on the founder's computer: packaging.py check, ledger.py precheck and desk.py (listed only) on S193, S194, S195","captions, tags.json and packaging sheets written and precheck passes for all three; packaging.py refuses all three on the AI label (the desktop composer has none, recorded as no), so no made event, no shelf move, desk lists 0; also upload.mp4 is 73 to 98 MB, not the under-10 MB copy",20cd2c1bd125
