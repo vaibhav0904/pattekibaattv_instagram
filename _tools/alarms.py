@@ -189,10 +189,25 @@ def active(root, now):
         ids = {x["instagram_id"] for x in led.rows if x["instagram_id"]}
         sched = {x["release_at"][:16] for x in led.rows if x["release_at"]}
         cutoff = (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
+        # data/old_booked.csv: what the old system booked before the switch (founder, 23 Dec 2026: it makes nothing new).
+        # Those posts, and anything older than the list, are expected; only a post nobody planned is an alarm.
+        bp = os.path.join(root, "data", "old_booked.csv")
+        booked = list(csv.DictReader(open(bp, encoding="utf-8"))) if os.path.exists(bp) else []
+        bslots = {b["slot_ist"][:16] for b in booked if b["verdict"] != "archived"}
+        listed = min((b["listed_on"] for b in booked), default="")
+
+        def near(when):  # Instagram posts a booked reel within a few minutes of its time
+            try:
+                t = dt.datetime.strptime(when, "%Y-%m-%d %H:%M")
+            except ValueError:
+                return False
+            return any(abs((t - dt.datetime.strptime(s, "%Y-%m-%d %H:%M")).total_seconds()) <= 1800 for s in bslots)
         found = []
         for m in csv.DictReader(open(lmedia, encoding="utf-8")):
             mid = m.get("ig_id") or m.get("id") or ""
             when = (m.get("posted_ist") or m.get("timestamp") or "")[:16]
+            if listed and (when[:10] < listed or near(when)):
+                continue
             if mid and mid not in ids and when[:16] not in sched and when[:10] >= cutoff:
                 found.append((when, m.get("permalink", ""), L.num(m.get("views"))))
         if found:
@@ -200,17 +215,14 @@ def active(root, now):
             lines = "; ".join(f"{dt.datetime.strptime(w, '%Y-%m-%d %H:%M'):%a %d %b %H:%M} ({v:,.0f} views so far)"
                               for w, _, v in found)
             out["unscheduled-posts"] = ("whatsapp", msg(
-                f"Needs your decision: the old reel system is still posting by itself ({len(found)} reel{'s' if len(found) != 1 else ''} in 2 weeks)",
-                f"{len(found)} reel{'s' if len(found) != 1 else ''} went up on Instagram that this new system did not make or plan: {lines}.",
-                "The old reel system on your computer still posts on its own timetable. While it does, the new system cannot plan the "
-                "posting times, and it learns less from those reels, because it does not know their subject or what was expected of them. "
-                "Their numbers are still in your morning reel email.",
-                "this morning's list of posts from Instagram, compared with the new system's list of reels it made.",
-                "decide whether the old system keeps posting.\n"
-                "- Keep it: the page stays active while the new system has no reels of its own ready. This message then comes once a day.\n"
-                "- Stop it: only reels you approve in the new system get posted.\n"
-                "Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it.\n"
-                "To answer: tell Claude in the project chat on your computer \"keep the old system\" or \"stop the old system\"."))
+                f"ALARM: {len(found)} reel{'s' if len(found) != 1 else ''} went up on Instagram that no system planned",
+                f"{len(found)} reel{'s' if len(found) != 1 else ''} went up that neither this system nor the old system's "
+                f"booked list (data/old_booked.csv) has: {lines}.",
+                "Nothing should post without your yes. Someone, or a tool, may be posting to the page, or a booking was missed "
+                "when the old system's list was taken.",
+                "this morning's list of posts from Instagram, compared with this system's reels and the old system's booked list.",
+                "check the posts in Meta Business Suite (Content, then Published). If you posted them yourself, tell Claude in the "
+                "project chat so it adds them; if not, change your Instagram password."))
     # 103p: a computer job failed; the computer silent
     last_fail = {}
     for e in st["failed"]:

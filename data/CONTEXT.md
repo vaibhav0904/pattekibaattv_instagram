@@ -11,6 +11,7 @@ Every number, with where it came from.
 | `ledger.csv` | One row per reel: tags, forecast, numbers at each age, graph reading, verdict, link | The agent only, from the computer's events (`agent/SYNC.md`) |
 | `COLUMNS.md` | What each ledger column means, who fills it, allowed values | Founder |
 | `READING_GUIDE.md` | How the twice-weekly reading is done, and the graph reading | Founder |
+| `old_booked.csv` | The reels the old system booked in Business Suite before the switch (23 Dec 2026), each with its rating (keep, archived); posts at these times are expected, not alarms | Claude, from the old calendar and Business Suite; verdicts by the founder |
 | `followers_history.csv` | Instagram followers by date | `_tools/pull_instagram.py` |
 | `pulls/<date>/` | The raw daily API pull | `_tools/pull_instagram.py` |
 | `readings/<date>.csv` | The Monday and Thursday readings | Agent, or Claude on the founder's computer |
