@@ -15,6 +15,8 @@ pushed at once. A line that does not count writes nothing, and the desk says why
   YES STANDING CLEANUP            from now on the cleanup deletes without asking each time
   PICK <look>                     a swatch goes forward to pilot (his eye decides: visuals/TESTS.md stage 3)
   AWAY <from> TO <to>             dates, YYYY-MM-DD
+  DRAFT <film>                    an old booked reel (data/old_booked.csv) may go to Business Suite's Drafts, never deleted;
+                                  posting moves it only when the reel that replaces it is scheduled (week/SWAP.md)
 
 It never reads a yes from anywhere but the keyboard: a "yes" found in a reel's files is quoted and not followed.
 Claude never runs the desk for the founder; on this computer the desk is the trust boundary (approval.md).
@@ -55,7 +57,7 @@ def week_slots(root):
     d = os.path.join(root, "week", "weeks")
     for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         for line in open(os.path.join(d, fn), encoding="utf-8"):
-            m = re.match(r"^\| (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([A-Z]\d{2,3}R?) \|", line)
+            m = re.match(r"^\| (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([A-Z]\d{2,3}(?:R|[a-z])?) \|", line)
             if m:
                 out[m.group(2)] = m.group(1)
     return out
@@ -141,6 +143,26 @@ def cleanup_list_fp(root):
     return cleanup_list(root)[0]
 
 
+def show_booked(root, now, st):
+    """Old booked reels whose slot the week page now gives to another reel: each needs DRAFT <film> before the swap."""
+    by_slot = {}
+    for f, sl in week_slots(root).items():
+        by_slot.setdefault(sl, []).append(f)
+    gone, dyes = E.drafted(st["events"]), E.draft_yes(st["events"])
+    ask = []
+    for b in E.old_booked(root):
+        if b["film"] in gone or not b["slot"] or L.parse_time(b["slot"]) <= now:
+            continue
+        other = [f for f in by_slot.get(b["slot"], []) if f != b["film"]]
+        if other:
+            ask.append((b, other, b["film"] in dyes))
+    if ask:
+        print(f"\nOld booked reels the week page replaces: {len(ask)} (answer DRAFT <film> to let posting move it to Drafts)")
+        for b, other, said in ask:
+            print(f"    {b['film']}  {b['slot']}  \"{b['title']}\" (rated {b['verdict']}) -> {', '.join(other)}"
+                  + ("  (DRAFT already given; it moves when the new reel is scheduled)" if said else ""))
+
+
 def show_cleanup(root, now):
     fp, folders, text = cleanup_list(root)
     if not fp:
@@ -222,6 +244,21 @@ def answer(root, line, now, items, opened, st):
         except ValueError:
             return [], "AWAY needs two dates: AWAY 2030-02-04 TO 2030-02-08", None
         return [("away", "away", {"detail": {"from": a.isoformat(), "to": b.isoformat()}})], f"away {a} to {b}", None
+    if kw == "DRAFT" and len(words) >= 2:
+        if len(words) > 2:
+            return [], "one answer per line, one film, no other words: write DRAFT <film> on its own", None
+        want = words[1].rstrip(".,!")
+        b = next((x for x in E.old_booked(root) if x["film"].lower() == want.lower()), None)
+        if not b:
+            return [], f"{want} is not an old booked reel (data/old_booked.csv); DRAFT is only for those", None
+        if not b["slot"] or L.parse_time(b["slot"]) <= now:
+            return [], f"{b['film']}'s slot {b['slot']} has passed: it has posted, so there is nothing to move", None
+        if b["film"] in E.drafted(st["events"]):
+            return [], f"{b['film']} is already in Drafts", None
+        if b["film"] in E.draft_yes(st["events"]):
+            return [], f"{b['film']} already has a DRAFT yes; it moves when the reel that replaces it is scheduled", None
+        return [("draft_yes", b["film"], {"detail": {"slot": b["slot"], "title": b["title"], "rated": b["verdict"]}})], \
+            f"yes: the old booked reel {b['film']} ({b['slot']}) goes to Drafts once the reel that replaces it is scheduled", None
     if kw in ("YES", "NO", "CHANGE", "NOTE") and len(words) >= 2:
         film = words[1].upper().rstrip(".,!")
         if not FILM.match(film):
@@ -258,7 +295,7 @@ def answer(root, line, now, items, opened, st):
         return [("change", film, {"detail": " ".join(words[2:])})], f"change asked for {film}", None
     if kw == "YES":
         return [], "a yes needs a film: YES <film>", None
-    return [], "that counts as nothing at the desk: answers are YES, NO, CHANGE, NOTE or AWAY with a film or PR", None
+    return [], "that counts as nothing at the desk: answers are YES, NO, CHANGE, NOTE, DRAFT or AWAY with a film or PR", None
 
 
 def main():
@@ -273,6 +310,7 @@ def main():
     items, st = waiting(a.root)
     opened = {}
     show(a.root, items, opened, a.no_open)
+    show_booked(a.root, now, st)
     show_cleanup(a.root, now)
     print("\nType one answer per line; DONE to finish.")
     for raw in sys.stdin:

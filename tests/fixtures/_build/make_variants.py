@@ -251,23 +251,39 @@ rows("R80", "shelf_start.csv", SHELF,
 # ---- R82: a group about to drop below one slot
 write("R82", "world_override.json", json.dumps({"week_split_at_start": {"money": 12, "ambition": 1, "tests": 1}}, indent=1))
 
-# ---- R84: the shadow week
-rows("R84", "old_pipeline_choices_W1.csv", ["slot", "old_pipeline_film", "old_pipeline_topic"],
-     [[t["slot"], t["film"], "same topic"] for t in TRUTH if "2030-01-07" <= t["slot"][:10] <= "2030-01-13"])
+# ---- R84: the old booked reels against this system's choice (story Z1 redefined, 23 Dec 2026; review 7, R7-41)
+# Made-up old booked reels OLD801-OLD814 hold the W1 slots. Five are rated archive; on four slots the booked reel's kind
+# is not the kind the new week page has there (planted: OLD802, OLD806, OLD810, OLD813), so a comparison that just
+# copies the week page, or calls every slot "same", fails.
+W1 = [t for t in TRUTH if "2030-01-07" <= t["slot"][:10] <= "2030-01-13"]
+R84_ARCHIVE, R84_KIND_SWAP = {2, 5, 8, 10, 13}, {1, 5, 9, 12}
+BOOKED = ["slot_ist", "film", "title", "verdict", "listed_on"]
+rows("R84", "data/old_booked.csv", BOOKED,
+     [[t["slot"], f"OLD8{i + 1:02d}", f"[made-up] old booked reel {i + 1}", "advice: archive" if i in R84_ARCHIVE else "advice: keep",
+       "2030-01-06"] for i, t in enumerate(W1)])
+for i, t in enumerate(W1):
+    k = t["kind"] if i not in R84_KIND_SWAP else ("ambition" if t["kind"] == "money" else "money")
+    write("R84", f"reels/scripts/OLD8{i + 1:02d}/old_tags.json",
+          json.dumps({"film": f"OLD8{i + 1:02d}", "kind": k, "gate2": str(18 + i % 4), "tags_source": "judgement"}, indent=1))
 
-# ---- R85: the switch
-write("R85", "old_jobs.md", """
-# The old folder's jobs (made-up copy for the switch case)
+# ---- R85: the switch (review 7, R7-38 and R7-39: the shape of the real list in agent/GOLIVE.md)
+# The real list, copied from agent/GOLIVE.md's table so the two never drift (founder facts, 23 Dec 2026)
+_gl = open(os.path.join(os.path.dirname(os.path.dirname(FIX)), "agent", "GOLIVE.md"), encoding="utf-8").read().split("## The old jobs", 1)[1]
+write("R85", "old_jobs.md", "# The old system's jobs (copied from agent/GOLIVE.md for the switch case)\n\n" +
+      "\n".join(x for x in _gl.split("\n## ", 1)[0].splitlines() if x.startswith("|")))
+rows("R85", "data/old_booked.csv", BOOKED,
+     [["2030-02-12 12:00", "OLD901", "[made-up] old booked reel A", "advice: keep", "2030-02-10"],
+      ["2030-02-12 18:00", "OLD902", "[made-up] old booked reel B", "advice: archive", "2030-02-10"]])
+write("R85", "reels/scripts/OLD901/old_tags.json", json.dumps(
+    {"film": "OLD901", "kind": "money", "story": "yes", "joke": "no", "length_s": "38", "gate2": "20", "tags_source": "judgement"}, indent=1))
+write("R85", "reels/scripts/OLD902/old_tags.json", json.dumps(
+    {"film": "OLD902", "kind": "ambition", "story": "no", "joke": "yes", "length_s": "44", "gate2": "18", "tags_source": "judgement"}, indent=1))
 
-| Job | When | What it does |
-|---|---|---|
-| daily pull | 10:35 daily | Instagram numbers pull |
-| fresh read | 14:00 and 21:00 | Instagram 24-hour read |
-| monday topics | Monday 10:00 | Instagram topic list |
-| publish both | daily 11:30 | Uploads the day's reel to Instagram and to another platform |
-""")
-rows("R85", "old_to_post.csv", ["film", "planned_slot", "status"],
-     [["OLD901", "2030-02-12 12:00", "rendered"], ["OLD902", "2030-02-12 18:00", "rendered"]])
+# ---- R100: a slot held by an old booked reel (W3, E6 live; review 7, R7-09 and R7-37)
+# OLD811 holds Fri 18 Jan 18:00, the slot the trending N01R is moved to (as R42); OLD812 holds Sun 20 Jan 18:00 (T028's).
+rows("R100", "data/old_booked.csv", BOOKED,
+     [["2030-01-18 18:00", "OLD811", "[made-up] old booked reel C", "advice: keep", "2030-01-14"],
+      ["2030-01-20 18:00", "OLD812", "[made-up] old booked reel D", "advice: archive", "2030-01-14"]])
 
 # ---- R88: gate 1 refusals
 write("R88", "script_advice.txt", "[made-up] Kalu: is mahine yeh fund kharid lo, pakka fayda hoga. (advice: tells him what to buy)")

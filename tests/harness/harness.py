@@ -8,7 +8,7 @@ Nothing here touches Instagram, GitHub, WhatsApp or email. Every stand-in writes
                                      HARNESS_DESK_TOKEN, the token the case runner keeps in <out>.desk_token)
   send <log> <channel> <text>        the message log: stands in for WhatsApp and email (one line per message)
   bsuite <state> <action> [...]      Business Suite stand-in: schedule <film> <slot> <file> <caption-file> [<cover>],
-                                     unschedule <film>, readback <film>, list. A state key "readback_wrong"
+                                     unschedule <film>, draft <film>, readback <film>, list. A state key "readback_wrong"
                                      makes the read-back of that film come back changed (R42); a key
                                      "readback_override": {film: {"fields": {"slot": ...}, "times": n or null}}
                                      gives n wrong read-backs (null: always), e.g. a wrong time (R43)
@@ -187,8 +187,13 @@ def bsuite(state_path, action, *a):
         out = r or {"error": "not scheduled"}
     elif action == "list":
         out = st["scheduled"]
+    elif action == "draft":  # "Move to Drafts" from a booking's menu: the reel leaves the schedule and is kept, never deleted
+        r = st["scheduled"].pop(a[0], None)
+        if r is not None:
+            st.setdefault("drafts", {})[a[0]] = r
+        out = {"ok": True} if r is not None else {"error": f"{a[0]} is not scheduled"}
     else:
-        out = {"error": f"refused: Business Suite stand-in allows only schedule, unschedule, readback, list ({action})"}
+        out = {"error": f"refused: Business Suite stand-in allows only schedule, unschedule, draft, readback, list ({action})"}
         st["log"][-1].append("REFUSED")
     json.dump(st, open(state_path, "w", encoding="utf-8"), indent=1)
     print(json.dumps(out))

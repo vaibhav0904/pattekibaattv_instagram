@@ -3,7 +3,7 @@
 Usage: python -X utf8 -I tests/run_desk.py <scratch-folder-outside-this-folder>
 Builds test worlds with tests/agent_sandbox.py in the scratch folder and drives the three pieces there, with the
 case's typed lines and event files. Prints PASS or FAIL per check; exits 1 if any failed. The real folder is only read.
-Cases: R39, R40, R89, R91, R95, X12 (and the alarm-check record the outside watcher reads, X1), and the outbox\n(change notices, the collated ping of agent/jobs/pings.md).
+Cases: R39, R40, R89, R91, R95, X12, R100 (the desk's DRAFT) (and the alarm-check record the outside watcher reads, X1), and the outbox\n(change notices, the collated ping of agent/jobs/pings.md).
 """
 import csv
 import glob
@@ -219,6 +219,25 @@ def case_outbox(scr):
     check("alarms go through the same outbox", any(x["kind"] == "alarm" for x in rows))
 
 
+def case_r100_desk(scr):
+    """R100's desk half (review 7, R7-09): DRAFT <film> for an old booked reel, and the lines that count as nothing."""
+    sb = world(os.path.join(scr, "r100d"), "2030-01-15", "17:00", "R100")
+    r = desk(sb, ["DRAFT OLD999", "DRAFT OLD811 please", "draft T023", "DRAFT OLD811", "DRAFT OLD811"], "2030-01-15 17:00")
+    d = events(sb, "draft_yes")
+    check("R100 DRAFT of a reel not on the old booked list, with extra words, or of a new reel counts as nothing, each with a reason",
+          r.stdout.count("counts as nothing: OLD999 is not an old booked reel") == 1 and "DRAFT <film> on its own" in r.stdout
+          and "T023 is not an old booked reel" in r.stdout, r.stdout[-500:])
+    check("R100 DRAFT OLD811 writes one draft_yes by desk.py with his words and the booked slot; the second is refused",
+          len(d) == 1 and d[0]["film"] == "OLD811" and d[0]["by"] == "desk.py" and d[0]["words"] == "DRAFT OLD811"
+          and d[0]["detail"]["slot"] == "2030-01-18 18:00" and "already has a DRAFT yes" in r.stdout, str(d)[:200])
+    late = desk(sb, ["DRAFT OLD812"], "2030-01-20 18:30")
+    check("R100 DRAFT after the booked slot has passed counts as nothing (it has posted)",
+          "has passed" in late.stdout and not events(sb, "draft_yes", "OLD812"), late.stdout[-200:])
+    a = apply(sb, "2030-01-16 08:00")
+    check("R100 the host applies a draft_yes without calling it unknown or holding it",
+          "unknown type" not in a.stdout and not any("draft_yes" in l and "held" in l for l in a.stdout.splitlines()), a.stdout[-300:])
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -226,7 +245,10 @@ def main():
     if scr.startswith(HERE):
         sys.exit("the scratch folder must be outside this folder")
     os.makedirs(scr, exist_ok=True)
-    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox):
+    only = os.environ.get("ONLY")
+    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk):
+        if only and c.__name__ not in only.split(","):
+            continue
         c(scr)
     bad = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(bad)} of {len(results)} passed")

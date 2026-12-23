@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · Z1 redefined: the old booked reels against this system's choice (Claude, under the founder's "take decisions on your own"; review 7, R7-41) · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -308,7 +308,7 @@ Every piece of the system is built against these stories, and every story agains
 
 | ID | As the founder, I want… | Done when | REQ |
 |---|---|---|---|
-| Z1 | a shadow week before going live | For one week every job runs and reports marked "shadow", changes no rule page, schedules nothing, and a page compares its choices with the old pipeline's | 111, 79 |
+| Z1 | the old booked reels compared with this system's choice before going live | A calendar of every reel the old system booked (`data/old_booked.csv`) shows its rating (keep or archive, with the reason) beside what this system would put in that slot, and where the kind differs; a booked reel leaves its slot only after my DRAFT at the desk (redefined 23 Dec 2026: the old system makes nothing new, so there is no shadow week to compare) | 111, 79 |
 | Z2 | the old jobs stopped on a set day | On the switch day the old Instagram jobs are off; the next morning has exactly one pull, made by the new system | 112 |
 | Z3 | old reels handed over | Every reel waiting in the old folder has a ledger row with status and tags before the switch | 113, 29 |
 | Z4 | the first day complete | On day 1 the ledger, bank, playbook, week page and shelf pass their checks | 114 |

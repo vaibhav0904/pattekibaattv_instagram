@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 23 Dec 2026 · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 23 Dec 2026 · the 08:00 run adds the old booked reels' rows and rebuilds the week pages; the `draft_yes` event (review 7) · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -10,7 +10,7 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 
 | Job | Runs on | When | Pushes |
 |---|---|---|---|
-| pull, `ledger.py apply-events`, `ledger.py fill`, scoreboard | Host | 08:00 | `data/pulls/`, ledger, `scoreboard/NOW.md` |
+| pull, `ledger.py apply-events`, `ledger.py import-booked`, `week_page.py build`, `ledger.py fill`, scoreboard | Host | 08:00 | `data/pulls/`, ledger, `week/weeks/`, `scoreboard/NOW.md` |
 | `daily.md` | Host | 08:30 | `topics/BANK.md`, `topics/TRENDING.md`, `learning/PLAYBOOK.md` (new guesses), the week page and make requests (`week/weeks/`), `week/SHELF.md`, `decisions/LOG.md` (checkpoint line) |
 | alarm check | Host | every hour, 07:00–23:00 | alarm records |
 | pings (`jobs/pings.md`) | Host | 10:00 and 20:00 | the ping, in `reports/outbox.csv`; the ledger and event state (`ledger.py apply-events`) |
@@ -54,7 +54,7 @@ One file per action, never edited after it is written: `data/events/<YYYY-MM-DD>
 | Field | Meaning |
 |---|---|
 | `id` | The file name |
-| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes`, `listed` (the computer's cleanup list waiting for a yes, so the host's ping names it), `old_folder` (the computer saw the old reel folder change: `_tools/old_folder.py`) |
+| `type` | `made`, `yes`, `no`, `change`, `void`, `scheduled`, `unscheduled`, `deleted`, `failed`, `away`, `founder_note`, `rule_yes`, `list_yes`, `draft_yes` (the founder's DRAFT for an old booked reel), `listed` (the computer's cleanup list waiting for a yes, so the host's ping names it), `old_folder` (the computer saw the old reel folder change: `_tools/old_folder.py`) |
 | `film` | The reel (or the pull request number for `rule_yes`) |
 | `at` | India time of the action |
 | `machine` | `computer` or `host` |

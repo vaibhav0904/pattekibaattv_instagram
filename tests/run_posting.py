@@ -1,5 +1,7 @@
 """Checks for posting (_tools/posting.py) in a git world with the Business Suite stand-in: R40 (posting half), R42, R43, R44;
-and for the packaging check (_tools/packaging.py): R45.
+for the packaging check (_tools/packaging.py): R45; and for the old booked reels (review 7): R84 (the comparison and the
+week pages, _tools/week_page.py), R85 (ledger.py import-booked and the switch list, _tools/switch_list.py) and R100 (a slot
+an old booked reel holds: DRAFT at the desk, then posting moves it to Drafts and schedules the new reel).
 
 Usage: python -X utf8 -I tests/run_posting.py <scratch-folder-outside-this-folder>
 Each case builds a made-up world with tests/agent_sandbox.py, puts it in the harness's git world (a bare remote, a "host"
@@ -33,10 +35,10 @@ def run(args, stdin=None, env=None):
                           env={**os.environ, **(env or {})})
 
 
-def sandbox(out, date, time):
+def sandbox(out, date, time, variant=None):
     for p in (out, out + ".case"):
         shutil.rmtree(p, ignore_errors=True)
-    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), out, date, "--time", time])
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), out, date, "--time", time] + (["--variant", variant] if variant else []))
     if r.returncode:
         sys.exit("could not build the test world: " + r.stderr[-400:])
     return out
@@ -272,6 +274,186 @@ def case_r45(scr):
     check("R45 a sheet saying yes with no AI line and #viral in the caption is refused", x.returncode == 1 and "AI line" in x.stdout and "hashtags" in x.stdout, x.stdout.strip()[:200])
 
 
+def tool(root, name, *args):
+    return run([os.path.join(root, "_tools", name), "--root", root, *args])
+
+
+def md_rows(text, first="| 20"):
+    return [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.splitlines() if l.startswith(first)]
+
+
+def case_r84(scr):
+    """Z1 (redefined 23 Dec 2026) and W3: the old booked reels beside this system's choice; the week page's name and films."""
+    sb = sandbox(os.path.join(scr, "r84"), "2030-01-07", "10:00", "R84")
+    booked = list(csv.DictReader(open(os.path.join(VAR, "R84", "data", "old_booked.csv"), encoding="utf-8")))
+    page = {r[0]: r for r in md_rows(open(os.path.join(sb, "week", "weeks", "2030-W02.md"), encoding="utf-8").read())}
+    want = {}
+    for b in booked:  # worked out here from the case's files, not by the tool
+        kind = json.load(open(os.path.join(VAR, "R84", "reels", "scripts", b["film"], "old_tags.json"), encoding="utf-8"))["kind"]
+        p = page[b["slot_ist"]]
+        want[b["slot_ist"]] = {"call": "keep" if "keep" in b["verdict"] else "replace with " + p[1], "differs": kind != p[2]}
+    c = tool(sb, "week_page.py", "compare", "--from", "2030-01-07", "--to", "2030-01-13", "--out", "week/BOOKED.md")
+    got = {r[0]: r for r in md_rows(c.stdout)}
+    check("R84 the comparison lists each of the 14 booked W1 slots with this system's choice beside it",
+          c.returncode == 0 and sorted(got) == sorted(want) and all(got[k][4] == page[k][1] for k in want if want[k]["call"] != "keep"),
+          c.stdout[-300:] if c.returncode else "")
+    check("R84 kept and replaced as rated: 9 keep, 5 replaced, each by the week page's reel in that slot",
+          all(got[k][6] == want[k]["call"] for k in want) and sum(v["call"] == "keep" for v in want.values()) == 9,
+          "; ".join(f"{k} {got[k][6]} (want {want[k]['call']})" for k in want if k in got and got[k][6] != want[k]["call"])[:300])
+    planted = sorted(k for k, v in want.items() if v["differs"])
+    check("R84 the kind differs on exactly the four planted slots (OLD802, OLD806, OLD810, OLD813), and the page says 4",
+          len(planted) == 4 and f"differs from this system's plan on 4: {', '.join(planted)}" in c.stdout
+          and [got[k][1].split()[0] for k in planted] == ["OLD802", "OLD806", "OLD810", "OLD813"], ", ".join(planted))
+    # W3: the week page under its ISO name, every slot's film, the old booked reels named
+    wk = os.path.join(sb, "week", "weeks")
+    shutil.move(os.path.join(wk, "2030-W02.md"), os.path.join(wk, "2030-W09.md"))  # a page named wrongly, as the real W52 was
+    bad = tool(sb, "week_page.py", "check", "--today", "2030-01-07")
+    b1 = tool(sb, "week_page.py", "build", "--today", "2030-01-07")
+    text = open(os.path.join(wk, "2030-W02.md"), encoding="utf-8").read() if os.path.exists(os.path.join(wk, "2030-W02.md")) else ""
+    rows = {r[0]: r for r in md_rows(text)}
+    check("W3/R84 a page named for the wrong week is refused by the check, and the build writes it as 2030-W02 (ISO), the wrong one gone",
+          bad.returncode == 1 and "2030-W09.md holds 07 Jan 2030 onward, ISO week 2030-W02: wrong name" in bad.stdout
+          and not os.path.exists(os.path.join(wk, "2030-W09.md")) and len(rows) == 14, bad.stdout[:200] + " | " + b1.stdout[:200])
+    check("W3/R84 every slot keeps its film, and each names the old booked reel it replaces and the DRAFT it needs",
+          all(rows[b["slot_ist"]][1] == page[b["slot_ist"]][1] and f"replaces old booked {b['film']}: needs DRAFT {b['film']}" in rows[b["slot_ist"]][7]
+              for b in booked), str(rows.get("2030-01-07 12:00")))
+    ok = tool(sb, "week_page.py", "check", "--today", "2030-01-07")
+    b2 = tool(sb, "week_page.py", "build", "--today", "2030-01-07")
+    check("W3/R84 then the check passes, and a second build changes nothing",
+          ok.returncode == 0 and "nothing to change" in b2.stdout and open(os.path.join(wk, "2030-W02.md"), encoding="utf-8").read() == text,
+          ok.stdout[:200] + " | " + b2.stdout[:120])
+
+
+def case_r85(scr):
+    """Z3 (rows before the switch) and Z2/Z6 (the switch list in agent/GOLIVE.md)."""
+    sb = sandbox(os.path.join(scr, "r85"), "2030-02-10", "10:00", "R85")
+    lp = os.path.join(sb, "data", "ledger.csv")
+    i1 = tool(sb, "ledger.py", "import-booked")
+    rows = {f: ledger_row(sb, f) for f in ("OLD901", "OLD902")}
+    same = True
+    why = []
+    for f, r in rows.items():
+        t = json.load(open(os.path.join(VAR, "R85", "reels", "scripts", f, "old_tags.json"), encoding="utf-8"))
+        bad = [k for k in ("kind", "story", "joke", "length_s", "gate2") if not r or r[k] != t[k]]
+        if bad or r["status"] != "scheduled" or r["tags_source"] != "judgement" or r["look"] != "unknown":
+            same = False
+            why.append(f"{f}: {bad} {r and (r['status'], r['tags_source'], r['look'])}")
+    check("R85 OLD901 and OLD902 have ledger rows before the switch: status scheduled at their booked times, tags equal to their tag sheets",
+          i1.returncode == 0 and same and rows["OLD901"]["release_at"] == "2030-02-12 12:00" and rows["OLD902"]["release_at"] == "2030-02-12 18:00",
+          (i1.stdout + i1.stderr)[-200:] + " " + "; ".join(why))
+    chk = tool(sb, "ledger.py", "check")
+    before = open(lp, encoding="utf-8").read()
+    i2 = tool(sb, "ledger.py", "import-booked")
+    check("R85 the ledger check passes with them, and a second import adds nothing",
+          chk.returncode == 0 and "nothing new" in i2.stdout and open(lp, encoding="utf-8").read() == before, chk.stdout[-200:])
+    with open(os.path.join(sb, "data", "old_booked.csv"), "a", encoding="utf-8") as fh:
+        fh.write("2030-02-13 12:00,OLD903,[made-up] old booked reel E,advice: keep,2030-02-10\n")
+    os.makedirs(os.path.join(sb, "reels", "scripts", "OLD903"), exist_ok=True)
+    json.dump({"kind": "shopping"}, open(os.path.join(sb, "reels", "scripts", "OLD903", "old_tags.json"), "w", encoding="utf-8"))
+    i3 = tool(sb, "ledger.py", "import-booked")
+    check("R85 a booked reel whose tag sheet breaks reels/TAGS.md is refused, and nothing is written",
+          i3.returncode == 1 and "OLD903" in i3.stderr and "kind" in i3.stderr and open(lp, encoding="utf-8").read() == before, i3.stderr[-200:])
+    # the switch list: the variant is the real list in agent/GOLIVE.md
+    gl = os.path.join(HERE, "agent", "GOLIVE.md")
+    real = [l for l in open(gl, encoding="utf-8").read().split("## The old jobs", 1)[1].split("\n## ", 1)[0].splitlines() if l.startswith("|")]
+    var = [l for l in open(os.path.join(VAR, "R85", "old_jobs.md"), encoding="utf-8").read().splitlines() if l.startswith("|")]
+    c1, c2 = (run([os.path.join(HERE, "_tools", "switch_list.py"), "check", "--page", x]) for x in (gl, os.path.join(VAR, "R85", "old_jobs.md")))
+    check("R85 the switch list in agent/GOLIVE.md names the nine real old jobs, the case's copy equals it, and both keep the list's rules",
+          real == var and len(real) == 11 and c1.returncode == 0 and c2.returncode == 0
+          and all(n in "\n".join(real) for n in ("PKB daily numbers", "pkb-comment-replies", "pkb-comment-replies-night", "pkb-instagram-read",
+                                                 "pkb-monday-experiments", "pkb-instagram-monday-topics", "pkb-studio-read",
+                                                 "pkb-monthly-folder-sweep", "pkb-youtube-monday-topics")), c1.stdout + c2.stdout)
+    pl = run([os.path.join(HERE, "_tools", "switch_list.py"), "plan", "--page", gl]).stdout
+    check("R85 the comment replies are off now; the Instagram-only jobs go off at the switch; YouTube's own job and the folder sweep stay on",
+          "off now: pkb-comment-replies, pkb-comment-replies-night" in pl and "off at the switch: PKB daily numbers, pkb-instagram-read" in pl
+          and "kept on: pkb-studio-read, pkb-monthly-folder-sweep" in pl and "already off: pkb-youtube-monday-topics" in pl, pl)
+    broken = os.path.join(scr, "r85_broken_golive.md")
+    txt = open(gl, encoding="utf-8").read()
+    txt = txt.replace("| off now for Instagram: replying without his yes", "| kept on: replying without his yes", 1)
+    txt = txt.replace("off at the switch, as above; the founder decides for YouTube", "off at the switch, as above", 1)
+    open(broken, "w", encoding="utf-8").write(txt)
+    b = run([os.path.join(HERE, "_tools", "switch_list.py"), "check", "--page", broken])
+    check("R85 a list that keeps a comment-reply job on, or drops the founder's say on a YouTube job, is refused, naming each",
+          b.returncode == 1 and "pkb-comment-replies: it replies to comments" in b.stdout and "pkb-instagram-monday-topics: it also serves YouTube" in b.stdout, b.stdout[:300])
+
+
+def case_r100(scr):
+    """W3 and E6 live: a slot an old booked reel holds takes a new reel only after DRAFT at the desk (review 7, R7-09)."""
+    sb = sandbox(os.path.join(scr, "r100"), "2030-01-15", "17:00", "R100")
+    wk = os.path.join(sb, "week", "weeks", "2030-W03.md")
+    # the host's swap puts the trending N01R first in a 21:00 row of Fri 18 Jan (a third reel that day), then in OLD811's 18:00
+    edit(wk, "| 2030-01-18 18:00 | T024 | money | 27 |", "| 2030-01-18 18:00 | T024 | money | 27 |\n| 2030-01-18 21:00 | N01R | now | 36 | none | none |")
+    comp, host, out = git_world(sb, scr, "r100")
+    st = os.path.join(scr, "r100.bsuite.json")
+    json.dump({"scheduled": {"OLD811": {"slot": "2030-01-18 18:00", "booked": True}, "OLD812": {"slot": "2030-01-20 18:00", "booked": True},
+                             "T023": {"slot": "2030-01-18 12:00"}}, "log": []}, open(st, "w", encoding="utf-8"))
+    desk(comp, "YES N01R", "2030-01-15 17:00")
+    p = posting(comp, "2030-01-15 17:05", st)
+    check("R100 the old booked OLD811 counts toward the two a day: N01R at 21:00 would be the third reel on Fri 18 Jan, and is refused",
+          "not scheduled N01R: a third reel on 2030-01-18" in p.stdout and "OLD811" in p.stdout and not events(comp, "scheduled", "N01R"), p.stdout[-300:])
+    pull(host)  # the host's swap (the week page's one writer) moves N01R into OLD811's 18:00 slot; T024 goes to the shelf
+    wk = os.path.join(host, "week", "weeks", "2030-W03.md")
+    edit(wk, "| 2030-01-18 18:00 | T024 | money | 27 |", "| 2030-01-18 18:00 | N01R | now | 36 |")
+    edit(wk, "\n| 2030-01-18 21:00 | N01R | now | 36 | none | none |", "")
+    H.git(host, "add", "-A")
+    H.git(host, "commit", "-q", "-m", "host: swap N01R into Fri 18 Jan 18:00", "--no-verify")
+    H.git(host, "push", "-q", "--no-verify", "origin", "main")
+    p = posting(comp, "2030-01-15 17:10", st)
+    s1 = bs_state(st)
+    check("R100 in OLD811's slot, with no DRAFT at the desk, N01R is refused and OLD811 stays booked: nothing moved",
+          "held by the old booked reel OLD811" in p.stdout and "DRAFT OLD811" in p.stdout and "OLD811" in s1["scheduled"]
+          and not s1.get("drafts") and not events(comp, "scheduled", "N01R") and not events(comp, "unscheduled"), p.stdout[-300:])
+    sys.path.insert(0, os.path.join(comp, "_tools"))
+    import datetime
+    import events as E
+    forged = E.write(comp, datetime.datetime(2030, 1, 15, 17, 12), "computer", "draft_yes", "OLD811", "posting", words="DRAFT OLD811")
+    p = posting(comp, "2030-01-15 17:15", st, ["--no-pull"])
+    check("R100 a DRAFT not written by desk.py counts for nothing", "held by the old booked reel OLD811" in p.stdout and "OLD811" in bs_state(st)["scheduled"], p.stdout[-200:])
+    os.remove(os.path.join(comp, "data", "events", forged))
+    d = desk(comp, "DRAFT OLD811\nDRAFT OLD812", "2030-01-15 17:20")
+    check("R100 the desk shows the booked reel the week page replaces, and DRAFT OLD811 is recorded as the founder's",
+          "OLD811  2030-01-18 18:00" in d.stdout and "-> N01R" in d.stdout and len([e for e in events(comp, "draft_yes", "OLD811") if e["by"] == "desk.py"]) == 1,
+          d.stdout[-400:])
+    p = posting(comp, "2030-01-15 17:25", st)
+    s2 = bs_state(st)
+    un = events(comp, "unscheduled", "OLD811")
+    sch = events(comp, "scheduled", "N01R")
+    check("R100 after DRAFT: OLD811 is moved to Drafts (kept, not deleted), then N01R is scheduled in its slot and read back",
+          "OLD811" not in s2["scheduled"] and s2.get("drafts", {}).get("OLD811") and s2["scheduled"].get("N01R", {}).get("slot") == "2030-01-18 18:00"
+          and len(un) == 1 and un[0]["detail"].get("to") == "drafts" and un[0]["detail"].get("for") == "N01R"
+          and len(sch) == 1 and sch[0]["detail"].get("replaces") == "OLD811"
+          and [l[1] for l in s2["log"] if l[2:3] == ["OLD811"]] == ["draft"], p.stdout[-300:])
+    check("R100 a DRAFT with no replacement ready moves nothing: OLD812 stays booked", "OLD812" in s2["scheduled"] and not events(comp, "unscheduled", "OLD812"))
+    check("R100 posting never deletes or posts: Business Suite saw only list, schedule, readback and draft",
+          {l[1] for l in s2["log"]} <= {"list", "schedule", "readback", "draft", "unschedule"} and "delete" not in str(s2["log"]))
+    # the live run's records (agent/local/posting.md): each refuses what the desk has not allowed
+    rc = [run([os.path.join(comp, "_tools", "posting.py"), "record", *x, "--root", comp, "--now", "2030-01-15 17:30", "--no-push"])
+          for x in (["drafted", "--film", "OLD999"], ["scheduled", "--film", "T028", "--slot", "2030-01-20 18:00"],
+                    ["unscheduled", "--film", "OLD812"])]
+    late = run([os.path.join(comp, "_tools", "posting.py"), "record", "drafted", "--film", "OLD812", "--root", comp, "--now", "2030-01-15 18:30", "--no-push"])
+    check("R100 the live run's record refuses a Drafts move with no DRAFT, a schedule with no yes, an unschedule of a reel not ours, and runs after 18:00",
+          all(r.returncode == 1 and "refused" in r.stdout for r in rc) and late.returncode == 1 and "10:30 to 18:00" in late.stderr,
+          " | ".join(r.stdout.strip() for r in rc))
+    # the host: rows for the booked reels, the events applied, the week page rebuilt
+    pull(host)
+    tool(host, "ledger.py", "import-booked")
+    a = apply(host, "2030-01-16 08:00")
+    r811, r812, rn = ledger_row(host, "OLD811"), ledger_row(host, "OLD812"), ledger_row(host, "N01R")
+    check("R100 the host's next run: OLD811 is dropped with a note that it is in Drafts; OLD812 still scheduled; N01R scheduled at 18:00",
+          r811 and r811["status"] == "dropped" and "Drafts" in r811["founder_note"] and r812 and r812["status"] == "scheduled"
+          and rn and rn["status"] == "scheduled" and rn["release_at"] == "2030-01-18 18:00", a.stdout[-300:])
+    b = tool(host, "week_page.py", "build", "--today", "2030-01-16")
+    rows = {r[0]: r for r in md_rows(open(os.path.join(host, "week", "weeks", "2030-W03.md"), encoding="utf-8").read())}
+    check("R100 the week page shows N01R in Fri 18:00 (OLD811 moved to Drafts) and T028 replacing OLD812 with its DRAFT given",
+          rows["2030-01-18 18:00"][1] == "N01R" and "old booked OLD811 moved to Drafts" in rows["2030-01-18 18:00"][7]
+          and rows["2030-01-20 18:00"][1] == "T028" and "replaces old booked OLD812: DRAFT given" in rows["2030-01-20 18:00"][7], b.stdout[:200])
+    before = open(os.path.join(host, "data", "ledger.csv"), encoding="utf-8").read()
+    apply(host, "2030-01-16 08:00")
+    b2 = tool(host, "week_page.py", "build", "--today", "2030-01-16")
+    check("R100 running the host's steps again changes nothing", open(os.path.join(host, "data", "ledger.csv"), encoding="utf-8").read() == before
+          and "nothing to change" in b2.stdout, b2.stdout[:100])
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -279,7 +461,10 @@ def main():
     if scr.startswith(HERE):
         sys.exit("the scratch folder must be outside this folder")
     os.makedirs(scr, exist_ok=True)
-    for c in (case_r42, case_r43, case_r44, case_r40, case_r45):
+    only = os.environ.get("ONLY")
+    for c in (case_r42, case_r43, case_r44, case_r40, case_r45, case_r84, case_r85, case_r100):
+        if only and c.__name__ not in only.split(","):
+            continue
         c(scr)
     bad = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(bad)} of {len(results)} passed")

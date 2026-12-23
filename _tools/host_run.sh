@@ -1,9 +1,9 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the morning adds the old booked reels' rows and rebuilds the week pages (import-booked, week_page.py; review 7) · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
-#   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
+#   morning      08:00: pull, apply events, old booked rows, week pages, ledger fill, scoreboard, the reel email, then send
 #   alarms       hourly 07:00-23:00: the alarm check, then send
 #   send         the chat link only (_tools/send_outbox.py)
 #   agent <job>  a fresh Hermes run of agent/jobs/<job>.md at the real time, then send
@@ -43,6 +43,10 @@ fi
 case "$TASK" in
   morning)
     py _tools/ledger.py apply-events
+    # the old system's booked reels get their rows before the switch (Z3), and the week pages carry ISO names and every
+    # slot's film, old booked reels included (W3; review 7, 23 Dec 2026). Both change nothing on a second run.
+    py _tools/ledger.py import-booked
+    py _tools/week_page.py build --today "$TODAY"
     py _tools/pull_instagram.py --now "$NOW" && py _tools/ledger.py fill --today "$TODAY" \
       && PULLED=1
     py _tools/build_scoreboard.py --today "$TODAY"

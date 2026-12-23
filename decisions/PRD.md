@@ -1,6 +1,6 @@
 # PRD: the Patte Ki Baat Instagram system
 
-Last updated: 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
+Last updated: 23 Dec 2026 · REQ-111 redefined (the old booked reels against this system's choice), REQ-113 rows before the switch, REQ-21 ISO week names (review 7) · 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
 
 This is the one page that says **what the system must do**. The rules themselves live on their pages, linked from each requirement. The user stories (`tests/STORIES.md`) are tested against this page. The table `tests/TRACE.md` (built by `tests/build_trace.py`) links each requirement to its stories, cases and last result. A requirement with no story is untested.
 
@@ -107,7 +107,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | REQ-116 | No group goes below one slot without the founder's yes | `week/PLAN.md` | W6 |
 | REQ-19 | An empty slot takes the highest-scored approved shelf reel of its kind; else of any kind, with a note; else it stays empty, with a ping | `week/SWAP.md` | W1 |
 | REQ-20 | The shelf holds at most 30; at 30 nothing new is made for it; a reel unpicked for 8 weeks is re-scored or its files listed | `week/SHELF.md` | W2, M4 |
-| REQ-21 | The week is planned every Monday as a page with 14 slots; the founder may change it, and later runs keep his change | `week/weeks/`, `agent/jobs/weekly.md` | W3 |
+| REQ-21 | The week is planned every Monday as a page with 14 slots, named by its ISO week, each slot naming its reel (old booked reels included); the founder may change it, and later runs keep his change | `week/weeks/`, `agent/jobs/weekly.md`, `_tools/week_page.py` | W3 |
 | REQ-22 | Pinned reels and the bio change only with the founder's yes | `week/PROFILE.md` | W4 |
 | REQ-117 | **Never more than two reels a day, counting every kind. No extra slot, ever** (founder, 16 Dec 2026) | `week/PLAN.md` | P10 |
 
@@ -311,9 +311,9 @@ Every alarm says what failed, since when, and what the founder can do. It is sen
 
 | ID | Requirement | Lives in | Stories |
 |---|---|---|---|
-| REQ-111 | A shadow week first: every job runs and reports, marked "shadow", but changes no rule page and schedules nothing; its choices are compared with the old pipeline's | to write: `agent/GOLIVE.md` | Z1 |
+| REQ-111 | Before going live, every reel the old system booked is shown beside what this system would put in its slot, with its rating (keep or archive) and where the kind differs; a booked reel leaves its slot only after the founder's DRAFT at the desk [redefined 23 Dec 2026: the old system makes nothing new, so a shadow week has nothing to compare] | `agent/GOLIVE.md`, `_tools/week_page.py compare` | Z1 |
 | REQ-112 | The switch day comes after the whole pipeline is set up end to end and one or two real reels have gone through it [founder 22 Dec]. On that day the old Instagram jobs are off; from the next day only the new system pulls | `agent/GOLIVE.md` | Z2 |
-| REQ-113 | Every reel waiting in the old folder has a ledger row with status and tags before the switch | `agent/GOLIVE.md` | Z3 |
+| REQ-113 | Every reel waiting in the old folder, and every reel it booked in Business Suite (`data/old_booked.csv`), has a ledger row with status and tags before the switch | `agent/GOLIVE.md`, `_tools/ledger.py import-booked` | Z3 |
 | REQ-114 | On day 1 the ledger, bank, playbook, week page and shelf all pass their checks | `agent/GOLIVE.md` | Z4 |
 | REQ-115 | A written way back turns the old jobs on again within an hour, tested once | `agent/GOLIVE.md` | Z5 |
 | REQ-118 | The switch lists every old job and what it does; one that also serves another platform is not switched off without the founder's word | `agent/GOLIVE.md` | Z6 |

@@ -7,6 +7,7 @@ Usage (from the folder root, or with --root for a sandbox copy):
   python -I _tools/ledger.py apply-events [--now "2030-01-11 08:00"]   the computer's and the desk's events (agent/SYNC.md)
   python -I _tools/ledger.py precheck --film T044            the making job's check before a reel is offered
   python -I _tools/ledger.py check                          every row against reels/TAGS.md and data/COLUMNS.md
+  python -I _tools/ledger.py import-booked [--booked data/old_booked.csv]   rows for the old system's booked reels (Z3)
 
 Columns and their owners: data/COLUMNS.md. Allowed tag values: reels/TAGS.md (read from that page,
 so the rules live in one place). Never edit data/ledger.csv by hand.
@@ -374,6 +375,47 @@ def usual_reel(rows, n=28):
     return vals[k // 2] if k % 2 else (vals[k // 2 - 1] + vals[k // 2]) / 2
 
 
+def import_booked(led, root, booked_path=None):
+    """Story Z3 (decision 23 Dec 2026): every reel the old system booked in Business Suite gets a ledger row before the
+    switch, not when it posts. One row per film in data/old_booked.csv that has none yet: status `scheduled`, release_at
+    its booked time, tags_source `judgement` (it moves no belief and no slot). Its tags come from
+    reels/scripts/<film>/old_tags.json where the computer wrote one from the old folder's files (read only); a tag the
+    old files do not give is `unknown` (viewer `other`, profile_line `none`), as for the other old reels. The founder's
+    rating (keep or archive) goes in founder_note. A film that already has a row is left alone, so a second run adds
+    nothing. Returns the lines it adds."""
+    import events as E
+    if booked_path:
+        tmp = {"film": "", "slot": "", "title": "", "verdict": ""}
+        rows = []
+        for b in csv.DictReader(open(booked_path, encoding="utf-8")):
+            v = (b.get("verdict") or "").lower()
+            rows.append({**tmp, "film": b["film"], "slot": (b.get("slot_ist") or "")[:16], "title": b.get("title", ""),
+                         "verdict": "archive" if "archive" in v else "keep" if "keep" in v else v})
+    else:
+        rows = E.old_booked(root)
+    lines = []
+    for b in rows:
+        if not b["film"] or led.get(b["film"]):
+            continue
+        r = {c: "" for c in COLUMNS}
+        r.update({c: "unknown" for c in TAG_COLS})
+        r.update({"viewer": "other", "profile_line": "none"})
+        tp = os.path.join(root, "reels", "scripts", b["film"], "old_tags.json")
+        src = "none: no tag sheet from the old folder"
+        if os.path.isfile(tp):
+            t = json.load(open(tp, encoding="utf-8"))
+            for k, v in t.items():
+                if k in COLUMNS and k not in ("film", "status", "release_at", "tags_source") and str(v) != "":
+                    r[k] = str(v)
+            src = "reels/scripts/" + b["film"] + "/old_tags.json"
+        r.update({"film": b["film"], "title": r.get("title") or b["title"], "status": "scheduled", "release_at": b["slot"],
+                  "slot": ("noon" if b["slot"][11:13] < "15" else "evening") if b["slot"] else "", "tags_source": "judgement",
+                  "founder_note": f"old system's booking; rated {b['verdict']} (data/old_booked.csv)"})
+        led.rows.append(r)
+        lines.append(f"{b['film']} added: booked by the old system for {b['slot']}, tags from {src}")
+    return lines
+
+
 # ------------------------------------------------------------------ events (agent/SYNC.md section 4)
 def row_from_made(root, f):
     """A new row as the making job's files describe it: reels/scripts/<film>/tags.json (reels/MAKING.md step 10)."""
@@ -435,6 +477,12 @@ def apply_events(led, root, now):
             d = e.get("detail") or {}
             if e["type"] == "scheduled":
                 r["status"], r["release_at"] = "scheduled", (d.get("slot") if isinstance(d, dict) else "") or r["release_at"]
+            elif e["type"] == "unscheduled" and isinstance(d, dict) and d.get("to") == "drafts":
+                # an old booked reel moved to Business Suite's Drafts (founder's DRAFT at the desk): kept there, never posted by us
+                r["status"], r["release_at"] = "dropped", ""
+                note = f"moved to Drafts in Business Suite on {e['at']} (was booked for {d.get('slot', '')}; replaced by {d.get('for', '')})"
+                if note not in r["founder_note"]:
+                    r["founder_note"] = "; ".join(x for x in (r["founder_note"], note) if x)
             elif e["type"] == "unscheduled":
                 r["status"], r["release_at"] = "shelf", ""
             elif e["type"] == "no":
@@ -499,6 +547,8 @@ def main(argv=None):
     s.add_argument("--col", required=True)
     s.add_argument("--value", required=True)
     sub.add_parser("check")
+    ib = sub.add_parser("import-booked")
+    ib.add_argument("--booked")
     pc = sub.add_parser("precheck")
     pc.add_argument("--film", required=True)
     e = sub.add_parser("apply-events")
@@ -541,6 +591,16 @@ def main(argv=None):
         lines = apply_events(led, args.root, parse_time(args.now))
         led.save()
         print("apply-events: " + ("\n  ".join([""] + lines) if lines else "nothing new"))
+    elif args.cmd == "import-booked":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        lines = import_booked(led, args.root, args.booked)
+        rules = allowed_values(args.root)
+        bad = [f"{r['film']}: " + "; ".join(p) for r in led.rows if r["tags_source"] == "judgement" and r["status"] == "scheduled"
+               for p in [check_row(r, rules, args.root)] if p]
+        if bad:
+            die("import-booked: rows would not pass the check, nothing written:\n  " + "\n  ".join(bad))
+        led.save()
+        print("import-booked: " + ("\n  ".join([""] + lines) if lines else "nothing new"))
     elif args.cmd == "precheck":
         problems = check_row(row_from_made(args.root, args.film), allowed_values(args.root), args.root)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

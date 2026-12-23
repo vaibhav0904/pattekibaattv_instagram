@@ -67,8 +67,8 @@ NOT_BUILT = {}  # desk.py, ledger.py apply-events and alarms.py were built on 22
 cases = {}
 for name in ("rehearsal.md", "unit.md", "system.md"):
     text = read(ROOT, "cases", name)
-    for block in re.split(r"\n(?=#{2,3} (?:R\d\d|U-[A-Z]\d+) )", text):
-        m = re.match(r"#{2,3} (R\d\d|U-[A-Z]\d+) ", block)
+    for block in re.split(r"\n(?=#{2,3} (?:R\d{2,3}|U-[A-Z]\d+) )", text):
+        m = re.match(r"#{2,3} (R\d{2,3}|U-[A-Z]\d+) ", block)  # R100 and on (review 7)
         if not m:
             continue
         sm = re.search(r"\*\*Stories:\*\* ([^\n]+)", block)

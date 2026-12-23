@@ -1,6 +1,6 @@
 # The swap rule
 
-Last updated: 23 Dec 2026 · while he is away (case R60) · 22 Dec 2026 · the host moves slots, posting schedules (case R41) · a bump may take a reel with no yes yet · empty slots take approved reels only
+Last updated: 23 Dec 2026 · a slot an old booked reel holds (review 7) · while he is away (case R60) · 22 Dec 2026 · the host moves slots, posting schedules (case R41) · a bump may take a reel with no yes yet · empty slots take approved reels only
 
 ## Trending reels
 
@@ -18,6 +18,14 @@ The founder's yes on the trending reel is also the yes for the swap.
 - A reel at **3 times the usual reel** at its 48-hour read is a hit (`agent/jobs/early-read.md`).
 - Its follow-up is posted within **48 hours of the flag.**
 - It takes the earliest slot it is ready for, whatever that slot's kind. The reel it displaces goes to the shelf. This does not count as a trending bump, and it does not change the split, which moves only at the Monday review (`PLAN.md`).
+
+## When a slot holds an old booked reel
+
+The old system booked 23 reels in Business Suite for 23 Dec 2026 to 3 Jan 2027 (`data/old_booked.csv`). Each holds its slot like any scheduled reel and counts toward the two a day.
+
+- A reel that would take such a slot (a follow-up, a trending reel, a replacement for one rated archive) is put there on the week page as usual, noted "replaces old booked <film>".
+- **The booked reel moves only after the founder's `DRAFT <film>` at the desk**, one per slot (founder, 23 Dec 2026: build the replacement first, then each swap with his yes). Then posting moves it to Business Suite's Drafts, never deletes it, and schedules the new reel in the same run.
+- Without a DRAFT, the new reel waits and the booked reel posts. A DRAFT with no replacement ready moves nothing.
 
 ## When two urgent things want the same slot
 

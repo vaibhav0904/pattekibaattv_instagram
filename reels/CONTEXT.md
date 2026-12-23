@@ -1,6 +1,6 @@
 # Reels
 
-Last updated: 23 Dec 2026 · PACKAGING.md · first version
+Last updated: 23 Dec 2026 · `old_tags.json` for the old booked reels (review 7) · PACKAGING.md · first version
 
 How a reel is built and checked, and the text kept from every reel.
 
@@ -13,7 +13,7 @@ How a reel is built and checked, and the text kept from every reel.
 | `FACTS.md` | Two sources for every number; no advice; no party or leader | Founder |
 | `PACKAGING.md` | What a finished reel carries before it is offered (cover, caption, hashtags, the AI line, the quality checks) | Founder |
 | `MAKING.md` | The making steps, from pulling the repo to pushing back | Founder |
-| `scripts/<film>/` | Kept for every reel: `script.txt`, `shots.md`, `research.md`, `beats.csv` | Making job |
+| `scripts/<film>/` | Kept for every reel: `script.txt`, `shots.md`, `research.md`, `beats.csv`. For an old booked reel (`data/old_booked.csv`) only `old_tags.json`: the tags the old folder's files give, read for `ledger.py import-booked` | Making job |
 
 ## Read first
 

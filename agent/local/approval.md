@@ -1,6 +1,6 @@
 # Local job: the approval desk
 
-Last updated: 22 Dec 2026 · desk.py built
+Last updated: 23 Dec 2026 · DRAFT <film> for an old booked reel (review 7) · 22 Dec 2026 · desk.py built
 
 **Every yes is given here, on the founder's computer. WhatsApp only tells him something is waiting.**
 
@@ -13,6 +13,7 @@ Everything waiting for the founder, oldest deadline first:
 | Waiting | Shown with | Answers |
 |---|---|---|
 | A reel | The upload file, opened to play; caption; cover; slot; topic score; forecast; gate 1 and gate 2 | `YES <film>`, `NO <film> shelf|drop <reason>`, `CHANGE <film> <what>` |
+| An old booked reel the week page replaces | The booked reel, its slot, its rating, and the reel that would take the slot | `DRAFT <film>`: posting may move it to Business Suite's Drafts (never deleted) when its replacement is scheduled (`week/SWAP.md`) |
 | A rule change (pull request) | The page, before and after, and why | `YES PR<n>`, `NO PR<n> <reason>` |
 | A cleanup list | Each folder, its size, and why it may go | `YES LIST <date>`, `NO LIST <date>` |
 | A look pick, a slot move needing a yes, a "stop and ask", an override | What is asked and what it costs | `YES <id>`, `NO <id>`; a look pick is `PICK <look>` |
