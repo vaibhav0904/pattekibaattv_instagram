@@ -895,6 +895,10 @@ def remove_keys(target, moment, truth, events, case):
               "tests/fixtures/leak"):
         full = os.path.join(target, p)
         shutil.rmtree(full, ignore_errors=True) if os.path.isdir(full) else (os.path.exists(full) and os.remove(full))
+    # any other test script too: the sandbox's tests/ holds only the made-up world (a new script would not be listed)
+    for x in os.listdir(os.path.join(target, "tests")):
+        if x.endswith((".py", ".sh")):
+            os.remove(os.path.join(target, "tests", x))
     fx = os.path.join(target, "tests", "fixtures")
     for fn in ("reels_truth.csv", "shelf_truth.csv", "daily_truth.csv"):
         p = os.path.join(fx, fn)
