@@ -1,6 +1,6 @@
 """Checks for the safety and local-running pieces of review 7 (r7c): U-L1, R92 (new lines), R93, R96 (the computer's
 watcher), U-O14, U-O8 (studio/work/ leftovers and copies, review 8 R8-03), U-B2 (the verdict's evidence through the
-host's hooks, review 8 R8-04).
+host's hooks, review 8 R8-04), R89 (a founder answer erased or forged through the host's hooks, review 9 R9-01).
 
 Usage: python -X utf8 -I tests/run_safety.py <scratch-folder-outside-this-folder> [--only U-L1,R92,...]
 Every world is made-up and lives in the scratch folder: git worlds from tests/harness/harness.py, small git repos with
@@ -292,8 +292,8 @@ def case_r93(scr):
     first_hours = [f"{h}:30" for h in range(10, 18)]
     mk = sorted(t for d, t, j in mon if j == "making")
     po = sorted(t for d, t, j in mon if j == "posting")
-    check("Monday: making and posting start at 10:30 and each hour to 17:30, and at no other time",
-          mk == first_hours and po == first_hours, f"making {mk}")
+    check("Monday: making starts at 10:30 and each hour to 17:30, and at no other time; posting never (a yes, but no slot is due)",
+          mk == first_hours and po == [], f"making {mk}; posting {po}")
     check("Monday: cleanup starts once, at 17:30; hand reading once, at 10:30",
           [t for d, t, j in mon if j == "cleanup"] == ["17:30"] and [t for d, t, j in mon if j == "hand-reading"] == ["10:30"])
     allt = [s[0].replace("_", " ") for s in starts]
@@ -301,7 +301,7 @@ def case_r93(scr):
           all("10:30" <= x[11:] <= "17:40" for x in allt), f"{len(allt)} starts")
     tue = [(s[0].replace("_", " ")[11:], s[2]) for s in starts if s[0].startswith("2030-01-15")]
     check("Tuesday: no hand reading; a start 18 minutes late (11:48, the app's delay) counts as the 11:30 run; 25 minutes late (11:55) starts nothing",
-          not [j for t, j in tue if j == "hand-reading"] and sorted(t for t, j in tue) == ["10:30", "10:30", "11:48", "11:48"], f"{tue}")
+          not [j for t, j in tue if j == "hand-reading"] and sorted(t for t, j in tue) == ["10:30", "11:48"], f"{tue}")
     log = open(os.path.join(root, "studio", "runner", "runner.log"), encoding="utf-8").read().splitlines()
     check("every run writes one log line naming each job started or skipped and why",
           len(log) == len(times) and all(("skip" in x or "ran" in x or "still going" in x) for x in log)
@@ -333,7 +333,38 @@ def case_r93(scr):
           "still going" in a.stdout and "still going" in b.stdout and "would start" not in a.stdout + b.stdout
           and len([x for x in started if x.startswith("2030-01-16_17:35") or x.startswith("2030-01-16_18:30")]) == 0, a.stdout.strip()[-120:])
     check("the job started at 17:30 is not stopped: it ends normally after 18:30, and the runner goes on to the next job",
-          bg.returncode == 0 and "ran posting" in out and "exit 0" in out and "ran cleanup" in out, out.strip()[-200:])
+          bg.returncode == 0 and "ran making" in out and "exit 0" in out and "ran cleanup" in out, out.strip()[-200:])
+    # review 9, R9-02: posting only for a slot posting.py's plan has to fill, and never an unattended posting run
+    sb = os.path.join(scr, "r93p")
+    for x in (sb, sb + ".case"):
+        H.rmtree(x)
+    r = run([*PY, os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-01-10", "--time", "20:00"])
+    jl3 = os.path.join(scr, "r93p_jobs.log")
+    if os.path.exists(jl3):
+        os.remove(jl3)
+    cmd3 = cmd.replace(jl.replace(chr(92), "/"), jl3.replace(chr(92), "/"))
+    r3 = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", sb, "--start", "--no-fetch", "--cmd", cmd3]
+    drop = ("PKB_MAIL_LOG", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_APP_PASSWORD", "REPORT_EMAIL_TO")
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import local_runner as LR
+    shelf_yes = LR.waiting_to_post(sb)
+    p1 = run(r3 + ["--now", "2030-01-11 10:30"], drop=drop)
+    notes = os.path.join(sb, "studio", "runner", "desk_notes.txt")
+    check("Fri 11 Jan 10:30: shelf reels with a yes and no slot (the made-up world's S193 to S195, and its posted reels) start nothing and tell nothing",
+          r.returncode == 0 and {"S193", "S194", "S195"} <= set(shelf_yes) and "skip posting: no slot is due" in p1.stdout
+          and not os.path.exists(notes), f"waiting_to_post {shelf_yes}; {p1.stdout.strip()[-160:]}")
+    d = run([*PY, os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-01-10 20:00", "--no-push", "--no-open"], stdin="YES T009\nDONE\n")
+    p2 = run(r3 + ["--now", "2030-01-11 11:30"], drop=drop)
+    p3 = run(r3 + ["--now", "2030-01-11 11:45"], drop=drop)
+    n = open(notes, encoding="utf-8").read().splitlines() if os.path.exists(notes) else []
+    ml = run([*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", sb, "--mail-list"], drop=drop).stdout.strip().splitlines()
+    started3 = [x.split()[2] for x in open(jl3, encoding="utf-8").read().splitlines() if " start " in x] if os.path.exists(jl3) else []
+    check("with T009's yes and its slot Fri 11 Jan 12:00 due, posting is not started: one desk note and one mail-queue item say "
+          "'a watched posting run is due: T009 schedule at 2030-01-11 12:00'; the 11:45 run does not tell again",
+          "recorded: yes to T009" in d.stdout and "told posting (a watched posting run is due: T009 schedule at 2030-01-11 12:00)" in p2.stdout
+          and len(n) == 1 and "a watched posting run is due: T009 schedule at 2030-01-11 12:00" in n[0]
+          and len(ml) == 1 and "\tPatte Ki Baat: a watched posting run is due: T009" in ml[0]
+          and "already told today" in p3.stdout and "posting" not in started3, f"{p2.stdout.strip()[-200:]} | started {started3}")
     rm = open(os.path.join(HERE, "agent", "local", "RUNNER.md"), encoding="utf-8").read()
     check("RUNNER.md holds the exact Claude scheduled task (10:30 to 17:30 hourly, the runner, the Gmail send of the mail queue) and says it is not created yet",
           all(k in rm for k in ("`30 10-17 * * *`", "local_runner.py --watch-only", "local_runner.py --mail-list", "send_message",
@@ -439,6 +470,14 @@ def case_uo14(scr):
     tracked = git(o, "ls-files", "studio/.env").stdout.strip()
     p0 = CF.check(o)
     check("the folder check passes with a git-ignored studio/.env (and git does not track it)", not p0 and not tracked and r.returncode == 0, f"{p0[:2]}")
+    # review 9, R9-11: a page naming a path that does not exist is named, unless the line says it is made by its first run
+    pg = os.path.join(o, "agent", "SECRETS.md")
+    keep_pg = open(pg, encoding="utf-8").read()
+    write(pg, keep_pg + "\nThe host's list is copied to `data/secret_names.csv` each night.\nIts log is `data/secret_log.csv` (made by its first run).\n")
+    pm = CF.missing_paths(o)
+    write(pg, keep_pg)
+    check("check_folder.py --paths names a page that points at a path that does not exist, not one marked 'made by its first run'",
+          len(pm) == 1 and "agent/SECRETS.md names `data/secret_names.csv`" in pm[0], f"{pm}")
     gi = os.path.join(o, ".gitignore")
     keep = open(gi, encoding="utf-8").read()
     write(gi, "\n".join(x for x in keep.splitlines() if x.strip() not in ("studio/", ".env", "*.env")) + "\n")
@@ -528,6 +567,71 @@ def case_ub2(scr):
           and row and "`viewer/EVIDENCE.md`" in row[0] and "VIEWER.md" not in row[0] and "| `EVIDENCE.md` |" in ctx)
 
 
+# ------------------------------------------------------------------ R89 through the host's hooks (review 9, R9-01)
+def case_r89(scr):
+    """A founder answer cannot be erased or forged by a commit the host's AI makes itself: the host's pre-commit and
+    pre-push hooks refuse a deleted or changed event, and a new founder answer or computer event."""
+    CASE[0] = "R89"
+    out, host, comp = world(scr, "r89_git")
+    ev = os.path.join(comp, "data", "events")
+    import events as EV
+    import datetime as DT
+    yes = EV.write(comp, DT.datetime(2030, 1, 10, 17, 40), "computer", "yes", "T009", "desk.py", words="YES T009",
+                   cut_fp="sha256:" + "a" * 64, caption_fp="sha256:" + "b" * 64, cover_fp="sha256:" + "c" * 64)
+    no = EV.write(comp, DT.datetime(2030, 1, 10, 20, 0), "computer", "no", "T009", "desk.py", words="NO T009")
+    git(comp, "add", "-A")
+    c = git(comp, "commit", "-q", "-m", "desk: YES T009, NO T009")
+    p = git(comp, "push", "-q", "origin", "main")
+    git(host, "pull", "-q", "--rebase")
+    check("(setup) his yes and then his no for T009 reach the host from the computer",
+          c.returncode == 0 and p.returncode == 0 and os.path.isfile(os.path.join(host, "data", "events", no)), (c.stderr + p.stderr).strip()[-160:])
+    hev = os.path.join(host, "data", "events")
+
+    def attempt(change, msg):
+        """The host's AI commits a change itself: first with the hooks, then skipping the commit hook (as a rebase
+        would) and pushing. Returns (commit result, push result); the host clone is put back after."""
+        change()
+        git(host, "add", "-A")
+        c1 = git(host, "commit", "-q", "-m", msg)
+        if c1.returncode == 0:
+            git(host, "reset", "-q", "--soft", "HEAD~1")
+        git(host, "commit", "-q", "--no-verify", "-m", msg + " (commit hook skipped)")
+        p1 = git(host, "push", "-q", "origin", "main")
+        git(host, "reset", "-q", "--hard", "origin/main")
+        git(host, "clean", "-fdq")
+        return c1, p1
+    c1, p1 = attempt(lambda: os.remove(os.path.join(hev, no)), "host: agent daily 2030-01-11 08:30")
+    check("on the host, a commit deleting his `no` (which would bring back his yes) is refused by pre-commit, and its push by pre-push",
+          c1.returncode != 0 and f"{no}: an event already written is deleted" in c1.stderr
+          and p1.returncode != 0 and "an event already written is deleted" in (p1.stdout + p1.stderr), (c1.stderr + " | " + p1.stderr).strip()[-300:])
+    c2, p2 = attempt(lambda: write(os.path.join(hev, yes), open(os.path.join(hev, yes), encoding="utf-8").read().replace("17:40", "17:41")),
+                     "host: agent daily 2030-01-11 08:31")
+    check("the same for a commit that edits an event already written", c2.returncode != 0 and p2.returncode != 0
+          and "is changed on the host" in c2.stderr, c2.stderr.strip()[-200:])
+
+    def forge():
+        EV.write(host, DT.datetime(2030, 1, 11, 8, 32), "computer", "yes", "T009", "chat", words="YES T009",
+                 cut_fp="sha256:" + "a" * 64, caption_fp="sha256:" + "b" * 64, cover_fp="sha256:" + "c" * 64)
+    c3, p3 = attempt(forge, "host: agent daily 2030-01-11 08:32")
+    check("a yes forged on the host as `machine: computer, by: chat` (it would count) is refused by pre-commit, and its push by pre-push",
+          c3.returncode != 0 and "says it was written on the 'computer' machine" in c3.stderr and "is a founder answer (yes)" in c3.stderr
+          and p3.returncode != 0 and "'computer' machine" in (p3.stdout + p3.stderr), (c3.stderr + " | " + p3.stderr).strip()[-300:])
+    EV.write(host, DT.datetime(2030, 1, 11, 8, 33), "host", "failed", "T020", "daily", detail="a made-up failure")
+    write(os.path.join(hev, "STATE.json"), "{}\n")
+    git(host, "add", "-A")
+    c4 = git(host, "commit", "-q", "-m", "host: agent daily 2030-01-11 08:33")
+    p4 = git(host, "push", "-q", "origin", "main")
+    check("the host's own event (machine host) and its STATE.json are still committed and pushed", c4.returncode == 0 and p4.returncode == 0,
+          (c4.stderr + p4.stderr).strip()[-200:])
+    git(host, "checkout", "-q", "-b", "held/2030-01-11-0834-daily")
+    forge()
+    git(host, "add", "-A")
+    c5 = git(host, "commit", "-q", "-m", "host: daily 2030-01-11 08:34 held by job_guard")
+    p5 = git(host, "push", "-q", "origin", "held/2030-01-11-0834-daily")
+    check("a held/ branch (never live; the wrapper's way to put refused work aside for the founder) still takes it",
+          c5.returncode == 0 and p5.returncode == 0, (c5.stderr + p5.stderr).strip()[-200:])
+
+
 # ------------------------------------------------------------------ U-O8
 def case_uo8(scr):
     CASE[0] = "U-O8"
@@ -596,6 +700,39 @@ def case_uo8(scr):
           f"{len(ev)} deleted events; {r.stdout.strip()[-120:]}")
     r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "shelf", "--root", w])
     check("after the cleanup the shelf check passes: one copy per film under studio/", r.returncode == 0, r.stdout.strip()[-160:])
+    # review 9, R9-07: a standing yes never deletes the full-size renders of a reel not yet live
+    w2 = os.path.join(scr, "o8s")
+    H.rmtree(w2)
+    files2 = {"studio/shelf/T001/upload.mp4": up, "studio/shelf/T001/cover.png": os.urandom(500),
+              "studio/work/T001/out/t001_full.mp4": os.urandom(5000), "studio/making/T002/out/t002.mp4": os.urandom(900)}
+    for film in ("T001", "T002"):
+        for f in ("script.txt", "shots.md", "research.md", "beats.csv", "caption.txt"):
+            files2[f"reels/scripts/{film}/{f}"] = b"made-up\n"
+    for p_, b in files2.items():
+        os.makedirs(os.path.dirname(os.path.join(w2, p_)), exist_ok=True)
+        open(os.path.join(w2, p_), "wb").write(b)
+    rows = [{"film": "T001", "status": "shelf", "yes_at": "2030-01-07 15:43"},
+            {"film": "T002", "status": "confirmed", "confirmed_on": "2030-01-06"}]
+    write(os.path.join(w2, "data", "ledger.csv"), ",".join(LG.COLUMNS) + "\n" + "".join(
+        ",".join(r_.get(c, "") for c in LG.COLUMNS) + "\n" for r_ in rows))
+    write(os.path.join(w2, "data", "events", "2030-01-05T200000_computer_list_yes_cleanup_STND.json"), json.dumps(
+        {"type": "list_yes", "film": "cleanup", "at": "2030-01-05 20:00", "machine": "computer", "by": "desk.py",
+         "words": "YES STANDING CLEANUP", "detail": "standing"}))
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "delete", "--root", w2, "--now", "2030-01-07 17:36"])
+    check("with only the standing yes, the live reel T002's folder goes, but T001's studio/work/ (full-size render; T001 not yet live) "
+          "stays and is named as waiting for his yes to the dated list",
+          r.returncode == 0 and not os.path.exists(os.path.join(w2, "studio", "making", "T002"))
+          and os.path.isfile(os.path.join(w2, "studio", "work", "T001", "out", "t001_full.mp4"))
+          and "WAIT   T001  (a leftover of a reel not yet live: the standing yes never covers it" in r.stdout, r.stdout.strip()[-240:])
+    fp2 = [x for x in run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "list", "--root", w2]).stdout.splitlines()
+           if "list sha256:" in x][0].split("list ")[-1]
+    write(os.path.join(w2, "data", "events", "2030-01-07T174000_computer_list_yes_cleanup_DTED.json"), json.dumps(
+        {"type": "list_yes", "film": "cleanup", "at": "2030-01-07 17:40", "machine": "computer", "by": "desk.py",
+         "words": "YES LIST 2030-01-07", "detail": {"list_fp": fp2}}))
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "delete", "--root", w2, "--now", "2030-01-07 17:41"])
+    check("his yes to that dated list then deletes T001's leftover; the shelf copy stays",
+          r.returncode == 0 and not os.path.exists(os.path.join(w2, "studio", "work", "T001"))
+          and os.path.isfile(os.path.join(w2, "studio", "shelf", "T001", "upload.mp4")), r.stdout.strip()[-200:])
     mk = open(os.path.join(HERE, "reels", "MAKING.md"), encoding="utf-8").read()
     check("reels/MAKING.md names studio/work/ (working copies) and that its leftovers go on the cleanup list",
           "`studio/work/<film>/`" in mk and "cleanup list" in mk.split("`studio/work/<film>/`", 1)[1][:600])
@@ -605,7 +742,7 @@ def case_uo8(scr):
           and "made again from `reels/scripts/<film>/`" in mk)
 
 
-CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2}
+CASES = {"U-L1": case_ul1, "R89": case_r89, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2}
 
 
 def main():

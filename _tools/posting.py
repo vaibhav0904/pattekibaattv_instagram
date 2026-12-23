@@ -4,7 +4,12 @@ Usage (on the founder's computer, from the folder root):
   python -I _tools/posting.py plan [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--adapter "<command>"]
   python -I _tools/posting.py run  --adapter "<command>" [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--no-pull] [--no-push]
   python -I _tools/posting.py record scheduled|drafted|unscheduled|failed --film F [--slot S] [--for F2] [--step X] [--why Y]
-      the live run's records (agent/local/posting.md "The live run"): one event per step done in the browser, pushed
+                                [--run-started "YYYY-MM-DD HH:MM"]
+      the live run's records (agent/local/posting.md "The live run"): one event per step done in the browser, pushed.
+      --run-started is when the watched run began (default: now). A run that started from 10:30 to before 18:00 may
+      record its steps after 18:00 (founder, 23 Dec 2026: a run started in time may finish later); one that STARTS at
+      18:00 or later is refused, and so is a start in the future or more than 8 hours back. Each event keeps the start
+      (detail run_started; review 9, R9-06).
 
 `plan` only reads: for each slot of the next 7 days on the week pages it says whether the reel may be scheduled, and if
 not, why. `run` pulls, does the plan through the adapter, reads each schedule back, writes the events and pushes at once.
@@ -19,7 +24,8 @@ In tests the adapter is the Business Suite stand-in (tests/harness/harness.py bs
 browser session that drives Business Suite and prints the same lines. Nothing here ever reaches Instagram itself.
 
 What it refuses (writes no `scheduled` event, and says why):
-  - any run before 10:30 or from 18:00 (computer jobs, founder 22 Dec 2026);
+  - any run that starts before 10:30 or from 18:00 (computer jobs, founder 22 Dec 2026; a run started in time may
+    finish later, founder 23 Dec 2026);
   - a reel with no `yes` from desk.py for its current cut: the yes's three fingerprints must equal those of the upload
     file, caption and cover as they are now, and the reel's latest `made` event;
   - a yes given after its deadline (approval.md: noon reel 22:00 the evening before, evening reel 14:00 the same day,
@@ -53,10 +59,21 @@ import ledger as L  # noqa: E402
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 FIRST, LAST = dt.time(10, 30), dt.time(18, 0)
+RUN_LONGEST = dt.timedelta(hours=8)  # as the local runner's lock: a run older than this is not this run
 
 
 def hours_ok(now):
     return FIRST <= now.time() < LAST
+
+
+def run_start_problem(now, started):
+    """None if a step recorded at `now` belongs to a run that started in hours; else why not (R9-06)."""
+    if not hours_ok(started):
+        return (f"posting does not run: this run started at {started:%H:%M}; computer jobs start only 10:30 to 18:00 "
+                f"(a run started in time may finish later); nothing written")
+    if started > now or now - started > RUN_LONGEST:
+        return f"the run's start {started:%Y-%m-%d %H:%M} is not before now or is over 8 hours back; nothing written"
+    return None
 
 
 def scheduled_now(events, film):
@@ -239,15 +256,18 @@ def run(root, now, adapter, pull=True, push=True):
     return out, names
 
 
-def record(root, now, kind, film, slot=None, for_=None, step=None, why=None):
-    """One event for a step the live browser run did (agent/local/posting.md). Returns (event name or None, line)."""
+def record(root, now, kind, film, slot=None, for_=None, step=None, why=None, started=None):
+    """One event for a step the live browser run did (agent/local/posting.md). Returns (event name or None, line).
+    `started`: when the run began (default now); each event's detail keeps it as run_started."""
     st = E.state(root, {r["film"] for r in L.Ledger(root).rows})
+    run_at = (started or now).strftime("%Y-%m-%d %H:%M")
     if kind == "scheduled":
         s = st["films"].get(film) or {}
         files = E.reel_fps(root, film)
         if not (s.get("yes") and not E.founder_origin(s["yes"]) and E.same_cut(s["yes"], files)):
             return None, f"refused: {film} has no yes from the desk or his chat for the files as they are now; record failed instead"
-        return E.write(root, now, "computer", "scheduled", film, "posting", **files, detail={"slot": slot}), f"scheduled {film} at {slot}"
+        return (E.write(root, now, "computer", "scheduled", film, "posting", **files, detail={"slot": slot, "run_started": run_at}),
+                f"scheduled {film} at {slot}")
     if kind == "drafted":
         b = next((x for x in E.old_booked(root) if x["film"] == film), None)
         dy = E.draft_yes(st["events"]).get(film)
@@ -255,13 +275,15 @@ def record(root, now, kind, film, slot=None, for_=None, step=None, why=None):
             return None, f"refused: {film} is not an old booked reel with a DRAFT from the desk"
         return (E.write(root, now, "computer", "unscheduled", film, "posting",
                         detail={"to": "drafts", "slot": slot or b["slot"], "for": for_, "draft_yes": dy["id"],
-                                "why": "old booked reel replaced, with the founder's DRAFT at the desk"}),
+                                "why": "old booked reel replaced, with the founder's DRAFT at the desk", "run_started": run_at}),
                 f"{film} moved to Drafts")
     if kind == "unscheduled":
         if not scheduled_now(st["events"], film):
             return None, f"refused: this system has no scheduled event for {film}"
-        return E.write(root, now, "computer", "unscheduled", film, "posting", detail={"slot": slot, "why": why}), f"unscheduled {film}"
-    return (E.write(root, now, "computer", "failed", film, "posting", detail={"step": step or "Business Suite", "slot": slot, "error": why}),
+        return (E.write(root, now, "computer", "unscheduled", film, "posting", detail={"slot": slot, "why": why, "run_started": run_at}),
+                f"unscheduled {film}")
+    return (E.write(root, now, "computer", "failed", film, "posting",
+                    detail={"step": step or "Business Suite", "slot": slot, "error": why, "run_started": run_at}),
             f"failed {film}: {why}")
 
 
@@ -276,6 +298,7 @@ def main():
     ap.add_argument("--why")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now")
+    ap.add_argument("--run-started")
     ap.add_argument("--adapter")
     ap.add_argument("--no-pull", action="store_true")
     ap.add_argument("--no-push", action="store_true")
@@ -286,9 +309,11 @@ def main():
     if a.cmd == "record":
         if not a.what or not a.film:
             sys.exit("record needs what (scheduled, drafted, unscheduled, failed) and --film")
-        if not hours_ok(now):
-            sys.exit(f"posting does not run at {now:%H:%M}: computer jobs run only 10:30 to 18:00; nothing written")
-        name, line = record(a.root, now, a.what, a.film, a.slot, a.for_, a.step, a.why)
+        started = dt.datetime.strptime(a.run_started, "%Y-%m-%d %H:%M") if a.run_started else now
+        why = run_start_problem(now, started)
+        if why:
+            sys.exit(why)
+        name, line = record(a.root, now, a.what, a.film, a.slot, a.for_, a.step, a.why, started)
         print(line)
         if not name:
             sys.exit(1)

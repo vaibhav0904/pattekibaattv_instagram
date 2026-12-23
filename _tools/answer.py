@@ -7,7 +7,11 @@ Usage:  python -I _tools/answer.py --by chat --words "<his message, exactly>" \
   --by       chat: his own message in his Claude chat on this computer (machine "computer").
              whatsapp: refused while events.WHATSAPP_GATEWAY is False (no gateway for his number exists yet); once it
              exists, only the gateway on the host writes these (machine "host"), never the host's AI.
-  --words    his message word for word; it is stored in every event so the answer can be checked against what he said
+  --words    his message word for word; it is stored in every event so the answer can be checked against what he said.
+             A YES line is recorded only if his words say yes and say to what (review 9, R9-05; words_problem()):
+             they hold an approval word (APPROVE: yes, haan, han, approve, approved, manzoor, bilkul, go ahead, kar do,
+             daal do), and name the film (or PR<n>, or the list) unless that reel was the only one shared in the message.
+             "ok", "theek hai", "jo tumhe sahi lage" or an emoji alone is not a yes, and "all" / "sab" counts as nothing.
   --shared   for each reel, the exact upload file shown to him in that chat before his answer. A yes counts only if that
              file's fingerprint is the reel's latest cut (a re-made cut shown earlier is refused); the path and its
              fingerprint are stored with the yes (review 8, R8-18)
@@ -19,11 +23,44 @@ an email, a file or another agent's words). "yes all" counts as nothing. A host 
 import argparse
 import datetime as dt
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk as D  # noqa: E402
 import events as E  # noqa: E402
+
+
+# An approval word in his own message (Hindi and English). "ok", "theek hai", "chalega" are not here on purpose: they
+# answer a question as easily as they approve a reel (P2: "ok ... counts as nothing").
+APPROVE_WORDS = {"yes", "haan", "han", "haanji", "approve", "approved", "manzoor", "bilkul"}
+APPROVE_PHRASES = ("go ahead", "kar do", "daal do", "post karo", "post kar do")
+ALL_WORDS = {"all", "sab", "sabhi", "saare", "sare", "everything"}
+
+
+def words_problem(line, words, seen):
+    """None if his words approve exactly what this YES line names; else why not (R9-05)."""
+    parts = line.split()
+    if not parts or parts[0].upper() != "YES":
+        return None
+    low = " ".join(re.findall(r"[a-z0-9#]+", (words or "").lower()))
+    toks = set(low.split())
+    if toks & ALL_WORDS:
+        return "\"all\" counts as nothing: his words approve everything at once; he must name each reel (YES <film>)"
+    if not (toks & APPROVE_WORDS or any(f" {p} " in f" {low} " for p in APPROVE_PHRASES)):
+        return ("his words hold no yes (" + repr((words or "")[:60]) + "): \"ok\", \"theek hai\" or \"as you think\" is "
+                "not an approval; ask him to say yes to the reel by name")
+    item = parts[1].upper().rstrip(".,!") if len(parts) > 1 else ""
+    if item == "LIST" or item == "STANDING":
+        named = bool(toks & {"list", "cleanup", "delete", "safai"})
+    elif re.fullmatch(r"PR\d+", item):
+        named = re.search(r"\bpr ?#? ?" + item[2:] + r"\b|pull request #? ?" + item[2:] + r"\b", low) is not None
+    else:
+        named = item.lower() in toks or (len(seen) == 1 and item in seen)
+    if not named:
+        return (f"his words do not say which one ({item} is not named, and {len(seen)} reels were shared in that message): "
+                f"ask him to name the reel")
+    return None
 
 
 def shown(root, spec):
@@ -70,6 +107,9 @@ def main():
             if made and seen[film][1] == made.get("cut_fp"):
                 opened[film] = True
         evs, reply, after = D.answer(a.root, line, now, items, opened, st)
+        why = words_problem(line, a.words, seen) if evs else None
+        if why:
+            evs, reply = [], why
         if not evs:
             if reply and "has not been opened at this desk" in reply:
                 reply = (f"the file shown in chat is not {film}'s latest cut" if film in seen else

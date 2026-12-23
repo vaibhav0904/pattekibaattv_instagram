@@ -10,7 +10,11 @@ task runs --watch-only, emails every note --mail-list prints through the Gmail c
 marks each with --mail-done, then runs --start, and emails the queue once more. Each run:
   1. Decides by the clock and the folder which local jobs are due, in this order:
        hand-reading  Monday and Thursday, at the first run of the day (10:30)
-       posting       each run, while a reel has a yes from the desk and is not yet scheduled (data/events/)
+       posting       each run, while `posting.py plan` has a reel to schedule in a slot of the next 7 days, or one
+                     to unschedule. It is never started unattended: the only Business Suite adapter is the watched
+                     Claude-in-Chrome run (agent/local/posting.md "The live run"), so the runner leaves a desk note and
+                     a mail-queue item "a watched posting run is due: <films, slots>", once a day for the same list
+                     (review 9, R9-02). A shelf reel with a yes and no slot starts nothing.
        making        each run, while the shelf holds fewer than 4 reels or the latest week page has a make request
        cleanup       once a day, at the 17:30 run
      A scheduled job STARTS only from 10:30 to 17:30 India time (a trigger up to 20 minutes late still counts as its
@@ -92,8 +96,21 @@ def alive(pid):
         return False
 
 
+def posting_due(root, now):
+    """[(film, what)] that posting.py's plan has to do now: schedule in a slot of the next 7 days, or unschedule (R9-02)."""
+    import posting as P
+    plan, _ = P.make_plan(root, now)
+    return ([(i["film"], f"schedule at {i['slot']}" + (f" in place of the old booked {i['replaces']}" if i.get("replaces") else ""))
+             for i in plan["schedule"]] + [(u["film"], f"unschedule ({u['why']})") for u in plan["unschedule"]])
+
+
+def posting_text(items):
+    return "a watched posting run is due: " + "; ".join(f"{f} {w}" for f, w in items)
+
+
 def waiting_to_post(root):
-    """Films whose latest desk/posting event is a yes: approved, not yet scheduled."""
+    """Films whose latest desk/posting event is a yes: approved, not yet scheduled (shelf reels included, slot or not:
+    this is not what starts posting; posting_due is)."""
     last = {}
     for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
         e = load(p, {})
@@ -136,8 +153,18 @@ def decide(root, now, state):
             else:
                 due.append((job, "Monday or Thursday, first run of the day"))
         elif job == "posting":
-            w = waiting_to_post(root)
-            (due if w else skip).append((job, f"yes given, not yet scheduled: {', '.join(w)}" if w else "no reel waits to be scheduled"))
+            try:
+                w = posting_due(root, now)
+            except (Exception, SystemExit) as e:  # a damaged ledger or week page: say so, start nothing
+                skip.append((job, f"posting's plan could not be read ({str(e)[:80] or type(e).__name__})"))
+                continue
+            told = state.get("posting_told", "")
+            if not w:
+                skip.append((job, "no slot is due: posting.py plan has nothing to schedule or unschedule"))
+            elif told == key[:10] + " " + posting_text(w):
+                skip.append((job, f"{posting_text(w)}: already told today"))
+            else:
+                due.append((job, posting_text(w)))
         elif job == "making":
             why = make_work(root)
             (due if why else skip).append((job, why or "the shelf is full and no make request waits"))
@@ -192,8 +219,12 @@ def mail_dir(state_dir):
     return os.path.join(state_dir, "mail")
 
 
-def alarm(root, state_dir, now, text):
+def alarm(root, state_dir, now, text, note=False):
+    """Send one alarm (email, else a desk note and the mail queue). note=True: a desk note as well as the email."""
     env = {k: os.environ.get(k, "").strip() for k in MAIL}
+    if note and (os.environ.get("PKB_MAIL_LOG") or all(env.values())):
+        with open(os.path.join(state_dir, "desk_notes.txt"), "a", encoding="utf-8") as f:
+            f.write(f"{now:%Y-%m-%d %H:%M}\t{text.replace(chr(10), ' ')}\n")
     subject = "Patte Ki Baat: " + text.splitlines()[0].replace("ALARM: ", "", 1)
     if os.environ.get("PKB_MAIL_LOG"):
         with open(os.environ["PKB_MAIL_LOG"], "a", encoding="utf-8") as f:
@@ -326,6 +357,18 @@ def silence(root, state_dir, now, w, got, hours, info):
     return f"host silent since {when:%Y-%m-%d %H:%M}: alarm by {via}"
 
 
+def posting_note(root, state_dir, now, what):
+    """The posting job is due, but no programme drives Business Suite: tell him a watched run is due (R9-02)."""
+    return alarm(root, state_dir, now,
+                 f"{what}\n\nWhat happened: posting's plan (_tools/posting.py plan) has reels to put in Business Suite "
+                 f"now: {what.split(': ', 1)[1]}.\n\nWhy it matters: posting is done only by Claude in Chrome in your own "
+                 f"browser with you watching (agent/local/posting.md, \"The live run\"); nothing schedules by itself, so a "
+                 f"slot is missed if no run is done before it.\n\nWhat it is based on: the week page's slots and your yes "
+                 f"events, read by the local runner on your computer at {now:%a %d %b %H:%M}.\n\nWhat you need to do: in a "
+                 f"Claude chat on this computer, ask for the watched posting run (agent/local/posting.md), and watch it.",
+                 note=True)
+
+
 def prompt(job, now):
     return (f"You are the local agent of the Patte Ki Baat Instagram system on the founder's computer. The time is "
             f"{now:%Y-%m-%d %H:%M} (India time). Read AGENTS.md and do its start of every run, then carry out "
@@ -379,6 +422,16 @@ def main():
     disk["watch"] = state.get("watch", {})
     json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
     for job, why in due:
+        if job == "posting":  # never started unattended: a desk note and a mail-queue item instead (R9-02)
+            if not a.start:
+                parts.append(f"would tell posting ({why})")
+                continue
+            via = posting_note(a.root, sd, now, why)
+            disk = load(sp, {})
+            disk["posting_told"] = key[:10] + " " + why
+            json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
+            parts.append(f"told posting ({why}): by {via}; not started")
+            continue
         if not a.start:
             parts.append(f"would start {job} ({why})")
             continue
@@ -390,7 +443,7 @@ def main():
             else ["claude", "-p", prompt(job, now)]
         r = subprocess.run(cmd, cwd=a.root)
         parts.append(f"ran {job} ({why}): exit {r.returncode}")
-    if a.start and due:
+    if a.start and [j for j, _ in due if j != "posting"]:
         try:
             os.remove(lp)
         except OSError:
