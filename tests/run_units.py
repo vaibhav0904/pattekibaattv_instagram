@@ -594,15 +594,23 @@ def next_week():
 
 
 def next_week_moves():
-    """Review 13 (SHOULD 4, 5): the page build makes takes each slot's kind from this week's page, where the slot moves
-    already made are, not from PLAN.md's default layout; and a free slot on a day he is away is "empty: away", never
-    filled from the shelf (week/SWAP.md, story O5)."""
+    """Review 13 (SHOULD 4, 5), changed by review 14: the page build makes carries over only the slot moves the Monday
+    review marked on this week's page ("<kind> (moved <date>)"), and takes every other kind from week/PLAN.md, so an
+    approved PLAN.md change takes effect (SHOULD 3); an AWAY day is planned as usual until he leaves, so the batch he
+    approves has slots, and is "empty: away" from the day he leaves (MUST 2; week/SWAP.md, story O5)."""
     sb = os.path.join(SB, "nw")
     wk = os.path.join(sb, "week", "weeks")
     p4, p5 = os.path.join(wk, "2030-W04.md"), os.path.join(wk, "2030-W05.md")
     t = open(p4, encoding="utf-8").read()
     old = "| 2030-01-22 12:00 | T031 | ambition | 32 | none | none | - | - |"
-    open(p4, "w", encoding="utf-8", newline="\n").write(t.replace(old, old.replace("| none | none | - |", "| none | none | Sonu |")))
+    mon = re.search(r"^\| 2030-01-21 12:00 \|.*$", t, re.M).group(0)
+    mon_money = re.sub(r"\| [^|]* \| [^|]* \|$", "| money | - |", mon)  # a Plan cell as build writes it: not a move
+    t = t.replace(old, old.replace("| none | none | - |", "| none | none | Sonu (moved 2030-01-21) |")).replace(mon, mon_money)
+    open(p4, "w", encoding="utf-8", newline="\n").write(t)
+    led = L.Ledger(sb)  # three more money reels on the shelf (made up), so the shelf reaches his away days
+    base = led.get("T024")
+    led.rows += [{**base, "film": f} for f in ("T091", "T092", "T093")]
+    led.save()
     d = subprocess.run(PY + [os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-01-22 07:00", "--no-push",
                              "--no-open"], capture_output=True, text=True, encoding="utf-8", input="AWAY 2030-02-01 TO 2030-02-02\nDONE\n")
     if os.path.exists(p5):
@@ -610,23 +618,73 @@ def next_week_moves():
     run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-01-22", "--root", sb])
     page = open(p5, encoding="utf-8").read() if os.path.exists(p5) else ""
     rows = {x.split(" | ")[0][2:]: x for x in page.splitlines() if re.match(r"^\| 2030-0[12]-\d\d \d\d:\d\d \|", x)}
-    check("review 13: next week's page takes each slot's kind from this week's page (Tuesday noon moved from ambition to "
-          "Sonu), not PLAN.md's default; the Sonu slot takes no shelf reel, and the ambition reel T022 goes to the next "
-          "ambition slot (Thu 6 PM)",
-          "| 2030-01-29 12:00 | empty | - | - | none | none | Sonu |" in page and "| 2030-01-31 18:00 | T022 |" in page
+    check("review 13: next week's page carries the slot move the Monday review marked on this week's page (Tuesday noon "
+          "moved from ambition to Sonu, 'Sonu (moved 2030-01-21)'), with its mark; the Sonu slot takes no shelf reel, and "
+          "the ambition reel T022 goes to the next ambition slot (Thu 6 PM)",
+          "| 2030-01-29 12:00 | empty | - | - | none | none | Sonu (moved 2030-01-21) |" in page and "| 2030-01-31 18:00 | T022 |" in page
           and "| 2030-01-28 18:00 | T018 |" in page, "; ".join(v for k, v in rows.items() if k[:10] in ("2030-01-29", "2030-01-31")))
     away = [v for k, v in rows.items() if k[:10] in ("2030-02-01", "2030-02-02")]
-    check("review 13: with AWAY 2030-02-01 TO 2030-02-02 at the desk, every free slot of those days is 'empty: away' and no "
-          "shelf reel is put there; the days after are planned as usual",
-          "recorded: away 2030-02-01 to 2030-02-02" in d.stdout and len(away) == 4
-          and all(v.startswith(f"| {v[2:18]} | empty |") and v.rstrip().endswith("| empty: away |") for v in away)
-          and "| 2030-02-03 12:00 |" in page and "empty: away" not in rows.get("2030-02-03 12:00", "x"),
-          "; ".join(away) or d.stdout[-200:])
+    filled = [v for v in away if not v.startswith(f"| {v[2:18]} | empty |")]
+    check("review 14 (MUST 2): AWAY 2030-02-01 TO 2030-02-02 typed on 22 Jan, the page built the same day: those days are "
+          "planned as usual (no 'empty: away' before he leaves), and their money and ambition slots take shelf reels, so "
+          "the batch he approves before leaving has slots",
+          "recorded: away 2030-02-01 to 2030-02-02" in d.stdout and len(away) == 4 and "empty: away" not in page
+          and len(filled) >= 1, "; ".join(away) or d.stdout[-200:])
     again = run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-01-22", "--root", sb])
-    check("review 13: a second build keeps the away marks and changes nothing; week_page.py check passes",
+    check("review 13: a second build changes nothing; week_page.py check passes",
           "nothing to change" in again.stdout and open(p5, encoding="utf-8").read() == page
           and run([os.path.join(sb, "_tools", "week_page.py"), "check", "--today", "2030-01-22", "--root", sb]).returncode == 0,
           again.stdout.strip()[-200:])
+    # the day he leaves: every slot of those days with no reel scheduled is "empty: away", and the shelf reels leave it
+    gone = run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-02-01", "--root", sb])
+    page2 = open(p5, encoding="utf-8").read()
+    rows2 = {x.split(" | ")[0][2:]: x for x in page2.splitlines() if re.match(r"^\| 2030-0[12]-\d\d \d\d:\d\d \|", x)}
+    away2 = [v for k, v in rows2.items() if k[:10] in ("2030-02-01", "2030-02-02")]
+    again2 = run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-02-01", "--root", sb])
+    check("review 14 (MUST 2): built on 1 Feb, the day he leaves, every slot of 1 and 2 Feb with no reel scheduled is "
+          "'empty: away' (the shelf reels placed there before are taken off); 3 Feb is planned as usual; a second build "
+          "changes nothing",
+          len(away2) == 4 and all(v.startswith(f"| {v[2:18]} | empty |") and v.rstrip().endswith("| empty: away |") for v in away2)
+          and "empty: away" not in rows2.get("2030-02-03 12:00", "x") and "nothing to change" in again2.stdout,
+          "; ".join(away2) or gone.stdout[-200:])
+    # review 14 (SHOULD 3): an approved change to PLAN.md's layout reaches the next page; only the marked move is kept
+    pp = os.path.join(sb, "week", "PLAN.md")
+    plan = open(pp, encoding="utf-8").read()
+    row = "| 12 noon | money | ambition |"
+    open(pp, "w", encoding="utf-8", newline="\n").write(plan.replace(row, "| 12 noon | ambition | ambition |", 1))
+    os.remove(p5)
+    run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-01-22", "--root", sb])
+    page3 = open(p5, encoding="utf-8").read()
+    m3 = re.search(r"^\| 2030-01-28 12:00 \|.*$", page3, re.M)
+    check("review 14 (SHOULD 3): PLAN.md's Monday noon changed from money to ambition: next week's Monday noon plan is "
+          "ambition (this week's page says money there, but that is no marked move); the marked Tuesday move is still kept",
+          row in plan and m3 and m3.group(0).split(" | ")[6] == "ambition"
+          and "| 2030-01-29 12:00 | empty | - | - | none | none | Sonu (moved 2030-01-21) |" in page3, m3.group(0) if m3 else page3[-300:])
+    open(pp, "w", encoding="utf-8", newline="\n").write(plan)
+
+
+def r60_away():
+    """R60's scripted line (review 14, MUST 2): on Mon 4 Feb, the day he leaves (AWAY 4 to 8 Feb typed on 3 Feb, with his
+    yes to T057, T058 and T059, scheduled), the host's 08:00 build leaves only those three in 4 to 8 Feb; every other
+    slot of those days is "empty: away" (week/SWAP.md), and the days after keep their reels."""
+    sb = os.path.join(SB, "r60")
+    for p in (sb, sb + ".case"):
+        shutil.rmtree(p, ignore_errors=True)
+    r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, "2030-02-04", "--time", "08:00", "--variant", "R60"])
+    assert r.returncode == 0, r.stderr[-400:]
+    d = subprocess.run(PY + [os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-02-03 21:05", "--no-push",
+                             "--no-open"], capture_output=True, text=True, encoding="utf-8", input="AWAY 2030-02-04 TO 2030-02-08\nDONE\n")
+    run([os.path.join(sb, "_tools", "week_page.py"), "build", "--today", "2030-02-04", "--root", sb])
+    page = open(os.path.join(sb, "week", "weeks", "2030-W06.md"), encoding="utf-8").read()
+    rows = [x.split(" | ") for x in page.splitlines() if re.match(r"^\| 2030-02-0[4-8] \d\d:\d\d \|", x)]
+    held = sorted(x[1] for x in rows if x[1] != "empty")
+    check("R60 (review 14): built on 4 Feb, the day he leaves, only T057, T058 and T059 (scheduled before he left) hold slots "
+          "from 4 to 8 Feb; the other 7 are 'empty: away'; 9 and 10 Feb keep their reels; check passes",
+          "recorded: away 2030-02-04 to 2030-02-08" in d.stdout and len(rows) == 10 and held == ["T057", "T058", "T059"]
+          and sum(1 for x in rows if x[1] == "empty" and x[-1].startswith("empty: away")) == 7
+          and "| 2030-02-09 12:00 | T067 |" in page
+          and run([os.path.join(sb, "_tools", "week_page.py"), "check", "--today", "2030-02-04", "--root", sb]).returncode == 0,
+          f"held {held}")
 
 
 # ---------------------------------------------------------------- U-I3: which score lines predicted results
@@ -670,6 +728,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r60_away(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

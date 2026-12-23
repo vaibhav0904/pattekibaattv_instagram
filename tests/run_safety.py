@@ -1236,6 +1236,70 @@ def case_r103(scr):
     check("review 13: pull request #17, squash-merged as the head he approved, is not named",
           p17.returncode == 0 and not [x for x in findings(w17) if "#17" in x], w17.strip()[-300:])
 
+    # review 14 (SHOULD 2): a "(#n)" commit may change only the rule pages pull request n changed, and only as it did
+    git(host, "checkout", "-q", "main")
+    git(host, "pull", "-q", "--rebase")
+    git(host, "checkout", "-q", "-b", "rule-change/p18")
+    plan, swap = os.path.join(host, "week", "PLAN.md"), os.path.join(host, "week", "SWAP.md")
+    commit(host, "host: a harmless change 18", "17:00", "week/PLAN.md", open(plan, encoding="utf-8").read() + "\nchange 18\n")
+    h18 = git(host, "rev-parse", "HEAD").stdout.strip()
+    swap18 = git(host, "show", "HEAD:week/SWAP.md").stdout
+    push(host, "rule-change/p18", "17:00")
+    git(host, "checkout", "-q", "main")
+    git(comp, "pull", "-q", "--rebase")
+    EV.write(comp, DT.datetime(2030, 1, 7, 17, 10), "computer", "rule_yes", "PR18", "desk.py", words="YES PR18", detail={"head": h18})
+    commit(comp, "desk: YES PR18", "17:10")
+    push(comp, "main", "17:10")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")
+    write(os.path.join(gh, "week", "SWAP.md"), swap18 + "\nhis own later change (made up)\n")
+    commit(gh, "a change he made later\n\nPkb-Machine: computer", "17:15")  # stands for his own marked change
+    push(gh, "main", "17:15", env={"HARNESS_DESK_TOKEN": token})
+    git(gh, "checkout", "-q", "origin/rule-change/p18", "--", "week/PLAN.md", "week/SWAP.md")  # both as at PR18's head
+    commit(gh, "host: tidy (#18)", "17:20")
+    sq18 = git(gh, "rev-parse", "HEAD").stdout.strip()
+    p18, w18 = push(gh, "main", "17:20", env={"HARNESS_DESK_TOKEN": token})
+    f18 = [x for x in findings(w18) if sq18[:8] in x]
+    check("review 14 (SHOULD 2): a commit 'host: tidy (#18)' that sets week/SWAP.md back to how it was at PR18's head (PR18 never "
+          "changed it, so this undoes his later change) is named for week/SWAP.md; week/PLAN.md, changed as PR18 changed it, is not",
+          p18.returncode == 0 and len(f18) == 1 and "week/SWAP.md" in f18[0] and "week/PLAN.md" not in f18[0], w18.strip()[-300:])
+
+    # review 14 (SHOULD 1): his answers reach main through GitHub's merge of the working branch (PR1 is
+    # phase-a-desk-outbox-cases -> main): they count on main, so the merge gives no false finding
+    WB = "phase-a-desk-outbox-cases"
+    git(comp, "pull", "-q", "--rebase")
+    git(comp, "checkout", "-q", "-b", WB)
+    commit(comp, "computer: a rule change for PR21", "18:00", "week/PLAN.md",
+           open(os.path.join(comp, "week", "PLAN.md"), encoding="utf-8").read() + "\nchange 21\n")
+    h21 = git(comp, "rev-parse", "HEAD").stdout.strip()
+    pa, wa = push(comp, WB, "18:00")
+    y21 = EV.write(comp, DT.datetime(2030, 1, 7, 18, 10), "computer", "rule_yes", "PR21", "desk.py", words="YES PR21", detail={"head": h21})
+    y11 = EV.write(comp, DT.datetime(2030, 1, 7, 18, 10), "computer", "yes", "T011", "desk.py", words="YES T011", **fps)
+    cy = commit(comp, "desk: YES PR21", "18:10")
+    pb21, wb21 = push(comp, WB, "18:10")  # his yes pushed on the pull request's own head branch: the head moves
+    git(comp, "checkout", "-q", "main")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")
+    git(gh, "merge", "-q", "--no-ff", "-m", f"Merge pull request #21 from pkb/{WB}", f"origin/{WB}", date=at("18:15"))
+    m21 = git(gh, "rev-parse", "HEAD").stdout.strip()
+    p21, w21 = push(gh, "main", "18:15", env={"HARNESS_DESK_TOKEN": token})
+    f21 = [x for x in findings(wa) + findings(wb21) + findings(w21) if any(k in x for k in (m21[:8], "#21", y21, y11, h21[:8]))]
+    check("review 14 (SHOULD 1): pull request #21 from the working branch, merged by GitHub with his marked rule_yes (and a yes) "
+          "pushed on its head branch after the head he approved: no finding on either branch (the answers count on main through "
+          "the merge, and the commit after the approved head only adds event files)",
+          all(x.returncode == 0 for x in (pa, pb21, p21)) and cy.returncode == 0 and not f21, " | ".join(f21)[-400:] or w21[-300:])
+    git(gh, "checkout", "-q", "-B", WB, f"origin/{WB}")
+    bad = EV.write(gh, DT.datetime(2030, 1, 7, 18, 30), "computer", "yes", "T012", "desk.py", words="YES T012", **fps)
+    commit(gh, "host: alarms 2030-01-07 18:30", "18:30")  # not the computer's: no mark
+    push(gh, WB, "18:30", env={"HARNESS_DESK_TOKEN": token})
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")
+    git(gh, "merge", "-q", "--no-ff", "-m", f"Merge pull request #22 from pkb/{WB}", f"origin/{WB}", date=at("18:35"))
+    p22, w22 = push(gh, "main", "18:35", env={"HARNESS_DESK_TOKEN": token})
+    check("review 14 (SHOULD 1): a founder answer that no computer commit brought in, merged into main the same way, is still "
+          "named on main (EVENT)",
+          p22.returncode == 0 and any(x.startswith("EVENT") and bad in x and "on main" in x for x in findings(w22)), w22.strip()[-300:])
+
     # review 13 (MUST 2): only the watcher's own issues silence a finding, never a pull request or another user's issue
     sys.path.insert(0, os.path.join(HERE, "_tools"))
     import gh_watch as GW
