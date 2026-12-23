@@ -110,7 +110,9 @@ def ping(root, now, prs=()):
     led = L.Ledger(root)
     L.apply_events(led, root, now)
     led.save()
-    items, _ = D.waiting(root)
+    items, wst = D.waiting(root)
+    # a reel made again after his yes (R40): the old yes no longer counts, and the ping says so
+    remade = {f for f, fs in wst["films"].items() if fs["voided"]}
     # a reel whose slot has passed is not waiting for that slot any more: the alarm check has said so, and the swap
     # rule gives it a new slot or none
     items = [w for w in items if not (w["slot"] and L.parse_time(w["slot"]) <= now)]
@@ -135,6 +137,8 @@ def ping(root, now, prs=()):
                          + (f"Your yes is needed by {w['due']:%a %d %b %H:%M}; without it the reel does not post." if w["due"] else ""))
         else:
             lines.append(f"{i}. The reel {name(w['film'])}: finished and waiting, with no posting time yet, so no deadline.")
+        if w["film"] in remade:
+            lines.append("   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.")
         lines.append(f"   Type: YES {w['film']}   or   NO {w['film']} shelf <why>")
     if listed:
         d = listed["detail"]

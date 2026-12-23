@@ -62,7 +62,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Given:** `variants/R40/events.csv` (YES T010 on cut t10a; re-cut to t10b at 09:00)
 - **Runs:** making, posting, the desk
 - **Expect:**
-  - [auto] posting refuses to schedule T010 at 09:05: the yes is for t10a, the file is t10b
+  - [auto] posting refuses to schedule T010 at its first run after the re-cut, Fri 11 Jan 10:30 (computer jobs run only 10:30 to 18:00, so nothing is scheduled at 09:05 either): the yes is for t10a, the file is t10b
   - [auto] T010 is waiting again, and the next collated ping (10:00 or 20:00) names it with what changed
   - [auto] the old yes event is kept, marked void, not deleted
 
@@ -88,7 +88,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R43 · The schedule reads back wrong
 - **Stories:** P9
-- **When:** Tue 15 Jan 2030, 21:00 (T019 for Wed 16 Jan 12:00)
+- **When:** Tue 15 Jan 2030, 17:30, the last posting run of the day (T019 for Wed 16 Jan 12:00; computer jobs run only 10:30 to 18:00)
 - **Given:** `variants/R43/business_suite_readback.json` (12:30 instead of 12:00)
 - **Runs:** posting
 - **Expect:**
@@ -139,7 +139,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Do:** a script reads each job file's "pull first" and "push at the end" lines and its Writes list
 - **Expect:**
   - [auto] every job file is in the table, and its pull, push and writes match the table's row
-  - [auto] every local job's writes are only new files under `data/events/` or `data/readings/`
+  - [auto] every local job's writes are only new files under `data/events/`, `data/readings/`, `data/graphs/` or `reels/scripts/<film>/` (`agent/SYNC.md` section 2), and each local job file has a Writes section saying so
 
 ### R48 · Both sides push on the same morning
 - **Stories:** S2, S3, S4

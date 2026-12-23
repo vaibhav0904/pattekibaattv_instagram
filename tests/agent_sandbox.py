@@ -891,7 +891,7 @@ def remove_keys(target, moment, truth, events, case):
               "tests/agent_sandbox.py", "tests/fixtures/README.md", "tests/expected.json", "tests/TRACE.md",
               "tests/results.csv", "tests/compute_expected.py", "tests/check_expected.py", "tests/build_trace.py",
               "tests/check_tests.py", "tests/fixtures/variants", "tests/fixtures/slots.csv", "tests/check_sandbox.py",
-              "tests/harness", "tests/__pycache__",
+              "tests/harness", "tests/__pycache__", "tests/run_posting.py", "tests/check_sync.py", "tests/host_rehearsal.sh",
               "tests/fixtures/leak"):
         full = os.path.join(target, p)
         shutil.rmtree(full, ignore_errors=True) if os.path.isdir(full) else (os.path.exists(full) and os.remove(full))

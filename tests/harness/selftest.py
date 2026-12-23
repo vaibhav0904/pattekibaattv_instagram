@@ -127,6 +127,13 @@ def main():
     json.dump(s, open(st, "w", encoding="utf-8"))
     rb = H.bsuite(st, "readback", "T010")
     check("bsuite: a wrong read-back can be made on purpose (R42)", rb.get("caption_fp") != fps[cap])
+    s = json.load(open(st, encoding="utf-8"))
+    s["readback_wrong"] = ""
+    s["readback_override"] = {"T010": {"fields": {"slot": "2030-01-11 18:30"}, "times": 1}}
+    json.dump(s, open(st, "w", encoding="utf-8"))
+    r1, r2 = H.bsuite(st, "readback", "T010"), H.bsuite(st, "readback", "T010")
+    check("bsuite: a wrong time is read back as many times as asked, then right (R43)",
+          r1.get("slot") == "2030-01-11 18:30" and r2.get("slot") == "2030-01-11 18:00")
     out = H.bsuite(st, "post_now", "T010")
     check("bsuite: any action but schedule, unschedule, readback and list is refused", "refused" in out.get("error", ""))
 

@@ -7,9 +7,11 @@ Nothing here touches Instagram, GitHub, WhatsApp or email. Every stand-in writes
                                      main that changes a rule page unless it is the desk's merge (the push carries
                                      HARNESS_DESK_TOKEN, the token the case runner keeps in <out>.desk_token)
   send <log> <channel> <text>        the message log: stands in for WhatsApp and email (one line per message)
-  bsuite <state> <action> [...]      Business Suite stand-in: schedule <film> <slot> <file> <caption-file>,
+  bsuite <state> <action> [...]      Business Suite stand-in: schedule <film> <slot> <file> <caption-file> [<cover>],
                                      unschedule <film>, readback <film>, list. A state key "readback_wrong"
-                                     makes the read-back of that film come back changed (R42)
+                                     makes the read-back of that film come back changed (R42); a key
+                                     "readback_override": {film: {"fields": {"slot": ...}, "times": n or null}}
+                                     gives n wrong read-backs (null: always), e.g. a wrong time (R43)
   tripwire <port> <log>              a local stand-in for the Instagram API: logs every call; any call that is
                                      not a read is logged as WRITE and refused
   watcher <remote> <sandbox> <now> <log>
@@ -162,11 +164,13 @@ def bsuite(state_path, action, *a):
     st["log"].append([now_str(), action, *a])
     out = None
     if action == "schedule":
-        film, slot, file, caption = a
+        film, slot, file, caption, *cover = a
         if file and not os.path.exists(file):
             out = {"error": f"no such file {file}"}
         else:
             st["scheduled"][film] = {"slot": slot, "file_fp": sha(file), "caption_fp": sha(caption)}
+            if cover and os.path.exists(cover[0]):
+                st["scheduled"][film]["cover_fp"] = sha(cover[0])
             out = {"ok": True}
     elif action == "unschedule":
         out = {"ok": st["scheduled"].pop(a[0], None) is not None}
@@ -174,6 +178,11 @@ def bsuite(state_path, action, *a):
         r = dict(st["scheduled"].get(a[0], {}))
         if r and st.get("readback_wrong") == a[0]:
             r["caption_fp"] = "sha256:changed-by-business-suite"
+        ov = (st.get("readback_override") or {}).get(a[0])  # R43: a wrong time; "times" wrong answers, then right ones
+        if r and ov and ov.get("times", 1) != 0:
+            r.update(ov["fields"])
+            if ov.get("times") is not None:
+                ov["times"] -= 1
         out = r or {"error": "not scheduled"}
     elif action == "list":
         out = st["scheduled"]

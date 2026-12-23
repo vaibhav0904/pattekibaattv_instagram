@@ -90,7 +90,7 @@ rows("R41", "shelf_start.csv", SHELF, [["T090", "money", "30", "no", "fp90a", "c
 
 # ---- R43: Business Suite reads back a wrong time
 write("R43", "business_suite_readback.json", json.dumps(
-    {"T019": {"scheduled_for": "2030-01-16 12:30", "caption_fp": "c19a", "cut_fp": "t19a"}}, indent=1))
+    {"readback_override": {"T019": {"fields": {"slot": "2030-01-16 12:30"}, "times": None}}}, indent=1))
 
 # ---- R45: a reel missing its packaging
 rows("R45", "packaging.csv", ["film", "cover", "caption_house_format", "hashtags", "ai_line", "ai_label",
