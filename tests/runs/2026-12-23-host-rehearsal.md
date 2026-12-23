@@ -45,6 +45,6 @@ Last updated: 23 Dec 2026 · the normal week, the first live morning and its fix
 
 ## Open
 
-- R01's other six days and the weekly summary, and R03 onward, on the host.
+- The weekly summary with `slot_count.py` on the host (rerun did not finish); day 13's looping morning job; R02 to R89 on the host; the gateway restart for WhatsApp chats.
 - Email from the host: the five `SMTP_*`/`REPORT_EMAIL_TO` lines are empty until the founder adds a Gmail app password. Until then the sender leaves rows waiting (exit 2) and the alarm check sees it.
 - WhatsApp: not linked.
