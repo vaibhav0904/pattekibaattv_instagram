@@ -1,8 +1,15 @@
 #!/bin/sh
-# Runs before every commit: the staged files are checked for secrets and size.
+# Runs before every commit: the staged files are checked for secrets and size, and on the computer's main the commit
+# may change only what the computer writes (agent/SYNC.md section 2: new events, readings, graphs, reels/scripts/).
+# The machine is named once with: git config pkb.machine computer   (or: host)
 root="$(git rev-parse --show-toplevel)"
 py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
+if [ "$(git config --get pkb.machine)" = "computer" ] && [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+  all="$(git diff --cached --name-only)"
+  [ -n "$all" ] && { "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --computer-main $all >&2 || {
+    echo "commit refused: on main the computer may only add events, readings, graphs and reels/scripts" >&2; exit 1; }; }
+fi
 files="$(git diff --cached --name-only --diff-filter=ACM)"
 [ -z "$files" ] && exit 0
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --files $files || {

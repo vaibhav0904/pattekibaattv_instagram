@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs on every commit message: a message holding a token or password is refused, and is never shown back.
+root="$(git rev-parse --show-toplevel)"
+py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
+[ -z "$py" ] && { echo "no working python found: the message check cannot run, so this is blocked" >&2; exit 1; }
+"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --message "$1" >&2 || { echo "commit blocked: the message holds a secret" >&2; exit 1; }

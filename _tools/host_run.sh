@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
@@ -22,10 +22,23 @@ exec 9>"$LOG/.lock"
 flock -w 1800 9 || { echo "lock busy for 30 minutes, giving up"; exit 3; }
 set -a; . "$HOME/.hermes/.env"; set +a
 cd "$REPO" || exit 4
-git pull -q --rebase || echo "git pull failed: working on the last copy"
-
 py() { python3 -X utf8 -I "$@"; }
 send() { py _tools/send_outbox.py --now "$NOW"; }
+# a line for the nightly update's part 7 (agent/jobs/nightly.md lists every outbox row on the nightly channel)
+note() { py _tools/outbox.py --now "$NOW" add --kind update --channel nightly --text "$1"; }
+# a rebase that stopped on a conflict is undone, so the clone is left exactly as it was
+mid_rebase() { [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; }
+
+if git pull -q --rebase --autostash 2>"$LOG/.pullerr"; then
+  if [ -f "$LOG/.down" ]; then
+    note "GitHub could not be reached from $(cat "$LOG/.down") until $NOW. This machine worked on its last copy meanwhile and kept every change; they go up now."
+    rm -f "$LOG/.down"
+  fi
+else
+  mid_rebase && git rebase --abort
+  echo "git pull failed: working on the last copy"; cat "$LOG/.pullerr"
+  [ -f "$LOG/.down" ] || echo "$NOW" > "$LOG/.down"
+fi
 
 case "$TASK" in
   morning)
@@ -57,16 +70,59 @@ EOF
   *) echo "unknown task $TASK"; exit 6 ;;
 esac
 
+# a page problem never stops the data: it is told in the nightly update (the pre-push hook lets it pass on the host)
+py _tools/check_folder.py --soft-ok | grep '^NOTE' | while IFS= read -r l; do
+  t="A page needs mending, but the day's work was still sent to GitHub: ${l#NOTE }."
+  grep -qF -- "$t" reports/outbox.csv 2>/dev/null || note "$t"
+done
+# a rule page is never sent to main: its change goes on its own branch, to wait for his yes at the approval screen
+CUR=$(git symbolic-ref --short -q HEAD)
+RULECH=$(py _tools/rule_pages.py)
+if [ -n "$RULECH" ] && [ -n "$CUR" ]; then
+  BR="rule-change/$(date +%Y-%m-%d-%H%M)-$TASK${JOB:+-$JOB}"
+  if git checkout -q -b "$BR"; then
+    echo "$RULECH" | while IFS= read -r f; do git add -A -- "$f"; done
+    git commit -q -m "host: rule change by $TASK${JOB:+ $JOB} $NOW, waiting for the founder's yes" \
+      && git push -q origin "$BR" \
+      && PRMSG="The $TASK${JOB:+ $JOB} job changed a page of the rules ($(echo $RULECH | tr '\n' ' ')). Rules change only with your yes, so it was not made live: it waits on the branch $BR on GitHub as a proposed change."
+    git checkout -q "$CUR"
+    [ -n "${PRMSG:-}" ] && note "$PRMSG"
+  fi
+fi
+
 git add -A
 if ! git diff --cached --quiet; then
   if git commit -q -m "host: $TASK${JOB:+ $JOB} $NOW"; then
-    if ! { git push -q || { git pull -q --rebase && git push -q; }; }; then
-      echo "push failed"
-      WHY=$(py _tools/check_folder.py 2>&1 | grep -m1 FAIL)
-      # the record stays here until fixed; the alarm reaches the founder by the sender, which reads this copy
+    : > "$LOG/.pusherr"
+    if git push -q 2>>"$LOG/.pusherr"; then PUSHED=1
+    elif git pull -q --rebase 2>>"$LOG/.pusherr"; then git push -q 2>>"$LOG/.pusherr" && PUSHED=1
+    fi
+    if [ "${PUSHED:-}" = 1 ]; then
+      rm -f "$LOG/.pushfails"
+    elif mid_rebase; then
+      # a conflict Git cannot merge: stop, leave the clone as it was, tell him at once (agent/SYNC.md section 1)
+      for f in $(git diff --name-only --diff-filter=U); do
+        BASE=$(git merge-base ORIG_HEAD origin/$CUR 2>/dev/null)
+        THEIRS=$(git diff -U0 "${BASE:-HEAD}" origin/$CUR -- "$f" 2>/dev/null | grep '^+[^+]' | cut -c2- | head -3 | tr '\n' ' ')
+        MINE=$(git diff -U0 "${BASE:-HEAD}" ORIG_HEAD -- "$f" 2>/dev/null | grep '^+[^+]' | cut -c2- | head -3 | tr '\n' ' ')
+        CONF="${CONF:-}${CONF:+; }$f (on GitHub it reads: ${THEIRS}; this machine's version reads: ${MINE})"
+      done
+      git rebase --abort
+      echo "conflict: $CONF"
       py _tools/outbox.py --now "$NOW" add --kind alarm --channel email \
-        --text "The host could not push its $TASK${JOB:+ $JOB} work of $NOW to GitHub. ${WHY:-See ~/host-logs.} Its later work waits on the machine until this is fixed." \
+        --text "Two copies of the host changed the same line, and Git could not merge them. The $TASK${JOB:+ $JOB} job of $NOW stopped and sent nothing: only the first copy's change is on GitHub. File and the two versions: ${CONF}. Only one agent may run at a time, so the check that keeps a second (fallback) agent from running together with the first has failed. Nothing is lost: this machine still holds its own version." \
         && send
+    else
+      echo "push failed"
+      N=$(( $(cat "$LOG/.pushfails" 2>/dev/null || echo 0) + 1 )); echo "$N" > "$LOG/.pushfails"
+      [ -f "$LOG/.down" ] || echo "$NOW" > "$LOG/.down"
+      if [ "$N" -ge 2 ]; then
+        WHY=$(py _tools/check_folder.py --soft-ok 2>&1 | grep -m1 FAIL)
+        # the record stays here until fixed; the alarm reaches the founder by the sender, which reads this copy
+        py _tools/outbox.py --now "$NOW" add --kind alarm --channel email \
+          --text "The host could not send its work to GitHub twice in a row (latest: its $TASK${JOB:+ $JOB} work of $NOW). ${WHY:-GitHub may be down or refusing it.} It keeps every change on its machine and tries again at its next run; nothing is forced." \
+          && send
+      fi
     fi
   fi
 fi

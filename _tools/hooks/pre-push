@@ -1,10 +1,13 @@
 #!/bin/sh
 # Runs before every push (set up with: git config core.hooksPath _tools/hooks).
 # Blocks the push if the folder rules fail: a secret in a file, a file over 1 MB, an unlisted page, a missing date.
+# On the host (git config pkb.machine host) a page problem alone does not block: the day's data must reach GitHub, and the
+# nightly update names the page (case R52). A secret or a big file still blocks.
 root="$(git rev-parse --show-toplevel)"
 py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
-"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" || {
+soft=""; [ "$(git config --get pkb.machine)" = "host" ] && soft="--soft-ok"
+"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" $soft || {
   echo "push blocked: fix the problems above (_tools/CONTEXT.md, 'How the folder is kept in shape')" >&2
   exit 1
 }

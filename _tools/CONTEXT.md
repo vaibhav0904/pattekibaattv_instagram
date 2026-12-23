@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -25,7 +25,9 @@ The small scripts.
 | `alarms.py` | The hourly alarm check on the host (`decisions/PRD.md` 5.17): sends each alarm once, again the next day if still true, and a "fixed" line | Founder |
 | `check_folder.py` | Checks the folder rules; runs before every push | Founder |
 | `sandbox.py` | Makes a sandbox copy of the folder with made-up data, for tests | Founder |
-| `hooks/` | `pre-commit` and `pre-push`: run `check_folder.py` before every commit and push (`git config core.hooksPath _tools/hooks`) | Founder |
+| `hooks/` | `pre-commit`, `commit-msg` and `pre-push`: run `check_folder.py` before every commit (a secret or a big file; on the computer's `main` also: only events, readings, graphs and reels/scripts) and push, and refuse a commit message that holds a secret (`git config core.hooksPath _tools/hooks`; name the machine once: `git config pkb.machine computer` or `host`) | Founder |
+| `local_pull.py` | The computer's start of every local job: stops if the hooks are off, then pulls without losing the founder's own uncommitted edits | Founder |
+| `rule_pages.py` | Lists the changed files that are rule pages (read from `agent/SYNC.md` section 3), so `host_run.sh` sends them on a branch, never to `main` | Founder |
 
 ## Read first
 
