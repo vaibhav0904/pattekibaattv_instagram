@@ -13,3 +13,14 @@ id,when,kind,channel,text
 2026-12-23T08:05-0005,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 18:01 (id 18116878099892023) was not scheduled by this system. If the old folder's jobs still post, stop them."
 2026-12-23T08:05-0006,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 12:00 (id 18082366142459252) was not scheduled by this system. If the old folder's jobs still post, stop them."
 2026-12-23T03:02-0007,2026-12-23 03:02,update,nightly,Daily run 2026-12-23: pull exists (2026-12-23 08:00); no new topics; no trending candidates; no outside sources reached (all not tested yet); shelf empty; no milestone due today; re-ranked BANK and TRENDING with no changes
+2026-12-23T03:18-0008,2026-12-23 03:18,update,nightly,"late: S123's 48-hour read was due 2026-12-18, the pull failed"
+2026-12-23T03:18-0009,2026-12-23 03:18,notice,whatsapp,"CHANGE · 2026-12-23 03:18
+Page: week/weeks/2026-W52.md
+Before: no make requests
+After: 7 make requests for follow-ups to S124, S109, S134, S122, S117, S186, S182
+Because: 7 reels reached 3x usual (4,584 views) at 48-hour read
+Status: waiting for your yes at the desk"
+2026-12-23T03:18-0010,2026-12-23 03:18,ping,whatsapp,"Waiting at the desk on your computer (Wed 23 Dec 03:18):
+- no reel waits
+- The shelf has 0 approved reel(s), under 4.
+Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing."

@@ -6,3 +6,4 @@ One line per change notice, newest first. Format in `FORMATS.md`.
 
 | When | Page | Before → after | Because | Status |
 |---|---|---|---|---|
+| 2026-12-23 03:18 | week/weeks/2026-W52.md | no make requests → 7 make requests for follow-ups to S124, S109, S134, S122, S117, S186, S182 | 7 reels reached 3x usual (4,584 views) at 48-hour read | waiting |
