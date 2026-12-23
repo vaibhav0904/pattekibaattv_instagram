@@ -1,6 +1,6 @@
 # Making a reel
 
-Last updated: 22 Dec 2026 · no second copy of finished reels (founder) · 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
+Last updated: 23 Dec 2026 · both gates run `_tools/check_making.py` (U-E4) · 22 Dec 2026 · no second copy of finished reels (founder) · 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
 
 This runs on the founder's computer, by Claude or another tool, when the computer is on. Until the studio is set up (build Phase D), reels are made in the old folder with the old engine, but the topic, tags, forecast and four text files come from this folder.
 
@@ -16,12 +16,12 @@ This runs on the founder's computer, by Claude or another tool, when the compute
 | 1 | Open the reel's folder: `reels/scripts/<film>/` for the text, `studio/making/<film>/` for the heavy files | | the two folders |
 | 2 | Research: check every number in two sources | `reels/FACTS.md` | `research.md`, with the "Who it's for" block |
 | 3 | Write the script, using the playbook's beliefs | `reels/RECIPE.md`, `learning/PLAYBOOK.md` | `script.txt`, with a line listing the belief IDs used |
-| 4 | Gate 1: score the script | `reels/RECIPE.md` | the score in `research.md`. Under 18, or a must-pass missed: stop |
+| 4 | Gate 1: score the script | `reels/RECIPE.md` | the score in `research.md`, then `python -X utf8 -I _tools/check_making.py gate <film> 1`. FAIL (under 18, or a must-pass missed): stop; it names the lines that lost points |
 | 5 | Plan the shots and beats | `visuals/SHOW.md`, the look's and motions' `SKILL.md` | `shots.md` |
 | 6 | Make the reel in the house look, or the look the week's page names | the skills | `studio/making/<film>/` |
 | 7 | Watch it start to finish as a viewer | | |
 | 8 | Write the beat map from the reel's own timeline: each beat's start and end second, line and shot | `data/COLUMNS.md` | `beats.csv` |
-| 9 | Gate 2: score the finished reel, and check its packaging (`reels/PACKAGING.md`) | `reels/RECIPE.md` | the score in `research.md`. Under 18, or a must-pass missed, or packaging incomplete: it does not go to the desk |
+| 9 | Gate 2: score the finished reel, and check its packaging (`reels/PACKAGING.md`) | `reels/RECIPE.md` | the score in `research.md`, then `python -X utf8 -I _tools/check_making.py gate <film> 2`. FAIL (under 18, or a must-pass missed), or packaging incomplete: it does not go to the desk |
 | 10 | Write the reel's tags, forecast and the beliefs it tests in `reels/scripts/<film>/tags.json`. **Then run `python -I _tools/ledger.py precheck --film <film>`: if it refuses, stop; the reel is not offered, and a `failed` event names each missing item** (the host refuses such a reel too, and the slot is filled by `week/SWAP.md`). Only if it passes, add a `made` event with the fingerprints of the upload file (`studio/making/<film>/upload.mp4`), the caption (`reels/scripts/<film>/caption.txt`) and the cover (`studio/making/<film>/cover.png`), written with `_tools/events.py` | `reels/TAGS.md`, `agent/SYNC.md` | `tags.json`, `data/events/` (the host adds the ledger row; `ledger.py` refuses missing tags or a missing `beats.csv`) |
 | 11 | Move the heavy files from `studio/making/<film>/` to `studio/shelf/<film>/`; the reel now waits at the desk | `agent/local/approval.md` | `studio/` |
 | 12 | Push `reels/scripts/<film>/` and the event | `agent/SYNC.md` | |
