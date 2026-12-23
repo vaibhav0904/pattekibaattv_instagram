@@ -145,8 +145,18 @@ def case_r102(scr):
     w = chat(sb, ["YES T010"], "2030-01-11 08:10", shared=f"T010={up['T010']}", by="whatsapp")
     check("R102 a WhatsApp answer is refused while no WhatsApp gateway exists (events.WHATSAPP_GATEWAY off)",
           w.returncode == 1 and "no" in w.stdout and "gateway" in w.stdout and len(events(sb)) == n0, w.stdout.strip()[-160:])
+    # review 9, R9-05: his words must say yes, and to which reel
+    both = f"T010={up['T010']},T009={up['T009']}"
+    w1 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=f"T010={up['T010']}", words="theek hai, jo tumhe sahi lage")
+    w2 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=f"T010={up['T010']}", words="ok")
+    w3 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=both, words="haan, daal do")
+    w4 = chat(sb, ["YES T010"], "2030-01-11 08:12", shared=f"T010={up['T010']}", words="yes to all of them")
+    check("R102 refused when his words are not a yes ('theek hai, jo tumhe sahi lage'; 'ok'), name no reel while two were shared, or say all",
+          len(events(sb)) == n0 and all(x.returncode == 1 for x in (w1, w2, w3, w4))
+          and "hold no yes" in w1.stdout and "hold no yes" in w2.stdout and "do not say which one" in w3.stdout
+          and "\"all\" counts as nothing" in w4.stdout, " | ".join(x.stdout.strip()[-80:] for x in (w1, w2, w3, w4)))
     # a re-cut after the chat yes makes it stale, as at the desk (R40)
-    chat(sb, ["YES T010"], "2030-01-11 08:20", shared=f"T010={up['T010']}")
+    ok1 = chat(sb, ["YES T010"], "2030-01-11 08:20", shared=both, words="haan ji, T010 daal do")
     first = events(sb, "yes", "T010")
     open(os.path.join(sb, up["T010"]), "ab").write(b" re-cut after the chat yes")
     sys.path.insert(0, os.path.join(sb, "_tools"))
@@ -157,26 +167,61 @@ def case_r102(scr):
     v = events(sb, "void", "T010")
     check("R102 a re-cut after the chat yes makes it stale: the yes is voided and T010 is not approved",
           len(first) == 1 and len(v) == 1 and v[0]["detail"]["voids"] == first[0]["id"] and "T010" not in st["approved"], a.stdout[-200:])
-    again = chat(sb, ["YES T010"], "2030-01-11 09:10", shared=f"T010={up['T010']}")
+    again = chat(sb, ["YES T010"], "2030-01-11 09:10", shared=f"T010={up['T010']}", words="haan")
     check("R102 a new chat yes, with the re-made file shown, counts for the new cut",
           again.returncode == 0 and len(events(sb, "yes", "T010")) == 2, again.stdout.strip()[-160:])
+    check("R102 his words count when they say yes and name the reel ('haan ji, T010 daal do', two shared), or say yes with only that reel shared ('haan')",
+          ok1.returncode == 0 and again.returncode == 0 and [e["words"] for e in events(sb, "yes", "T010")] == ["haan ji, T010 daal do", "haan"],
+          ok1.stdout.strip()[-120:])
     # a host job's AI may not add a founder answer: job_guard refuses the commit
     g = os.path.join(scr, "r102_guard")
     shutil.rmtree(g, ignore_errors=True)
     os.makedirs(os.path.join(g, "agent", "jobs"))
     shutil.copy(os.path.join(HERE, "agent", "jobs", "daily.md"), os.path.join(g, "agent", "jobs", "daily.md"))
     gi = lambda *a: subprocess.run(["git", "-C", g, *a], capture_output=True, text=True)  # noqa: E731
+    DT = __import__("datetime").datetime
+    # already on GitHub before the job: T010's made event, his yes, then his no (written on the computer)
+    fps = E.reel_fps(sb, "T010")
+    made = E.write(g, DT(2030, 1, 11, 9), "computer", "made", "T010", "making", **fps)
+    E.write(g, DT(2030, 1, 11, 9, 10), "computer", "yes", "T010", "chat", words="YES T010", **fps)
+    no = E.write(g, DT(2030, 1, 11, 9, 20), "computer", "no", "T010", "desk.py", words="NO T010")
     gi("init", "-q")
     gi("add", "-A")
     gi("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "seed")
     guard = [os.path.join(HERE, "_tools", "job_guard.py"), "--root", g, "--job", "daily"]
-    E.write(g, __import__("datetime").datetime(2030, 1, 11, 8, 31), "host", "failed", "T020", "daily", detail="a made-up failure")
+
+    def reset():
+        gi("checkout", "-q", "--", ".")
+        gi("clean", "-fdq")
+    E.write(g, DT(2030, 1, 11, 8, 31), "host", "failed", "T020", "daily", detail="a made-up failure")
+    open(os.path.join(g, "data", "events", "STATE.json"), "w", encoding="utf-8").write("{}")
     ok_run = run(guard)
-    E.write(g, __import__("datetime").datetime(2030, 1, 11, 8, 32), "host", "yes", "T010", "chat", words="YES T010")
+    reset()
+    E.write(g, DT(2030, 1, 11, 8, 32), "host", "yes", "T010", "chat", words="YES T010")
     bad_run = run(guard)
-    check("R102 job_guard passes a host job's own event, and refuses one that adds a founder answer (a yes by 'chat')",
+    check("R102 job_guard passes a host job's own event (and its STATE.json), and refuses one that adds a founder answer (a yes by 'chat')",
           ok_run.returncode == 0 and bad_run.returncode == 1 and "is a founder answer (yes)" in bad_run.stdout,
           (ok_run.stdout + " | " + bad_run.stdout).strip()[-240:])
+    # review 9, R9-01: the two attacks that passed before: his `no` deleted, and a yes that says it was written on the computer
+    reset()
+    os.remove(os.path.join(g, "data", "events", no))
+    st_gone = E.state(g, {"T010"})
+    del_run = run(guard)
+    reset()
+    with open(os.path.join(g, "data", "events", made), "a", encoding="utf-8") as f:
+        f.write("\n")
+    edit_run = run(guard)
+    reset()
+    forged = E.write(g, DT(2030, 1, 11, 9, 30), "computer", "yes", "T010", "chat", words="YES T010", **fps)
+    st_forged = E.state(g, {"T010"})
+    forge_run = run(guard)
+    reset()
+    check("R102 job_guard refuses a host job that deletes his `no` (which would bring back the yes before it) or edits a `made` event",
+          st_gone["films"]["T010"]["yes"] is not None and del_run.returncode == 1 and f"{no}: an event already written is deleted" in del_run.stdout
+          and edit_run.returncode == 1 and "is changed on the host" in edit_run.stdout, (del_run.stdout + " | " + edit_run.stdout).strip()[-300:])
+    check("R102 job_guard refuses a forged yes that says `machine: computer, by: chat` (it would count: nothing in the file tells it from his)",
+          st_forged["films"]["T010"]["yes"] is not None and st_forged["films"]["T010"]["yes"]["id"] == forged and forge_run.returncode == 1
+          and "says it was written on the 'computer' machine" in forge_run.stdout, forge_run.stdout.strip()[-300:])
 
 
 def case_r40(scr):

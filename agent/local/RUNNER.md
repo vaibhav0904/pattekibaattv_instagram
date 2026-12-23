@@ -1,6 +1,6 @@
 # Local runner
 
-Last updated: 23 Dec 2026 · the scheduled task is a Claude desktop task that emails the watcher's notes through the Gmail connector; the watcher checks all three silences of REQ-103a (review 8, R7-35) · first version (review 7, R7-33, R7-35): the runner, its hours, the host watcher, and the scheduled task for the founder to create
+Last updated: 23 Dec 2026 · posting never started by the runner: a desk note and an email that a watched run is due, only for a slot the plan has to fill (review 9, R9-02); the watcher's hours (R9-08) · the scheduled task is a Claude desktop task that emails the watcher's notes through the Gmail connector; the watcher checks all three silences of REQ-103a (review 8, R7-35) · first version (review 7, R7-33, R7-35): the runner, its hours, the host watcher, and the scheduled task for the founder to create
 
 **When:** each hour at :30 from 10:30 to 17:30, started by one Claude desktop scheduled task while the founder's computer is on and the Claude app is open. Scheduled jobs START only from 10:30 to 17:30 (a start up to 20 minutes late still counts: the app may start a task up to about 15 minutes after its time). A job started in time may run past 18:00; heavy work is never cut off (founder, 23 Dec 2026: only scheduled starts keep these hours).
 
@@ -9,9 +9,9 @@ The runner is `_tools/local_runner.py`. It is not an AI job: it decides, starts 
 ## What each run does
 
 1. **Takes the lock.** If an earlier run is still going, it starts nothing (no job runs twice at once).
-2. **Decides what is due,** by the clock and the folder, and starts each due job in turn with `claude -p` and the job file:
+2. **Decides what is due,** by the clock and the folder, and starts each due job in turn with `claude -p` and the job file (posting excepted):
    - `hand-reading.md`: Monday and Thursday, at the first run of the day.
-   - `posting.md`: when a reel has a yes (desk or chat, `events.founder_origin`) and no `scheduled` event yet.
+   - `posting.md`: **never started by the runner** (review 9, R9-02). When `posting.py plan` has a reel to schedule in a slot of the next 7 days, or one to unschedule, the runner leaves a desk note and a mail-queue item: "a watched posting run is due: <films, slots>", once a day for the same list. The only Business Suite adapter is the watched Claude-in-Chrome run (`posting.md` "The live run"), so posting waits for the founder. A shelf reel with a yes and no slot does nothing.
    - `making.md`: when the shelf holds fewer than 4 reels, or the latest week page has a make request.
    - `cleanup.md`: once a day, at the 17:30 run.
    Each job is started at most once per hourly run.
@@ -19,6 +19,7 @@ The runner is `_tools/local_runner.py`. It is not an AI job: it decides, starts 
    - the newest `host: ...` commit on GitHub is more than 3 hours old (the host has stopped);
    - from 09:00 to 23:00, the newest line of `reports/alarm_checks.log` is more than 2 hours old while the host still pushes other work (its alarm check has stopped);
    - no `host: agent nightly` commit from 21:00 to 23:30 on the last evening whose 23:30 has passed (seen at the next run, from 10:30).
+   The watcher runs only with this task, 10:30 to 17:30: nothing watches the host outside those hours or while the computer is off, and there is no GitHub Action (story X1, REQ-103a; review 9, R9-08).
    A "fixed" line follows when the host or its alarm check is back. If GitHub cannot be reached, it only logs that.
    **How the alarm reaches him:** this computer has no mail settings, so each alarm is a desk note (`_tools/desk.py` shows it first) and a file in `studio/runner/mail/`. The scheduled task below emails each file to the founder through the Gmail connector, then marks it sent. If the computer ever has the SMTP settings in its environment, the runner emails directly instead.
 4. **Writes one log line** to `studio/runner/runner.log`: the time, each job started or skipped and why, and the host check.

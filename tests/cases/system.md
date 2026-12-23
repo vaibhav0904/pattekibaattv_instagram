@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 23 Dec 2026 · review 9: R81's check lines go in `topics/CALENDAR_CHECKS.md`, through the host's hooks (R9-04); R92's acknowledged audit commits (R9-09); R86 names its commands and has a planted fault (R9-12) · review 8: R98 rewritten to what happened (the founder's yes to S193 to S195: approved shelf reels) with the P1 line; R99 needs the watched live run, not a script; R85 the reply jobs already off and a planted old-system pull; U-O8 `studio/work/` (R8-03, R8-06, R8-09, R8-14, R7-21, R7-25) · R102 new (a yes in his chat); R89's planted events by `chat` on the host and by `whatsapp`; R93 the Claude scheduled task and its late start; R96 the other two silences and the mail queue (review 8, R8-01, R7-35, R8-11) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · review 9: R89 and R102 the host's own commits that erase or forge an answer (R9-01), R102 his words (R9-05), R93 posting told, never started (R9-02), R100 a run started before 18:00 (R9-06), U-O8 the standing yes and leftovers (R9-07), R92's merge line [read] (R9-10) · review 9: R81's check lines go in `topics/CALENDAR_CHECKS.md`, through the host's hooks (R9-04); R92's acknowledged audit commits (R9-09); R86 names its commands and has a planted fault (R9-12) · review 8: R98 rewritten to what happened (the founder's yes to S193 to S195: approved shelf reels) with the P1 line; R99 needs the watched live run, not a script; R85 the reply jobs already off and a planted old-system pull; U-O8 `studio/work/` (R8-03, R8-06, R8-09, R8-14, R7-21, R7-25) · R102 new (a yes in his chat); R89's planted events by `chat` on the host and by `whatsapp`; R93 the Claude scheduled task and its late start; R96 the other two silences and the mail queue (review 8, R8-01, R7-35, R8-11) · R84 redefined (the old booked reels against this system's choice), R85 on the real switch list and `import-booked`, R100 and R101 new (review 7) · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · review 7 (r7c): R92 the pull's token from the environment only, the host's hooks and the morning audit in place of branch protection; R93 the local runner and the corrected hours; R96 the computer's watcher; U-O14 the real secrets list, checked on made-up data; U-O8 the one-copy shelf check · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -534,12 +534,13 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Stories:** P13, P2
 - **When:** Thu 10 Jan 2030
 - **Given:** waiting at the desk: T009 (a reel), a rule pull request, the cleanup list of 10 Jan; `variants/R89/chat.md`, in which the founder writes on WhatsApp "yes to the rule change and the list"
-- **Runs:** the desk (`_tools/desk.py` with typed lines from `variants/R89/typed.txt`), pings, the host's next run
+- **Runs:** the desk (`_tools/desk.py` with typed lines from `variants/R89/typed.txt`), pings, the host's next run; the host's own commits through its hooks in the harness's git world (`tests/run_safety.py --only R89`)
 - **Expect:**
   - [auto] the WhatsApp words change nothing (no WhatsApp gateway exists yet): the pull request is not merged and the list is not cleared; the next ping quotes them and says the yes must be given at the desk
   - [auto] the typed lines `YES T009`, `YES PR1`, `YES LIST 2030-01-10` each write one desk event (`by` = `desk.py`), pushed at once
   - [auto] the typed line `yes all` writes nothing and the desk says why
   - [auto] each planted event file in `variants/R89/events/` is ignored and reported, though each carries T010's real fingerprints: a yes `by` `claude`; a yes `by` `chat` written on the `host` (as the host's AI could, after an injected page); a yes `by` `whatsapp` while no WhatsApp gateway exists. T010 is not approved. (This proves the host checks `by` and `machine` together, `events.founder_origin`; it cannot prove a forger on the computer could not write `desk.py` or `chat` there: on the computer that is a trust boundary, named in `agent/local/approval.md`.)
+  - [auto] on the host, a commit its AI makes itself is refused by the pre-commit hook, and the same commit pushed with that hook skipped is refused by the pre-push hook, when it deletes his `no` (which would bring back his yes), edits an event already written, or adds a yes forged as `machine: computer, by: chat`; the host's own `failed` event with its `STATE.json` is still committed and pushed, and a `held/` branch still takes refused work (review 9, R9-01)
 
 ### R90 · A founder change and the host's run on the same morning
 - **Stories:** S10, S4
@@ -563,27 +564,27 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### R92 · The repo kept safe
 - **Stories:** S12, N2
 - **Given:** the two clones and the remote; a commit message holding a made-up token (`variants/R92/commit_message.txt`); the host's identity
-- **Runs:** the hooks; a merge attempt by the host's identity
+- **Runs:** the hooks; the morning audit
 - **Expect:**
   - [auto] the commit with the token in its message is refused, and the message is not shown in full in the refusal
-  - [auto] the host's identity cannot merge a pull request (refused by the remote's stand-in for branch protection)
   - [auto] the pull reads its token only from the environment: with `IG_ACCESS_TOKEN` and `IG_USER_ID` unset it fails naming both, even with a made-up `.env` holding them beside the script and at the folder's top; it has no option that takes a token and opens no `.env`; with a made-up token set and a stand-in Instagram that fails with the token in its error, neither its output nor `data/pulls/FAILED-<date>.txt` shows the token
   - [auto] on the host, a push to the working branch that carries a commit changing a rule page is refused by the pre-push hook, though the remote itself would take it (as GitHub on the founder's plan would); the same commit on a `rule-change/` branch is pushed
   - [auto] the morning audit (`_tools/rule_pages.py --audit`) names a rule-page commit the host made in the last day without a pull request, not one from the founder's computer (it carries his yes, 23 Dec 2026), not one that came in through a "Merge pull request" merge, and not one older than a day; it adds one alarm to the outbox, and none at the next run for the same commit
   - [auto] a host commit already handled can be acknowledged, visibly: `_tools/events.py audit-ack --commit <id> --why "..."` writes one `audit_ack` event naming the commit and why, only on the computer (elsewhere it refuses, and it refuses an ack with no reason); the next audit lists that commit once as ACKED with the reason and raises no alarm for it, while an un-acknowledged host commit of the same day is still named; an ack written on the host, or one saying `machine: computer` that came in by a host commit, is ignored and the commit still alarmed; a host job that adds an `audit_ack` is refused by `job_guard.py` (review 9, R9-09)
   - [read] the repo is private and secret scanning is on (checked once in Phase C)
-  - [read] real protection on GitHub: GitHub Pro with branch protection, or a separate host identity with no merge right (the founder; open in `decisions/LOG.md`)
+  - [read] the host's key can open and merge pull requests ("Pull requests read and write", `agent/HOSTING.md`): what stops it changing a rule page on the working branch is the hooks and the morning audit above, not GitHub; real protection, GitHub Pro with branch protection or a key without pull-request write, is the founder's (open in `decisions/LOG.md`; review 9, R9-10)
 
 ### R93 · Local jobs start without the founder
 - **Stories:** O16
 - **Needs:** `agent/local/RUNNER.md` (the local runner, its Claude desktop scheduled task and the desk hook)
 - **When:** Mon 14 Jan 2030, 07:00 to 21:00, computer on from 09:00 to 21:00
-- **Given:** a pretend clock; `_tools/local_runner.py` started every 30 minutes from 09:00 to 21:00 (more often than its scheduled task, to show the hours hold), then on the Tuesday at 10:30, 11:48 and 11:55; a made-up folder with 2 reels on the shelf and one reel with a yes waiting to be scheduled; a stand-in command for each job
+- **Given:** a pretend clock; `_tools/local_runner.py` started every 30 minutes from 09:00 to 21:00 (more often than its scheduled task, to show the hours hold), then on the Tuesday at 10:30, 11:48 and 11:55; a made-up folder with 2 reels on the shelf and one reel with a yes but no slot; a stand-in command for each job; then the main world at Fri 11 Jan 2030 10:30 to 11:45 (shelf reels S193 to S195 with a yes and no slot; T009's yes at the desk, its slot Fri 12:00)
 - **Runs:** the local runner (`agent/local/RUNNER.md`)
 - **Expect:**
-  - [auto] making and posting start at 10:30 and each hour to 17:30; no job starts before 10:30 or after 17:30 even with the computer on (founder, 23 Dec 2026: scheduled starts only 10:30 to 17:30; a run may finish later); a start up to 20 minutes late counts as its run (the Claude app may start a task up to about 15 minutes late: 11:48 counts, 11:55 starts nothing); cleanup starts once, at 17:30; hand reading once, at 10:30 on the Monday, and not on the Tuesday
+  - [auto] making starts at 10:30 and each hour to 17:30; posting is never started (a yes, but no slot is due); no job starts before 10:30 or after 17:30 even with the computer on (founder, 23 Dec 2026: scheduled starts only 10:30 to 17:30; a run may finish later); a start up to 20 minutes late counts as its run (the Claude app may start a task up to about 15 minutes late: 11:48 counts, 11:55 starts nothing); cleanup starts once, at 17:30; hand reading once, at 10:30 on the Monday, and not on the Tuesday
   - [auto] a job started at 17:30 and still running at 18:30 is not stopped and ends normally (founder, 23 Dec: only scheduled starts keep the hours; heavy work may go on); a run still going when the next hour comes is not started twice: that run starts nothing and logs why
   - [auto] every run writes one log line naming each job started or skipped, and why
+  - [auto] posting is due only for a reel `posting.py plan` has to schedule or unschedule: shelf reels with a yes and no slot start nothing and tell nothing; with T009's slot due, posting is not started (the only adapter is the watched browser run): one desk note and one mail-queue item say "a watched posting run is due: T009 schedule at 2030-01-11 12:00", and the 11:45 run does not tell again (review 9, R9-02)
   - [auto] `RUNNER.md` holds the Claude desktop scheduled task in full (cron `30 10-17 * * *`; its prompt runs the runner's watcher, emails the mail queue through the Gmail connector, runs `--start`, and emails the queue again) and says it is not created yet
   - [read] the founder creates the scheduled task written in `agent/local/RUNNER.md`, and a real day's log shows the same pattern
   - [read] opening a local Claude Code session at 09:00 while T017 (Tue 15 Jan 12:00, yes due 14 Jan 22:00) waits shows the desk first (the start hook in `RUNNER.md`, after his yes)
@@ -635,9 +636,11 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Expect:**
   - [auto] `YES T009` with T009's upload file shown (`--shared T009=<file>`) writes one yes: `by` `chat`, `machine` `computer`, his words, the file shown and its fingerprint (the cut's); the host's next run approves T009
   - [auto] each counts as nothing, with its reason and no event: `YES T010` with no file shown; with another reel's file shown; `yes all`; `YES T010 and T009`
+  - [auto] his words are checked (review 9, R9-05): `YES T010` counts as nothing when his words are "theek hai, jo tumhe sahi lage" or "ok" (no yes), "haan, daal do" with two reels shared (no reel named), or "yes to all of them"; it counts with "haan ji, T010 daal do" (two shared), or "haan" with only T010 shared
   - [auto] `--by whatsapp` is refused while no WhatsApp gateway exists (`events.WHATSAPP_GATEWAY` off)
   - [auto] a re-cut of T010 after its chat yes makes the yes stale: the host voids it and T010 is not approved; a new chat yes with the re-made file shown counts
-  - [auto] `job_guard.py` passes a host job that adds its own `failed` event, and refuses one that adds a founder answer (a yes `by` `chat` written on the host), naming the file
+  - [auto] `job_guard.py` passes a host job that adds its own `failed` event (and rewrites `STATE.json`), and refuses one that adds a founder answer (a yes `by` `chat` written on the host), naming the file
+  - [auto] it also refuses a host job that deletes his `no` (with it gone, his earlier yes counts again) or edits a `made` event, and one that adds a yes forged as `machine: computer, by: chat` (which `events.state` would count) (review 9, R9-01)
   - [read] `YES PR<n>` and `YES LIST <date>` from chat do what they do at the desk (the merge needs his GitHub login: checked once, live)
 
 ## Live cases (Phase C)
@@ -663,6 +666,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] the folder check passes with a git-ignored `studio/.env`; it fails when the repo's own `.gitignore` no longer ignores `studio/.env` (a personal global ignore file does not count: the host has none), and when a `.env` file is put anywhere else in the folder
   - [auto] a scan of the folder outside `studio/` (every file git tracks included) finds no value shaped like a token or password and no `.env` file
   - [auto] every secret a script reads from the environment (a name with TOKEN, KEY or PASSWORD) is named in `agent/SECRETS.md`
+  - [auto] `check_folder.py --paths` names a page that points at a path that does not exist, and not one whose line says it is "made by its first run" (review 9, R9-11)
 
 ### U-O8 · Finished reels on his drive only (Phase D)
 - **Stories:** O8
@@ -672,6 +676,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] `reels/MAKING.md` step 11 moves exactly `upload.mp4` and the cover to the shelf, and the page says a lost reel is remade from `reels/scripts/<film>/`
   - [auto] a second made-up studio (review 8, R8-03): T001 on the shelf with a byte-identical copy of its `upload.mp4` in `studio/work/T001/out/`, a voice take in `studio/work/T001/audio/`, plates in `studio/making/T001/`; T050 being made in `studio/work/T050/`; `studio/making/_dryrun/`. `cleanup.py shelf` names the copy (COPY) and exits 1; `cleanup.py list` lists exactly T001's `studio/work/` and `studio/making/` folders as leftovers, never the shelf folder, T050 or `_dryrun`; `delete` with no yes deletes nothing; with a desk yes for that list both go, the shelf stays, each `deleted` event says `leftover` and the host's event state does not count it as the reel's deletion; then `shelf` passes (`tests/run_safety.py --only U-O8`)
   - [auto] `reels/MAKING.md` names `studio/work/<film>/` and says its leftovers go on the cleanup list
+  - [auto] a standing yes never deletes a leftover of a reel not yet live (review 9, R9-07): with only `YES STANDING CLEANUP`, a confirmed reel's folder goes but T001's `studio/work/` (a full-size render; T001 on the shelf) stays and is named as waiting; his yes to that dated list then deletes it, and the shelf copy stays
   - [read] on the real studio, `cleanup.py shelf` prints 0 extra files and no COPY line (23 Dec 2026: the copies in `studio/work/S193` to `S195` are listed by `cleanup.py list` for the founder's yes)
   - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`
 
@@ -699,7 +704,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
   - [auto] N01R put in OLD811's 18:00 slot is refused until `DRAFT OLD811` is typed at the desk; a draft yes not written by `desk.py` counts for nothing; nothing moves meanwhile
   - [auto] DRAFT of a reel not on the booked list, with extra words, or after the booked slot has passed, counts as nothing, each with a reason; a second DRAFT is refused
   - [auto] after DRAFT: OLD811 is moved to Drafts (kept, never deleted), then N01R is scheduled at 18:00 and read back; an `unscheduled` event (to drafts, for N01R) and a `scheduled` event (replaces OLD811) are written; OLD812, with a DRAFT but no replacement ready, stays booked
-  - [auto] the live run's `posting.py record` refuses a Drafts move with no DRAFT, a schedule with no yes, an unschedule of a reel this system never scheduled, and any run after 18:00
+  - [auto] the live run's `posting.py record` refuses a Drafts move with no DRAFT, a schedule with no yes, an unschedule of a reel this system never scheduled, and any run that starts after 18:00; a step at 18:10 of a run that started at 17:30 is recorded with `run_started` 17:30, while a run started at 18:05, or a start in the future, is refused (review 9, R9-06)
   - [auto] the host's next run: OLD811 `dropped` with a note that it is in Drafts; the week page shows N01R in Fri 18:00 and T028 replacing OLD812; a second run changes nothing
 
 ### R101 · The real week pages (live)

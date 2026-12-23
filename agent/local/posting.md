@@ -1,8 +1,8 @@
 # Local job: posting
 
-Last updated: 23 Dec 2026 · the live steps in Business Suite, by Claude in Chrome with the founder watching: the adapter for now (review 7, R7-25) · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 23 Dec 2026 · started only as the watched run the runner says is due; records keep the run's start, so a run started before 18:00 may finish later (review 9, R9-02, R9-06) · the live steps in Business Suite, by Claude in Chrome with the founder watching: the adapter for now (review 7, R7-25) · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
-**When:** each hour from 10:30 to 17:30 while the computer is on, for reels with a yes from the desk. A scheduled run starts only from 10:30 to 17:30; one started in time may finish after 18:00 (founder, 23 Dec 2026).
+**When:** when the founder asks for the watched run, after the local runner's note "a watched posting run is due: <films, slots>" (it never starts this job by itself: `agent/local/RUNNER.md`; review 9, R9-02). A run starts only from 10:30 to before 18:00; one started in time may finish after 18:00 (founder, 23 Dec 2026).
 
 1. Pull. For each slot of the next 7 days on the week page, take its reel if it has a `yes` event from `desk.py` whose fingerprints match the file, caption and cover about to be uploaded (`agent/SYNC.md` section 4). No match: do not schedule it.
 2. Schedule it in Business Suite at its slot, then read the schedule back (time, file, caption). If it does not match, unschedule it, try once more, and if it still does not match write a `failed` event.
@@ -23,7 +23,7 @@ No programme drives Business Suite yet. Until one exists, the adapter is **Claud
 5. **Schedule.** **Create reel**, Instagram only: the exact upload file the plan names, the caption file's text exactly, the cover file, then **Schedule** at the plan's date and time (India time). Never **Share now**.
 6. **Read back.** Open the new row in the Scheduled tab: its time, and its caption's first and last lines, must match the plan. Wrong: Move it to Drafts and schedule it once more; still wrong, leave it in Drafts and record `failed` with the expected and the found.
 7. **Unschedule** (an item in `unschedule`, only a reel this system scheduled): its row's menu, **Move to Drafts**.
-8. **Record** each step as it is done, then push (the founder watching):
+8. **Record** each step as it is done, then push (the founder watching). Note the run's start time at step 1 and pass it to every record as `--run-started "YYYY-MM-DD HH:MM"`: a step after 18:00 of a run that started in time is accepted and keeps that start; a run that starts at 18:00 or later is refused (review 9, R9-06).
    - `python -I _tools/posting.py record drafted --film <booked> --slot "<slot>" --for <new film>`
    - `python -I _tools/posting.py record scheduled --film <film> --slot "<slot>"` (it takes the fingerprints of the files as they are now, and refuses if they are not the approved cut's)
    - `python -I _tools/posting.py record unscheduled --film <film> --slot "<slot>" --why "<why>"`

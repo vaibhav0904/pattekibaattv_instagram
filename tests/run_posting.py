@@ -549,6 +549,21 @@ def case_r100(scr):
     check("R100 the live run's record refuses a Drafts move with no DRAFT, a schedule with no yes, an unschedule of a reel not ours, and runs after 18:00",
           all(r.returncode == 1 and "refused" in r.stdout for r in rc) and late.returncode == 1 and "10:30 to 18:00" in late.stderr,
           " | ".join(r.stdout.strip() for r in rc))
+    # review 9, R9-06: a watched run that started at 17:30 records its steps after 18:00; one that starts after 18:00 does not
+    c2 = os.path.join(scr, "r100_late")
+    shutil.rmtree(c2, ignore_errors=True)
+    shutil.copytree(comp, c2, ignore=shutil.ignore_patterns(".git"))
+    rec = [os.path.join(c2, "_tools", "posting.py"), "record", "drafted", "--film", "OLD812", "--slot", "2030-01-20 18:00", "--for", "T028",
+           "--root", c2, "--now", "2030-01-15 18:10", "--no-push"]
+    in_time = run(rec + ["--run-started", "2030-01-15 17:30"])
+    dr = [e for e in events(c2, "unscheduled", "OLD812")]
+    late_start = run(rec + ["--run-started", "2030-01-15 18:05"])
+    future = run(rec + ["--run-started", "2030-01-15 18:20"])
+    check("R100 a step at 18:10 of a run that started at 17:30 is recorded with the run's start; a run that starts at 18:05 (or a start "
+          "in the future) is refused, and nothing more is written",
+          in_time.returncode == 0 and len(dr) == 1 and dr[0]["detail"].get("run_started") == "2030-01-15 17:30" and dr[0]["at"] == "2030-01-15 18:10"
+          and late_start.returncode == 1 and "started at 18:05" in late_start.stderr and future.returncode == 1
+          and len(events(c2, "unscheduled", "OLD812")) == 1, (in_time.stdout + in_time.stderr + " | " + late_start.stderr).strip()[-300:])
     # the host: rows for the booked reels, the events applied, the week page rebuilt
     pull(host)
     tool(host, "ledger.py", "import-booked")

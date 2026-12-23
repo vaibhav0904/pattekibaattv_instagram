@@ -1,6 +1,6 @@
 # Job: monthly
 
-Last updated: 23 Dec 2026 · score lines from `_tools/score_lines.py` (review 7, U-I3) · measures 1 to 4 by `_tools/learning_health.py` (R72) · graph re-check by `_tools/graph_check.py` (R70) · the source scorecard, by `_tools/source_score.py` (case R76) · score-line rows and one shape change a month, with the queue (cases U-I3, U-I4) · 22 Dec 2026: the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
+Last updated: 23 Dec 2026 · `data/graph_checks.csv` made by its first run (review 9, R9-11) · score lines from `_tools/score_lines.py` (review 7, U-I3) · measures 1 to 4 by `_tools/learning_health.py` (R72) · graph re-check by `_tools/graph_check.py` (R70) · the source scorecard, by `_tools/source_score.py` (case R76) · score-line rows and one shape change a month, with the queue (cases U-I3, U-I4) · 22 Dec 2026: the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
 
 **When:** The last day of the month.
 **What for:** Propose, never change, the slow rules.
@@ -40,7 +40,7 @@ The Monday weekly summary after the month's page carries one line from it (`repo
 
 ## Writes
 
-`learning/monthly/`; `reports/daily/` (the roll-up only); `data/graph_checks.csv` (through `_tools/graph_check.py`); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
+`learning/monthly/`; `reports/daily/` (the roll-up only); `data/graph_checks.csv` (through `_tools/graph_check.py`; made by its first run); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
 
 ## Tests
 

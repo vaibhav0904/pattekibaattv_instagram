@@ -1,6 +1,6 @@
 # The reading
 
-Last updated: 23 Dec 2026 · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
+Last updated: 23 Dec 2026 · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
@@ -32,6 +32,6 @@ Done at 7 days, for every reel (`agent/jobs/graph.md`).
 4. Name the biggest single drop: the second, the beat, the line and the shot.
 5. Write it in plain words in the verdict: "lost 31% in the hook, held through the worry, lost 9% at the joke, 38% watched to the end".
 
-**Is it checked?** `python -I _tools/graph_check.py status`: "checked" only when the last 3 comparisons in `data/graph_checks.csv` all matched within 3 points. Each month one reel is read by hand and by the agent and the pair is added (`agent/jobs/monthly.md`); a difference over 3 points raises an alarm and the reading is unchecked until three new pairs match.
+**Is it checked?** `python -I _tools/graph_check.py status`: "checked" only when the last 3 comparisons in `data/graph_checks.csv` (made by its first run) all matched within 3 points. Each month one reel is read by hand and by the agent and the pair is added (`agent/jobs/monthly.md`); a difference over 3 points raises an alarm and the reading is unchecked until three new pairs match.
 
 **Check before trusting:** the agent's reading of a picture is good to about one second and a few percent. It is checked against a careful reading on three reels before it is used for beliefs. A reading from under 500 views is marked weak.

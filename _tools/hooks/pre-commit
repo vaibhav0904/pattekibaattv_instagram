@@ -17,6 +17,12 @@ if [ "$(git config --get pkb.machine)" = "host" ]; then
   [ -n "$all" ] && { "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --host-commit "$(git symbolic-ref --short -q HEAD)" $all >&2 || {
     echo "commit refused: a rule page changes only by a pull request (agent/SYNC.md section 3)" >&2; exit 1; }; }
 fi
+# on the host no event already written is changed or deleted, and no founder answer or computer event is added, even in
+# a commit the host's AI makes itself (_tools/job_guard.py; review 9, R9-01)
+if [ "$(git config --get pkb.machine)" = "host" ]; then
+  "$py" -X utf8 -I "$root/_tools/job_guard.py" --root "$root" --staged-events "$(git symbolic-ref --short -q HEAD)" >&2 || {
+    echo "commit refused: on the host an event is never changed or removed, and no founder answer or computer event is added (agent/SYNC.md section 4)" >&2; exit 1; }
+fi
 # AGENTS.md changed: its 'Last updated' line must move too (every machine; case U-L1)
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --agents-dated >&2 || { echo "commit refused: AGENTS.md is not dated" >&2; exit 1; }
 files="$(git diff --cached --name-only --diff-filter=ACM)"

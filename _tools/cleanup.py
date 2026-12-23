@@ -13,6 +13,10 @@ upload.mp4 (same size, then the same SHA-256), listed as COPY (review 8, R8-03).
 The deletion runs only with the founder's yes from the desk (agent/local/cleanup.md, round 4 review): a
 `list_yes` event in data/events/ written by desk.py whose `detail.list_fp` is this list's fingerprint, or a
 standing yes (`detail` "standing", from `YES STANDING CLEANUP`) not voided since. No flag stands in for it.
+A standing yes never deletes a leftover (review 9, R9-07): the working copies and full-size renders of a reel not yet
+live go only with his yes to that dated list (its fingerprint, or its folders kept in the yes), until he decides
+whether a master is kept until a reel is live (decisions/LOG.md). Once the reel is confirmed live its folders are
+ordinary lines, and the standing yes covers them.
 Each deleted reel gets a `deleted` event; the host fills files_deleted_on from it (agent/SYNC.md: this
 computer job never writes the ledger).
 
@@ -246,12 +250,22 @@ def main():
         if not todo:
             print("nothing to delete")
             return
-        go = todo if desk_yes(a.root, fp) else approved_part(a.root, todo)
+        yes = desk_yes(a.root, fp)
+        dated = approved_part(a.root, todo)
+        if yes and yes.get("detail") != "standing":
+            go = todo
+        elif yes:  # the standing yes: never a leftover of a reel not yet live (R9-07)
+            go = [t for t in todo if not t[3].startswith("leftover")] + [t for t in dated if t[3].startswith("leftover")]
+        else:
+            go = dated
         if not go:
-            sys.exit("cleanup: refusing to delete: no yes from the desk for this list")
-        for film, path, _, _ in todo:
+            sys.exit("cleanup: refusing to delete: no yes from the desk for this list"
+                     + (" (the standing yes never covers a leftover of a reel not yet live: it needs his yes to the dated list)" if yes else ""))
+        for film, path, _, why in todo:
             if (film, path) not in {(f, p) for f, p, _, _ in go}:
-                print(f"WAIT   {film}  (not on the list he said yes to; it goes on today's list for a new yes)")
+                print(f"WAIT   {film}  (" + ("a leftover of a reel not yet live: the standing yes never covers it; it needs his yes to "
+                                             "today's dated list" if yes and why.startswith("leftover") else
+                                             "not on the list he said yes to; it goes on today's list for a new yes") + ")")
         for film, path, _, why in go:
             shutil.rmtree(path)
             rel = os.path.relpath(path, a.root).replace(os.sep, "/")

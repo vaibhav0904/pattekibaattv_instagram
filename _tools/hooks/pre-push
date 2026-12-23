@@ -8,8 +8,13 @@ py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
 # On the host a push that carries a rule-page change to any branch but rule-change/ or held/ is refused (R7-19: GitHub on
 # this plan cannot protect a branch, so this hook and the daily audit in host_run.sh stand in for it).
+# The same push is refused if any commit in it changes or deletes an event already written, or adds a founder answer or
+# a computer event (_tools/job_guard.py; review 9, R9-01): a commit the host's AI made itself is checked here too.
 if [ "$(git config --get pkb.machine)" = "host" ]; then
-  "$py" -X utf8 -I "$root/_tools/rule_pages.py" --root "$root" --pre-push || { echo "push blocked: a rule page on the working branch" >&2; exit 1; }
+  lines="$(cat)"
+  printf '%s\n' "$lines" | "$py" -X utf8 -I "$root/_tools/rule_pages.py" --root "$root" --pre-push || { echo "push blocked: a rule page on the working branch" >&2; exit 1; }
+  printf '%s\n' "$lines" | "$py" -X utf8 -I "$root/_tools/job_guard.py" --root "$root" --push-events || {
+    echo "push blocked: an event changed or removed, or a founder answer or computer event added, on the host" >&2; exit 1; }
 fi
 soft=""; [ "$(git config --get pkb.machine)" = "host" ] && soft="--soft-ok"
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" $soft || {

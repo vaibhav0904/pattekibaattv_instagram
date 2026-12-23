@@ -1,7 +1,7 @@
 """Check the folder rules (_tools/CONTEXT.md, "How the folder is kept in shape"). Runs before every push.
 
 Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--soft-ok] [--message <file>]
-                                        [--computer-main a b c] [--host-commit <branch> a b c] [--agents-dated]
+                                        [--computer-main a b c] [--host-commit <branch> a b c] [--agents-dated] [--paths]
   --files: check only these files for secrets and size (for example, the files about to be pushed).
   --soft-ok: on the host, a page problem (a missing "Last updated" line, an unlisted page) is printed as NOTE and does
     not fail the check, so one broken page never stops the day's data (case R52); a secret or a file over 1 MB still fails.
@@ -12,6 +12,11 @@ Usage: python -I _tools/check_folder.py [--root <folder>] [--files a b c] [--sof
     section 3) and the branch is not a `rule-change/...` or `held/...` branch (the pre-commit hook; case U-L1, R7-17).
   --agents-dated: if the staged AGENTS.md differs from the last commit's, its 'Last updated' line must differ too
     (the pre-commit hook, on every machine; case U-L1).
+  --paths: name every page that points at a path that does not exist (review 9, R9-11): a path in backticks under
+    one of the folders of the map, on a page outside tests/, reports/ and _archive/. A file a job makes on its first
+    run is named with "made by its first run" (or "to write") on the same line, and is not counted. Not part of the
+    full check: a sandbox, a fresh clone or a new host lacks the files the jobs make (the outbox, the daily pages), so
+    it is run on the real folder by hand and in case U-O14.
 The full check also holds each belief row of learning/PLAYBOOK.md to six or seven cells and a status of
 learning/STATUS_RULES.md (guess, backed, proven, dropped; case R86). It also holds the secrets rule (agent/SECRETS.md, case U-O14): no `.env` file anywhere outside `studio/`,
 and `studio/.env` ignored by git.
@@ -179,6 +184,38 @@ def check(root, only=None):
     return p
 
 
+PATH_TOPS = ("scoreboard/", "viewer/", "topics/", "reels/", "visuals/", "week/", "data/", "learning/", "agent/",
+             "reports/", "decisions/", "tests/", "_tools/")
+NOT_YET = ("made by its first run", "to write")
+
+
+def missing_paths(root):
+    """Pages that name, in backticks, a path of this folder that does not exist (R9-11)."""
+    out = []
+    for f in walk(root):
+        r = rel(root, f)
+        if not r.endswith(".md") or r.startswith(("tests/", "reports/", "_archive/")):
+            continue
+        try:
+            lines = open(f, encoding="utf-8").read().splitlines()
+        except UnicodeDecodeError:
+            continue
+        seen = set()
+        for line in lines:
+            if any(w in line for w in NOT_YET):
+                continue
+            for m in re.findall(r"`([^`\s]+)`", line):
+                x = m.rstrip(".,;:)")
+                if (not x.startswith(PATH_TOPS) or x in seen or re.search(r"[<>*{}\[\]|]|YYYY|xxx|\.\.\.|…", x)
+                        or not os.path.isdir(os.path.join(root, x.split("/")[0]))):
+                    continue
+                seen.add(x)
+                if not os.path.exists(os.path.join(root, x.rstrip("/"))):
+                    out.append(f"{r} names `{x}`, which does not exist; fix the path, or say on that line it is "
+                               f"\"made by its first run\"")
+    return out
+
+
 def env_ignored(root):
     """Is studio/.env ignored by the repo's own .gitignore? Asks git in a git folder; elsewhere (a sandbox) reads .gitignore."""
     import subprocess
@@ -249,7 +286,14 @@ def main():
     ap.add_argument("--computer-main", nargs="*")
     ap.add_argument("--host-commit", nargs="+")
     ap.add_argument("--agents-dated", action="store_true")
+    ap.add_argument("--paths", action="store_true")
     a = ap.parse_args()
+    if a.paths:
+        problems = missing_paths(a.root)
+        for x in problems:
+            print("FAIL", x)
+        print(f"check_folder --paths: {len(problems)} pages name a path that does not exist")
+        sys.exit(1 if problems else 0)
     if a.host_commit or a.agents_dated:
         problems = (host_commit(a.root, a.host_commit[0], a.host_commit[1:]) if a.host_commit else []) + \
                    (agents_dated(a.root) if a.agents_dated else [])
