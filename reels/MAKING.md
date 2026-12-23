@@ -1,6 +1,6 @@
 # Making a reel
 
-Last updated: 23 Dec 2026 · both gates run `_tools/check_making.py` (U-E4) · 22 Dec 2026 · no second copy of finished reels (founder) · 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
+Last updated: 23 Dec 2026 · gate 1 runs `_tools/gate1.py` (case R88) · both gates run `_tools/check_making.py` (U-E4) · 22 Dec 2026 · no second copy of finished reels (founder) · 22 Dec 2026 · a reel is checked before it is offered (batch 6) · the three files a yes is given to are named
 
 This runs on the founder's computer, by Claude or another tool, when the computer is on. Until the studio is set up (build Phase D), reels are made in the old folder with the old engine, but the topic, tags, forecast and four text files come from this folder.
 
@@ -16,7 +16,7 @@ This runs on the founder's computer, by Claude or another tool, when the compute
 | 1 | Open the reel's folder: `reels/scripts/<film>/` for the text, `studio/making/<film>/` for the heavy files | | the two folders |
 | 2 | Research: check every number in two sources | `reels/FACTS.md` | `research.md`, with the "Who it's for" block |
 | 3 | Write the script, using the playbook's beliefs | `reels/RECIPE.md`, `learning/PLAYBOOK.md` | `script.txt`, with a line listing the belief IDs used |
-| 4 | Gate 1: score the script | `reels/RECIPE.md` | the score in `research.md`, then `python -X utf8 -I _tools/check_making.py gate <film> 1`. FAIL (under 18, or a must-pass missed): stop; it names the lines that lost points |
+| 4 | Gate 1: first `python -I _tools/gate1.py --film <film>` (advice, a party or leader named, a number with fewer than two independent sources: any line it prints stops the reel), then score the script | `reels/RECIPE.md`, `reels/FACTS.md` | the score in `research.md`, then `python -X utf8 -I _tools/check_making.py gate <film> 1`. FAIL (under 18, or a must-pass missed): stop; it names the lines that lost points |
 | 5 | Plan the shots and beats | `visuals/SHOW.md`, the look's and motions' `SKILL.md` | `shots.md` |
 | 6 | Make the reel in the house look, or the look the week's page names | the skills | `studio/making/<film>/` |
 | 7 | Watch it start to finish as a viewer | | |

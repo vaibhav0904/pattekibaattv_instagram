@@ -74,6 +74,18 @@ def followers_gained(root, today):
     return now[-1], before[-1]
 
 
+def current_split(root):
+    """The split on the latest week page ("Split this week: 9 money, 3 ambition, 2 tests."), as {group: slots}."""
+    import re
+    d = os.path.join(root, "week", "weeks")
+    pages = sorted(f for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
+    for f in reversed(pages):
+        m = re.search(r"Split this week: ([^\n]+?)\.?\s*$", open(os.path.join(d, f), encoding="utf-8").read(), re.M)
+        if m:
+            return {name.strip().lower(): int(n) for n, name in re.findall(r"(\d+) ([A-Za-z ]+)", m.group(1))}
+    return {}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
@@ -108,9 +120,14 @@ def main(argv=None):
         print(f"{g}: {len(counted[g])} counted; last 4: " + (" ".join(f"{f}{x}" for f, x in L4) or "none"))
     gains = [g for g in GROUPS if len(counted[g]) >= 3 and sum(x == "W" for _, x in counted[g][-4:]) >= 3]
     losses = [g for g in GROUPS if len(counted[g]) >= 4 and all(x == "M" for _, x in counted[g][-4:])]
+    split = current_split(a.root)
     if gains:
-        print(f"move: {gains[0]} gains a slot, from " + (losses[0] if losses else
+        donor = losses[0] if losses else None
+        print(f"move: {gains[0]} gains a slot, from " + (donor or
               "the group with the fewest followers per reel over 4 weeks (week/PLAN.md)"))
+        if donor and split.get(donor, 2) <= 1:  # week/PLAN.md: no group goes below one slot without the founder's yes
+            print(f"WAITS for the founder's yes at the desk: {donor} has {split[donor]} slot, so losing one would take it "
+                  f"below one. Keep the split as it is; ask in the next ping.")
     elif losses:
         print(f"move: {losses[0]} loses a slot, to the group with the most followers per reel over 4 weeks (week/PLAN.md)")
     else:

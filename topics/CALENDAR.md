@@ -1,6 +1,6 @@
 # His year
 
-Last updated: 21 Dec 2026 · first version · owner: the agent
+Last updated: 23 Dec 2026 · a Checked section each January (case R81) · 21 Dec 2026 · first version · owner: the agent
 
 The dates that make a topic timely. The score's "Why now" line uses this page. Dates marked "check" are confirmed by the agent each year from official sources before use.
 

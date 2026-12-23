@@ -513,6 +513,9 @@ def main(argv=None):
         print("apply-events: " + ("\n  ".join([""] + lines) if lines else "nothing new"))
     elif args.cmd == "precheck":
         problems = check_row(row_from_made(args.root, args.film), allowed_values(args.root), args.root)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import gate1  # gate 1: advice, a party named, a number with one source (reels/FACTS.md)
+        problems += gate1.check_film(args.root, args.film)
         if problems:
             die(f"refused {args.film} (fix these before its made event):\n  - " + "\n  - ".join(problems))
         print(f"{args.film}: tags and text files complete; it may be offered")

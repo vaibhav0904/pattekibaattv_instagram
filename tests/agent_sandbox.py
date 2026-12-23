@@ -891,7 +891,7 @@ def remove_keys(target, moment, truth, events, case):
               "tests/agent_sandbox.py", "tests/fixtures/README.md", "tests/expected.json", "tests/TRACE.md",
               "tests/results.csv", "tests/compute_expected.py", "tests/check_expected.py", "tests/build_trace.py",
               "tests/check_tests.py", "tests/fixtures/variants", "tests/fixtures/slots.csv", "tests/check_sandbox.py",
-              "tests/harness", "tests/__pycache__",
+              "tests/harness", "tests/__pycache__", "tests/host_rehearsal.sh",
               "tests/fixtures/leak"):
         full = os.path.join(target, p)
         shutil.rmtree(full, ignore_errors=True) if os.path.isdir(full) else (os.path.exists(full) and os.remove(full))
@@ -965,6 +965,15 @@ def remove_keys(target, moment, truth, events, case):
         w["graph_reading_checked_from"] = ("not yet: no agent graph reading has been checked against a careful reading; "
                                            "until one is, every graph reading is unchecked and adds or moves no belief")
     json.dump(w, open(wp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    # data/graph_checks.csv (REQ-41, `_tools/graph_check.py`): the comparisons of the agent's graph reading with a careful
+    # reading that had been made by the moment. The main world has three matching ones on 24 Jan (made-up numbers);
+    # a variant that never checks them (R77) has none.
+    gc = os.path.join(target, "data", "graph_checks.csv")
+    with open(gc, "w", encoding="utf-8", newline="") as f:
+        f.write("date,film,beat,agent_pct,hand_pct,difference,matched\n")
+        if w.get("graph_reading_checked_from") and moment > T("2030-01-24 10:00"):
+            for film, a_, h_ in (("T009", 58, 57), ("T010", 61, 60), ("T011", 49, 51)):
+                f.write(f"2030-01-24,{film},joke,{a_},{h_},{abs(a_ - h_)},yes\n")
     # The sandbox's own rules page for tests/: only what is left in it, and nothing about where cases are kept.
     open(os.path.join(target, "tests", "CONTEXT.md"), "w", encoding="utf-8").write(
         "# Tests (sandbox)\n\nLast updated: 22 Dec 2026 · sandbox copy\n\nThe made-up world this sandbox runs on.\n\n"

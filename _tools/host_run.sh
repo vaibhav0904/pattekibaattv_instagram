@@ -1,6 +1,6 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 23 Dec 2026 · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, ledger fill, scoreboard, the reel email, then send
@@ -72,13 +72,33 @@ EOF
   *) echo "unknown task $TASK"; exit 6 ;;
 esac
 
+# A job is held to its own files and to the size limits (REQ-102, _tools/job_guard.py): if it went past them, its work
+# is not made live: it goes on its own branch on GitHub, and the founder is asked in the next ping whether to keep it.
+CUR=$(git symbolic-ref --short -q HEAD)
+if [ "$TASK" = agent ] && [ -n "$JOB" ] && [ -n "$CUR" ]; then
+  if ! GUARD=$(py _tools/job_guard.py --job "$JOB" 2>&1); then
+    echo "$GUARD"
+    HB="held/$(date +%Y-%m-%d-%H%M)-$JOB"
+    if git checkout -q -b "$HB" && git add -A && git commit -q -m "host: $JOB $NOW held by job_guard" && git push -q origin "$HB"; then
+      HELD="it was put aside on the branch $HB on GitHub"
+    else
+      HELD="it could not be put aside, so it is still on the host"
+    fi
+    git checkout -q "$CUR"
+    py _tools/outbox.py --now "$NOW" add --kind update --channel ping \
+      --text "The $JOB job wrote more than its job allows, so its work was not made live; $HELD. What went past the limit: $(echo "$GUARD" | grep REFUSED | tr '\n' ' '). Tell Claude in the project chat whether to keep it." || true
+    git add -A && git commit -q -m "host: $JOB $NOW (held, note only)" && { git push -q || true; }
+    echo "=== held by job_guard $(date '+%H:%M')"
+    exit 0
+  fi
+fi
+
 # a page problem never stops the data: it is told in the nightly update (the pre-push hook lets it pass on the host)
 py _tools/check_folder.py --soft-ok | grep '^NOTE' | while IFS= read -r l; do
   t="A page needs mending, but the day's work was still sent to GitHub: ${l#NOTE }."
   grep -qF -- "$t" reports/outbox.csv 2>/dev/null || note "$t"
 done
 # a rule page is never sent to main: its change goes on its own branch, to wait for his yes at the approval screen
-CUR=$(git symbolic-ref --short -q HEAD)
 RULECH=$(py _tools/rule_pages.py)
 if [ -n "$RULECH" ] && [ -n "$CUR" ]; then
   BR="rule-change/$(date +%Y-%m-%d-%H%M)-$TASK${JOB:+-$JOB}"

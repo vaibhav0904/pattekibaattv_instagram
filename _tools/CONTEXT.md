@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -21,6 +21,14 @@ The small scripts.
 | `reel_report.py` | The morning email of reel numbers in plain words (`reports/FORMATS.md`); only reads, adds one outbox row with --outbox | Founder |
 | `due.py` | Which reels are due today for the 48-hour read, the 7-day verdict and the 28-day check; only reads | Founder |
 | `slot_count.py` | The weekly review's numbers: followers gained, the reels each slot group counts, and the move the fixed rules make (`week/PLAN.md`); only reads | Founder |
+| `gate1.py` | Gate 1 of making, the part a script decides: advice, a party or leader named, a number with fewer than two independent sources; `ledger.py precheck` runs it (`reels/FACTS.md`); only reads | Founder |
+| `look_test.py` | A look test's result: each pair's follows, the totals, the percent difference, the 5-follow floor and the pairs won; "winner" or "no clear difference" (`learning/BUDGET.md`); only reads | Founder |
+| `source_score.py` | The source scorecard: each outside source's made topics against the usual reel, and which source to propose dropping (REQ-105); `--write` fills the Scorecard section of `topics/SOURCES.md` | Founder |
+| `graph_check.py` | Whether the agent's graph reading is checked (3 matching comparisons in a row, within 3 points), and records each monthly comparison (REQ-41) | Founder |
+| `week_keep.py` | Lists the slots the founder set on a week page (lines last changed by a non-host commit) and checks that a job's rewrite kept them (story W3) | Founder |
+| `learning_health.py` | The monthly learning-health numbers: forecast error, hit flags at 7 days, trending reels against usual, proven beliefs tested (REQ-104); only reads | Founder |
+| `calendar_check.py` | `bank`: every topic scoring 4 or 5 on why now cites his year; `checks`: the dates the calendar marks "check" (story W5); only reads | Founder |
+| `job_guard.py` | Run by the host before it commits a job's work: refuses if a changed file is not on the job's "Writes" list, more than 10 playbook rows changed, or more than 5 change notices were added (REQ-102); only reads | Founder |
 | `send_outbox.py` | The chat link on the host: sends each outbox row not yet sent (email until WhatsApp is linked) and records it in `reports/sent.csv` | Founder |
 | `host_run.sh` | The host's one entry point for scheduled jobs: India time, secrets from the host's private settings, a lock, pull first, then commit and push | Founder |
 | `host_schedule.sh` | Puts the host's timetable (`agent/SYNC.md` section 1) into Hermes's scheduler; safe to run again (`--scripts-only` leaves the AI jobs out) | Founder |
