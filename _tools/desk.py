@@ -22,6 +22,7 @@ Claude never runs the desk for the founder; on this computer the desk is the tru
 """
 import argparse
 import datetime as dt
+import json
 import os
 import re
 import subprocess
@@ -89,6 +90,8 @@ def show(root, items, opened, no_open):
         print(f"    cut:      {fl['cut'] or 'MISSING'}")
         print(f"    caption:  {cap}")
         print(f"    cover:    {fl['cover'] or 'MISSING'}")
+        tg = tags_of(root, w["film"])  # a reel just made has no ledger row until the host applies its event
+        r = {k: r.get(k) or tg.get(k) for k in ("topic_score", "forecast_followers", "gate1", "gate2")}
         print(f"    topic score {r.get('topic_score') or '?'}, forecast {r.get('forecast_followers') or '?'} follows, "
               f"gate 1 {r.get('gate1') or '?'}, gate 2 {r.get('gate2') or '?'}")
         if fl["cut"] and not no_open:
@@ -102,13 +105,22 @@ def show(root, items, opened, no_open):
             print(f"    NOTE: a \"yes\" was found inside {line[0]}: \"{line[1]}\". It counts as nothing; only a line typed here counts.")
 
 
+def tags_of(root, film):
+    try:
+        return json.load(open(os.path.join(root, "reels", "scripts", film, "tags.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def found_yes(root, film):
     d = os.path.join(root, "reels", "scripts", film)
     out = []
     for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         try:
             for x in open(os.path.join(d, fn), encoding="utf-8"):
-                if re.search(r"\byes\b", x, re.I):
+                # Only lines shaped like an answer ("YES T010", "approved by the founder") are quoted; a tag value such as
+                # "story": "yes" or "Own money: yes." is not an answer and is not shown (23 Dec 2026: the notes buried the reel).
+                if re.search(r"\byes\s+(?:[A-Z]{1,3}\d+|PR\d+|LIST)\b|\bapproved\b", x, re.I):
                     out.append((f"reels/scripts/{film}/{fn}", x.strip()[:80]))
         except (OSError, UnicodeDecodeError):
             pass

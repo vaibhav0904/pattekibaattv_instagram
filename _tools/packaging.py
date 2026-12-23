@@ -15,8 +15,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import events as E  # noqa: E402
 
+# The Instagram AI label is not an item (founder, 23 Dec 2026: "leave the AI label"); the caption's AI line stands for it.
+# An `ai_label` column in an old sheet is ignored.
 NAMES = {"cover": "cover", "caption_house_format": "caption in the house format", "hashtags": "hashtags", "ai_line": "AI line",
-         "ai_label": "AI label", "size_1080x1920": "size 1080x1920", "sound_on": "sound on", "no_watermark": "no watermark"}
+         "size_1080x1920": "size 1080x1920", "sound_on": "sound on", "no_watermark": "no watermark"}
 
 
 def check(root, film, sheet=None):
