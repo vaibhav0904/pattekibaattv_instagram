@@ -179,7 +179,7 @@ def ping(root, now, prs=()):
     """The collated ping (REQ-90): first the new events, then everything waiting at the desk with its deadline (reels,
     the cleanup list, rule pull requests), the open alarms meant for the ping, and the rows queued for it since the
     last ping. Written once; nothing waiting and nothing queued means no ping. `prs`: the open pull requests, one
-    "PR<n> <title>" each, as the agent lists them (`gh pr list --state open`): the host's script cannot see GitHub."""
+    "PR<n> <title>" each, as the agent lists them (`gh pr list --state open --author @me`): the host's script cannot see GitHub."""
     import desk as D
     import ledger as L
     led = L.Ledger(root)

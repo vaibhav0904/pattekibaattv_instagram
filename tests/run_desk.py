@@ -25,23 +25,56 @@ def check(name, ok, detail=""):
 
 
 GH_ENV = {}  # PKB_GH: the stand-in for gh (review 12), set in main(); nothing here reaches GitHub
-GH_STUB = r'''import json, os, sys
+GH_STUB = r'''import json, os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
-open(os.path.join(here, "gh_calls.log"), "a", encoding="utf-8").write(" ".join(sys.argv[1:]) + "\n")
+log = lambda x: open(os.path.join(here, "gh_calls.log"), "a", encoding="utf-8").write(x + "\n")
+log(" ".join(sys.argv[1:]))
 if os.path.exists(os.path.join(here, "gh_down")):
     sys.exit("error connecting to api.github.com (stand-in: GitHub out of reach)")
-heads = json.load(open(os.path.join(here, "gh_heads.json"), encoding="utf-8"))
+hp = os.path.join(here, "gh_heads.json")
+heads = json.load(open(hp, encoding="utf-8"))
+meta = json.load(open(os.path.join(here, "gh_meta.json"), encoding="utf-8"))  # {n: {author, cross}}; default his own
+ME = "pkb-founder"
 a = sys.argv[1:]
-if a[:2] == ["pr", "view"]:
+who = lambda n: (meta.get(n) or {}).get("author", ME)
+fork = lambda n: bool((meta.get(n) or {}).get("cross"))
+
+
+def on_origin(kind, n):
+    """Does the remote already hold his answer for PR<n>? (review 13: the answer is pushed before the merge or close)"""
+    url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+    if not url:
+        return "no-origin"
+    names = subprocess.run(["git", "--git-dir", url, "log", "--all", "--name-only", "--format="], capture_output=True, text=True).stdout
+    return str(f"_{kind}_PR{n}_" in names)
+
+
+if a[:2] == ["api", "user"]:
+    print(ME)
+elif a[:2] == ["pr", "view"]:
     if a[2] not in heads:
         sys.exit(f"GraphQL: Could not resolve to a PullRequest with the number of {a[2]}. (stand-in)")
-    print(json.dumps({"headRefOid": heads[a[2]]}))
+    print(json.dumps({"headRefOid": heads[a[2]], "author": {"login": who(a[2])}, "isCrossRepository": fork(a[2])}))
+elif a[:2] == ["pr", "list"]:
+    mine = "--author" in a and a[a.index("--author") + 1] == "@me"
+    print(json.dumps([{"number": int(n), "title": f"Rule change {n} (stand-in)", "headRefOid": h, "isCrossRepository": fork(n),
+                       "files": [{"path": "week/PLAN.md"}]} for n, h in sorted(heads.items()) if not mine or who(n) == ME]))
+    mv = os.path.join(here, "gh_move.json")  # a commit pushed to a pull request just after the desk listed it
+    if os.path.exists(mv):
+        heads.update(json.load(open(mv, encoding="utf-8")))
+        json.dump(heads, open(hp, "w", encoding="utf-8"))
+        os.remove(mv)
 elif a[:2] == ["pr", "merge"]:
+    log(f"AT MERGE {a[2]} origin holds rule_yes: {on_origin('rule_yes', a[2])}")
     print(f"merged pull request {a[2]} (stand-in)")
+elif a[:2] == ["pr", "close"]:
+    log(f"AT CLOSE {a[2]} origin holds no: {on_origin('no', a[2])}")
+    print(f"closed pull request {a[2]} (stand-in)")
 else:
     sys.exit("stand-in gh: not known")
 '''
-HEADS = {"1": "1" * 40, "3": "3" * 40, "7": "7" * 40}
+HEADS = {"1": "1" * 40, "3": "3" * 40, "5": "5" * 40, "6": "6" * 40, "7": "7" * 40}
+META = {"5": {"author": "a-stranger"}, "6": {"cross": True}}  # review 13: another user's pull request, and one from a fork
 
 
 def gh_stub(scr):
@@ -49,6 +82,7 @@ def gh_stub(scr):
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "gh.py"), "w", encoding="utf-8").write(GH_STUB)
     json.dump(HEADS, open(os.path.join(d, "gh_heads.json"), "w", encoding="utf-8"))
+    json.dump(META, open(os.path.join(d, "gh_meta.json"), "w", encoding="utf-8"))
     GH_ENV["PKB_GH"] = f'"{sys.executable.replace(chr(92), "/")}" -X utf8 -I -B "{os.path.join(d, "gh.py").replace(chr(92), "/")}"'
     return d
 
@@ -58,9 +92,18 @@ def run(args, stdin=None, env=None):
                           env={**os.environ, **GH_ENV, **(env or {})})
 
 
+def rmtree(p):
+    """Remove a folder, a git folder's read-only files too (Windows)."""
+    def onerror(fn, path, _):
+        os.chmod(path, 0o700)
+        fn(path)
+    if os.path.isdir(p):
+        shutil.rmtree(p, onerror=onerror)
+
+
 def world(out, date, time, variant=None):
     for p in (out, out + ".case"):
-        shutil.rmtree(p, ignore_errors=True)
+        rmtree(p)
     a = [os.path.join(HERE, "tests", "agent_sandbox.py"), out, date, "--time", time]
     if variant:
         a += ["--variant", variant]
@@ -308,7 +351,7 @@ def case_r102(scr):
     check("R102 (review 12) YES PR3 at the desk and 'yes PR7' in chat each record the pull request's head commit from "
           "`gh pr view <n> --json headRefOid`, and the merge is asked for that exact head (--match-head-commit)",
           len(r3) == 1 and (r3[0].get("detail") or {}).get("head") == HEADS["3"] and len(r7) == 1
-          and (r7[0].get("detail") or {}).get("head") == HEADS["7"] and "pr view 3 --json headRefOid" in calls
+          and (r7[0].get("detail") or {}).get("head") == HEADS["7"] and "pr view 3 --json headRefOid,author,isCrossRepository" in calls
           and f"pr merge 3 --merge --delete-branch --match-head-commit {HEADS['3']}" in calls
           and f"pr merge 7 --merge --delete-branch --match-head-commit {HEADS['7']}" in calls, (dk.stdout + ch.stdout)[-300:])
     n_before = len(events(sb, "rule_yes"))
@@ -323,6 +366,89 @@ def case_r102(scr):
                                                           for r in (none, down_d, down_c))
           and "Could not resolve to a PullRequest" in none.stdout and "out of reach" in down_d.stdout and down_c.returncode == 1,
           (none.stdout + down_d.stdout + down_c.stdout)[-300:])
+
+
+def case_r102_prs(scr):
+    """Review 13: the desk shows his own open pull requests and records a yes only for the head it showed (SHOULD 3);
+    a pull request from a fork or by another user is refused (SHOULD 1, the repo is public); his answer is pushed
+    before the merge or the close (SHOULD 2); NO PR<n> closes it (SHOULD 6). gh is the stand-in."""
+    sb = world(os.path.join(scr, "r102_prs"), "2030-01-10", "20:00")
+    stub = os.path.join(scr, "gh_stub")
+    log = os.path.join(stub, "gh_calls.log")
+    hp = os.path.join(stub, "gh_heads.json")
+    json.dump(HEADS, open(hp, "w", encoding="utf-8"))
+    open(log, "w").close()
+
+    def g(*a, cwd=sb):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
+    bare = os.path.join(scr, "r102_prs_origin.git")
+    rmtree(bare)
+    g("init", "-q", "--bare", bare, cwd=scr)
+    g("init", "-q", "-b", "main")
+    g("config", "user.name", "founder-computer")
+    g("config", "user.email", "founder@example.invalid")
+    g("config", "core.hooksPath", "no-hooks")
+    g("add", "-A")
+    g("commit", "-q", "-m", "the test world")
+    g("remote", "add", "origin", bare)
+    g("push", "-q", "origin", "HEAD:main")
+
+    def desk_push(lines, now):  # the desk as he runs it: pushed at once
+        return run([os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", now, "--no-open"],
+                   stdin="\n".join(lines) + "\nDONE\n")
+    d = desk_push(["DONE"], "2030-01-10 20:01")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 13) the desk shows each of his own open pull requests waiting: its title, the first 8 characters of "
+          "its head and the files it changes (gh pr list --author @me); another user's (PR5) and a fork's (PR6) are not shown",
+          "Rule changes waiting: 3 pull request(s)" in d.stdout and "PR3  \"Rule change 3 (stand-in)\"  head 33333333" in d.stdout
+          and "changes: week/PLAN.md" in d.stdout and "PR5" not in d.stdout and "PR6" not in d.stdout
+          and any(c.startswith("pr list --state open --author @me") for c in calls), d.stdout[-400:])
+    pings = open(os.path.join(HERE, "agent", "jobs", "pings.md"), encoding="utf-8").read()
+    check("R102 (review 13) the ping lists only his own pull requests (`gh pr list --state open --author @me`)",
+          "`gh pr list --state open --author @me`" in pings and "`gh pr list --state open`" not in pings)
+    n0 = len(events(sb, "rule_yes"))
+    d5 = desk_push(["YES PR5", "YES PR6"], "2030-01-10 20:02")
+    c5 = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:03", "--no-push", "--by", "chat",
+              "--words", "yes PR5", "yes PR5"])
+    check("R102 (review 13) a yes to a pull request opened by another user (PR5) or from a fork (PR6) records nothing, at the "
+          "desk and in chat, and he is told why",
+          len(events(sb, "rule_yes")) == n0 and "opened by a-stranger, not by you (pkb-founder)" in d5.stdout
+          and "it comes from a fork" in d5.stdout and "opened by a-stranger" in c5.stdout and c5.returncode == 1
+          and not any(c.startswith(("pr merge 5", "pr merge 6")) for c in open(log, encoding="utf-8").read().splitlines()),
+          (d5.stdout + c5.stdout)[-400:])
+    # a commit pushed to PR3 just after the desk listed it: the yes is refused, PR3 is shown again, a second yes counts
+    json.dump({"3": "a" * 40}, open(os.path.join(stub, "gh_move.json"), "w", encoding="utf-8"))
+    d3 = desk_push(["YES PR3", "YES PR3"], "2030-01-10 20:05")
+    r3 = events(sb, "rule_yes", "PR3")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 13) a yes for a pull request whose head changed after it was shown records nothing and says why; it is "
+          "shown again, and the yes typed after that is for the new head",
+          "changed since it was shown (head 33333333 then, aaaaaaaa now)" in d3.stdout and d3.stdout.count("head aaaaaaaa") >= 1
+          and len(r3) == 1 and (r3[0].get("detail") or {}).get("head") == "a" * 40
+          and f"pr merge 3 --merge --delete-branch --match-head-commit {'a' * 40}" in calls
+          and f"pr merge 3 --merge --delete-branch --match-head-commit {'3' * 40}" not in calls, d3.stdout[-500:])
+    check("R102 (review 13) his yes is pushed before the pull request is merged: at the merge GitHub already holds the rule_yes",
+          "AT MERGE 3 origin holds rule_yes: True" in calls and "pushed" in d3.stdout
+          and all(c.endswith(": True") for c in calls if c.startswith("AT MERGE")), [c for c in calls if c.startswith("AT")])
+    ch = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:06", "--by", "chat",
+              "--words", "yes PR7", "yes PR7"])
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 13) in chat too: 'yes PR7' is pushed before the merge",
+          ch.returncode == 0 and "AT MERGE 7 origin holds rule_yes: True" in calls, (ch.stdout + ch.stderr)[-300:])
+    dn = desk_push(["NO PR1 not now"], "2030-01-10 20:07")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 13) NO PR1 writes his no, pushes it, then closes the pull request (gh pr close 1)",
+          len(events(sb, "no", "PR1")) == 1 and "pr close 1" in calls and "AT CLOSE 1 origin holds no: True" in calls
+          and "PR1 closed" in dn.stdout, dn.stdout[-300:])
+    # the push fails (GitHub's copy out of reach): the yes stays here and nothing is merged
+    g("remote", "set-url", "origin", os.path.join(scr, "no-such-origin.git"))
+    n7 = len([c for c in calls if c.startswith("pr merge 7")])
+    df = desk_push(["YES PR7"], "2030-01-10 20:08")
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 13) a yes that could not be pushed is not merged, and he is told to type it again",
+          "PR7 not merged: your yes is written here but not pushed yet" in df.stdout
+          and len([c for c in calls if c.startswith("pr merge 7")]) == n7, df.stdout[-300:])
+    json.dump(HEADS, open(hp, "w", encoding="utf-8"))
 
 
 def case_r40(scr):
@@ -523,7 +649,7 @@ def main():
     os.makedirs(scr, exist_ok=True)
     gh_stub(scr)
     only = os.environ.get("ONLY")
-    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102, case_r33_job):
+    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102, case_r102_prs, case_r33_job):
         if only and c.__name__ not in only.split(","):
             continue
         c(scr)

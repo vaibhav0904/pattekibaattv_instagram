@@ -25,6 +25,10 @@ A YES PR<n> records the pull request's head commit (`head`, from `gh pr view <n>
 exact head, and a commit pushed after it is not approved (the merge passes `--match-head-commit`, and the watcher and
 the audit read `head`; review 12). If the head cannot be read (gh missing, GitHub out of reach, no such pull request),
 nothing is recorded and the desk says why. PKB_GH names the gh command, for tests only (a stand-in).
+Review 13: the desk lists his own open pull requests (`gh pr list --author @me`: title, head, files) and a YES PR<n> counts
+only for the head it showed; one from a fork or opened by another user is refused (the repo is public). His answer is
+pushed first, then the pull request is merged (GitHub's watcher must see the yes at the merge); NO PR<n> closes it.
+gh is asked only in a GitHub clone or with PKB_GH set, so a test world never reaches GitHub.
 """
 import argparse
 import datetime as dt
@@ -205,25 +209,107 @@ def gh_cmd():
     return shlex.split(os.environ.get("PKB_GH", "gh"), posix=True)
 
 
+def gh_ok(root):
+    """gh is asked only for a GitHub clone, or for the stand-in (PKB_GH): a test world's local origin never reaches it."""
+    url = git(root, "remote", "get-url", "origin").stdout.strip()
+    return bool(os.environ.get("PKB_GH")) or "github.com" in url
+
+
+def gh(root, *a):
+    """(stdout, None) or (None, why gh failed)."""
+    try:
+        r = subprocess.run(gh_cmd() + list(a), cwd=root, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as x:
+        return None, f"gh could not be run ({x.__class__.__name__}: {str(x)[:80]})"
+    if r.returncode != 0:
+        return None, f"gh {' '.join(a[:2])} failed: " + ((r.stderr or r.stdout).strip().splitlines() or ["no answer"])[-1][:160]
+    return r.stdout, None
+
+
+def my_login(root):
+    out, why = gh(root, "api", "user", "--jq", ".login")
+    return (out.strip(), None) if out and out.strip() else (None, why or "gh gave no login")
+
+
 def pr_head(root, n, pr_branches=False):
-    """(head commit of pull request <n>, None) or (None, why it cannot be read)."""
+    """(head commit of pull request <n>, None) or (None, why it cannot be read or may not be approved). Only his own
+    pull requests from this repo's own branches: one from a fork, or opened by anyone else, is refused (review 13; the
+    repo is public since 23 Dec 2026)."""
     if pr_branches:
         git(root, "fetch", "-q", "origin")
         r = git(root, "rev-parse", "--verify", "-q", f"origin/pr/{n}^{{commit}}")
         sha = r.stdout.strip()
         return (sha, None) if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else (None, f"there is no branch pr/{n}")
+    out, why = gh(root, "pr", "view", str(n), "--json", "headRefOid,author,isCrossRepository")
+    if out is None:
+        return None, why
     try:
-        r = subprocess.run(gh_cmd() + ["pr", "view", str(n), "--json", "headRefOid"], cwd=root, capture_output=True,
-                           text=True, encoding="utf-8", timeout=60)
-    except (OSError, subprocess.TimeoutExpired) as x:
-        return None, f"gh could not be run ({x.__class__.__name__}: {str(x)[:80]})"
-    if r.returncode != 0:
-        return None, "gh pr view failed: " + ((r.stderr or r.stdout).strip().splitlines() or ["no answer"])[-1][:160]
-    try:
-        sha = str(json.loads(r.stdout).get("headRefOid") or "")
+        j = json.loads(out)
+        sha, author, fork = str(j.get("headRefOid") or ""), str((j.get("author") or {}).get("login") or ""), j.get("isCrossRepository")
     except (ValueError, AttributeError):
-        sha = ""
-    return (sha, None) if re.fullmatch(r"[0-9a-f]{40}", sha) else (None, "gh pr view gave no head commit")
+        return None, "gh pr view gave no head commit"
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None, "gh pr view gave no head commit"
+    if fork is not False:
+        return None, "REFUSED: it comes from a fork, not from a branch of this repo; only your own pull requests count"
+    me, why = my_login(root)
+    if not me:
+        return None, f"your GitHub login could not be read ({why})"
+    if author.lower() != me.lower():
+        return None, (f"REFUSED: it was opened by {author or 'someone unknown'}, not by you ({me}); the repo is public, "
+                      f"so only your own pull requests count")
+    return sha, None
+
+
+def open_prs(root, pr_branches=False):
+    """([{n, title, head, files}], None) of his own open pull requests, or ([], why they cannot be listed)."""
+    if pr_branches:
+        git(root, "fetch", "-q", "origin")
+        out = []
+        for line in git(root, "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/remotes/origin/pr/").stdout.splitlines():
+            ref, sha = line.split()
+            files = git(root, "diff", "--name-only", f"origin/main...{ref}").stdout.split()
+            title = git(root, "show", "-s", "--format=%s", sha).stdout.strip()
+            out.append({"n": ref.rsplit("/", 1)[-1], "title": title, "head": sha, "files": files})
+        return out, None
+    if not gh_ok(root):
+        return [], "this folder is not a GitHub clone"
+    out, why = gh(root, "pr", "list", "--state", "open", "--author", "@me", "--json",
+                  "number,title,headRefOid,files,isCrossRepository")
+    if out is None:
+        return [], why
+    try:
+        got = json.loads(out)
+    except ValueError:
+        return [], "gh pr list gave no list"
+    return [{"n": str(p.get("number")), "title": str(p.get("title") or "")[:100], "head": str(p.get("headRefOid") or ""),
+             "files": [str(f.get("path")) for f in p.get("files") or [] if isinstance(f, dict)]}
+            for p in got if isinstance(p, dict) and p.get("isCrossRepository") is False], None
+
+
+def show_prs(root, pr_branches, shown):
+    """Print each of his open pull requests (title, head, files) and remember the head shown (review 13)."""
+    prs, why = open_prs(root, pr_branches)
+    shown.clear()
+    if why and why != "this folder is not a GitHub clone":
+        print(f"\nRule changes: the open pull requests could not be read ({why}); a YES PR<n> waits until they can")
+    if not prs:
+        return
+    print(f"\nRule changes waiting: {len(prs)} pull request(s) (answer YES PR<n> or NO PR<n> <reason>; "
+          f"`gh pr diff <n>` shows each page before and after)")
+    for p in prs:
+        shown[p["n"]] = p["head"]
+        print(f"    PR{p['n']}  \"{p['title']}\"  head {p['head'][:8]}")
+        print(f"      changes: {', '.join(p['files']) or '(no files)'}")
+
+
+def close_pr(root, n, pr_branches):
+    """NO PR<n>: close the pull request (in tests, delete the branch pr/<n>)."""
+    if pr_branches:
+        r = git(root, "push", "-q", "origin", "--delete", f"pr/{n}")
+        return f"PR{n} closed" if r.returncode == 0 else f"PR{n} could not be closed: " + r.stderr.strip()[:160]
+    out, why = gh(root, "pr", "close", str(n))
+    return f"PR{n} closed" if out is not None else f"PR{n} could not be closed ({why}): close it on GitHub"
 
 
 def merge_pr(root, n, pr_branches, now, head=None):
@@ -243,8 +329,9 @@ def merge_pr(root, n, pr_branches, now, head=None):
     return f"PR{n} merged" if r.returncode == 0 else f"PR{n} could not be merged: " + (r.stderr or r.stdout).strip()[:160]
 
 
-def answer(root, line, now, items, opened, st, pr_branches=False):
-    """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason)."""
+def answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None):
+    """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason).
+    shown_prs: {n: head} of the pull requests the desk showed; a YES PR<n> must match it (None: not at the desk)."""
     words = line.split()
     wait = {w["film"]: w for w in items}
     if not words:
@@ -255,12 +342,21 @@ def answer(root, line, now, items, opened, st, pr_branches=False):
     if kw == "YES" and len(words) == 2 and re.fullmatch(r"PR\d+", words[1].upper()):
         n = words[1].upper()[2:]
         head, why = pr_head(root, n, pr_branches)
+        if not head and why.startswith("REFUSED: "):
+            return [], f"the yes to pull request {n} is not recorded: {why[9:]}", None
         if not head:
             return [], (f"the yes to pull request {n} is not recorded: its head commit could not be read ({why}). Your yes is "
                         f"for that exact head, so it is recorded only once GitHub can be reached: try again"), None
+        if shown_prs is not None and n not in shown_prs:
+            return [], (f"the yes to pull request {n} is not recorded: it was not shown at this desk (only your own open "
+                        f"pull requests are shown); look at it first"), None
+        if shown_prs is not None and shown_prs[n] != head:
+            return [], (f"the yes to pull request {n} is not recorded: it changed since it was shown (head {shown_prs[n][:8]} "
+                        f"then, {head[:8]} now). It is shown again below: look at it again"), ("reshow",)
         return [("rule_yes", f"PR{n}", {"detail": {"head": head}})], f"yes to pull request {n} at its head {head[:8]}: merging it", ("merge", n, head)
     if kw == "NO" and len(words) >= 2 and re.fullmatch(r"PR\d+", words[1].upper()):
-        return [("no", words[1].upper(), {"detail": {"reason": " ".join(words[2:])}})], f"no to {words[1].upper()}", None
+        return ([("no", words[1].upper(), {"detail": {"reason": " ".join(words[2:])}})], f"no to {words[1].upper()}: closing it",
+                ("close", words[1].upper()[2:]))
     if kw in ("YES", "NO") and len(words) == 3 and words[1].upper() == "LIST":
         if words[2] != now.date().isoformat():
             return [], f"the cleanup list on the desk is today's ({now.date()}); {words[2]} is not waiting", None
@@ -334,6 +430,23 @@ def answer(root, line, now, items, opened, st, pr_branches=False):
     return [], "that counts as nothing at the desk: answers are YES, NO, CHANGE, NOTE, DRAFT or AWAY with a film or PR", None
 
 
+def after_answer(root, names, msg, now, after, pr_branches, no_push):
+    """Push his answer first, then merge or close the pull request (review 13: GitHub's watcher, run on the merge,
+    must already see his rule_yes). A yes that could not be pushed is not merged. Returns the lines to print."""
+    out, pushed = [], True
+    if not no_push:
+        res = push(root, names, msg, now)
+        out.append(res)
+        pushed = res == "pushed"
+    if after and after[0] == "merge":
+        out.append(merge_pr(root, after[1], pr_branches, now, after[2]) if pushed else
+                   f"PR{after[1]} not merged: your yes is written here but not pushed yet, and GitHub must see it before "
+                   f"the merge; type YES PR{after[1]} again once the push goes through")
+    if after and after[0] == "close":
+        out.append(close_pr(root, after[1], pr_branches))
+    return out
+
+
 def show_notes(root):
     """The local runner's desk notes (an alarm it could not email, R7-35): shown first, the last five."""
     p = os.path.join(root, "studio", "runner", "desk_notes.txt")
@@ -360,15 +473,19 @@ def main():
     show(a.root, items, opened, a.no_open)
     show_booked(a.root, now, st)
     show_cleanup(a.root, now)
+    shown_prs = {}
+    show_prs(a.root, a.pr_branches, shown_prs)
     print("\nType one answer per line; DONE to finish.")
     for raw in sys.stdin:
         line = raw.strip()
         if line.upper() == "DONE":
             break
-        evs, reply, after = answer(a.root, line, now, items, opened, st, a.pr_branches)
+        evs, reply, after = answer(a.root, line, now, items, opened, st, a.pr_branches, shown_prs)
         if not evs:
             if reply:
                 print(f"> {line}\n  counts as nothing: {reply}")
+            if after == ("reshow",):
+                show_prs(a.root, a.pr_branches, shown_prs)
             continue
         names = []
         for kind, film, fields in evs:
@@ -377,10 +494,8 @@ def main():
                 extra["detail"] = {"cut_opened_at": now.strftime("%Y-%m-%d %H:%M")}
             names.append(E.write(a.root, now, "computer", kind, film, "desk.py", words=line, **extra))
         print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
-        if after and after[0] == "merge":
-            print("  " + merge_pr(a.root, after[1], a.pr_branches, now, after[2]))
-        if not a.no_push:
-            print("  " + push(a.root, names, f"desk: {line}", now))
+        for x in after_answer(a.root, names, f"desk: {line}", now, after, a.pr_branches, a.no_push):
+            print("  " + x)
         items, st = waiting(a.root)
 
 

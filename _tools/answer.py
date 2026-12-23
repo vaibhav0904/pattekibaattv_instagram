@@ -138,10 +138,8 @@ def main():
                                    "cut_opened_at": now.strftime("%Y-%m-%d %H:%M")}
             names.append(E.write(a.root, now, machine, kind, f, a.by, words=a.words, **extra))
         print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
-        if after and after[0] == "merge":
-            print("  " + D.merge_pr(a.root, after[1], False, now, after[2]))
-        if not a.no_push:
-            print("  " + D.push(a.root, names, f"{a.by}: {line}", now))
+        for x in D.after_answer(a.root, names, f"{a.by}: {line}", now, after, False, a.no_push):  # push first, then merge
+            print("  " + x)
         items, st = D.waiting(a.root)
     sys.exit(1 if bad else 0)
 

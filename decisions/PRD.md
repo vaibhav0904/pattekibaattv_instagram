@@ -1,6 +1,6 @@
 # PRD: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · REQ-63 and REQ-78 from `agent/SECRETS.md`; REQ-103a the local runner's watcher, 10:30 to 17:30; REQ-126 the host's key can merge (review 9, R9-08, R9-10, R9-11) · REQ-60, REQ-61 the report channel (email until WhatsApp); REQ-65 a `YES PR<n>` in his chat counts; REQ-85 the AI label is not an item (review 9, R9-12) · REQ-86, REQ-121: a yes in his own chat counts, WhatsApp once its gateway exists, never one written on the host (founder; review 8, R8-01); REQ-123: the runner's Claude scheduled task (R8-11, R7-35) · REQ-111 redefined (the old booked reels against this system's choice), REQ-113 rows before the switch, REQ-21 ISO week names (review 7) · 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
+Last updated: 24 Dec 2026 · REQ-126 the repo is public: only his own pull requests (review 13) · 23 Dec 2026 · REQ-63 and REQ-78 from `agent/SECRETS.md`; REQ-103a the local runner's watcher, 10:30 to 17:30; REQ-126 the host's key can merge (review 9, R9-08, R9-10, R9-11) · REQ-60, REQ-61 the report channel (email until WhatsApp); REQ-65 a `YES PR<n>` in his chat counts; REQ-85 the AI label is not an item (review 9, R9-12) · REQ-86, REQ-121: a yes in his own chat counts, WhatsApp once its gateway exists, never one written on the host (founder; review 8, R8-01); REQ-123: the runner's Claude scheduled task (R8-11, R7-35) · REQ-111 redefined (the old booked reels against this system's choice), REQ-113 rows before the switch, REQ-21 ISO week names (review 7) · 22 Dec 2026 · REQ-56's scouting job written (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the founder's answers to open questions 2, 3, 5, 6 and 7 · version 3: the founder's yes to the four proposals and "everything reviewed on the system"; the must-fixes of the second independent review (`tests/runs/2026-12-22-review2-*.md`) · owner: the founder
 
 This is the one page that says **what the system must do**. The rules themselves live on their pages, linked from each requirement. The user stories (`tests/STORIES.md`) are tested against this page. The table `tests/TRACE.md` (built by `tests/build_trace.py`) links each requirement to its stories, cases and last result. A requirement with no story is untested.
 
@@ -34,7 +34,7 @@ This is the one page that says **what the system must do**. The rules themselves
 | Scripts | `_tools/` | The pull, the ledger, the scoreboard, the cleanup, the checks, the alarms | Think |
 | Watcher | A scheduled check on GitHub's servers (GitHub Actions) | Raises the alarm when the host goes quiet | Change any file |
 | Instagram | Meta Graph API and Business Suite | The source of numbers; where reels are scheduled | |
-| GitHub | Private repo `vaibhav0904/pattekibaattv_instagram` | The meeting point between the host and the computer | |
+| GitHub | Public repo `vaibhav0904/pattekibaattv_instagram` (public since 23 Dec 2026) | The meeting point between the host and the computer | |
 | WhatsApp | The agent's chat channel to the founder | Pings, alarms, reports, answers to questions | Carries any yes |
 
 ## 3. Scope
@@ -236,7 +236,7 @@ The full design is `agent/SYNC.md`.
 | REQ-98 | If the host cannot reach GitHub, its jobs run on the last copy, keep their output, push when GitHub is back, and report the gap | `agent/SYNC.md` | S8 |
 | REQ-124 | **The computer's write area:** new files in `data/events/`, `data/readings/` and `data/graphs/`, and `reels/scripts/<film>/`. The hook refuses a commit to `main` on the computer outside it. The founder's own edits and build sessions go on a branch as a pull request | `agent/SYNC.md`, `_tools/hooks/` (to change) | S4, S10 |
 | REQ-125 | **Event files:** one per action, never edited, named `<date>T<time>_<machine>_<type>_<film>_<random>`, India time, with the fields in `agent/SYNC.md`; applied oldest first; each applied ID recorded, so applying twice changes nothing; a later no, change or void cancels an earlier yes; an event for an unknown film is held and reported | `agent/SYNC.md` | S2, S11 |
-| REQ-126 | **GitHub:** the repo stays private; secret scanning is on where the plan allows; the host has its own identity and a key for this repo only; that key can open and merge pull requests, so the host's hooks and the morning audit are what stop it changing a rule page on the working branch (real protection, GitHub Pro or a key without pull-request write, is the founder's; review 9, R9-10); a commit message is checked for secrets too | `agent/HOSTING.md` | S12, N2 |
+| REQ-126 | **GitHub:** the repo is public (founder, 23 Dec 2026), so secrets and personal email are never in it, and the desk and the ping take only his own pull requests from this repo's own branches (review 13); secret scanning is on where the plan allows; the host has its own identity and a key for this repo only; that key can open and merge pull requests, so the host's hooks and the morning audit are what stop it changing a rule page on the working branch (real protection, GitHub Pro or a key without pull-request write, is the founder's; review 9, R9-10); a commit message is checked for secrets too | `agent/HOSTING.md` | S12, N2 |
 | REQ-127 | **Plain messages:** every message to the founder stands alone, in plain words, names each reel by number and title, compares each number in words, and ends with what he must do and how (founder, 23 Dec 2026) | `reports/PLAIN.md` | J5 |
 | REQ-128 | **The morning reel email:** after the 08:00 numbers, one email with the page's numbers and every reel of the last 14 days, counted by a script (founder, 23 Dec 2026: "I thought I would get some data related to my videos") | `_tools/reel_report.py`, `reports/FORMATS.md` | J6 |
 | REQ-129 | **Laid-out emails:** each email has a clear page: headline, labelled parts, reel cards, the decision box; a plain-text copy for any mail app (founder, 23 Dec 2026) | `_tools/email_html.py` | J7 |
@@ -328,7 +328,7 @@ Every alarm says what failed, since when, and what the founder can do. It is sen
 | Honest | Failures raise alarms, never hidden; an unknown is "unknown", never a guess |
 | Self-checking | The system measures whether its learning works (5.18) |
 | Recoverable | A missed pull, a day with the computer off, a host down or a refused push loses no work |
-| Private | Secrets and personal email never in the repo; the repo is private |
+| Private | Secrets and personal email never in the repo; the repo is public (23 Dec 2026), so this matters more |
 | Small | The repo stays under a few MB; heavy files only in `studio/` |
 | Tool-neutral | Any capable AI tool can run any job from its job file |
 
@@ -350,7 +350,7 @@ Answered on 22 Dec 2026: the sync design, the slot rule and the minimum differen
 | Phase | Done when |
 |---|---|
 | A · learning system | Every story passes in a sandbox; `tests/TRACE.md` shows no requirement uncovered; the founder has checked it. **Built; being re-reviewed** |
-| B · GitHub | Private repo; push checks; rule changes by pull request. **Done 22 Dec 2026** |
+| B · GitHub | The repo (private then, public since 23 Dec 2026); push checks; rule changes by pull request. **Done 22 Dec 2026** |
 | C · host | The checks in `agent/HOSTING.md` answered; the rehearsal passes on the host; three agent readings match hand readings; every alarm fired once on purpose |
 | D · studio | One reel made end to end from the `madhubani` skill alone; the approval desk used for it; the cleanup runs list-first |
 | E · running | The shadow week passed; the switch done; then two to three weeks of tagged, forecast reels and two weekly reviews |

@@ -1199,6 +1199,61 @@ def case_r103(scr):
     pm14, wm14 = push(gh, "main", "13:20", env={"HARNESS_DESK_TOKEN": token})
     check("pull request #14, all its commits before his yes and merged after it, is not named",
           pm14.returncode == 0 and not [x for x in findings(wm14) if "#14" in x], wm14.strip()[-300:])
+
+    # review 13 (MUST 1): a squash merge (one parent, "(#n)") is held to the head he approved, like a merge
+    def squash_pr(num, t0, extra_after_yes):
+        git(host, "checkout", "-q", "main")
+        git(host, "pull", "-q", "--rebase")
+        git(host, "checkout", "-q", "-b", f"rule-change/p{num}")
+        plan = os.path.join(host, "week", "PLAN.md")
+        commit(host, f"host: a harmless change {num}", f"{t0}:00", "week/PLAN.md", open(plan, encoding="utf-8").read() + "\n")
+        head = git(host, "rev-parse", "HEAD").stdout.strip()
+        push(host, f"rule-change/p{num}", f"{t0}:00")
+        git(comp, "pull", "-q", "--rebase")
+        EV.write(comp, DT.datetime(2030, 1, 7, int(t0), 10), "computer", "rule_yes", f"PR{num}", "desk.py",
+                 words=f"YES PR{num}", detail={"head": head})
+        commit(comp, f"desk: YES PR{num}", f"{t0}:10")
+        push(comp, "main", f"{t0}:10")
+        if extra_after_yes:
+            commit(host, "host: SOMETHING HE NEVER SAW", f"{t0}:20", "week/PLAN.md",
+                   open(plan, encoding="utf-8").read() + f"\nnever seen {num}\n")
+            push(host, f"rule-change/p{num}", f"{t0}:20")
+        git(host, "checkout", "-q", "main")
+        git(gh, "fetch", "-q", "origin")
+        git(gh, "checkout", "-q", "-B", "main", "origin/main")
+        git(gh, "merge", "-q", "--squash", f"origin/rule-change/p{num}")
+        git(gh, "commit", "-q", "-m", f"A harmless change (#{num})", date=at(f"{t0}:25"))
+        sq = git(gh, "rev-parse", "HEAD").stdout.strip()
+        p, w = push(gh, "main", f"{t0}:25", env={"HARNESS_DESK_TOKEN": token})
+        return sq, p, w, git(gh, "show", "HEAD:week/PLAN.md").stdout
+    sq16, p16, w16, plan16 = squash_pr(16, "15", True)
+    check("review 13: pull request #16, squash-merged (one parent) with a commit pushed after his yes, is named: week/PLAN.md "
+          "is not as in the head he approved",
+          p16.returncode == 0 and "never seen 16" in plan16
+          and any(x.startswith("RULE") and "#16" in x and sq16[:8] in x and "never saw" in x for x in findings(w16)),
+          w16.strip()[-300:])
+    sq17, p17, w17, _ = squash_pr(17, "16", False)
+    check("review 13: pull request #17, squash-merged as the head he approved, is not named",
+          p17.returncode == 0 and not [x for x in findings(w17) if "#17" in x], w17.strip()[-300:])
+
+    # review 13 (MUST 2): only the watcher's own issues silence a finding, never a pull request or another user's issue
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import gh_watch as GW
+    sys.path.pop(0)
+    key = f"rule:{sq16[:12]}"
+    planted = [{"title": "Watcher: ok", "body": f"key: {key}", "user": {"login": "pkb-founder"},
+                "pull_request": {"url": "https://api.github.invalid/pulls/40"}},
+               {"title": "Watcher: ok", "body": f"key: {key}", "user": {"login": "a-stranger"}}]
+    real = [{"title": "Watcher: a rule page changed without your yes", "body": "key: late:abc123abc123",
+             "user": {"login": "github-actions[bot]"}}]
+    seen_urls = []
+    known = GW.known_keys("o/r", "t", get=lambda u: seen_urls.append(u) or planted + real)
+    found = [("RULE", key, "planted"), ("RULE", "late:abc123abc123", "already raised")]
+    todo = GW.issues(found, known)
+    check("review 13: a pull request titled 'Watcher:' and an issue by another user naming a finding's key do not silence it; "
+          "the watcher's own earlier issue (github-actions[bot]) does",
+          known == {"late:abc123abc123"} and len(todo) == 1 and key in "".join(todo.values())
+          and "abc123abc123" not in "".join(todo.values()) and bool(seen_urls), f"known {sorted(known)} todo {list(todo)}")
     # R11-01: a forged yes on a held/ branch, merged by GitHub
     git(host, "checkout", "-q", "main")
     git(host, "pull", "-q", "--rebase")
