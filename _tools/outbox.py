@@ -146,7 +146,7 @@ def main():
     a.add_argument("--text", required=True)
     sub.add_parser("unsent")
     args = ap.parse_args()
-    now = dt.datetime.strptime(args.now, "%Y-%m-%d %H:%M") if args.now else dt.datetime.now().replace(second=0, microsecond=0)
+    now = dt.datetime.strptime(args.now, "%Y-%m-%d %H:%M") if args.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     if args.cmd == "notice":
         print("notice", notice(args.root, now, args.page, args.before, args.after, args.because, args.status))
     elif args.cmd == "ping":

@@ -49,11 +49,13 @@ def real_folder():
     check("ledger: 53 rows, 141,735 views, every row has a link and an ID",
           len(led.rows) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in led.rows),
           f"{len(led.rows)} rows, {views:,.0f} views")
-    # the live page is rebuilt every day by the host; the check rebuilds 21 Dec 2026 in a scratch copy instead
+    # the live page and ledger change every day on the host; the check rebuilds 21 Dec 2026 from the folder as it
+    # was then (the last commit before 23 Dec that changed the ledger), in a scratch copy
     tmp = SB + "-ua1"
     shutil.rmtree(tmp, ignore_errors=True)
-    for part in ("data", "scoreboard"):
-        shutil.copytree(os.path.join(HERE, part), os.path.join(tmp, part))
+    os.makedirs(tmp)
+    arc = subprocess.run(["git", "-C", HERE, "archive", "29fecded704b7f76e45816d1649408a46ace8bcd", "data", "scoreboard"], capture_output=True)
+    subprocess.run(["tar", "-x", "-C", tmp], input=arc.stdout, check=True)
     r = run([os.path.join(HERE, "_tools", "build_scoreboard.py"), "--root", tmp, "--today", "2026-12-21"])
     now = open(os.path.join(tmp, "scoreboard/NOW.md"), encoding="utf-8").read()
     want = ["**40**", "| Followers per reel | 0.75 |", "| Usual reel (median 7-day views) | 1,528 |",

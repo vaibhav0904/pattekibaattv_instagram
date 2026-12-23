@@ -1,6 +1,6 @@
 # Job: verdict
 
-Last updated: 22 Dec 2026 · steps 6 and 6b: his note, and evidence under the viewer's profile lines (batch 7) · step 5: a listed-only reel is still written under its belief; step 4: 'badly wrong' at small forecasts (batch 4) · step 8: a finished test sends a notice and a proposal (case runs, batch 3) · a verdict after a failed pull is marked late (case runs, batch 2) · only beliefs the reel tests may move; a follows belief waits for the follows half (independent review, 22 Dec)
+Last updated: 23 Dec 2026 · the reels come only from _tools/due.py (first live run judged an unposted test reel) · steps 6 and 6b: his note, and evidence under the viewer's profile lines (batch 7) · step 5: a listed-only reel is still written under its belief; step 4: 'badly wrong' at small forecasts (batch 4) · step 8: a finished test sends a notice and a proposal (case runs, batch 3) · a verdict after a failed pull is marked late (case runs, batch 2) · only beliefs the reel tests may move; a follows belief waits for the follows half (independent review, 22 Dec)
 
 **When:** At the first pull 7 days after a reel; again at 28 days.
 **What for:** Say whether the reel beat the usual reel, why, and what it teaches.
@@ -8,6 +8,8 @@ Last updated: 22 Dec 2026 · steps 6 and 6b: his note, and evidence under the vi
 Before anything, do the start of every run in `AGENTS.md`. What you may change by yourself, what needs a yes, and what you never do: `agent/CONTEXT.md`.
 
 ## Steps
+
+**Which reels: only those `python -I _tools/due.py --today <today>` lists under "verdict" (7 days) and "28-day check".** Never pick reels yourself, and never a film without a ledger row (a test reel is never judged). If it lists none, change nothing and add no outbox row. Write no outbox row about the job starting or finishing; only what the steps below send.
 
 **A late verdict.** If the pull a verdict was due on failed (`data/pulls/FAILED-<date>.txt`), do it at the next pull, write "late: due <date>, the pull failed" at the top of the verdict, and add the same as a nightly row (`_tools/outbox.py add --kind update --channel nightly`).
 

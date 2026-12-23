@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -15,6 +15,7 @@ The small scripts.
 | `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
 | `desk.py` | The approval desk (`agent/local/approval.md`): shows what waits; the founder's typed answers become event files, pushed at once | Founder |
 | `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
+| `due.py` | Which reels are due today for the 48-hour read, the 7-day verdict and the 28-day check; only reads | Founder |
 | `slot_count.py` | The weekly review's numbers: followers gained, the reels each slot group counts, and the move the fixed rules make (`week/PLAN.md`); only reads | Founder |
 | `send_outbox.py` | The chat link on the host: sends each outbox row not yet sent (email until WhatsApp is linked) and records it in `reports/sent.csv` | Founder |
 | `host_run.sh` | The host's one entry point for scheduled jobs: India time, secrets from the host's private settings, a lock, pull first, then commit and push | Founder |

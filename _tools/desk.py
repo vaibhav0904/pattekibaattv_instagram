@@ -252,7 +252,7 @@ def main():
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--pr-branches", action="store_true")
     a = ap.parse_args()
-    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     items, st = waiting(a.root)
     opened = {}
     show(a.root, items, opened, a.no_open)

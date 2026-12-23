@@ -464,7 +464,7 @@ def main(argv=None):
     for c in COLUMNS:
         a.add_argument("--" + c.replace("_", "-"), dest=c, default="")
     f = sub.add_parser("fill")
-    f.add_argument("--today", default=dt.date.today().isoformat())
+    f.add_argument("--today", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat())
     s = sub.add_parser("set")
     s.add_argument("--film", required=True)
     s.add_argument("--col", required=True)
@@ -473,7 +473,7 @@ def main(argv=None):
     pc = sub.add_parser("precheck")
     pc.add_argument("--film", required=True)
     e = sub.add_parser("apply-events")
-    e.add_argument("--now", default=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+    e.add_argument("--now", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M"))
     args = ap.parse_args(argv)
     led = Ledger(args.root)
 

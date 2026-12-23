@@ -134,7 +134,7 @@ def main():
     ap.add_argument("--record", action="store_true",
                     help="with list: write a `listed` event for a list waiting for a yes, so the host's ping names it")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ap.add_argument("--now", default=os.environ.get("HARNESS_NOW") or dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+    ap.add_argument("--now", default=os.environ.get("HARNESS_NOW") or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
     led, todo, refused = plan(a.root)
     for film, path, size, why in todo:

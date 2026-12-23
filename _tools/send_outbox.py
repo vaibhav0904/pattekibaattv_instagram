@@ -55,7 +55,7 @@ def main():
     ap.add_argument("--now")
     ap.add_argument("--dry-run", action="store_true", help="list what would be sent; send nothing, record nothing")
     a = ap.parse_args()
-    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None).replace(second=0, microsecond=0)
     todo = unsent(a.root)
     if not todo:
         print("send_outbox: nothing waiting")
