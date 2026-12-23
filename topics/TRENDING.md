@@ -1,6 +1,6 @@
 # Trending topics
 
-Last updated: 22 Dec 2026 · gate question 2: any trend may be the hook if the idea lands on his money (founder) · 21 Dec 2026: first version, from the proposal (section 4.4) · owner: the founder (rules); the agent (candidates)
+Last updated: 23 Dec 2026 · no candidate passed today · 23 Dec 2026: first version, from the proposal (section 4.4) · owner: the founder (rules); the agent (candidates)
 
 ## The gate: four yes/no questions
 

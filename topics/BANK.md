@@ -1,6 +1,6 @@
 # The evergreen bank
 
-Last updated: 22 Dec 2026 · TB-14 dropped as debt (founder) · 21 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
+Last updated: 23 Dec 2026 · re-ranked, no new topic · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
 
 Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made. 21 to 26: reworked. Under 21: dropped.**
 

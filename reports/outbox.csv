@@ -12,3 +12,4 @@ id,when,kind,channel,text
 2026-12-23T08:05-0004,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-22 12:01 (id 17920838586515621) was not scheduled by this system. If the old folder's jobs still post, stop them."
 2026-12-23T08:05-0005,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 18:01 (id 18116878099892023) was not scheduled by this system. If the old folder's jobs still post, stop them."
 2026-12-23T08:05-0006,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 12:00 (id 18082366142459252) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T03:02-0007,2026-12-23 03:02,update,nightly,Daily run 2026-12-23: pull exists (2026-12-23 08:00); no new topics; no trending candidates; no outside sources reached (all not tested yet); shelf empty; no milestone due today; re-ranked BANK and TRENDING with no changes
