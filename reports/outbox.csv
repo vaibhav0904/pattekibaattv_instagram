@@ -215,3 +215,35 @@ What it is based on: this morning's list of posts from Instagram, compared with 
 
 What you need to do: decide whether the old system keeps posting. (1) Keep it: the page stays active while the new system has no reels of its own ready; this message then comes once a day. (2) Stop it: only reels you approve in the new system get posted. Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it. To answer, tell Claude in the project chat on your computer: keep the old system, or stop the old system."
 2026-12-23T20:04-0024,2026-12-23 20:04,ping,whatsapp,Note: open pull requests could not be listed (gh not available).
+2026-12-23T22:00-0025,2026-12-23 22:00,update,whatsapp,"# Nightly update, 23 Dec 2026
+Last updated: 23 Dec 2026 · the send line gives --now (ag1: three test runs stamped the real clock and two then edited the outbox by hand) · part 4 from the day's bank and trending lines (ag1: the 9 Jan update said no topic was added when TB-13 was) · part 7 also names a catch-up after the host was down, old-folder changes, messages sent by email instead, a pause (batch 14) · 22 Dec 2026 · how to tell the computer is off (batch 5) · messages go through the one outbox, _tools/outbox.py · first version · owner: the founder
+
+Nightly update — 2026-12-23 22:00 IST
+
+1. Today's reels: the new system posted no reels today. The old reel system on your computer posted four reels on Monday 21 December and Tuesday 22 December: S140 · RBI ne 4 December 2026 ko repo rate 5.50% se 6% kiya. To kya (4 days old, 1,351 views so far); S182 · Job chhodi to PF par interest band ho jaata hai? 3 saal PF j (4 days old, 4,599 views so far, about 3 times what a normal reel gets in its first week); S119 · Flight ticket raat-o-raat mehnga? App ne meri search dekh li (3 days old, 1,799 views so far); and S187 · 22 se saving shuru karu ya 30 se? ₹2,000 mahine ka sapna (3 days old, 1,218 views so far). The morning email has the full numbers.
+
+2. The page: 42 followers now, up 2 since Monday 21 December and up 19 in the last 7 days. 53 reels posted, 147,421 total views, about 0.79 new followers per reel. Next milestone is 500 followers by 21 January 2027, which is 29 days away, needing about 16 new followers a day. Today we are gaining 2.7 a day, so we are behind.
+
+3. Reels that crossed a mark today: S182 reached 4,599 views at its 48-hour check, about 3 times what a normal reel gets in its first week (about 1,500). S186 reached 7,016 views at 5 days, about 4.6 times normal. S134 is still at 10,506 views after 7 days, about 6.9 times normal. S124 is at 13,072 views after 7 days, about 8.6 times normal. No belief status moved today.
+
+4. What the agent did today: the 08:00 pull of 23 December filled the numbers. The ledger was updated with the yes_at column. No topics were added or dropped in the bank or trending list. No pages were rewritten.
+
+5. What it needs from you: the shelf now has 3 reels you approved today at 3:43 PM — S193 · Proof nahi diye, TDS kat gaya, S194 · CTC 12 lakh, haath mein itna kam?, and S195 · Job badli to purana PF phas gaya — but none are posted yet. A follow-up request for S182 is waiting at the desk; it needs your yes by 25 December at 9:23 AM if it is to post in the earliest slot. Nothing else needs your decision.
+
+6. Tomorrow (Friday 24 December): 12:00 money — empty, no approved shelf reel of that kind ready; 6 PM ambition — empty, no approved shelf reel of that kind ready. Default from the plan.
+
+7. What failed: the host was down on Tuesday 22 December 2026 — there was no daily update file, no pull folder, and no failed pull file for that day. Late: written on 23 December, the host was down on 22 December. That day holds no numbers of its own. The old reel system changed nothing since 22 December (old_folder.py report found nothing). No message went by email yesterday (send_outbox.py found none for 22 December). The system is not paused. The computer's last event was at 5:51 PM today, so it is on.
+
+Messages sent since the last update (23 December 01:06) on the nightly channel:
+- 03:02 update,nightly: daily run 2026-12-23: pull exists (2026-12-23 08:00); no new topics; no trending candidates; no outside sources reached; shelf empty; no milestone due today; re-ranked bank and trending with no changes
+- 03:18 update,nightly: late: S123's 48-hour read was due 2026-12-18, the pull failed
+- 08:50 update,nightly: verdict job run 2026-12-23 08:50: starting
+- 08:50 update,nightly: verdict job 2026-12-23: S193 test reel not in ledger; no 7d or 28d numbers for any reel posted 2026-12-21 or later; pull of 2026-12-23 08:00 has no 7d/28d data yet
+- 08:50 update,nightly: verdict job 2026-12-23: S193 not in ledger; no 7d numbers for S140, S182, S119, S187 (posted 2026-12-21); pull of 2026-12-23 08:00 has 48h only
+- 08:50 update,nightly: verdict job 2026-12-23: S193 added to viewer evidence
+- 08:50 update,nightly: verdict job 2026-12-23: S193 verdict written; no 7d/28d numbers yet for posted 2026-12-21 reels; beliefs not moved
+- 08:50 update,nightly: verdict job 2026-12-23: S193 added to learning/PLAYBOOK.md evidence; viewer/VIEWER.md updated
+- 08:50 update,nightly: verdict job 2026-12-23 complete: S193 verdict written; no belief moves; no test completion; no change notice needed
+
+What you need to do: nothing for now. The three test reels are ready for your eyes when you have time. If you want the S182 follow-up to post, say yes S182 at the approval screen on your computer before 25 December 9:23 AM.
+"
