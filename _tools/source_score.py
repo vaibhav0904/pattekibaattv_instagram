@@ -25,7 +25,9 @@ def score(root):
     byfilm = {r["film"]: r for r in rows}
     p = os.path.join(root, "data", "source_scorecard.csv")
     sources = {}
-    for x in csv.DictReader(open(p, encoding="utf-8")):
+    # no file yet (nothing writes it before the first made topic is scored): no source is judged, and the monthly job
+    # still runs (ag2, 23 Dec 2026: the month-end job crashed on the main rehearsal world, which has none)
+    for x in (csv.DictReader(open(p, encoding="utf-8")) if os.path.exists(p) else []):
         r = byfilm.get(x["made_film"])
         vo = SC.verdict_on(r) if r else None
         if not r or vo is None or not r.get("views_7d"):
@@ -55,7 +57,11 @@ def main(argv=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
-    lines = render(score(a.root))
+    res = score(a.root)
+    lines = render(res)
+    if not res:
+        lines.append("")
+        lines.append("No made topic has its source recorded yet (`data/source_scorecard.csv` does not exist): no source is judged this month.")
     print("\n".join(lines))
     if a.write:
         p = os.path.join(a.root, "topics", "SOURCES.md")

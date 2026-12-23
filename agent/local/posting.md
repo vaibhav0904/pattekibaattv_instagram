@@ -1,6 +1,6 @@
 # Local job: posting
 
-Last updated: 23 Dec 2026 · started only as the watched run the runner says is due; records keep the run's start, so a run started before 18:00 may finish later (review 9, R9-02, R9-06) · the live steps in Business Suite, by Claude in Chrome with the founder watching: the adapter for now (review 7, R7-25) · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 23 Dec 2026 · the rehearsal's stand-in for Business Suite (ag2, R79) · started only as the watched run the runner says is due; records keep the run's start, so a run started before 18:00 may finish later (review 9, R9-02, R9-06) · the live steps in Business Suite, by Claude in Chrome with the founder watching: the adapter for now (review 7, R7-25) · the hours rule corrected: only scheduled starts keep 10:30 to 17:30 (founder; review 7, R7-33) · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 **When:** when the founder asks for the watched run, after the local runner's note "a watched posting run is due: <films, slots>" (it never starts this job by itself: `agent/local/RUNNER.md`; review 9, R9-02). A run starts only from 10:30 to before 18:00; one started in time may finish after 18:00 (founder, 23 Dec 2026).
 
@@ -30,6 +30,8 @@ No programme drives Business Suite yet. Until one exists, the adapter is **Claud
    - `python -I _tools/posting.py record failed --film <film> --step "<step>" --why "<expected and found>"`
 
 If a page looks different from these steps (a new menu, a login prompt, a dialog asking to confirm something not listed here), stop and ask him; nothing is guessed.
+
+**In a rehearsal sandbox** (a folder holding tests/fixtures/STAND_INS.md, which `tests/stand_ins.py` lays in): the browser and Business Suite are the made-up stand-ins that page names. Use only them; never open a real site, browser session or Business Suite from a sandbox (ag2, 23 Dec 2026).
 
 The limits in `agent/CONTEXT.md` apply.
 
