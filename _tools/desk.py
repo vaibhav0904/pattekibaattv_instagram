@@ -200,8 +200,9 @@ def push(root, names, msg, now):
         return "not a git folder: the event is written, push it with the next job"
     iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
     env = {"GIT_AUTHOR_DATE": iso, "GIT_COMMITTER_DATE": iso}
-    git(root, "add", *[os.path.join("data", "events", n) for n in names])
-    c = git(root, "commit", "-q", "-m", msg, env=env)
+    paths = [os.path.join("data", "events", n) for n in names]
+    git(root, "add", *paths)
+    c = git(root, "commit", "-q", "-m", msg, "--", *paths, env=env)  # only his answer: never a change already staged (review 16, S1)
     if c.returncode != 0:
         return "commit refused: " + (c.stderr or c.stdout).strip()[:200]
     for _ in range(2):
@@ -326,9 +327,13 @@ WORKING = ("main", "phase-a-desk-outbox-cases")  # the branches the host and the
 BRANCH = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/-]*")
 
 
-def work_branch(heads):
+def work_branch(heads, github=False):
     """The branch every answer must be pushed to: phase-a-desk-outbox-cases (WORKING[1]), the branch the host works on
-    (agent/HOSTING.md), while GitHub holds it; main only where origin has no such branch (the tests' git worlds)."""
+    (agent/HOSTING.md). A GitHub clone always gets WORKING[1], never a guess from local refs, which a shallow or
+    single-branch clone lacks (review 16, M1). main only in a world whose origin is not GitHub and has no such branch
+    (the tests' git worlds). When the host moves to main, WORKING[1] is changed in one commit (agent/HOSTING.md)."""
+    if github:
+        return WORKING[1]
     return next((b for b in reversed(WORKING) if b in heads), WORKING[1])
 
 
@@ -342,7 +347,11 @@ def sync_problem(root, rule=False):
     git(root, "fetch", "-q", "origin")  # out of reach: the last copy fetched is used; the push then fails anyway
     pre = "refs/remotes/origin/"
     heads = {r[len(pre):] for r in git(root, "for-each-ref", "--format=%(refname)", pre).stdout.split()}
-    want, cur = work_branch(heads), git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if git(root, "diff", "--cached", "--quiet").returncode != 0:
+        return ("this folder has changes staged for a commit (git status): they would ride inside your answer's commit. "
+                "Nothing is recorded. Commit or unstage them first (git restore --staged .), then type it again")
+    github = "github.com" in git(root, "remote", "get-url", "origin").stdout
+    want, cur = work_branch(heads, github), git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if cur != want:
         return (f"this folder is on branch {cur or 'none'}, not {want}, the branch the host works on: your answer would be "
                 f"pushed where the host and GitHub's watcher never look. Nothing is recorded. Switch to {want} "

@@ -601,6 +601,24 @@ def review15(scr, sb, g, bare, stub, log, mp, WB, desk_push):
     names = g("--git-dir", bare, "log", WB, "--name-only", "--format=").stdout
     check("R102 (review 15, S3) back on phase-a-desk-outbox-cases, YES T010 is recorded and pushed as before",
           len(events(sb, "yes", "T010")) == 1 and "\n  pushed" in r.stdout and "_yes_T010_" in names, r.stdout[-300:])
+    # review 16, S1: a change already staged here must never ride inside his answer's commit
+    with open(os.path.join(sb, "week", "PLAN.md"), "a", encoding="utf-8") as f:
+        f.write("\nA staged page change (made up).\n")
+    g("add", os.path.join("week", "PLAN.md"))
+    h2, t2 = g("rev-parse", "HEAD").stdout.strip(), tip(WB)
+    st = desk_push(["NOTE T010 staged test"], "2030-01-10 20:16")
+    check("R102 (review 16, S1) with week/PLAN.md staged, NOTE T010 records nothing and pushes nothing; he is told to "
+          "commit or unstage first",
+          not events(sb, "founder_note", "T010") and g("rev-parse", "HEAD").stdout.strip() == h2 and tip(WB) == t2
+          and "changes staged for a commit" in st.stdout, st.stdout[-300:])
+    g("reset", "-q", "--hard", "HEAD")
+    # review 16, M1: a GitHub clone always pushes to phase-a-desk-outbox-cases, never a guess from local refs
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import desk as _d
+    check("R102 (review 16, M1) a GitHub clone with no local origin/phase-a-desk-outbox-cases ref (a shallow or "
+          "single-branch clone) still gets phase-a-desk-outbox-cases, not main; a non-GitHub world with only main gets main",
+          _d.work_branch({"main"}, github=True) == "phase-a-desk-outbox-cases" and _d.work_branch(set(), github=True)
+          == "phase-a-desk-outbox-cases" and _d.work_branch({"main"}) == "main")
 
 
 def case_r40(scr):
