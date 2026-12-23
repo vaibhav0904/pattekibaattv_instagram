@@ -271,3 +271,34 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Do:** any build step or rehearsal run
 - **Expect:**
   - [auto] the list taken after is identical
+
+## Messages (23 Dec 2026)
+
+### U-J5 · Every message stands alone
+
+- **Stories:** J5
+- **Given:** a sandbox with an alarm of each kind raised (`_tools/alarms.py` at a moment with a failed pull, a reel near its deadline, a post this system did not make), a ping with a reel and a pull request waiting, and one change notice of each status
+- **Expect:**
+  - [auto] each message's first line is a headline and the second is blank; it has "What happened:", "Why it matters:", "What it is based on:" and "What you need to do:" (a ping has its list and "To answer:")
+  - [auto] each reel is named with its title; none of the words in `reports/PLAIN.md`'s "Never" column appears
+  - [auto] a message that needs a yes says the exact line to type and that a reply does nothing
+
+### U-J6 · The morning reel email
+
+- **Stories:** J6
+- **Given:** the real folder's last two pulls (read only), and a sandbox where today's pull failed
+- **Do:** run `_tools/reel_report.py --today <the pull's day>`; then the morning run in the failed sandbox
+- **Expect:**
+  - [auto] every reel posted in the last 14 days appears once; its views, likes, comments, shares and saves equal the pull's; its change equals today's views minus the previous pull's
+  - [auto] the followers line equals `followers_history.csv`; the "normal reel" equals `ledger.usual_reel`
+  - [auto] with today's pull failed, no reel email is added and the failed-pull alarm is
+
+### U-J7 · Emails that are easy to read
+
+- **Stories:** J7
+- **Given:** one alarm, one ping, one notice and one reel email from U-J5 and U-J6
+- **Do:** `_tools/email_html.py` on each, and `send_outbox.py --dry-run`
+- **Expect:**
+  - [auto] each page has the headline band in the colour for its kind, a labelled section for each of the four parts, a reel card per reel and a "What you need to do" box; the plain text holds the same words
+  - [read] on a phone-sized screen each page reads clearly
+

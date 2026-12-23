@@ -628,3 +628,23 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 - **Stories:** O8
 - **Expect:**
   - [read] a finished reel waiting to be posted is only in `studio/shelf/`, with no copy elsewhere, and its folder is on the cleanup list once it is live; `reels/MAKING.md` says a lost one is remade from `reels/scripts/<film>/`
+
+### R97 · The test week (live)
+- **Stories:** Z8, A2, J1, J2, J6, P2, P6, F1
+- **When:** 7 days from the first test-week day the founder names
+- **Given:** the real host, the real computer, the old system no longer making new reels
+- **Runs:** every hosted job at its time; the local making, posting and cleanup jobs on the computer; the founder's yes at the desk
+- **Expect:**
+  - [auto] each day has a test log in `tests/runs/` naming every job that should have run, whether it ran, and its result
+  - [auto] every reel posted that week has a ledger row, a `made` event and a matching yes event before its scheduled time
+  - [auto] each morning has one reel email and each night one nightly update, both sent
+  - [read] at the end, each story touched that week is marked from what happened, with failures fixed or listed
+
+### R98 · Test reels join the shelf
+- **Stories:** Z9, P1, P8
+- **Given:** S193, S194 and S195 in `studio/making/`
+- **Do:** the making job's packaging step for each
+- **Expect:**
+  - [auto] each has a caption in the house format, a cover, `tags.json`, a ledger row and a `made` event whose fingerprints match its files
+  - [auto] `_tools/desk.py` lists all three as waiting
+

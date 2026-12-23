@@ -6,14 +6,14 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 
 ## Totals
 
-140 requirements · 161 stories · 132 cases · not run: 70 · partly: 30 · passed: 58 · stale: 3
+145 requirements · 166 stories · 136 cases · not run: 73 · partly: 29 · passed: 57 · stale: 7
 
 ## By requirement
 
 | REQ | Stories | Cases | Status |
 |---|---|---|---|
 | REQ-01 | A1 | U-A1 | stale |
-| REQ-02 | A2 | R01, R16 | partly |
+| REQ-02 | A2 | R01, R16, R97 | partly |
 | REQ-03 | A3 | R26 | passed |
 | REQ-04 | B1, B2 | R09, U-B1, U-B2 | passed |
 | REQ-05 | B3 | R25 | passed |
@@ -43,21 +43,21 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-27 | E3, G1 | R19, U-G1 | partly |
 | REQ-28 | H1, D6, E6 | R02, R03, R87 | partly |
 | REQ-29 | Z3 | R85 | not run |
-| REQ-85 | P8 | R45 | not run |
-| REQ-30 | P2, N1 | R27, R39, R47, R89, R94 | partly |
-| REQ-32 | P1 | R39 | passed |
-| REQ-86 | P2, P13, N4 | R27, R39, R89 | partly |
+| REQ-85 | P8 | R45, R98 | not run |
+| REQ-30 | P2, N1 | R27, R39, R47, R89, R94, R97 | partly |
+| REQ-32 | P1 | R39, R98 | partly |
+| REQ-86 | P2, P13, N4 | R27, R39, R89, R97 | partly |
 | REQ-87 | P3, P4 | R40 | partly |
 | REQ-88 | P5 | R38 | passed |
-| REQ-31 | P6, P9 | R40, R42, R43 | partly |
+| REQ-31 | P6, P9 | R40, R42, R43, R97 | partly |
 | REQ-89 | P7 | R41 | passed |
 | REQ-90 | P12 | R46 | passed |
 | REQ-91 | P11 | R47 | passed |
-| REQ-121 | P1, P13, W9 | R24, R39, R89 | partly |
+| REQ-121 | P1, P13, W9 | R24, R39, R89, R98 | partly |
 | REQ-122 | E6, D5 | R06, R87 | partly |
 | REQ-123 | O16 | R93 | not run |
 | REQ-92 | O5 | R60 | not run |
-| REQ-33 | F1, N2 | R01, R28, R53, R92, U-F1 | partly |
+| REQ-33 | F1, N2 | R01, R28, R53, R92, R97, U-F1 | partly |
 | REQ-34 | F4 | R16, R17, R65 | partly |
 | REQ-35 | F2 | U-F2 | not run |
 | REQ-36 | F3, O7, L4 | R62, U-F3 | partly |
@@ -79,15 +79,15 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-51 | I2, V11 | R24, R36 | passed |
 | REQ-52 | I3, I4 | U-I3, U-I4 | not run |
 | REQ-53 | W9 | R24 | passed |
-| REQ-94 | Q5 | R74, R97 | partly |
+| REQ-94 | Q5 | R74 | not run |
 | REQ-54 | V1 | R35 | passed |
 | REQ-55 | V2, V3 | U-V2, U-V3 | partly |
 | REQ-56 | V4, V5, V6 | R35, U-V4, U-V5, U-V6 | partly |
-| REQ-57 | V7, V8, Q5 | R31, R32, R33, R74, R97 | partly |
+| REQ-57 | V7, V8, Q5 | R31, R32, R33, R74 | partly |
 | REQ-58 | V9 | U-V9 | passed |
 | REQ-59 | V10 | R34 | passed |
-| REQ-60 | J1 | R01, R16, R37 | partly |
-| REQ-61 | J2 | R01, R72 | partly |
+| REQ-60 | J1 | R01, R16, R37, R97 | partly |
+| REQ-61 | J2 | R01, R72, R97 | partly |
 | REQ-62 | J3, J4 | R02, R04, R08, R11, R15, R32, U-J4 | partly |
 | REQ-63 | O10, O11 | R63, U-O11 | not run |
 | REQ-64 | K1, K2 | R29, R30 | passed |
@@ -109,8 +109,13 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-124 | S4, S10 | R42, R48, R49, R90 | not run |
 | REQ-125 | S2, S11 | R42, R48, R91 | partly |
 | REQ-126 | S12, N2 | R28, R53, R92 | partly |
+| REQ-127 | J5 | U-J5 | not run |
+| REQ-128 | J6 | R97, U-J6 | stale |
+| REQ-129 | J7 | U-J7 | not run |
+| REQ-130 | Z8 | R97 | stale |
+| REQ-131 | Z9 | R98 | not run |
 | REQ-99 | S9 | R55 | not run |
-| REQ-76 | F1 | R01, U-F1 | not run |
+| REQ-76 | F1 | R01, R97, U-F1 | stale |
 | REQ-77 | O12 | U-O9 | not run |
 | REQ-78 | O14, N2 | R28, R53, R92, U-O14 | partly |
 | REQ-79 | Z1 | R84 | not run |
@@ -119,7 +124,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | REQ-81 | N1, P11 | R27, R47, R94 | partly |
 | REQ-82 | O14 | U-O14 | not run |
 | REQ-83 | N4 | R27, R39 | partly |
-| REQ-84 | N5, X10 | R71, U-N5 | partly |
+| REQ-84 | N5, X10 | R71, U-N5 | stale |
 | REQ-101 | O15 | R64 | not run |
 | REQ-102 | Q10, Q11 | R78 | not run |
 | REQ-103a | X1 | R57, R96 | not run |
@@ -158,7 +163,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | Story | Cases | Case results | Status |
 |---|---|---|---|
 | A1 | U-A1 | U-A1 stale | stale |
-| A2 | R01, R16 | R01 not run, R16 pass | partly |
+| A2 | R01, R16, R97 | R01 not run, R16 pass, R97 stale (live) | partly |
 | A3 | R26 | R26 pass | passed |
 | B1 | U-B1 | U-B1 pass | passed |
 | B2 | R09, U-B2 | R09 pass, U-B2 pass | passed |
@@ -183,7 +188,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | E5 | U-E5, R88 | U-E5 not run, R88 not run | not run |
 | E6 | R87 | R87 partly | partly |
 | E7 | R88 | R88 not run | not run |
-| F1 | R01, U-F1 | R01 not run, U-F1 not run | not run |
+| F1 | R01, U-F1, R97 | R01 not run, U-F1 not run, R97 stale (live) | stale |
 | F2 | U-F2 | U-F2 not run | not run |
 | F3 | U-F3 | U-F3 pass | passed |
 | F4 | R16, R17, R65 | R16 pass, R17 pass, R65 not run | partly |
@@ -204,10 +209,13 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | I3 | U-I3 | U-I3 not run | not run |
 | I4 | U-I4 | U-I4 not run | not run |
 | I5 | R23 | R23 pass | passed |
-| J1 | R01, R16, R37 | R01 not run, R16 pass, R37 pass | partly |
-| J2 | R01, R72 | R01 not run, R72 partly | partly |
+| J1 | R01, R16, R37, R97 | R01 not run, R16 pass, R37 pass, R97 stale (live) | partly |
+| J2 | R01, R72, R97 | R01 not run, R72 partly, R97 stale (live) | partly |
 | J3 | R02, R04, R08, R11, R15, R32 | R02 pass, R04 pass, R08 pass, R11 pass, R15 pass, R32 pass | passed |
 | J4 | U-J4 | U-J4 not run | not run |
+| J5 | U-J5 | U-J5 not run | not run |
+| J6 | U-J6, R97 | U-J6 not run, R97 stale (live) | stale |
+| J7 | U-J7 | U-J7 not run | not run |
 | K1 | R30 | R30 pass | passed |
 | K2 | R29 | R29 pass | passed |
 | K3 | R24, R30 | R24 pass, R30 pass | passed |
@@ -225,7 +233,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | V4 | R35, U-V4 | R35 pass, U-V4 not run | partly |
 | V5 | U-V5 | U-V5 not run | not run |
 | V6 | U-V6 | U-V6 not run | not run |
-| V7 | R31, R32, R33, R74, R97 | R31 pass, R32 pass, R33 pass, R74 not run, R97 pass | partly |
+| V7 | R31, R32, R33, R74 | R31 pass, R32 pass, R33 pass, R74 not run | partly |
 | V8 | R31 | R31 pass | passed |
 | V9 | U-V9 | U-V9 pass | passed |
 | V10 | R34 | R34 pass | passed |
@@ -234,15 +242,15 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | N2 | R28, R53, R92 | R28 pass, R53 not run, R92 not run | partly |
 | N3 | R25, R51 | R25 pass, R51 not run | partly |
 | N4 | R27, R39 | R27 partly, R39 pass | partly |
-| N5 | U-N5, R71 | U-N5 pass, R71 not run | partly |
-| P1 | R39 | R39 pass | passed |
-| P2 | R39, R89 | R39 pass, R89 partly | partly |
+| N5 | U-N5, R71 | U-N5 stale, R71 not run | stale |
+| P1 | R39, R98 | R39 pass, R98 not run | partly |
+| P2 | R39, R89, R97 | R39 pass, R89 partly, R97 stale (live) | partly |
 | P3 | R40 | R40 partly | partly |
 | P4 | R40 | R40 partly | partly |
 | P5 | R38 | R38 pass | passed |
-| P6 | R40, R42 | R40 partly, R42 not run | partly |
+| P6 | R40, R42, R97 | R40 partly, R42 not run, R97 stale (live) | partly |
 | P7 | R41 | R41 pass | passed |
-| P8 | R45 | R45 not run | not run |
+| P8 | R45, R98 | R45 not run, R98 not run | not run |
 | P9 | R43 | R43 not run | not run |
 | P10 | R44 | R44 not run | not run |
 | P11 | R47 | R47 pass | passed |
@@ -295,7 +303,7 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | Q2 | R72 | R72 partly | partly |
 | Q3 | R72 | R72 partly | partly |
 | Q4 | R70 | R70 not run | not run |
-| Q5 | R74, R97 | R74 not run, R97 pass | partly |
+| Q5 | R74 | R74 not run | not run |
 | Q6 | R11, R13, R75 | R11 pass, R13 pass, R75 not run | partly |
 | Q7 | R76 | R76 not run | not run |
 | Q8 | R73 | R73 pass | passed |
@@ -318,6 +326,8 @@ Statuses: **passed** every case passed · **partly** some passed · **stale** pa
 | Z5 | R85 | R85 not run | not run |
 | Z6 | R85 | R85 not run | not run |
 | Z7 | R11 | R11 pass | passed |
+| Z8 | R97 | R97 stale (live) | stale |
+| Z9 | R98 | R98 not run | not run |
 
 ## Blocked cases: what each needs
 

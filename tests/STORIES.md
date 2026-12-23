@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -142,6 +142,9 @@ Every piece of the system is built against these stories, and every story agains
 | J2 | a weekly summary | Each Monday one is saved in `reports/weekly/` and logged as sent, with the seven parts and the learning-health line | 61 |
 | J3 | to be told at once when anything is rewritten or recalibrated | Each such change produces a notice with before, after, cause and whether it awaits my yes | 62 |
 | J4 | a full history of changes | `CHANGES.md` has exactly one line per notice | 62 |
+| J5 | every message to stand alone, in plain words | Each alarm, ping, notice and AI-written message has a headline and the four parts of `reports/PLAIN.md`, names each reel by number and title, uses none of its listed system words, and ends with what I must do (and how, when a yes is needed) | 127 |
+| J6 | my reels' numbers every morning | After a good 08:00 pull, one email lists the page (followers and their change) and every reel of the last 14 days with views, change since the last numbers, a comparison with a normal reel in words, swipe-away share, watch time, likes, comments, shares, saves and link; every number equals the pull's; with no good pull there is no email and the failed-pull alarm says why | 128 |
+| J7 | emails that are easy to read | Each email has a laid-out page (a coloured headline band by kind, the four parts labelled, reel cards, the "what you need to do" box) and the same words as plain text; it reads well on a phone | 129 |
 
 ### K. Questions
 
@@ -312,3 +315,5 @@ Every piece of the system is built against these stories, and every story agains
 | Z5 | a way back | The written way back turns the old jobs on within an hour, and was tested once | 115 |
 | Z6 | nothing outside Instagram switched off by accident | The switch list names every old job and what it does; one that also serves another platform stays on unless I say otherwise | 118 |
 | Z7 | old verdicts comparable | Every verdict records which "usual reel" definition it used | 45 |
+| Z8 | a test week before the real switch | For 7 days every reel is made by this system, waits for my yes, and is posted only after it; every hosted job and every local job runs at its time; each evening a test log says what ran, what passed, what failed and what was fixed; at the end every story is marked from what really happened | 130 |
+| Z9 | the test reels I liked to count | S193, S194 and S195 get their caption, cover, tags, ledger row and `made` event, and appear at the desk like any reel | 131 |
