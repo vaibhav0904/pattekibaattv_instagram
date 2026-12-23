@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 23 Dec 2026 · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 23 Dec 2026 · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -11,18 +11,21 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 | Job | Runs on | When | Pushes |
 |---|---|---|---|
 | pull, `ledger.py apply-events`, `ledger.py fill`, scoreboard | Host | 08:00 | `data/pulls/`, ledger, `scoreboard/NOW.md` |
-| `daily.md` | Host | 08:30 | bank, trending, week page, shelf, make requests |
+| `daily.md` | Host | 08:30 | `topics/BANK.md`, `topics/TRENDING.md`, `learning/PLAYBOOK.md` (new guesses), the week page and make requests (`week/weeks/`), `week/SHELF.md`, `decisions/LOG.md` (checkpoint line) |
 | alarm check | Host | every hour, 07:00–23:00 | alarm records |
-| pings (`jobs/pings.md`) | Host | 10:00 and 20:00 | the ping, in `reports/outbox.csv` |
+| pings (`jobs/pings.md`) | Host | 10:00 and 20:00 | the ping, in `reports/outbox.csv`; the ledger and event state (`ledger.py apply-events`) |
+| `change-notice.md` | Host | whenever the agent changes a page, belief, score, slot or topic | `reports/outbox.csv` and `reports/CHANGES.md`, through `outbox.py` |
+| `questions.md` | Host | whenever the founder asks | `decisions/LOG.md`, a pull request for a decision, the outbox |
 | `readings.md`, `graph.md` | Host | Mon and Thu, after the computer's 10:30 reading arrives | ledger, verdicts (from `data/readings/` and `data/graphs/`) |
-| verdicts, early read | Host | after the pull that makes them due | verdicts, playbook, ledger |
+| verdicts, early read | Host | after the pull that makes them due | `learning/verdicts/`, `learning/PLAYBOOK.md`, `viewer/VIEWER.md` (evidence column), the ledger |
 | `nightly.md` | Host | 22:00 | `reports/daily/` |
-| `weekly.md`, `monthly.md` | Host | Monday 09:00; month end | reviews, week page, proposals as pull requests |
+| `weekly.md` | Host | Monday 09:00 | `learning/weekly/`, `week/weeks/`, `reports/weekly/`, `viewer/TEST_GROUPS.md`, `learning/PLAYBOOK.md` (new guesses), proposals as pull requests |
+| `monthly.md` | Host | month end | `learning/monthly/`, one alarm in the outbox, proposals as pull requests |
 | `scouting.md` | Host | Monday 21:00 | `visuals/IDEAS.md`, swatch make requests on the week page |
-| making | Computer | each hour 10:30–17:30 while it is on (local runner) | `reels/scripts/<film>/`, events |
+| `making.md` | Computer | each hour 10:30–17:30 while it is on (local runner) | `reels/scripts/<film>/`, events |
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
-| posting | Computer | each hour 10:30–17:30 while it is on | events |
-| cleanup | Computer | 17:30 while it is on | events |
+| `posting.md` | Computer | each hour 10:30–17:30 while it is on | events |
+| `cleanup.md` | Computer | 17:30 while it is on | events |
 | insights reading (`local/hand-reading.md`) | Computer | Mon and Thu 10:30 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
 
 ## 2. Who writes what

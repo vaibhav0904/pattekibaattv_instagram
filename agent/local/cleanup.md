@@ -1,6 +1,6 @@
 # Local job: cleanup
 
-Last updated: 22 Dec 2026 · a `listed` event for the ping · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the list is approved at the desk and each deletion is an event (round 3 review) · owner: the founder
+Last updated: 23 Dec 2026 · Writes section (U-S1) · a `listed` event for the ping · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the list is approved at the desk and each deletion is an event (round 3 review) · owner: the founder
 
 **When:** 17:30 each day while the computer is on (`agent/SYNC.md`); computer jobs run only from 10:30 to 18:00 (founder, 22 Dec 2026).
 
@@ -10,3 +10,7 @@ Last updated: 22 Dec 2026 · a `listed` event for the ping · computer jobs run 
 4. For each reel deleted, write a `deleted` event with the date, and push. The host fills `files_deleted_on` from it.
 
 The limits in `agent/CONTEXT.md` apply.
+
+## Writes
+
+New files in `data/events/` (`listed`, `deleted`); inside `studio/` it deletes only a list the founder said yes to. Nothing else.

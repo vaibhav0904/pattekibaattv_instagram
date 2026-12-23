@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -16,6 +16,8 @@ The small scripts.
 | `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
 | `desk.py` | The approval desk (`agent/local/approval.md`): shows what waits; the founder's typed answers become event files, pushed at once | Founder |
 | `look_gate.py` | Refuses a look moving from swatch to pilot unless the desk wrote his `PICK <look>` (`visuals/CONTEXT.md`) | Founder |
+| `posting.py` | The posting job's checks and records (`agent/local/posting.md`): only a yes for the exact cut, in time, never a third reel a day; schedules through an adapter (the Business Suite stand-in in tests), reads the schedule back, writes `scheduled`, `unscheduled` or `failed` events | Founder |
+| `packaging.py` | The packaging check (`reels/PACKAGING.md`): refuses a reel with an item missing, naming each; only reads | Founder |
 | `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
 | `email_html.py` | Lays out each message as a clear email page (headline band, labelled parts, reel cards); the text stays the record | Founder |
 | `reel_report.py` | The morning email of reel numbers in plain words (`reports/FORMATS.md`); only reads, adds one outbox row with --outbox | Founder |

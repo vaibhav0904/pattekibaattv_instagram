@@ -122,7 +122,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | REQ-27 | No ledger row without all tags, a forecast and the four text files (script, shots, research, beats) | `_tools/ledger.py` | E3, G1 |
 | REQ-28 | A hit's follow-up is made from the hit's kept script within 48 hours of the flag | `reels/MAKING.md` | H1, D6, E6 |
 | REQ-29 | Until the studio exists (Phase D), reels are made in the old folder but chosen, tagged and recorded here | `reels/MAKING.md` | Z3 |
-| REQ-85 | **Packaging** (from the old `packaging/PACKAGING.md`): cover; caption in the house format with the fixed closing line; 1 or 2 topic hashtags plus #pattekibaat, never #viral; no first comment; the "Education only… made with AI" line (it stands in for Instagram's AI label, which the desktop composer lacks); Devanagari on-screen captions; the small upload copy (under 10 MB); the quality checks (1080×1920, sound on, no watermark). A reel missing any of them is not put to the founder. The caption and cover text are kept after cleanup | to write: `reels/PACKAGING.md` | P8 |
+| REQ-85 | **Packaging** (from the old `packaging/PACKAGING.md`): cover; caption in the house format with the fixed closing line; 1 or 2 topic hashtags plus #pattekibaat, never #viral; no first comment; the "Education only… made with AI" line (it stands in for Instagram's AI label, which the desktop composer lacks); Devanagari on-screen captions; the small upload copy (under 10 MB); the quality checks (1080×1920, sound on, no watermark). A reel missing any of them is not put to the founder. The caption and cover text are kept after cleanup | `reels/PACKAGING.md` | P8 |
 
 ### 5.6 Approval and posting [founder 22 Dec]
 

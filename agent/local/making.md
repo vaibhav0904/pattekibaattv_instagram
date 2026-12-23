@@ -1,6 +1,6 @@
 # Local job: making
 
-Last updated: 23 Dec 2026 · step 1 starts with _tools/local_pull.py (batch 13, R53 R55) · swatch requests (case U-V5) · 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · runs hourly and takes make requests first (round 3 review) · owner: the founder
+Last updated: 23 Dec 2026 · Writes section (U-S1) · step 1 starts with _tools/local_pull.py (batch 13, R53 R55) · swatch requests (case U-V5) · 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · runs hourly and takes make requests first (round 3 review) · owner: the founder
 
 **When:** each hour from 10:30 to 17:30 while the founder's computer is on, started by the local runner. Never before 10:30 or after 18:00 (founder, 22 Dec 2026).
 
@@ -9,3 +9,7 @@ Last updated: 23 Dec 2026 · step 1 starts with _tools/local_pull.py (batch 13, 
 3. For each, follow `reels/MAKING.md` exactly.
 
 The limits in `agent/CONTEXT.md` apply.
+
+## Writes
+
+New files in `reels/scripts/<film>/` (the host never writes there) and new files in `data/events/`, through `_tools/events.py`; the heavy files in `studio/`, which is never on GitHub. Nothing else.

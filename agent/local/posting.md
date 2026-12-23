@@ -1,6 +1,6 @@
 # Local job: posting
 
-Last updated: 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 23 Dec 2026 · Writes section (U-S1) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 **When:** each hour from 10:30 to 17:30 while the computer is on, for reels with a yes from the desk. Never before 10:30 or after 18:00 (founder, 22 Dec 2026).
 
@@ -11,3 +11,7 @@ Last updated: 22 Dec 2026 · computer jobs run only 10:30 to 18:00 (founder, 22 
 In Business Suite the session may only schedule, unschedule or reschedule **reels this system scheduled**, and read insights. Anything else is refused and written as a `failed` event. Never a third reel on one day. Nothing is posted without the yes; a yes for one reel is not a yes for another.
 
 The limits in `agent/CONTEXT.md` apply.
+
+## Writes
+
+New files in `data/events/` (`scheduled`, `unscheduled`, `failed`), through `_tools/posting.py`. Nothing else.
