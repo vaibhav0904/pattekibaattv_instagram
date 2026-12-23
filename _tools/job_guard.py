@@ -22,10 +22,12 @@ It compares the folder with the last commit (git) and refuses (exit 1) if:
     quotes a path with a non-ASCII letter, and a quoted path once slipped past this check while events.state() read it.
     Every path is read NUL-separated (`-z`), never in git's quoted form.
 On the host's pre-push, a commit carrying the computer's mark (the trailer "Pkb-Machine: computer", added only by the
-computer's commit-msg hook) is refused too: the morning rule audit trusts that mark (review 10, R10-03).
+computer's commit-msg hook), or any line folded to look like it, is refused too, on every branch, held/ included: the
+morning rule audit trusts that mark (review 10, R10-03; review 11, R11-02, `_tools/mark.py`).
 The same event check runs in the host's pre-commit and pre-push hooks (`git config pkb.machine host`), so a commit or
-push the host's AI makes itself, outside this wrapper, is refused too. A `held/` branch is exempt: it is never live, and
-it is how the wrapper puts refused work aside for the founder. (A `--no-verify` commit and push skips every hook: that
+push the host's AI makes itself, outside this wrapper, is refused too. A `held/` branch is exempt from the event check:
+it is never live, and it is how the wrapper puts refused work aside for the founder; a founder answer on it counts for
+nothing even if it is merged (events.provenance, review 11, R11-01). (A `--no-verify` commit and push skips every hook: that
 gap is the founder's GitHub protection, R9-10.)
 It prints what it found, one problem per line, naming the file and the limit. It only reads.
 """
@@ -133,24 +135,28 @@ def staged_problems(root, branch):
 
 
 ZERO = "0" * 40
-MARK = re.compile(r"^Pkb-Machine:\s*computer\s*$", re.M | re.I)
 
 
 def push_problems(root, lines):
-    """The event check over every commit a push sends (the host's pre-push hook)."""
+    """The event check over every commit a push sends (the host's pre-push hook). The mark check runs on every branch,
+    held/ too (review 11, R11-02); the event check on every branch but held/."""
+    import mark as M
     out = []
     for line in lines:
         parts = line.split()
-        if len(parts) != 4 or parts[1] == ZERO or parts[2].replace("refs/heads/", "", 1).startswith(HELD):
+        if len(parts) != 4 or parts[1] == ZERO:
             continue
+        held = parts[2].replace("refs/heads/", "", 1).startswith(HELD)
         local, remote = parts[1], parts[3]
         rng = [local, "--not", "--remotes"] if remote == ZERO else [f"{remote}..{local}"]
         for c in git(root, "rev-list", *rng).split():
+            if M.looks_like_mark(git(root, "show", "-s", "--format=%B", c)):
+                out.append(f"{c[:8]}: carries the computer's mark (Pkb-Machine: computer), or a line made to look like it, "
+                           f"but is pushed from the host: only the computer's commit-msg hook adds it (review 11, R11-02)")
+            if held:
+                continue
             ch = [("D" if "D" in s else "A" if set(s) == {"A"} else "M", f) for s, f in
                   nul_pairs(git(root, "diff-tree", "-r", "-c", "--root", "--no-commit-id", "--name-status", "--no-renames", "-z", c))]
-            if MARK.search(git(root, "show", "-s", "--format=%B", c)):
-                out.append(f"{c[:8]}: carries the computer's mark (Pkb-Machine: computer) but is pushed from the host: "
-                           f"only the computer's commit-msg hook adds it (review 10, R10-03)")
             out += [f"{c[:8]}: {p}" for p in event_problems(ch, lambda f, c=c: git(root, "show", f"{c}:{f}"))]
     return out
 

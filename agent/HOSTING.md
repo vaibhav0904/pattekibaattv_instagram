@@ -1,6 +1,6 @@
 # Hosting on Agent37
 
-Last updated: 23 Dec 2026 · timetable on, rehearsal run, sarvam-105b chosen, tools locked down · GitHub and Instagram keys work on the machine, repo cloned · the two dates the alarm check reads (cases R66, R67) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the chat link sends from the one outbox · first version: a plan, nothing is set up yet (build Phase C) · owner: the founder
+Last updated: 23 Dec 2026 · the GitHub watcher: the founder's one step on GitHub (the host's key without "Workflows"), and its minutes (review 11) · timetable on, rehearsal run, sarvam-105b chosen, tools locked down · GitHub and Instagram keys work on the machine, repo cloned · the two dates the alarm check reads (cases R66, R67) · no browser on the host: insights are read on the computer (founder, 22 Dec) · the chat link sends from the one outbox · first version: a plan, nothing is set up yet (build Phase C) · owner: the founder
 
 **No secrets on this page, ever.** Tokens and logins live only in Agent37's private settings, entered by the founder.
 
@@ -42,3 +42,15 @@ Checked 22 Dec 2026 in the founder's own Agent37 account (Chrome, signed in by h
 | **The rehearsal on our machine** | `tests/runs/2026-12-23-host-rehearsal.md`: sarvam-105b chosen over deepseek (faster, cheaper, stays in its folder); about ₹3.7 of Sarvam for the whole night's tests | the machine, 23 Dec 2026 |
 | Email from the host | Working. `_tools/send_outbox.py` sends by Gmail with an app password named "Patte Ki Baat host" (founder's Google account), kept only in the private `.env` beside `SMTP_USER`, `REPORT_EMAIL_TO`, `SMTP_HOST`, `SMTP_PORT`. First send 23 Dec 12:23: 8 rows, all in the inbox. If the password is lost or leaks: revoke it at myaccount.google.com/apppasswords, make a new one, paste it into `SMTP_APP_PASSWORD=` | the machine, 23 Dec 2026 |
 | Disk and backups | files persist across sleep and restarts; backups and an auto-delete switch exist | /docs, 22 Dec 2026 |
+
+## The GitHub watcher (review 11)
+
+Every check inside the repo runs on the host, which holds the founder's own GitHub key, so the host could switch it off. The backstop runs on GitHub's own machines: `.github/workflows/watch.yml` runs `_tools/gh_watch.py` on every push to any branch and every 6 hours. It reads the repo with its full history and, for each finding, opens one GitHub issue titled "Watcher: ..." naming the commits and files; GitHub emails him a new issue in his own repo. It changes nothing. It names a rule page changed on a working branch without the computer's mark or his yes before GitHub's push time, a founder answer not brought in by the computer's commit, and a commit dated more than 2 hours from when GitHub received it. Its workflow token has only "contents: read" and "issues: write". The workflow runs the copy of the watcher it pins (its git blob id), so the host gains nothing by editing `_tools/gh_watch.py`; a new version is pinned from the computer.
+
+**The founder's step on GitHub (once, about two minutes; needs him, nothing else changes):**
+1. On github.com, open Settings, Developer settings, Personal access tokens, Fine-grained tokens, and open the host's key `pattekibaat-agent37`.
+2. Under Repository permissions, set **Workflows** to "No access" (and leave **Actions** and **Administration** at "No access"). Keep Contents and Pull requests as they are. Save ("Update").
+3. Merge the branch that adds `.github/workflows/watch.yml` from his computer (its own login may change workflow files; the host's no longer can). From then on, the host's key cannot change or delete the watcher: GitHub refuses a push that touches `.github/workflows/`.
+4. Check once that GitHub emails him issues: his repo's "Watch" setting is "All activity" or "Participating" with email on (Settings, Notifications).
+
+**Minutes it costs.** Each run checks out the repo (about 5 MB) and runs a Python script for a few seconds; GitHub bills each run as 1 minute (rounded up). The host pushes after each job that changed something: about 30 to 45 pushes on an ordinary day (the 08:00 run, the hourly alarms, the sender's sends, the AI jobs), plus 5 to 10 from the computer and 4 scheduled runs: **about 40 to 60 minutes a day, 1,200 to 1,800 a month.** GitHub gives **2,000 free minutes a month on a private repo** (a heavy build week could pass that; with the account's default spending limit of $0 nothing is charged, but the watcher then stops until the next month), and **unlimited free minutes on a public repo**. A push that deletes a branch runs nothing.

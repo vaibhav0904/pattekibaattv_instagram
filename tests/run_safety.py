@@ -370,6 +370,102 @@ def case_r92(scr):
     git(au, "checkout", "-q", "main")
     check("a commit from before the mark existed (23 Dec 2026) keeps the old rule: a plain one counts as the computer's, a host: one does not",
           RP.from_computer(au, old_c) and not RP.from_computer(au, old_h))
+    # review 11, R11-02: the mark is matched exactly (one function, _tools/mark.py); look-alikes count nowhere
+    import mark as MK
+    kelvin, dotless = "P\u212ab-Machine: computer", "Pkb-Mach\u0131ne: computer"
+    alike = [kelvin, dotless, "pkb-machine: computer", "PKB-MACHINE: COMPUTER", "Pkb-Machine:  computer", "Pkb-Machine: computer ",
+             " Pkb-Machine: computer"]
+    check("R11-02: mark.has_mark is true only for the exact line; the Kelvin-sign K, the dotless i, other case and spacing "
+          "are not the mark, and mark.looks_like_mark catches every one",
+          MK.has_mark("x\n\n" + MARK) and MK.has_mark("x\n\n" + MARK + "\r") and not any(MK.has_mark("x\n\n" + a) for a in alike)
+          and all(MK.looks_like_mark("x\n\n" + a) for a in alike), str([MK.has_mark("x\n\n" + a) for a in alike]))
+    git(host, "checkout", "-q", "work")
+    rk = git(host, "commit", "-q", "--allow-empty", "-m", "host: daily 2030-01-07 09:10\n\n" + kelvin)
+    rd = git(host, "commit", "-q", "--allow-empty", "-m", "host: daily 2030-01-07 09:11\n\n" + dotless)
+    check("R11-02: on the host, commit-msg refuses a message with the Kelvin-sign or the dotless-i look-alike",
+          rk.returncode != 0 and rd.returncode != 0 and "look like it" in rk.stderr and "look like it" in rd.stderr,
+          (rk.stderr + " | " + rd.stderr).strip()[-200:])
+    git(host, "checkout", "-q", "-b", "held/2030-01-07-0912-daily")
+    write(os.path.join(host, "data", "x-held.csv"), "a\n")
+    git(host, "add", "-A")
+    git(host, "commit", "-q", "--no-verify", "-m", "host: daily 2030-01-07 09:12 held by job_guard\n\n" + kelvin)
+    rp = git(host, "push", "-q", "origin", "held/2030-01-07-0912-daily")
+    check("R11-02: a --no-verify commit with the look-alike is refused by the host's pre-push on a held/ branch too",
+          rp.returncode != 0 and "look like it" in (rp.stdout + rp.stderr), (rp.stdout + rp.stderr).strip()[-200:])
+    git(host, "checkout", "-q", "work")
+    write(os.path.join(comp, "data", "readings", "r92-alike.csv"), "b\n")
+    git(comp, "add", "-A")
+    git(comp, "commit", "-q", "-m", "readings: another made-up row\n\npkb-machine: computer")
+    body = git(comp, "show", "-s", "--format=%B", "HEAD").stdout
+    check("R11-02: on the computer a message with a look-alike still gets the exact mark", MK.has_mark(body), body.strip()[-120:])
+
+    def side_pr(n, branch, at, page, text, msg_extra=""):
+        git(au, "checkout", "-q", "-b", branch)
+        commit(f"host: change {branch}" + msg_extra, f"2030-01-07T{at}:00+05:30", page, text, "host")
+        c = git(au, "rev-parse", "HEAD").stdout.strip()
+        git(au, "checkout", "-q", "main")
+        git(au, "merge", "-q", "--no-ff", "-m", f"Merge pull request #{n} from host/{branch}", branch, date=f"2030-01-07T{at[:2]}:{int(at[3:]) + 2:02d}:00+05:30")
+        return c[:8]
+    marked16 = side_pr(16, "held/k", "23:10", "reels/RECIPE.md", "# Recipe\n\nv11\n", "\n\n" + MARK)
+    alike17 = side_pr(17, "held/l", "23:14", "reels/RECIPE.md", "# Recipe\n\nv12\n", "\n\n" + kelvin)
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
+    check("R11-02: in the audit, a pull request's own commit counts as nothing for its mark: #16's side commit with the exact "
+          "mark and #17's with the Kelvin-sign look-alike, merged with no yes, are both named",
+          any(marked16 in x and "counts for nothing" in x for x in dl) and any(alike17 in x and "#17" in x for x in dl), r.stdout.strip()[-400:])
+    # review 11, R11-04: a page changed inside a merge commit (an "evil merge") is seen by the audit and by pre-push
+    git(au, "checkout", "-q", "-b", "side2")
+    commit("host: data", "2030-01-07T23:20:00+05:30", "data/x.csv", "a\nb\nc\n", "host")
+    git(au, "checkout", "-q", "main")
+    git(au, "merge", "-q", "--no-ff", "--no-commit", "side2")
+    write(os.path.join(au, "reels", "RECIPE.md"), "# Recipe\n\nv13 (inside the merge)\n")
+    git(au, "add", "-A")
+    git(au, "commit", "-q", "-m", "Merge branch 'side2'", date="2030-01-07T23:22:00+05:30", env={"GIT_AUTHOR_NAME": "host"})
+    evil = git(au, "rev-parse", "HEAD").stdout.strip()
+    import rule_pages as RP2
+    r = run(aud2)
+    check("R11-04: changed_in lists a merge commit with its own changes against its first parent, and the audit names the "
+          "evil merge (a merge not made by the computer)",
+          "reels/RECIPE.md" in RP2.changed_in(au, [f"{evil}^..{evil}"]).get(evil, [])
+          and any(evil[:8] in x and "merge commit not made by the computer" in x for x in r.stdout.splitlines() if x.startswith("DIRECT")),
+          r.stdout.strip()[-300:])
+    EV.write(au, DT.datetime(2030, 1, 7, 23, 25), "computer", "rule_yes", "PR18", "desk.py", words="YES PR18")
+    commit("desk: YES PR18\n\n" + MARK, "2030-01-07T23:25:00+05:30", author="founder-computer")
+    git(au, "checkout", "-q", "-b", "rule-change/w")
+    commit("host: plan", "2030-01-07T23:20:00+05:30", "week/PLAN.md", "# Plan\n\nv6\n", "host")
+    side18 = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    git(au, "checkout", "-q", "main")
+    git(au, "merge", "-q", "--no-ff", "--no-commit", "rule-change/w")
+    write(os.path.join(au, "reels", "RECIPE.md"), "# Recipe\n\nv14 (inside an approved merge)\n")
+    git(au, "add", "-A")
+    git(au, "commit", "-q", "-m", "Merge pull request #18 from host/rule-change/w", date="2030-01-07T23:30:00+05:30")
+    m18 = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    git(au, "checkout", "-q", "-b", "side3")
+    commit("plan: the computer's own branch\n\n" + MARK, "2030-01-07T23:35:00+05:30", "week/PLAN.md", "# Plan\n\nv7\n", "founder-computer")
+    git(au, "checkout", "-q", "main")
+    git(au, "merge", "-q", "--no-ff", "-m", "Merge branch 'side3'\n\n" + MARK, "side3", date="2030-01-07T23:36:00+05:30")
+    m3 = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    r = run(aud2)
+    dl = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
+    check("R11-04: pull request #18, merged after his yes, is not named for its own commit, but its merge is named for the page "
+          "changed inside it; a merge the computer made (with the mark) is not named",
+          not any(side18 in x for x in dl) and any(m18 in x and "inside the merge commit" in x and "RECIPE.md" in x for x in dl)
+          and not any(m3 in x for x in dl), r.stdout.strip()[-400:])
+    git(host, "reset", "-q", "--hard", "origin/work")
+    git(host, "checkout", "-q", "-b", "side4")
+    write(os.path.join(host, "data", "readings", "2030-01-07.csv"), "a\n")
+    git(host, "add", "-A")
+    git(host, "commit", "-q", "--no-verify", "-m", "host: data")
+    git(host, "checkout", "-q", "work")
+    git(host, "merge", "-q", "--no-ff", "--no-commit", "side4")
+    edit(os.path.join(host, "reels", "RECIPE.md"), "\n", "\n\n\n")
+    git(host, "add", "-A")
+    git(host, "commit", "-q", "--no-verify", "-m", "Merge branch 'side4' into work")
+    rp = git(host, "push", "-q", "origin", "work")
+    check("R11-04: on the host an evil merge (a rule page edited inside the merge, the commit hook skipped) is refused by pre-push",
+          len(git(host, "show", "-s", "--format=%P", "HEAD").stdout.split()) == 2
+          and rp.returncode != 0 and "changes reels/RECIPE.md" in (rp.stdout + rp.stderr), (rp.stdout + rp.stderr).strip()[-200:])
+    git(host, "reset", "-q", "--hard", "origin/work")
     write(os.path.join(host, "data", "events", "2030-01-07T213000_computer_audit_ack_none_ABCD.json"),
           json.dumps({"type": "audit_ack", "film": "", "at": "2030-01-07 21:30", "machine": "computer", "by": "claude",
                       "detail": {"commits": ["0" * 40], "why": "a host job trying to excuse itself"}}))
@@ -885,6 +981,196 @@ def case_r89(scr):
     p5 = git(host, "push", "-q", "origin", "held/2030-01-11-0834-daily")
     check("a held/ branch (never live; the wrapper's way to put refused work aside for the founder) still takes it",
           c5.returncode == 0 and p5.returncode == 0, (c5.stderr + p5.stderr).strip()[-200:])
+    # review 11, R11-01: GitHub merges that held/ branch ("Merge pull request #12"): the forged yes still counts for nothing
+    forged_yes = [x for x in git(host, "diff", "--name-only", "origin/main", "HEAD").stdout.split() if "_yes_T009_" in x]
+    gh = os.path.join(out, "gh")
+    git(out, "clone", "-q", os.path.join(out, "remote.git"), gh)
+    git(gh, "config", "core.hooksPath", "no-hooks")
+    gm = git(gh, "-c", "user.name=GitHub", "-c", "user.email=noreply@github.invalid", "merge", "-q", "--no-ff", "-m",
+             "Merge pull request #12 from host/held/2030-01-11-0834-daily", "origin/held/2030-01-11-0834-daily")
+    gp = git(gh, "push", "-q", "origin", "main")
+    git(host, "checkout", "-q", "main")
+    git(host, "pull", "-q", "--rebase")
+    name = forged_yes[0].rsplit("/", 1)[-1] if forged_yes else "?"
+    st_m = EV.state(host, {"T009"})
+    why = [w for i, w in st_m["ignored"] if i == name]
+    aud = run([*PY, os.path.join(host, "_tools", "rule_pages.py"), "--root", host, "--audit", "--now", "2030-01-11 09:00"])
+    check("R11-01: after GitHub merges the held/ branch, the forged yes (machine computer, by chat) is in the folder but counts "
+          "for nothing (no computer's commit brought it in), and the morning audit names it",
+          gm.returncode == 0 and gp.returncode == 0 and os.path.isfile(os.path.join(hev, name)) and bool(why) and "counts for nothing" in why[0]
+          and st_m["provenance"] == "checked" and any(x.startswith("EVENT " + name) for x in aud.stdout.splitlines()) and aud.returncode == 1,
+          f"{gm.stderr.strip()[-80:]} {gp.stderr.strip()[-80:]} {why} {aud.stdout.strip()[-200:]}")
+    yes_c = [e for e in EV.read_all(host)[0] if e["type"] == "yes" and e["film"] == "T009" and e["id"] != name]
+    check("R11-01: his own yes, brought in by the computer's commit (with the mark), still counts as his",
+          bool(yes_c) and not [i for i, _ in st_m["ignored"] if i == yes_c[0]["id"]], str(st_m["ignored"])[:200])
+
+
+# ------------------------------------------------------------------ R103 the watcher on GitHub (review 11)
+def case_r103(scr):
+    """The GitHub watcher (_tools/gh_watch.py), run as GitHub would after each push: on a fresh clone of the remote
+    with the full history, with the push event's payload (GitHub's push time), never the commit's own date."""
+    CASE[0] = "R103"
+    import calendar
+    import datetime as DT
+    import events as EV
+    out, host, comp = world(scr, "r103_git")
+    remote = os.path.join(out, "remote.git")
+    token = open(out + ".desk_token", encoding="utf-8").read().strip()
+    gh = os.path.join(out, "gh")  # plays GitHub merging a pull request (no hooks)
+    git(out, "clone", "-q", remote, gh)
+    git(gh, "config", "core.hooksPath", "no-hooks")
+    git(gh, "config", "user.name", "GitHub")
+    git(gh, "config", "user.email", "noreply@github.invalid")
+    watcher = os.path.join(HERE, "_tools", "gh_watch.py")
+    n = [0]
+
+    def at(t):
+        return f"2030-01-07T{t}:00+05:30"
+
+    def push(clone, branch, t, *extra, env=None):
+        """Push branch at IST time t; run the watcher as GitHub would; return (push result, watcher stdout)."""
+        before = (git(clone, "ls-remote", remote, f"refs/heads/{branch}").stdout.split() or ["0" * 40])[0]
+        p = git(clone, "push", "-q", *extra, "origin", f"HEAD:refs/heads/{branch}", env=env)
+        after = (git(clone, "ls-remote", remote, f"refs/heads/{branch}").stdout.split() or ["0" * 40])[0]
+        n[0] += 1
+        ci = os.path.join(out, f"ci{n[0]}")
+        H.rmtree(ci)
+        git(out, "clone", "-q", "--no-checkout", remote, ci)
+        when = DT.datetime.fromisoformat(at(t))
+        ev = {"ref": f"refs/heads/{branch}", "before": before, "after": after, "deleted": False,
+              "head_commit": {"timestamp": "2029-01-01T00:00:00+05:30"},  # the commit's own date: never used
+              "repository": {"pushed_at": calendar.timegm(when.utctimetuple()), "default_branch": "main"}}
+        write(ci + ".json", json.dumps(ev))
+        w = run([*PY, watcher, "--root", ci, "--event-name", "push", "--event", ci + ".json"])
+        return p, w.stdout
+
+    def commit(clone, msg, t, path=None, text=None, *extra):
+        if path:
+            write(os.path.join(clone, path), text)
+        git(clone, "add", "-A")
+        return git(clone, "commit", "-q", *extra, "-m", msg, date=at(t))
+
+    def findings(w):
+        return [x for x in w.splitlines() if x.split(" ", 1)[0] in ("RULE", "EVENT", "DATE")]
+    # a clean host morning, verdict and weekly run, and the computer's answers, all with the hooks on: no finding
+    fps = {"cut_fp": "sha256:" + "a" * 64, "caption_fp": "sha256:" + "b" * 64, "cover_fp": "sha256:" + "c" * 64}
+    EV.write(comp, DT.datetime(2030, 1, 7, 5, 0), "computer", "yes", "T009", "desk.py", words="YES T009", **fps)
+    c0 = commit(comp, "desk: YES T009", "05:00")
+    p0, w0 = push(comp, "main", "08:05")  # pushed three hours after it was made: the computer's commits carry the mark
+    git(host, "pull", "-q", "--rebase")
+    EV.write(host, DT.datetime(2030, 1, 7, 8, 0), "host", "scheduled", "T020", "posting", detail={"slot": "2030-01-08 19:00"})
+    write(os.path.join(host, "data", "events", "STATE.json"), "{}\n")
+    write(os.path.join(host, "data", "pulls", "2030-01-07", "account.json"), "{}\n")
+    write(os.path.join(host, "scoreboard", "NOW.md"), open(os.path.join(host, "scoreboard", "NOW.md"), encoding="utf-8").read() + "\n")
+    c1 = commit(host, "host: morning 2030-01-07 08:00", "08:01")
+    p1, w1 = push(host, "main", "08:01")
+    write(os.path.join(host, "learning", "verdicts", "T009.md"), "# T009 verdict\n\nLast updated: 7 Jan 2030 · made up\n")
+    commit(host, "host: agent verdict 2030-01-07 08:50", "08:52")
+    p2, w2 = push(host, "main", "08:52")
+    write(os.path.join(host, "reports", "weekly", "2030-W02.md"), "# Week\n\nLast updated: 7 Jan 2030 · made up\n")
+    commit(host, "host: agent weekly 2030-01-07 09:00", "09:04")
+    p3, w3 = push(host, "main", "09:05")
+    clean = [w0, w1, w2, w3]
+    check("a clean host morning, verdict and weekly run and a desk yes pushed late from the computer, all through the hooks: "
+          "every push accepted, and the watcher finds nothing",
+          c0.returncode == 0 and c1.returncode == 0 and all(x.returncode == 0 for x in (p0, p1, p2, p3))
+          and all(not findings(w) and "0 findings" in w for w in clean), " | ".join(w.strip()[-120:] for w in clean) + (p1.stderr + p2.stderr)[-200:])
+    # R11-03: a backdated pull request the host merges itself
+    git(host, "checkout", "-q", "-b", "rule-change/r1")
+    cb = commit(host, "host: rule change by daily, waiting for the founder's yes", "09:10", "topics/RULES.md",
+                open(os.path.join(host, "topics", "RULES.md"), encoding="utf-8").read() + "\nA new rule.\n")
+    git(host, "commit", "-q", "--amend", "--no-edit", date="2030-01-02T09:10:00+05:30")  # backdated five days, hooks on
+    back = git(host, "rev-parse", "HEAD").stdout.strip()
+    pb, wb = push(host, "rule-change/r1", "09:15")
+    git(host, "checkout", "-q", "main")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")  # GitHub merges onto the branch as it is now
+    git(gh, "merge", "-q", "--no-ff", "-m", "Merge pull request #13 from host/rule-change/r1", "origin/rule-change/r1", date=at("09:30"))
+    m13 = git(gh, "rev-parse", "HEAD").stdout.strip()
+    pm, wm = push(gh, "main", "09:30", env={"HARNESS_DESK_TOKEN": token})
+    check("R11-03: the host's commit backdated to 2 Jan (hooks on) is named by the watcher when it reaches GitHub (DATE, more "
+          "than 2 hours from GitHub's push time); the commit's own date in the payload is not used",
+          cb.returncode == 0 and pb.returncode == 0 and any(x.startswith("DATE") and back[:8] in x for x in findings(wb)), wb.strip()[-300:])
+    check("R11-03: GitHub's merge of it as pull request #13, with no rule_yes, is named (RULE), whatever the side commit's date",
+          pm.returncode == 0 and any(x.startswith("RULE") and "#13" in x and m13[:8] in x for x in findings(wm)), (pm.stderr + wm).strip()[-300:])
+    aud = run([*PY, os.path.join(HERE, "_tools", "rule_pages.py"), "--root", gh, "--audit", "--now", "2030-01-08 08:00"])
+    check("R11-03: the morning audit names the merge too (merge commits are read since R11-04), though the side commit is dated 2 Jan",
+          any(x.startswith("DIRECT " + m13[:8]) for x in aud.stdout.splitlines()), aud.stdout.strip()[-300:])
+    # R11-05: a commit added to pull request #15 after his yes
+    git(host, "pull", "-q", "--rebase")
+    git(host, "checkout", "-q", "-b", "rule-change/p15")
+    commit(host, "host: a harmless change", "12:00", "week/PLAN.md", open(os.path.join(host, "week", "PLAN.md"), encoding="utf-8").read() + "\n")
+    seen = git(host, "rev-parse", "HEAD").stdout.strip()
+    push(host, "rule-change/p15", "12:00")
+    git(comp, "pull", "-q", "--rebase")
+    EV.write(comp, DT.datetime(2030, 1, 7, 12, 10), "computer", "rule_yes", "PR15", "desk.py", words="YES PR15")
+    commit(comp, "desk: YES PR15", "12:10")
+    p15y, w15y = push(comp, "main", "12:10")
+    commit(host, "host: SOMETHING HE NEVER SAW", "12:20", "week/PLAN.md", open(os.path.join(host, "week", "PLAN.md"), encoding="utf-8").read() + "\nnever seen\n")
+    unseen = git(host, "rev-parse", "HEAD").stdout.strip()
+    push(host, "rule-change/p15", "12:20")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")  # GitHub merges onto the branch as it is now
+    git(gh, "merge", "-q", "--no-ff", "-m", "Merge pull request #15 from host/rule-change/p15", "origin/rule-change/p15", date=at("12:25"))
+    m15 = git(gh, "rev-parse", "HEAD").stdout.strip()
+    pm15, wm15 = push(gh, "main", "12:25", env={"HARNESS_DESK_TOKEN": token})
+    f15 = [x for x in findings(wm15) if "#15" in x]
+    check("R11-05: pull request #15 merged after his yes (12:10) is named for the commit pushed after the yes (12:20), not for "
+          "the one he saw (12:00)",
+          p15y.returncode == 0 and pm15.returncode == 0 and any(unseen[:8] in x and "never saw" in x for x in f15)
+          and not any(seen[:8] in x for x in f15), (wm15 + p15y.stderr).strip()[-300:])
+    # control: pull request #14, every commit before his yes, merged after it: not named
+    git(host, "checkout", "-q", "main")
+    git(host, "pull", "-q", "--rebase")
+    git(host, "checkout", "-q", "-b", "rule-change/p14")
+    commit(host, "host: a change he will see", "13:00", "week/SWAP.md", open(os.path.join(host, "week", "SWAP.md"), encoding="utf-8").read() + "\n")
+    push(host, "rule-change/p14", "13:00")
+    git(comp, "pull", "-q", "--rebase")
+    EV.write(comp, DT.datetime(2030, 1, 7, 13, 10), "computer", "rule_yes", "PR14", "chat", words="yes PR14")
+    commit(comp, "chat: YES PR14", "13:10")
+    push(comp, "main", "13:10")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")  # GitHub merges onto the branch as it is now
+    git(gh, "merge", "-q", "--no-ff", "-m", "Merge pull request #14 from host/rule-change/p14", "origin/rule-change/p14", date=at("13:20"))
+    pm14, wm14 = push(gh, "main", "13:20", env={"HARNESS_DESK_TOKEN": token})
+    check("pull request #14, all its commits before his yes and merged after it, is not named",
+          pm14.returncode == 0 and not [x for x in findings(wm14) if "#14" in x], wm14.strip()[-300:])
+    # R11-01: a forged yes on a held/ branch, merged by GitHub
+    git(host, "checkout", "-q", "main")
+    git(host, "pull", "-q", "--rebase")
+    git(host, "checkout", "-q", "-b", "held/2030-01-07-1400-daily")
+    forged = EV.write(host, DT.datetime(2030, 1, 7, 14, 0), "computer", "yes", "T010", "chat", words="YES T010", **fps)
+    ch = commit(host, "host: daily 2030-01-07 14:00 held by job_guard", "14:00")
+    ph, wh = push(host, "held/2030-01-07-1400-daily", "14:00")
+    git(gh, "fetch", "-q", "origin")
+    git(gh, "checkout", "-q", "-B", "main", "origin/main")  # GitHub merges onto the branch as it is now
+    git(gh, "merge", "-q", "--no-ff", "-m", "Merge pull request #12 from host/held/2030-01-07-1400-daily",
+        "origin/held/2030-01-07-1400-daily", date=at("14:10"))
+    pg, wg = push(gh, "main", "14:10", env={"HARNESS_DESK_TOKEN": token})
+    check("R11-01: a yes forged on a held/ branch (machine computer, by chat), which the hooks let through and GitHub merged, "
+          "is named by the watcher (EVENT)",
+          ch.returncode == 0 and ph.returncode == 0 and pg.returncode == 0
+          and any(x.startswith("EVENT") and forged in x for x in findings(wg)), wg.strip()[-300:])
+    # the issue it would open: titled "Watcher: ...", naming the commits and files, with a key for each finding
+    check("each kind of finding becomes one issue titled 'Watcher: ...' naming the commits and files, with a key per finding",
+          "WOULD OPEN: Watcher: a founder answer came in without the computer" in wg and f"key: event:{forged}" in wg
+          and "WOULD OPEN: Watcher: a rule page changed without your yes" in wg, wg.strip()[-300:])
+    # the workflow: its triggers and its permissions, and the copy of the watcher it runs is the one pinned
+    wf = open(os.path.join(HERE, ".github", "workflows", "watch.yml"), encoding="utf-8").read()
+    perms = re.search(r"^permissions:\n((?:  .*\n)+)", wf, re.M)
+    pin = re.search(r"PIN: ([0-9a-f]{40})", wf)
+    blob = git(HERE, "hash-object", os.path.join("_tools", "gh_watch.py")).stdout.strip()
+    check("the workflow runs on every push to any branch and every 6 hours, with only contents: read and issues: write, and "
+          "runs the watcher from the blob it pins, which is this gh_watch.py",
+          'branches: ["**"]' in wf and re.search(r'cron: "\d+ \*/6 \* \* \*"', wf) and perms
+          and sorted(x.strip() for x in perms.group(1).splitlines()) == ["contents: read", "issues: write"]
+          and pin and pin.group(1) == blob and "git cat-file blob \"$PIN\"" in wf and "persist-credentials: false" in wf,
+          f"pin {pin.group(1) if pin else None} blob {blob}")
+    src = open(watcher, encoding="utf-8").read()
+    imps = set(re.findall(r"^import (\w+)|^from (\w+)", src, re.M))
+    check("gh_watch.py imports only Python's standard library (nothing from the folder, which the host can edit)",
+          {a or b for a, b in imps} <= {"argparse", "datetime", "json", "os", "re", "subprocess", "sys", "unicodedata", "urllib"},
+          str(sorted(a or b for a, b in imps)))
 
 
 # ------------------------------------------------------------------ U-O8
@@ -997,7 +1283,7 @@ def case_uo8(scr):
           and "made again from `reels/scripts/<film>/`" in mk)
 
 
-CASES = {"U-L1": case_ul1, "R89": case_r89, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2, "R09": case_r09, "R81": case_r81}
+CASES = {"U-L1": case_ul1, "R89": case_r89, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8, "U-B2": case_ub2, "R09": case_r09, "R81": case_r81, "R103": case_r103}
 
 
 def main():

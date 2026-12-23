@@ -8,13 +8,11 @@ Usage:  python -I _tools/answer.py --by chat --words "<his message, exactly>" \
              whatsapp: refused while events.WHATSAPP_GATEWAY is False (no gateway for his number exists yet); once it
              exists, only the gateway on the host writes these (machine "host"), never the host's AI.
   --words    his message word for word; it is stored in every event so the answer can be checked against what he said.
-             A YES line is recorded only if his words say yes and say to what (review 9, R9-05; words_problem()):
-             they hold an approval word (APPROVE: yes, haan, han, approve, approved, manzoor, bilkul, go ahead, kar do,
-             daal do), and name the film (or PR<n>, or the list) unless that reel was the only one shared in the message.
-             "ok", "theek hai", "jo tumhe sahi lage" or an emoji alone is not a yes, and "all" / "sab" counts as nothing.
-             A message holding a negation (NEGATE: no, not, nahi, nahin, na, mat, don't, do not, cancel, ruko, wait, ...)
-             is never a yes, wherever the word stands (review 10, R10-04: "S194 bilkul nahi" was read as a yes): he is
-             asked for a plain "yes <film>".
+             A YES line is recorded only if his message is the plain form (review 11, R11-06; words_problem()):
+             trimmed, it is "yes <film>" (or YES, haan, approve), or several films "yes S193 S194", or "yes PR<n>",
+             "yes list <date>", "yes standing cleanup", with nothing else but punctuation (. , ! ? ; :), and it names
+             this line's film. Anything else is refused and he is asked to "send just: yes <film>": "ok", "theek hai",
+             "haan" alone, "haan S193, S194 nhi", "S194 bilkul bekaar hai", any non-ASCII letter (Devanagari).
   --shared   for each reel, the exact upload file shown to him in that chat before his answer. A yes counts only if that
              file's fingerprint is the reel's latest cut (a re-made cut shown earlier is refused); the path and its
              fingerprint are stored with the yes (review 8, R8-18)
@@ -34,45 +32,47 @@ import desk as D  # noqa: E402
 import events as E  # noqa: E402
 
 
-# An approval word in his own message (Hindi and English). "ok", "theek hai", "chalega" are not here on purpose: they
-# answer a question as easily as they approve a reel (P2: "ok ... counts as nothing").
-APPROVE_WORDS = {"yes", "haan", "han", "haanji", "approve", "approved", "manzoor", "bilkul"}
-APPROVE_PHRASES = ("go ahead", "kar do", "daal do", "post karo", "post kar do")
-ALL_WORDS = {"all", "sab", "sabhi", "saare", "sare", "everything"}
-# A word or phrase that says no, stop or not yet (R10-04). Any of them anywhere in his message, and the yes is refused:
-# "S193 yes, S194 no" or "S194 approve mat karna" holds an approval word and the film's name, and is still not a yes.
-NEGATE_WORDS = {"no", "not", "nahi", "nahin", "nahee", "nai", "na", "mat", "dont", "cancel", "ruko", "ruk", "wait",
-                "redo", "change", "dobara", "nope", "never"}
-NEGATE_PHRASES = ("do not", "abhi nahi", "hold on", "not yet")
+# His chat yes must be the plain form (review 11, R11-06): his message, trimmed, is one approval word and the names it
+# approves, and nothing else but punctuation: "yes S193", "YES S193", "haan S193", "approve S193", "yes S193 S194",
+# "yes PR3", "yes list 2030-01-11", "yes standing cleanup". Anything else ("haan S193, S194 nhi", "S194 bilkul bekaar
+# hai", a word in Devanagari) is refused, and Claude asks him to send just "yes <film>". A bag of words could not tell
+# a yes from a no; a plain line can.
+PLAIN_WORDS = {"yes", "haan", "approve"}
+FILM_RE = re.compile(r"^[A-Z]\d{2,3}R?$")
+PUNCT = ".,!?;:"
+
+
+def plain_items(words):
+    """The names his message approves, upper case, if it is the plain form; else None."""
+    w = (words or "").strip()
+    if not w or not w.isascii():
+        return None
+    toks = "".join(" " if ch in PUNCT else ch for ch in w).split()
+    if len(toks) < 2 or toks[0].lower() not in PLAIN_WORDS:
+        return None
+    rest = [t.upper() for t in toks[1:]]
+    if rest[0] == "LIST" and len(rest) == 2 and re.fullmatch(r"\d{4}-\d\d-\d\d", rest[1]):
+        return ["LIST " + rest[1]]
+    if rest == ["STANDING", "CLEANUP"]:
+        return ["STANDING CLEANUP"]
+    if all(FILM_RE.match(t) for t in rest) or (len(rest) == 1 and re.fullmatch(r"PR\d+", rest[0])):
+        return rest
+    return None
 
 
 def words_problem(line, words, seen):
-    """None if his words approve exactly what this YES line names; else why not (R9-05)."""
+    """None if his words, in the plain form, approve exactly what this YES line names; else why not (R11-06)."""
     parts = line.split()
     if not parts or parts[0].upper() != "YES":
         return None
-    low = " ".join(re.findall(r"[a-z0-9#]+", re.sub(r"['\u2019`]", "", (words or "").lower())))
-    toks = set(low.split())
-    if toks & ALL_WORDS:
-        return "\"all\" counts as nothing: his words approve everything at once; he must name each reel (YES <film>)"
-    neg = sorted(toks & NEGATE_WORDS) + [p for p in NEGATE_PHRASES if f" {p} " in f" {low} "]
-    if neg:
-        film = " ".join(parts[1:]).rstrip(".,!") or "<film>"
-        return (f"his words hold a no ({', '.join(repr(n) for n in neg)} in {(words or '')[:60]!r}): a message that says no, "
-                f"not or wait about anything is never read as a yes; ask him for a plain \"yes {film}\"")
-    if not (toks & APPROVE_WORDS or any(f" {p} " in f" {low} " for p in APPROVE_PHRASES)):
-        return ("his words hold no yes (" + repr((words or "")[:60]) + "): \"ok\", \"theek hai\" or \"as you think\" is "
-                "not an approval; ask him to say yes to the reel by name")
-    item = parts[1].upper().rstrip(".,!") if len(parts) > 1 else ""
-    if item == "LIST" or item == "STANDING":
-        named = bool(toks & {"list", "cleanup", "delete", "safai"})
-    elif re.fullmatch(r"PR\d+", item):
-        named = re.search(r"\bpr ?#? ?" + item[2:] + r"\b|pull request #? ?" + item[2:] + r"\b", low) is not None
-    else:
-        named = item.lower() in toks or (len(seen) == 1 and item in seen)
-    if not named:
-        return (f"his words do not say which one ({item} is not named, and {len(seen)} reels were shared in that message): "
-                f"ask him to name the reel")
+    item = " ".join(parts[1:]).upper().rstrip(".,!") or "<film>"
+    named = plain_items(words)
+    ask = f"send just: yes {item if item != '<film>' else '<film>'}"
+    if named is None:
+        return (f"his message is not a plain yes ({(words or '')[:60]!r}): a chat yes is only \"yes <film>\" (or haan, "
+                f"approve), with nothing else; {ask}")
+    if item not in named:
+        return f"his message approves {', '.join(named)}, not {item}; {ask}"
     return None
 
 
