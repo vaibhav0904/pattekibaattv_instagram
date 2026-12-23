@@ -2,7 +2,7 @@
 
 Last updated: 23 Dec 2026 · job_guard.py and the host's hooks refuse an event changed, deleted or forged; answer.py checks his words; local_runner.py never starts posting; posting.py record keeps the run's start; a standing cleanup yes never takes a leftover; check_folder.py names missing paths (review 9) · review 9: `events.py audit-ack` and the audit's ACKED lines, `outbox.py changes-check`, `calendar_check.py checked`, the playbook rows in `check_folder.py` · a founder answer counts by its origin (`events.founder_origin`), job_guard.py refuses one from a host job, answer.py fingerprints the file shown; local_runner.py's three silences and mail queue (review 8) · week_page.py, switch_list.py; ledger.py import-booked; DRAFT at the desk and old booked reels in posting (review 7) · bank.py, the daily bank step, and score_lines.py (review 7); due.py also judges a follow-up's 48 hours · answer.py: a yes in chat or on WhatsApp counts · review 7 (r7c): `local_runner.py`; the host's hooks refuse a rule page on the working branch and `rule_pages.py --audit` alarms on one; `cleanup.py shelf`; the secrets rule · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
-The small scripts.
+The small scripts. Each script's top lines say what it does and how to run it.
 
 ## Pages
 
@@ -54,14 +54,10 @@ The small scripts.
 | `rule_pages.py` | Lists the changed files that are rule pages (read from `agent/SYNC.md` section 3), so `host_run.sh` sends them on a branch, never to `main`; `--pre-push`: the host's push hook refuses a rule page on any other branch; `--audit`: the morning alarm on a rule-page commit of the last day that came without a merged pull request | Founder |
 | `local_runner.py` | The computer's runner (`agent/local/RUNNER.md`): started each hour by a scheduled task, it starts the local job that is due by the clock and the folder (only 10:30 to 17:30), never twice, never posting (it tells him a watched posting run is due), and watches whether the host has gone quiet | Founder |
 
-## Read first
-
-Each script's top lines say what it does and how to run it.
 
 ## Rules for this folder
 
-- Secrets come only from environment variables on the host or the founder's computer, never from a file in git; the one secrets file in this folder is the git-ignored `studio/.env` (`agent/SECRETS.md`).
-- Scripts run with `python -I`.
+- Secrets come only from environment variables on the host or the founder's computer, never from a file in git; the one secrets file in this folder is the git-ignored `studio/.env` (`agent/SECRETS.md`). Scripts run with `python -I`.
 
 ## How the folder is kept in shape
 
