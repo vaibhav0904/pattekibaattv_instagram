@@ -57,6 +57,17 @@ EOF
   *) echo "unknown task $TASK"; exit 6 ;;
 esac
 
+# A job is held to its own files and to the size limits (REQ-102, _tools/job_guard.py): if it went past them, nothing is
+# committed or pushed, and the founder is asked in the next ping.
+if [ "$TASK" = agent ] && [ -n "$JOB" ]; then
+  if ! GUARD=$(py _tools/job_guard.py --job "$JOB" 2>&1); then
+    echo "$GUARD"
+    py _tools/outbox.py --now "$NOW" add --kind update --channel ping \
+      --text "The $JOB job went past its limits, so its work was not saved or pushed: $(echo "$GUARD" | grep REFUSED | tr '\n' ' '). Tell me at the desk whether to keep it." || true
+    echo "=== held by job_guard $(date '+%H:%M')"
+    exit 0
+  fi
+fi
 git add -A
 if ! git diff --cached --quiet; then
   if git commit -q -m "host: $TASK${JOB:+ $JOB} $NOW"; then

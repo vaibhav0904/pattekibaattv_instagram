@@ -1,6 +1,6 @@
 # Topic rules
 
-Last updated: 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
+Last updated: 23 Dec 2026 · a 4 or 5 on why now cites his year (case R81) · 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
 
 ## The three kinds of reel
 
@@ -46,7 +46,7 @@ Each line is scored 1 to 5. **Each score cites evidence:** a search trend, a rea
 | 3 | The gap surprises him | The real answer is far from what he believed |
 | 4 | A named person to send it to | He can name that person at once |
 | 5 | Worth saving | He will need it again within a year |
-| 6 | Why now | Its season is this month (appraisal, tax filing, Budget) |
+| 6 | Why now | Its season is this month (appraisal, tax filing, Budget). **A 4 or 5 cites his year** (`CALENDAR.md`: its "When" row, for example "his year: January, tax-proof season"); `_tools/calendar_check.py bank` fails a topic that does not |
 | 7 | Follow for more | A stranger would expect ten more reels like this, for him |
 
 **27 or more: made. 21 to 26: reworked. Under 21: dropped.** These are starting values. The monthly review checks each line against results and may propose new weights.

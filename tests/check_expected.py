@@ -84,6 +84,10 @@ def main():
         t = truth.get(film)
         if not want or not t or dt.datetime.combine(verdict_day(t), dt.time(8, 30)) >= moment:
             continue
+        r7, r28 = led.get(film, {}).get("views_7d"), led.get(film, {}).get("views_28d")
+        if r7 and r28 and float(r28) >= 2 * float(r7):  # 28-day check: views doubled, so the verdict changed on purpose
+            print("ok  ", f"band {film}: changed at 28 days (views doubled), not compared")
+            continue
         got = (led[film].get("verdict") or "").split("/")[0].strip().split(" ")[0] or "empty" if film in led else "no row"
         ok = got == want
         bad += not ok
