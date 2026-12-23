@@ -1,6 +1,10 @@
 {
  "refused": {},
- "approved": {},
+ "approved": {
+  "S193": "2026-12-23 15:43",
+  "S194": "2026-12-23 15:43",
+  "S195": "2026-12-23 15:43"
+ },
  "held": [],
  "ignored": [],
  "broken": [],
@@ -9,5 +13,5 @@
  "rule_yes": [],
  "rule_no": [],
  "list_yes": [],
- "last_computer_event": null
+ "last_computer_event": "2026-12-23 17:51"
 }
