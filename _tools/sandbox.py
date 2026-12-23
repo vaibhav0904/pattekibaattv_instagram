@@ -39,6 +39,21 @@ def make(target):
         p = os.path.join(target, d)
         shutil.rmtree(p, ignore_errors=True)
         os.makedirs(p)
+    # The live page's messages and alarm records are not the made-up world's (they exist since the host went live,
+    # 23 Dec 2026): the sandbox starts with none, and with the change history's table empty.
+    for f in ("outbox.csv", "sent.csv", "ALARMS.csv", "alarm_checks.log"):
+        p = os.path.join(target, "reports", f)
+        if os.path.exists(p):
+            os.remove(p)
+    cp = os.path.join(target, "reports", "CHANGES.md")
+    if os.path.exists(cp):
+        keep, seen = [], False
+        for x in open(cp, encoding="utf-8").read().splitlines():
+            if seen and x.startswith("| "):
+                continue
+            seen = seen or x.startswith("|---")
+            keep.append(x)
+        open(cp, "w", encoding="utf-8").write("\n".join(keep) + "\n")
     # The made-up world tests a warli look (start/visuals_and_tests.md); give it a skill folder so its tag is valid.
     wa = os.path.join(target, "visuals", "styles", "warli")
     os.makedirs(wa, exist_ok=True)

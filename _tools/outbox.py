@@ -29,6 +29,12 @@ KINDS = ["notice", "ping", "alarm", "reply", "update", "summary"]
 CHANNELS = ["whatsapp", "email", "ping", "nightly"]
 
 
+def how(line):
+    """The one way to answer, word for word as reports/PLAIN.md gives it."""
+    return (f"To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, "
+            f"type {line}, then DONE. Replying to this email does nothing.")
+
+
 def path(root):
     return os.path.join(root, "reports", "outbox.csv")
 
@@ -57,10 +63,13 @@ def add(root, now, kind, channel, text):
 
 
 def notice(root, now, page, before, after, because, status):
-    status_words = "done" if status == "done" else "waiting for your yes at the desk"
     when = now.strftime("%Y-%m-%d %H:%M")
-    text = (f"CHANGE · {when}\nPage: {page}\nBefore: {before}\nAfter: {after}\nBecause: {because}\n"
-            f"Status: {status_words}")
+    head = (f"Needs your decision: {after}" if status != "done" else f"Changed: {after}")[:120]
+    todo = ("nothing. This change is already made; it is for your information. If you disagree, tell Claude in the "
+            "project chat and it is undone." if status == "done" else
+            "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how("YES <the film or PR named above>"))
+    text = (f"{head}\n\nCHANGE · {when}\nWhat changed: {after}\nBefore: {before or 'nothing'}\nWhy: {because}\n"
+            f"Where it is written: {page}\n\nWhat you need to do: {todo}")
     rid = add(root, now, "notice", "whatsapp", text)
     p = os.path.join(root, "reports", "CHANGES.md")
     line = f"| {when} | {page} | {before} → {after} | {because} | {'done' if status == 'done' else 'waiting'} |"
@@ -110,22 +119,41 @@ def ping(root, now, prs=()):
     listed = cleanup_waiting(root)
     if not items and not queued and not listed and not prs:
         return None
-    lines = [f"Waiting at the desk on your computer ({now:%a %d %b %H:%M}):"]
+    title = {r["film"]: r["title"] for r in led.rows}
+    def name(f):
+        return f"{f} · {title[f]}" if title.get(f) else f
+    n = len(items) + (1 if listed else 0) + len(prs)
+    head = (f"Needs your decision: {n} thing{'s' if n != 1 else ''} waiting for your yes ({now:%a %d %b %H:%M})" if n else
+            f"Notes from the system ({now:%a %d %b %H:%M}); nothing needs your yes")
+    lines = [head, "", "What is waiting for your yes, soonest deadline first:" if n else "Nothing waits for your yes right now."]
+    i = 0
     for w in items:
+        i += 1
         if w["slot"]:
-            lines.append(f"- {w['film']}: {w['slot']}, yes by {w['due']:%a %d %b %H:%M}" if w["due"] else f"- {w['film']}: {w['slot']}")
+            slot = L.parse_time(w["slot"])
+            lines.append(f"{i}. The reel {name(w['film'])}, planned to post {slot:%a %d %b at %H:%M}. "
+                         + (f"Your yes is needed by {w['due']:%a %d %b %H:%M}; without it the reel does not post." if w["due"] else ""))
         else:
-            lines.append(f"- {w['film']}: on the shelf, no slot yet, so no deadline")
-    if not items:
-        lines.append("- no reel waits")
+            lines.append(f"{i}. The reel {name(w['film'])}: finished and waiting, with no posting time yet, so no deadline.")
+        lines.append(f"   Type: YES {w['film']}   or   NO {w['film']} shelf <why>")
     if listed:
         d = listed["detail"]
-        lines.append(f"- cleanup list of {d['date']}: {len(d['folders'])} folder(s) to delete (YES LIST {d['date']}), no deadline")
+        i += 1
+        lines.append(f"{i}. A list of {len(d['folders'])} finished-reel folder(s) on your computer that can be deleted, because those "
+                     f"reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST {d['date']}")
     for pr in prs:
-        lines.append(f"- rule change {pr} (YES {pr.split()[0]} or NO {pr.split()[0]} <reason>), no deadline")
-    for r in queued:
-        lines.append(f"- {r['text']}")
-    lines.append("Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing.")
+        i += 1
+        num, _, what = pr.partition(" ")
+        lines.append(f"{i}. A change to how the system works: {what or 'no description given'} (its number is {num}). No deadline. "
+                     f"Type: YES {num}   or   NO {num} <why>")
+    if queued:
+        lines += ["", "Also for your information:"]
+        for r in queued:
+            lines.append(f"- {r['text']}")
+    if n:
+        lines += ["", how("the line shown for each item")]
+    else:
+        lines += ["", "What you need to do: nothing. This is for your information."]
     return add(root, now, "ping", "whatsapp", "\n".join(lines))
 
 
@@ -150,6 +178,11 @@ def main():
     if args.cmd == "notice":
         print("notice", notice(args.root, now, args.page, args.before, args.after, args.because, args.status))
     elif args.cmd == "ping":
+        for pr in args.pr:
+            num, _, what = pr.partition(" ")
+            if not num.startswith("PR") or what.strip().lower() in ("", "title", "<title>", "some title"):
+                raise SystemExit(f'outbox: --pr "{pr}" needs the pull request\'s real title in plain words, '
+                                 'for example "PR1 the whole new system: rules, scripts and jobs"')
         rid = ping(args.root, now, args.pr)
         print(f"ping {rid}" if rid else "nothing waiting: no ping")
     elif args.cmd == "add":

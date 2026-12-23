@@ -2,7 +2,7 @@
 
 Usage: python -I _tools/send_outbox.py [--root <folder>] [--now "YYYY-MM-DD HH:MM"] [--dry-run]
 
-Last updated: 23 Dec 2026 · first version: email only (founder, 22 Dec 2026: email when WhatsApp cannot message first;
+Last updated: 23 Dec 2026 · the subject is the message's headline, the body has no system words (reports/PLAIN.md) · first version: email only (founder, 22 Dec 2026: email when WhatsApp cannot message first;
 23 Dec: email until WhatsApp is linked)
 
 Rows come from `_tools/outbox.py unsent` (channels whatsapp and email; ping and nightly rows wait for the collated
@@ -44,9 +44,17 @@ def record(root, rid, now, via):
         w.writerow({"id": rid, "sent_at": now.strftime("%Y-%m-%d %H:%M"), "via": via})
 
 
+def split(r):
+    """(subject, body): a message whose first line is a headline and the second is blank (reports/PLAIN.md) gives
+    that headline as the subject; an older one-line message is its own subject and body."""
+    lines = r["text"].strip().splitlines() or [""]
+    head = lines[0].replace("ALARM: ", "", 1)
+    body = "\n".join(lines[2:]) if len(lines) > 2 and not lines[1].strip() else r["text"].strip()
+    return f"Patte Ki Baat: {head}"[:150], body
+
+
 def subject(r):
-    first = (r["text"].strip().splitlines() or [""])[0][:70]
-    return f"Patte Ki Baat · {r['kind']} · {first}"
+    return split(r)[0]
 
 
 def main():
@@ -76,8 +84,10 @@ def main():
             s.login(env["SMTP_USER"], env["SMTP_APP_PASSWORD"].replace(" ", ""))
             for r in todo:
                 m = EmailMessage()
-                m["From"], m["To"], m["Subject"] = env["SMTP_USER"], env["REPORT_EMAIL_TO"], subject(r)
-                m.set_content(f"{r['text']}\n\n-- outbox row {r['id']}, {r['when']}, meant for {r['channel']}")
+                subj, body = split(r)
+                m["From"], m["To"], m["Subject"] = env["SMTP_USER"], env["REPORT_EMAIL_TO"], subj
+                m.set_content(f"{body}\n\n--\nSent by the Patte Ki Baat system on {dt.datetime.strptime(r['when'], '%Y-%m-%d %H:%M'):%a %d %b %Y, %H:%M} "
+                              f"(India time). Replying to this email does nothing. (Message {r['id']})")
                 s.send_message(m)
                 record(a.root, r["id"], now, "email")
                 done += 1

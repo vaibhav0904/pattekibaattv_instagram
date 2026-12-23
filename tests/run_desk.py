@@ -201,20 +201,21 @@ def case_outbox(scr):
     ch = open(os.path.join(sb, "reports", "CHANGES.md"), encoding="utf-8").read().splitlines()
     top = ch[ch.index(next(x for x in ch if x.startswith("|---"))) + 1]
     check("notice: one WhatsApp row in the outbox in the FORMATS.md shape, and its line at the top of CHANGES.md",
-          len(rows) == 1 and rows[0]["channel"] == "whatsapp" and rows[0]["text"].startswith("CHANGE · 2030-01-10 20:05\nPage:")
+          len(rows) == 1 and rows[0]["channel"] == "whatsapp" and rows[0]["text"].startswith("Changed: N09R at Fri 18:00\n\nCHANGE · 2030-01-10 20:05\nWhat changed:")
+          and "What you need to do: nothing" in rows[0]["text"]
           and top.startswith("| 2030-01-10 20:05 | week/weeks/2030-W02.md |"), top[:60])
     r = outbox(sb, "ping", now="2030-01-11 10:00")
     rows = list(csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")))
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""
-    check("ping: one collated WhatsApp message lists each reel waiting with its deadline, and says a yes on WhatsApp counts as nothing",
-          "T010" in p and "yes by Fri 11 Jan 14:00" in p and "counts as nothing" in p, r.stdout.strip())
+    check("ping: one collated message lists each reel waiting with its deadline, and says a reply counts for nothing (reports/PLAIN.md)",
+          "T010" in p and "yes is needed by Fri 11 Jan 14:00" in p and "Replying to this email does nothing" in p, r.stdout.strip())
     desk(sb, ["YES T010"], "2030-01-11 10:30")
     alarms(sb, "2030-01-11 11:00", os.path.join(scr, "ob.sent"))
     outbox(sb, "ping", now="2030-01-11 20:00")
     rows = list(csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")))
     p = rows[-1]["text"] if rows[-1]["kind"] == "ping" else ""
     check("ping: what was answered, or whose slot has passed, is not listed; alarms meant for the ping are",
-          "T010:" not in p and "T009" not in p and "shelf has" in p, p[:160])
+          "YES T010" not in p and "T009" not in p and "finished reel" in p and "waiting to be posted" in p, p[:160])
     check("alarms go through the same outbox", any(x["kind"] == "alarm" for x in rows))
 
 
