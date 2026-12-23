@@ -33,6 +33,10 @@ Review 14: when the pull request's head branch is the branch this computer works
 pushing his yes moves its head. So after the push the desk reads the head again and merges that new head
 (--match-head-commit) only if it is the head he saw plus commits that only add event files; anything else is not merged,
 he is told, and a note waits at the next desk. A working branch is never deleted at the merge (no --delete-branch).
+Review 15: an answer is recorded only while this folder is on the branch the host works on (work_branch(); else it
+would be pushed where the host and the watcher never look); a rule yes only while this computer has no commits GitHub
+lacks (else the push would put them on the pull request unseen). After the push the desk waits (up to 30 seconds) until
+GitHub shows the pushed commit as the head, then checks and merges. With --no-push nothing is merged or closed.
 """
 import argparse
 import datetime as dt
@@ -41,6 +45,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -321,6 +326,38 @@ WORKING = ("main", "phase-a-desk-outbox-cases")  # the branches the host and the
 BRANCH = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/-]*")
 
 
+def work_branch(heads):
+    """The branch every answer must be pushed to: phase-a-desk-outbox-cases (WORKING[1]), the branch the host works on
+    (agent/HOSTING.md), while GitHub holds it; main only where origin has no such branch (the tests' git worlds)."""
+    return next((b for b in reversed(WORKING) if b in heads), WORKING[1])
+
+
+def sync_problem(root, rule=False):
+    """None, or why an answer may not be recorded here now (review 15). Only a git folder with an origin is asked.
+    Any answer: this folder must be on the branch the host works on (S3: else the push goes to a branch the host and
+    the watcher never read, while the desk says "pushed"). A rule yes also: nothing on this branch that GitHub lacks
+    (S1: the push would put this computer's own commits on the pull request, unseen by him)."""
+    if git(root, "rev-parse", "--is-inside-work-tree").returncode != 0 or git(root, "remote", "get-url", "origin").returncode != 0:
+        return None
+    git(root, "fetch", "-q", "origin")  # out of reach: the last copy fetched is used; the push then fails anyway
+    pre = "refs/remotes/origin/"
+    heads = {r[len(pre):] for r in git(root, "for-each-ref", "--format=%(refname)", pre).stdout.split()}
+    want, cur = work_branch(heads), git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if cur != want:
+        return (f"this folder is on branch {cur or 'none'}, not {want}, the branch the host works on: your answer would be "
+                f"pushed where the host and GitHub's watcher never look. Nothing is recorded. Switch to {want} "
+                f"(git checkout {want}) and type it again")
+    if rule:
+        if cur not in heads:
+            return f"the branch {cur} is not on GitHub yet: push it first (git push origin {cur}), then type the yes again"
+        if git(root, "merge-base", "--is-ancestor", "HEAD", pre + cur).returncode != 0:
+            k = git(root, "rev-list", "--count", f"{pre}{cur}..HEAD").stdout.strip() or "some"
+            return (f"this computer has {k} commit(s) on {cur} that are not on GitHub yet. Pushing your yes would push them "
+                    f"too, onto the pull request, unseen by you. Nothing is recorded. Push this computer's work first "
+                    f"(git push), look at the pull request again, then type the yes again")
+    return None
+
+
 def only_events(root, old, new):
     """[] if new is old plus commits that only add event files (his yes, the host's events), else what else came in.
     When the pull request's head branch is the branch this computer works on, pushing his yes moves the head (review
@@ -355,6 +392,36 @@ def not_merged(root, now, n, why):
     return text
 
 
+def read_head(root, n):
+    """(head commit, head branch, None) of pull request <n> as GitHub shows it now, or (None, None, why)."""
+    out, why = gh(root, "pr", "view", str(n), "--json", "headRefOid,headRefName")
+    try:
+        j = json.loads(out) if out is not None else None
+        new, branch = str(j.get("headRefOid") or ""), str(j.get("headRefName") or "")
+    except (ValueError, AttributeError):
+        j = None
+    if not j or not re.fullmatch(r"[0-9a-f]{40}", new) or not BRANCH.fullmatch(branch):
+        return None, None, why or "gh gave no head"
+    return new, branch, None
+
+
+def caught_up(root, branch, mine, new):
+    """Does GitHub's head `new` hold the commit this computer just pushed (`mine`)?"""
+    if new == mine:
+        return True
+    if git(root, "cat-file", "-e", f"{new}^{{commit}}").returncode != 0:
+        git(root, "fetch", "-q", "origin", f"refs/heads/{branch}")
+    return git(root, "merge-base", "--is-ancestor", mine, new).returncode == 0
+
+
+def wait_limit():
+    """30 seconds; with the stand-in gh (PKB_GH, tests only) PKB_GH_WAIT may shorten it."""
+    try:
+        return float(os.environ["PKB_GH_WAIT"]) if os.environ.get("PKB_GH") and os.environ.get("PKB_GH_WAIT") else 30.0
+    except ValueError:
+        return 30.0
+
+
 def merge_pr(root, n, pr_branches, now, head=None):
     if pr_branches:
         iso = now.strftime("%Y-%m-%dT%H:%M:00+05:30")
@@ -369,14 +436,22 @@ def merge_pr(root, n, pr_branches, now, head=None):
         return f"PR{n} merged" if p.returncode == 0 else f"PR{n} merged here but the push was refused: " + p.stderr.strip()[:160]
     # review 14 (MUST 1): his yes was just pushed. If the pull request's head branch is the branch this computer works
     # on, that push moved the head, so read the head again and merge it only if nothing but event files came in since
-    out, why = gh(root, "pr", "view", str(n), "--json", "headRefOid,headRefName")
-    try:
-        j = json.loads(out) if out is not None else None
-        new, branch = str(j.get("headRefOid") or ""), str(j.get("headRefName") or "")
-    except (ValueError, AttributeError):
-        j = None
-    if not j or not re.fullmatch(r"[0-9a-f]{40}", new) or not BRANCH.fullmatch(branch):
-        return not_merged(root, now, n, f"its head could not be read again ({why or 'gh gave no head'}). Your yes is kept "
+    current = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    mine = git(root, "rev-parse", "HEAD").stdout.strip()  # the commit just pushed, his yes on top
+    new, branch, why = read_head(root, n)
+    # review 15 (S2): GitHub shows a pull request's new head a moment after a push. On this computer's own branch, wait
+    # until it shows the commit just pushed (or one after it), so the check and the merge use the head with his yes
+    waited, step, limit = 0.0, 0.5, wait_limit()
+    while new and head and branch == current and not caught_up(root, branch, mine, new):
+        if waited >= limit:
+            return not_merged(root, now, n, f"GitHub still shows head {new[:8]}, not {mine[:8]} (the commit with your yes), "
+                                            f"after {limit:.0f} seconds. Nothing is merged; your yes is kept for head "
+                                            f"{head[:8]}; type YES PR{n} again in a minute")
+        time.sleep(step)
+        waited, step = waited + step, min(step * 2, 4)
+        new, branch, why = read_head(root, n)
+    if not new:
+        return not_merged(root, now, n, f"its head could not be read again ({why}). Your yes is kept "
                                         f"for head {(head or '')[:8]}; type YES PR{n} again later")
     if head and new != head:
         git(root, "fetch", "-q", "origin", f"refs/heads/{branch}")
@@ -388,7 +463,6 @@ def merge_pr(root, n, pr_branches, now, head=None):
             return not_merged(root, now, n, f"since the head you said yes to ({head[:8]}), commits came in that change more "
                                             f"than event files: {'; '.join(bad[:3])}. Your yes is only for {head[:8]}. Look "
                                             f"at the pull request again at the desk (`gh pr diff {n}`)")
-    current = git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     keep = branch in WORKING or branch == current  # never delete a branch the host or this computer works on
     r = subprocess.run(gh_cmd() + ["pr", "merge", str(n), "--merge"] + ([] if keep else ["--delete-branch"])
                        + (["--match-head-commit", new] if head else []), cwd=root, capture_output=True, text=True)
@@ -399,7 +473,14 @@ def merge_pr(root, n, pr_branches, now, head=None):
 
 def answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None):
     """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason).
-    shown_prs: {n: head} of the pull requests the desk showed; a YES PR<n> must match it (None: not at the desk)."""
+    shown_prs: {n: head} of the pull requests the desk showed; a YES PR<n> must match it (None: not at the desk).
+    An answer that counts is still refused, with nothing recorded, if sync_problem() names a reason (review 15)."""
+    evs, reply, after = read_answer(root, line, now, items, opened, st, pr_branches, shown_prs)
+    why = sync_problem(root, rule=any(k == "rule_yes" for k, _, _ in evs)) if evs else None
+    return ([], why, None) if why else (evs, reply, after)
+
+
+def read_answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None):
     words = line.split()
     wait = {w["film"]: w for w in items}
     if not words:
@@ -500,18 +581,21 @@ def answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None
 
 def after_answer(root, names, msg, now, after, pr_branches, no_push):
     """Push his answer first, then merge or close the pull request (review 13: GitHub's watcher, run on the merge,
-    must already see his rule_yes). A yes that could not be pushed is not merged. Returns the lines to print."""
-    out, pushed = [], True
+    must already see his rule_yes). A yes that could not be pushed is not merged; with --no-push nothing is merged or
+    closed (review 15, S4). Returns the lines to print."""
+    out, pushed = [], not no_push
     if not no_push:
         res = push(root, names, msg, now)
         out.append(res)
         pushed = res == "pushed"
     if after and after[0] == "merge":
         out.append(merge_pr(root, after[1], pr_branches, now, after[2]) if pushed else
+                   f"PR{after[1]} not merged: --no-push, your yes is written here only" if no_push else
                    f"PR{after[1]} not merged: your yes is written here but not pushed yet, and GitHub must see it before "
                    f"the merge; type YES PR{after[1]} again once the push goes through")
     if after and after[0] == "close":
-        out.append(close_pr(root, after[1], pr_branches))
+        out.append(close_pr(root, after[1], pr_branches) if pushed else
+                   f"PR{after[1]} not closed: your no is written here but not pushed" + (" (--no-push)" if no_push else ""))
     return out
 
 
