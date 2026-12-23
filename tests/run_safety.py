@@ -1,0 +1,476 @@
+"""Checks for the safety and local-running pieces of review 7 (r7c): U-L1, R92 (new lines), R93, R96 (the computer's
+watcher), U-O14, U-O8.
+
+Usage: python -X utf8 -I tests/run_safety.py <scratch-folder-outside-this-folder> [--only U-L1,R92,...]
+Every world is made-up and lives in the scratch folder: git worlds from tests/harness/harness.py, small git repos with
+commits at pretend times, a made-up studio. The real folder is only read. Nothing reaches Instagram, GitHub or email:
+the pull's Instagram is a stand-in inside this process, mail goes to a message-log file. Prints PASS or FAIL per check,
+and one line per case; exits 1 if any check failed.
+"""
+import contextlib
+import glob
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, "tests", "harness"))
+sys.path.insert(0, os.path.join(HERE, "_tools"))
+import harness as H  # noqa: E402
+import check_folder as CF  # noqa: E402
+
+PY = [sys.executable, "-X", "utf8", "-I", "-B"]
+PYS = sys.executable.replace("\\", "/")
+results, by_case = [], {}
+CASE = [""]
+FAKE = "IGAA" + "Zz9" * 12  # made up: shaped like a token so the scrub and the scans are really tested
+
+
+def check(name, ok, detail=""):
+    results.append(ok)
+    by_case.setdefault(CASE[0], []).append(ok)
+    print(("PASS " if ok else "FAIL ") + f"[{CASE[0]}] " + name + (f"  ({detail})" if detail else ""))
+
+
+def run(args, cwd=None, env=None, stdin=None, drop=()):
+    e = {k: v for k, v in os.environ.items() if k not in drop}
+    e.update(env or {})
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=e, input=stdin)
+
+
+def git(cwd, *a, date=None, env=None):
+    e = dict(env or {})
+    if date:
+        e.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    return run(["git", *a], cwd=cwd, env=e)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8", newline="\n").write(text)
+
+
+def edit(path, old, new):
+    s = open(path, encoding="utf-8").read()
+    assert old in s, (path, old)
+    write(path, s.replace(old, new, 1))
+
+
+def world(scr, name):
+    out = os.path.join(scr, name)
+    with contextlib.redirect_stdout(io.StringIO()):
+        H.git_world(HERE, out)
+    return out, os.path.join(out, "host"), os.path.join(out, "computer")
+
+
+# ------------------------------------------------------------------ U-L1
+def case_ul1(scr):
+    CASE[0] = "U-L1"
+    check("CLAUDE.md is one line", len(open(os.path.join(HERE, "CLAUDE.md"), encoding="utf-8").read().strip().splitlines()) == 1)
+    n = len(open(os.path.join(HERE, "AGENTS.md"), encoding="utf-8").read().splitlines())
+    probs = [p for p in CF.check(HERE) if "AGENTS.md" in p]
+    check("AGENTS.md is about 60 lines or fewer and holds no number", n <= 70 and not probs, f"{n} lines; {probs}")
+    out, host, comp = world(scr, "ul1_git")
+    # any machine: AGENTS.md changed without a new date line is refused
+    git(comp, "checkout", "-q", "-b", "map-change")
+    edit(os.path.join(comp, "AGENTS.md"), "Stop when the task is done.", "Stop when the task is done, and say so.")
+    git(comp, "add", "AGENTS.md")
+    r = git(comp, "commit", "-q", "-m", "map: a wording change")
+    check("a commit changing AGENTS.md without a new date line is refused (computer, on a branch)",
+          r.returncode != 0 and "not dated" in r.stderr, r.stderr.strip()[-160:])
+    a = os.path.join(comp, "AGENTS.md")
+    s = open(a, encoding="utf-8").read()
+    write(a, re.sub(r"^Last updated: .*$", "Last updated: 7 Jan 2030 · start step 4 reworded", s, count=1, flags=re.M))
+    git(comp, "add", "AGENTS.md")
+    r = git(comp, "commit", "-q", "-m", "map: a wording change, dated")
+    check("with a new date line the same commit is accepted", r.returncode == 0, r.stderr.strip()[-160:])
+    # the host: a rule page on the working branch is refused; on a rule-change/ branch it is accepted
+    ha = os.path.join(host, "AGENTS.md")
+    s = open(ha, encoding="utf-8").read()
+    write(ha, re.sub(r"^Last updated: .*$", "Last updated: 7 Jan 2030 · a host edit", s, count=1, flags=re.M)
+          .replace("Stop when the task is done.", "Stop when the task is done, always."))
+    git(host, "add", "AGENTS.md")
+    r = git(host, "commit", "-q", "-m", "host: daily 2030-01-07 08:30")
+    check("on the host, a commit changing AGENTS.md on the working branch (main) is refused",
+          r.returncode != 0 and "rule page" in r.stderr, r.stderr.strip()[-160:])
+    edit(os.path.join(host, "reels", "RECIPE.md"), "\n", "\n\n")
+    git(host, "add", "-A")
+    r = git(host, "commit", "-q", "-m", "host: daily 2030-01-07 08:30")
+    check("the same for another rule page (reels/RECIPE.md) with AGENTS.md", r.returncode != 0 and "RECIPE.md" in r.stderr)
+    git(host, "checkout", "-q", "-b", "rule-change/2030-01-07-0830-daily")
+    r = git(host, "commit", "-q", "-m", "host: rule change by daily 2030-01-07 08:30, waiting for the founder's yes")
+    check("on a rule-change/ branch the same change is accepted, so it arrives as a proposal", r.returncode == 0, r.stderr.strip()[-160:])
+    # the history: since the hook was added, every commit that changed AGENTS.md moved its date line
+    intro = git(HERE, "log", "--format=%H", "--reverse", "-S--agents-dated", "--", "_tools/hooks/pre-commit").stdout.split()
+    if intro:
+        cs = git(HERE, "log", "--format=%H", f"{intro[0]}^..HEAD", "--", "AGENTS.md").stdout.split()
+        bad = []
+        for c in cs:
+            old, new = git(HERE, "show", f"{c}^:AGENTS.md").stdout, git(HERE, "show", f"{c}:AGENTS.md").stdout
+            if CF.last_updated(old) == CF.last_updated(new):
+                bad.append(c[:8])
+        check("every commit since the date-line hook that changed AGENTS.md moved its date line", not bad,
+              f"{len(cs)} commits checked; not dated: {bad or 'none'}")
+    else:
+        old = git(HERE, "show", "HEAD:AGENTS.md").stdout
+        new = open(os.path.join(HERE, "AGENTS.md"), encoding="utf-8").read()
+        check("the hook is not committed yet: today's AGENTS.md change moves its date line",
+              old == new or CF.last_updated(old) != CF.last_updated(new), CF.last_updated(new)[:80])
+
+
+# ------------------------------------------------------------------ R92
+def case_r92(scr):
+    CASE[0] = "R92"
+    src = open(os.path.join(HERE, "_tools", "pull_instagram.py"), encoding="utf-8").read()
+    opts = re.findall(r'add_argument\("(--[a-z-]+)"', src)
+    envs = set(re.findall(r'os\.environ(?:\.get)?[\[(]"([A-Z_]+)"', src))
+    check("the pull has no option that takes a token, and reads only IG_ACCESS_TOKEN and IG_USER_ID from the environment",
+          not [o for o in opts if re.search("token|key|secret|pass", o)] and envs == {"IG_ACCESS_TOKEN", "IG_USER_ID"},
+          f"options {opts}; environment {sorted(envs)}")
+    check("the pull opens no .env file and uses no dotenv", not re.search(r"dotenv|['\"][^'\"]*\.env['\"]", src))
+    # with the variables unset, a made-up .env beside the script and at the top is not read
+    n2 = os.path.join(scr, "r92_env")
+    H.rmtree(n2)
+    os.makedirs(os.path.join(n2, "_tools"))
+    shutil.copy(os.path.join(HERE, "_tools", "pull_instagram.py"), os.path.join(n2, "_tools"))
+    for p in (os.path.join(n2, ".env"), os.path.join(n2, "_tools", ".env")):
+        write(p, f"IG_ACCESS_TOKEN={FAKE}\nIG_USER_ID=17800000000000000\n")
+    r = run(PY + [os.path.join(n2, "_tools", "pull_instagram.py"), "--root", n2, "--now", "2030-01-07 08:00"], cwd=n2,
+            drop=("IG_ACCESS_TOKEN", "IG_USER_ID"))
+    failed = os.path.join(n2, "data", "pulls", "FAILED-2030-01-07.txt")
+    ftxt = open(failed, encoding="utf-8").read() if os.path.exists(failed) else ""
+    check("with the variables unset the pull fails naming both, though a made-up .env holds them beside it and at the top",
+          r.returncode == 1 and "IG_ACCESS_TOKEN" in r.stderr and "IG_USER_ID" in r.stderr and "IG_ACCESS_TOKEN" in ftxt
+          and not os.path.isdir(os.path.join(n2, "data", "pulls", "2030-01-07")), r.stderr.strip()[-120:])
+    # with a made-up token set and a stand-in Instagram that fails with the token in its error, nothing shows it
+    import urllib.error
+    import urllib.request
+    import pull_instagram as P
+    leak = os.path.join(scr, "r92_leak")
+    H.rmtree(leak)
+    os.makedirs(leak)
+    calls = []
+
+    def stand_in(url, timeout=None):
+        calls.append(url)
+        raise urllib.error.URLError(f"connection refused for {url}")
+    keep = (urllib.request.urlopen, sys.argv, {k: os.environ.get(k) for k in ("IG_ACCESS_TOKEN", "IG_USER_ID")})
+    urllib.request.urlopen = stand_in
+    os.environ.update(IG_ACCESS_TOKEN=FAKE, IG_USER_ID="17800000000000000")
+    sys.argv = ["pull_instagram.py", "--root", leak, "--now", "2030-01-07 08:00"]
+    err, outp, code = io.StringIO(), io.StringIO(), None
+    try:
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(outp):
+            P.main()
+    except SystemExit as e:
+        code = e.code
+    finally:
+        urllib.request.urlopen, sys.argv = keep[0], keep[1]
+        for k, v in keep[2].items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    f2 = os.path.join(leak, "data", "pulls", "FAILED-2030-01-07.txt")
+    ftxt = open(f2, encoding="utf-8").read() if os.path.exists(f2) else ""
+    check("with a made-up token and a failing stand-in Instagram, neither the output nor the FAILED file shows the token",
+          code == 1 and calls and FAKE in calls[0] and FAKE not in err.getvalue() + outp.getvalue() + ftxt and "<token>" in ftxt,
+          f"{len(calls)} call(s) to the stand-in, all to graph.facebook.com: {all(c.startswith(P.GRAPH) for c in calls)}")
+    # the host's pre-push hook: a rule page on the working branch is refused; the remote itself would take it
+    out, host, comp = world(scr, "r92_git")
+    git(host, "checkout", "-q", "-b", "work")
+    r = git(host, "push", "-q", "-u", "origin", "work")
+    check("(setup) the host's working branch is pushed", r.returncode == 0, r.stderr.strip()[-160:])
+    edit(os.path.join(host, "reels", "RECIPE.md"), "\n", "\n\n")
+    git(host, "add", "-A")
+    git(host, "commit", "-q", "--no-verify", "-m", "host: daily 2030-01-07 08:30 (commit hook skipped, as a rebase would)")
+    r = git(host, "push", "-q", "origin", "work")
+    check("on the host, a push to the working branch carrying a rule-page commit is refused by the pre-push hook",
+          r.returncode != 0 and "RECIPE.md" in (r.stdout + r.stderr), (r.stdout + r.stderr).strip()[-160:])
+    r2 = git(host, "push", "-q", "--no-verify", "origin", "work")
+    check("the remote itself takes it (no branch protection, as on the founder's GitHub plan)", r2.returncode == 0, r2.stderr.strip()[-160:])
+    git(host, "checkout", "-q", "-b", "rule-change/2030-01-07-0830-daily")
+    edit(os.path.join(host, "reels", "RECIPE.md"), "\n", "\n\n")
+    git(host, "add", "-A")
+    r = git(host, "commit", "-q", "-m", "host: rule change by daily, waiting for the founder's yes")
+    r3 = git(host, "push", "-q", "origin", "rule-change/2030-01-07-0830-daily")
+    check("the same kind of commit on a rule-change/ branch is committed and pushed", r.returncode == 0 and r3.returncode == 0,
+          (r.stderr + r3.stderr).strip()[-160:])
+    # the morning audit, on a small repo with commits at pretend times
+    au = os.path.join(scr, "r92_audit")
+    H.rmtree(au)
+    os.makedirs(au)
+    git(au, "init", "-q", "-b", "main")
+    git(au, "config", "user.name", "harness")
+    git(au, "config", "user.email", "harness@example.invalid")
+    git(au, "config", "core.hooksPath", "no-hooks")
+    shutil.copy(os.path.join(HERE, "agent", "SYNC.md"), os.path.join(au, "SYNC.tmp"))
+    write(os.path.join(au, "agent", "SYNC.md"), open(os.path.join(au, "SYNC.tmp"), encoding="utf-8").read())
+    os.remove(os.path.join(au, "SYNC.tmp"))
+    write(os.path.join(au, "reels", "RECIPE.md"), "# Recipe\n\nv1\n")
+    write(os.path.join(au, "week", "PLAN.md"), "# Plan\n\nv1\n")
+    write(os.path.join(au, "data", "x.csv"), "a\n")
+
+    def commit(msg, date, path=None, text=None, author=None):
+        if path:
+            write(os.path.join(au, path), text)
+        git(au, "add", "-A")
+        e = {"GIT_AUTHOR_NAME": author} if author else None
+        return git(au, "commit", "-q", "-m", msg, date=date, env=e)
+    commit("seed", "2030-01-05T09:00:00+05:30")
+    commit("an old direct rule edit", "2030-01-06T10:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv2\n", "founder-computer")
+    commit("recipe: shorter hook", "2030-01-07T15:00:00+05:30", "reels/RECIPE.md", "# Recipe\n\nv3\n", "founder-computer")
+    direct = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    git(au, "checkout", "-q", "-b", "rule-change/plan")
+    commit("plan: a new evening slot", "2030-01-07T16:00:00+05:30", "week/PLAN.md", "# Plan\n\nv2\n")
+    viapr = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+    git(au, "checkout", "-q", "main")
+    git(au, "merge", "-q", "--no-ff", "-m", "Merge pull request 3 (approved at the desk)", "rule-change/plan", date="2030-01-07T17:00:00+05:30")
+    commit("host: morning 2030-01-07 18:00", "2030-01-07T18:00:00+05:30", "data/x.csv", "a\nb\n", "host")
+    aud = [*PY, os.path.join(HERE, "_tools", "rule_pages.py"), "--root", au, "--audit", "--now", "2030-01-08 08:00", "--outbox"]
+    r = run(aud)
+    lines = [x for x in r.stdout.splitlines() if x.startswith("DIRECT")]
+    check("the audit names the direct rule-page commit of the last day, not the one through a pull request, nor the older one",
+          r.returncode == 1 and len(lines) == 1 and direct in lines[0] and viapr not in r.stdout, r.stdout.strip()[-200:])
+    ob = os.path.join(au, "reports", "outbox.csv")
+    rows = [x for x in open(ob, encoding="utf-8").read().split("\n") if x.startswith("20") or x[:1].isdigit()] if os.path.exists(ob) else []
+    import csv
+    alarms = [x for x in csv.DictReader(open(ob, encoding="utf-8"))] if os.path.exists(ob) else []
+    check("it adds one alarm to the outbox (email), naming the commit and the page",
+          len(alarms) == 1 and alarms[0]["kind"] == "alarm" and alarms[0]["channel"] == "email" and direct in alarms[0]["text"]
+          and "reels/RECIPE.md" in alarms[0]["text"], f"{len(alarms)} rows")
+    r = run(aud)
+    alarms = [x for x in csv.DictReader(open(ob, encoding="utf-8"))]
+    check("the next run for the same commit adds no second alarm", len(alarms) == 1, f"{len(alarms)} rows")
+    del rows
+
+
+# ------------------------------------------------------------------ R93
+STUB = r'''import sys, os, time
+job, now, log = sys.argv[1], sys.argv[2], sys.argv[3]
+open(log, "a", encoding="utf-8").write(f"{now} start {job}\n")
+flag = os.environ.get("STUB_WAIT")
+if flag:
+    while not os.path.exists(flag):
+        time.sleep(0.2)
+open(log, "a", encoding="utf-8").write(f"{now} end {job}\n")
+'''
+
+
+def case_r93(scr):
+    CASE[0] = "R93"
+    root = os.path.join(scr, "r93")
+    H.rmtree(root)
+    for f in ("T010", "T011"):
+        os.makedirs(os.path.join(root, "studio", "shelf", f))
+    write(os.path.join(root, "week", "weeks", "2030-W03.md"), "# Week 2030-W03\n\nLast updated: 13 Jan 2030\n\nSlots as planned.\n")
+    write(os.path.join(root, "data", "events", "2030-01-13T200000_computer_yes_T020_ABCD.json"),
+          json.dumps({"id": "x", "type": "yes", "film": "T020", "at": "2030-01-13 20:00", "machine": "computer", "by": "desk.py"}))
+    stub = os.path.join(scr, "r93_stub.py")
+    write(stub, STUB)
+    jl = os.path.join(scr, "r93_jobs.log")
+    if os.path.exists(jl):
+        os.remove(jl)
+    cmd = f"{PYS} -X utf8 -I -B {stub.replace(chr(92), '/')} {{job}} {{now}} {jl.replace(chr(92), '/')}"
+    runner = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", root, "--start", "--no-fetch", "--cmd", cmd]
+    times = [f"2030-01-14 {h:02d}:{m:02d}" for h in range(9, 22) for m in (0, 30) if (h, m) <= (21, 0)]
+    times += ["2030-01-15 10:30", "2030-01-15 11:38", "2030-01-15 11:45"]
+    for t in times:
+        run(runner + ["--now", t], drop=("PKB_MAIL_LOG",))
+    starts = [x.split() for x in open(jl, encoding="utf-8").read().splitlines() if " start " in x]
+    mon = [(s[0][:10], s[0][11:], s[2]) for s in starts if s[0].startswith("2030-01-14")]
+    first_hours = [f"{h}:30" for h in range(10, 18)]
+    mk = sorted(t for d, t, j in mon if j == "making")
+    po = sorted(t for d, t, j in mon if j == "posting")
+    check("Monday: making and posting start at 10:30 and each hour to 17:30, and at no other time",
+          mk == first_hours and po == first_hours, f"making {mk}")
+    check("Monday: cleanup starts once, at 17:30; hand reading once, at 10:30",
+          [t for d, t, j in mon if j == "cleanup"] == ["17:30"] and [t for d, t, j in mon if j == "hand-reading"] == ["10:30"])
+    allt = [s[0].replace("_", " ") for s in starts]
+    check("no job starts before 10:30 or after 17:30 (computer on 09:00 to 21:00)",
+          all("10:30" <= x[11:] <= "17:40" for x in allt), f"{len(allt)} starts")
+    tue = [(s[0].replace("_", " ")[11:], s[2]) for s in starts if s[0].startswith("2030-01-15")]
+    check("Tuesday: no hand reading; a trigger 8 minutes late (11:38) counts as the 11:30 run; 15 minutes late (11:45) starts nothing",
+          not [j for t, j in tue if j == "hand-reading"] and sorted(t for t, j in tue) == ["10:30", "10:30", "11:38", "11:38"], f"{tue}")
+    log = open(os.path.join(root, "studio", "runner", "runner.log"), encoding="utf-8").read().splitlines()
+    check("every run writes one log line naming each job started or skipped and why",
+          len(log) == len(times) and all(("skip" in x or "ran" in x or "still going" in x) for x in log)
+          and "outside the starting hours" in log[0] and "ran making (the shelf holds 2 reels, fewer than 4)" in log[3], log[3][:160])
+    # a job started at 17:30 still running at 18:30 is not stopped; a run while it goes starts nothing
+    root2 = os.path.join(scr, "r93b")
+    H.rmtree(root2)
+    shutil.copytree(root, root2, ignore=shutil.ignore_patterns("runner"))
+    flag = os.path.join(scr, "r93_release")
+    if os.path.exists(flag):
+        os.remove(flag)
+    jl2 = os.path.join(scr, "r93b_jobs.log")
+    if os.path.exists(jl2):
+        os.remove(jl2)
+    cmd2 = cmd.replace(jl.replace(chr(92), "/"), jl2.replace(chr(92), "/"))
+    r2 = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", root2, "--start", "--no-fetch", "--cmd", cmd2]
+    bg = subprocess.Popen(r2 + ["--now", "2030-01-16 17:30"], env={**os.environ, "STUB_WAIT": flag},
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+    for _ in range(100):
+        if os.path.exists(jl2):
+            break
+        time.sleep(0.1)
+    a = run(r2 + ["--now", "2030-01-16 17:35"])
+    b = run(r2 + ["--now", "2030-01-16 18:30"])
+    write(flag, "go")
+    out, _ = bg.communicate(timeout=120)
+    started = [x for x in open(jl2, encoding="utf-8").read().splitlines() if " start " in x]
+    check("a run while the 17:30 run still goes starts nothing and says why (17:35 and 18:30)",
+          "still going" in a.stdout and "still going" in b.stdout and "would start" not in a.stdout + b.stdout
+          and len([x for x in started if x.startswith("2030-01-16_17:35") or x.startswith("2030-01-16_18:30")]) == 0, a.stdout.strip()[-120:])
+    check("the job started at 17:30 is not stopped: it ends normally after 18:30, and the runner goes on to the next job",
+          bg.returncode == 0 and "ran posting" in out and "exit 0" in out and "ran cleanup" in out, out.strip()[-200:])
+    check("RUNNER.md holds the exact scheduled task, its last start at 17:30, and says it is not created yet",
+          all(k in open(os.path.join(HERE, "agent", "local", "RUNNER.md"), encoding="utf-8").read()
+              for k in ("schtasks /Create", "/ST 10:30", "/RI 60", "/DU 07:05", "not created yet")))
+
+
+# ------------------------------------------------------------------ R96: the computer's watcher
+def case_r96(scr):
+    CASE[0] = "R96"
+    out, host, comp = world(scr, "r96_git")
+    mail = os.path.join(scr, "r96_sent.log")
+    if os.path.exists(mail):
+        os.remove(mail)
+
+    def host_push(t, n):
+        write(os.path.join(host, "reports", "alarm_checks.log"), f"{t}\tall well {n}\n")
+        git(host, "add", "-A")
+        git(host, "commit", "-q", "-m", f"host: alarms {t}", date=t.replace(" ", "T") + ":00+05:30")
+        return git(host, "push", "-q", "origin", "main")
+    r = host_push("2030-01-14 07:05", 1)
+    check("(setup) the host pushes at 07:05", r.returncode == 0, r.stderr.strip()[-160:])
+    base = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", comp]
+    drop = ("PKB_MAIL_LOG", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_APP_PASSWORD", "REPORT_EMAIL_TO")
+    notes = os.path.join(comp, "studio", "runner", "desk_notes.txt")
+    a = run(base + ["--now", "2030-01-14 09:30"], drop=drop)
+    check("at 09:30 (host pushed 2 h 25 min before) no alarm", "host well" in a.stdout and not os.path.exists(notes), a.stdout.strip()[-120:])
+    b = run(base + ["--now", "2030-01-14 10:30"], drop=drop)
+    n1 = open(notes, encoding="utf-8").read().splitlines() if os.path.exists(notes) else []
+    check("at 10:30 (3 h 25 min silent), with no mail settings on the computer, one alarm as a desk note",
+          "alarm by desk note" in b.stdout and len(n1) == 1 and "silent for 3 hours" in n1[0], b.stdout.strip()[-120:])
+    d = run([*PY, os.path.join(comp, "_tools", "desk.py"), "--root", comp, "--no-push", "--no-open", "--now", "2030-01-14 10:40"], stdin="DONE\n")
+    check("the desk shows the note first", d.stdout.lstrip().startswith("FROM THE LOCAL RUNNER") and "silent for 3 hours" in d.stdout,
+          d.stdout.strip()[:120] or d.stderr.strip()[-160:])
+    c = run(base + ["--now", "2030-01-14 11:30"], drop=drop)
+    n2 = open(notes, encoding="utf-8").read().splitlines()
+    check("at 11:30, the same silence: not raised again", "already told" in c.stdout and len(n2) == 1, c.stdout.strip()[-100:])
+    host_push("2030-01-14 11:40", 2)
+    e = run(base + ["--now", "2030-01-14 12:30"], drop=drop)
+    n3 = open(notes, encoding="utf-8").read().splitlines()
+    check("after the host's next push, a 'fixed' line", "host back" in e.stdout and len(n3) == 2 and "Fixed" in n3[1], e.stdout.strip()[-100:])
+    f = run(base + ["--now", "2030-01-14 15:30"], env={"PKB_MAIL_LOG": mail}, drop=drop[1:])
+    sent = open(mail, encoding="utf-8").read().splitlines() if os.path.exists(mail) else []
+    n4 = open(notes, encoding="utf-8").read().splitlines()
+    check("a new silence (3 h 50 min) with mail settings: one alarm as email in the message log, no desk note",
+          "alarm by email" in f.stdout and len(sent) == 1 and "\temail\t" in sent[0] and "silent" in sent[0] and len(n4) == 2, f.stdout.strip()[-100:])
+    url = git(comp, "remote", "get-url", "origin").stdout.strip()
+    git(comp, "remote", "set-url", "origin", os.path.join(out, "no-such-remote.git"))
+    g = run(base + ["--now", "2030-01-14 17:30"], env={"PKB_MAIL_LOG": mail}, drop=drop[1:])
+    git(comp, "remote", "set-url", "origin", url)
+    sent2 = open(mail, encoding="utf-8").read().splitlines()
+    check("with GitHub out of reach it only logs that: no alarm", "could not be reached" in g.stdout and len(sent2) == 1, g.stdout.strip()[-120:])
+
+
+# ------------------------------------------------------------------ U-O14
+def case_uo14(scr):
+    CASE[0] = "U-O14"
+    o = os.path.join(scr, "o14")
+    H.rmtree(o)
+    shutil.copytree(HERE, o, ignore=shutil.ignore_patterns(".git", "studio", "__pycache__"))
+    write(os.path.join(o, "studio", ".env"), "VOICE_KEY=made-up-not-a-real-value\n")
+    git(o, "init", "-q", "-b", "main")
+    git(o, "-c", "core.hooksPath=no-hooks", "add", "-A")
+    r = git(o, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "seed")
+    tracked = git(o, "ls-files", "studio/.env").stdout.strip()
+    p0 = CF.check(o)
+    check("the folder check passes with a git-ignored studio/.env (and git does not track it)", not p0 and not tracked and r.returncode == 0, f"{p0[:2]}")
+    gi = os.path.join(o, ".gitignore")
+    keep = open(gi, encoding="utf-8").read()
+    write(gi, "\n".join(x for x in keep.splitlines() if x.strip() not in ("studio/", ".env", "*.env")) + "\n")
+    p1 = CF.check(o)
+    check("it fails when .gitignore no longer ignores studio/.env", any("studio/.env would not be ignored" in x for x in p1), f"{p1[:1]}")
+    write(gi, keep)
+    write(os.path.join(o, "reels", ".env"), "X=1\n")
+    write(os.path.join(o, "tests", "fixtures", "voice.env"), "X=1\n")
+    p2 = CF.check(o)
+    check("it fails on a .env file anywhere else in the folder (reels/.env, tests/fixtures/voice.env)",
+          sum("is a secrets file" in x for x in p2) == 2, f"{[x for x in p2 if 'secrets file' in x]}")
+    # the real folder (this worktree): every tracked file, and the folder outside studio/
+    bad = []
+    for f in git(HERE, "ls-files").stdout.splitlines():
+        full = os.path.join(HERE, f)
+        if f in CF.SECRET_OK or not os.path.isfile(full):
+            continue
+        try:
+            if CF.SECRET.search(open(full, encoding="utf-8").read()):
+                bad.append(f)
+        except UnicodeDecodeError:
+            pass
+    envs = [CF.rel(HERE, x) for x in CF.walk(HERE) if os.path.basename(x) == ".env" or x.endswith(".env")]
+    check("a scan of every tracked file and of the folder outside studio/ finds no token or password and no .env file",
+          not bad and not envs, f"secret-shaped: {bad or 'none'}; .env files: {envs or 'none'}")
+    names = set()
+    for p in glob.glob(os.path.join(HERE, "_tools", "*.py")) + [os.path.join(HERE, "_tools", "host_run.sh")]:
+        names |= set(re.findall(r"\b([A-Z][A-Z0-9_]*(?:TOKEN|KEY|PASSWORD))\b", open(p, encoding="utf-8").read()))
+    sec = open(os.path.join(HERE, "agent", "SECRETS.md"), encoding="utf-8").read()
+    missing = sorted(n for n in names if n not in sec)
+    check("every secret a script reads from the environment is named in agent/SECRETS.md", not missing,
+          f"named in the scripts: {sorted(names)}; missing: {missing or 'none'}")
+
+
+# ------------------------------------------------------------------ U-O8
+def case_uo8(scr):
+    CASE[0] = "U-O8"
+    root = os.path.join(scr, "o8")
+    H.rmtree(root)
+    for p, n in (("studio/shelf/T001/upload.mp4", 3000), ("studio/shelf/T001/cover.png", 500),
+                 ("studio/shelf/T002/upload.mp4", 3000), ("studio/shelf/T002/cover.png", 500),
+                 ("studio/shelf/T002/cover.jpg", 400), ("studio/shelf/T002/out/t002_full.mp4", 9000),
+                 ("studio/shelf/T002/stills/a.png", 300)):
+        os.makedirs(os.path.dirname(os.path.join(root, p)), exist_ok=True)
+        open(os.path.join(root, p), "wb").write(os.urandom(n))
+    before = sorted((d, f, os.path.getsize(os.path.join(d, f))) for d, _, fs in os.walk(root) for f in fs)
+    r = run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "shelf", "--root", root])
+    after = sorted((d, f, os.path.getsize(os.path.join(d, f))) for d, _, fs in os.walk(root) for f in fs)
+    ex = [x for x in r.stdout.splitlines() if x.startswith("EXTRA")]
+    check("cleanup.py shelf passes T001, lists T002's three extra files (the video as EXTRA VIDEO), exits 1, moves nothing",
+          r.returncode == 1 and len(ex) == 3 and not [x for x in ex if "T001" in x]
+          and any(x.startswith("EXTRA VIDEO T002") and "t002_full.mp4" in x for x in ex)
+          and any("cover.jpg" in x for x in ex) and before == after, "; ".join(ex))
+    mk = open(os.path.join(HERE, "reels", "MAKING.md"), encoding="utf-8").read()
+    step = [x for x in mk.splitlines() if x.startswith("| 11 |")]
+    check("MAKING.md step 11 moves exactly upload.mp4 and the cover, and a lost reel is remade from reels/scripts/<film>/",
+          step and "exactly two files" in step[0] and "`upload.mp4`" in step[0] and "cover" in step[0] and "cleanup.py shelf" in step[0]
+          and "made again from `reels/scripts/<film>/`" in mk)
+
+
+CASES = {"U-L1": case_ul1, "R92": case_r92, "R93": case_r93, "R96": case_r96, "U-O14": case_uo14, "U-O8": case_uo8}
+
+
+def main():
+    scr = os.path.abspath(sys.argv[1])
+    if scr.startswith(HERE):
+        sys.exit("the scratch folder must be outside this folder")
+    os.makedirs(scr, exist_ok=True)
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else list(CASES)
+    for c in only:
+        CASES[c](scr)
+    print()
+    for c, oks in by_case.items():
+        print(f"{c}: {sum(oks)} of {len(oks)} checks passed")
+    print(f"run_safety: {sum(results)} of {len(results)} passed")
+    sys.exit(0 if all(results) else 1)
+
+
+if __name__ == "__main__":
+    main()

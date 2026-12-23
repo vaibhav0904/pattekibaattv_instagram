@@ -1,6 +1,6 @@
 # How the host and the computer share GitHub
 
-Last updated: 23 Dec 2026 · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
+Last updated: 23 Dec 2026 · review 7 (R7-19, R7-33): without GitHub Pro the host's own hooks refuse a rule page on the working branch and a morning audit alarms on any that slipped through; the local runner's row · missed days, the pause switch and the spending limit (batch 14) · rows for change-notice and questions, exact pushes per job (U-S1) · how the host and the computer enforce this (batch 13: pkb.machine, a conflict is stopped and alarmed, a rule-page change goes to a branch, GitHub unreachable is told) · a damaged ledger stops every job (case R61) · a follow-up's or trending reel's yes is placed within the hour (batch 5) · the scouting job's row (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · computer jobs run only 10:30 to 18:00 (founder, 22 Dec) · the computer never writes the ledger, even before Phase C; desk.py merges an approved pull request (round 3 review)
 
 GitHub is the only meeting point. The host and the computer never talk to each other directly. Requirements: `decisions/PRD.md` 5.14.
 
@@ -26,6 +26,7 @@ GitHub is the only meeting point. The host and the computer never talk to each o
 | the desk (`local/approval.md`) | Computer | when the founder opens it | one event per answer, **pushed at once** |
 | `posting.md` | Computer | each hour 10:30–17:30 while it is on | events |
 | `cleanup.md` | Computer | 17:30 while it is on | events |
+| the local runner (`local/RUNNER.md`) | Computer | each hour 10:30–17:30 while it is on (a scheduled task) | nothing: its log and state stay in `studio/runner/`; the jobs it starts push their own |
 | insights reading (`local/hand-reading.md`) | Computer | Mon and Thu 10:30 | new files in `data/readings/` and `data/graphs/` only; the host's next run copies them into the ledger |
 
 **A day the host was down** (case R57, REQ-107): at its next run the host catches up, and marks it late. `nightly.md` writes the missed day's update first ("late: written on <day>, the host was down on <day>"); `_tools/due.py` shows each check that came a day late, and `verdict.md` and `early-read.md` mark it so. Nothing is guessed: no number is made up for the missed day. The outside watcher has already told the founder by email (no push by 10:00; no nightly update by 23:30).
@@ -45,7 +46,7 @@ These change only by pull request, approved by the founder at the desk: `AGENTS.
 
 A rule page holds no data the agent changes every day: the current slot split lives on the week page, and the belief rows in `learning/PLAYBOOK.md` are data, while their status rules live in `learning/STATUS_RULES.md` (to split out of `PLAYBOOK.md`).
 
-**Enforcement:** the host's GitHub identity is its own (a bot account or GitHub App, chosen in Phase C) and has no right to merge. Where the founder's GitHub plan cannot protect paths, a GitHub Action raises an alarm on any direct commit to a rule page.
+**Enforcement, as it stands** (review 7, R7-19): the founder's GitHub plan has no branch protection (it needs GitHub Pro), and the host's key is the founder's own, so GitHub itself cannot stop the host. Instead: on the host, the pre-commit hook refuses a commit that changes a rule page on any branch but `rule-change/...` or `held/...`, the pre-push hook refuses a push that carries one (`_tools/rule_pages.py --pre-push`), and `host_run.sh` keeps a leftover rule page out of the working branch's commit. Each morning `_tools/rule_pages.py --audit` lists every commit of the last day that changed a rule page without coming through a merged pull request, from any machine, and raises one alarm by email. Real protection (GitHub Pro with branch protection, or a separate GitHub identity for the host with no merge right) needs the founder: open in `decisions/LOG.md`.
 
 ## 4. Event files
 

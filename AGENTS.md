@@ -1,6 +1,6 @@
 # Patte Ki Baat on Instagram: the map
 
-Last updated: 21 Dec 2026 · first version
+Last updated: 23 Dec 2026 · start step 3: the pause and the spending limit (`_tools/gate.py`) · the slot count left to its page · the secrets line made true: never in git, the one allowed file is `studio/.env` (review 7, R7-17, R7-32) · 21 Dec 2026 · first version
 
 **What this is.** The system that chooses, makes and learns from the Instagram reels of Patte Ki Baat (Kalu, Chinki and Nana explain money in Hindi). The goal is in `scoreboard/GOAL.md`. Every reel is made for one viewer, described in `viewer/VIEWER.md`. Instagram only.
 
@@ -53,5 +53,5 @@ Last updated: 21 Dec 2026 · first version
 ## Three lines that apply everywhere
 
 - Nothing is posted, replied to or changed on Instagram without the founder's yes (`agent/CONTEXT.md`).
-- Secrets (tokens, passwords) never enter this folder (`_tools/CONTEXT.md`).
+- Secrets (tokens, passwords) never enter git; the only secrets file in this folder is the git-ignored `studio/.env`, and the host's live only in its private `.env` (`agent/SECRETS.md`).
 - The old production folder (`OtherLLMS\YouTube Channel`) is read-only (`decisions/LOG.md`, 21 Dec 2026).

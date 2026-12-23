@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 23 Dec 2026 · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -185,10 +185,13 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 ### U-L1 · The root files hold only the map
 
 - **Stories:** L1
-- **Given:** `CLAUDE.md`, `AGENTS.md`
+- **Given:** `CLAUDE.md`, `AGENTS.md`; the harness's git world (a host and a computer clone, hooks on); the repo's history
 - **Expect:**
   - [auto] `CLAUDE.md` is one line
   - [auto] `AGENTS.md` is about 60 lines or fewer, and no rule, number or threshold in it also appears in a page
+  - [auto] on any machine, a commit that changes `AGENTS.md` but not its 'Last updated' line is refused by the pre-commit hook; with a new date line it is accepted
+  - [auto] on the host, a commit that changes `AGENTS.md` (or another rule page) on the working branch is refused by the pre-commit hook; the same change on a `rule-change/` branch is accepted, so it can only arrive as a proposal
+  - [auto] every commit in the repo's history since that hook was added that changed `AGENTS.md` also changed its 'Last updated' line
 
 ### U-L2 · The folder check catches breakages
 
