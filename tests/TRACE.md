@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 140 cases · blocked: 1 · failing: 1 · not run: 4 · partly: 41 · passed: 118 · stale: 1
+145 requirements · 166 stories · 140 cases · blocked: 1 · failing: 1 · not run: 4 · partly: 42 · passed: 118
 
 ## By requirement
 
@@ -239,7 +239,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | V10 | R34 | R34 pass | passed |
 | V11 | R36 | R36 pass | passed |
 | N1 | R27, R47, R94 | R27 pass, R47 pass, R94 pass | passed |
-| N2 | R28, R53, R92 | R28 pass, R53 pass, R92 stale | partly |
+| N2 | R28, R53, R92 | R28 pass, R53 pass, R92 partly | partly |
 | N3 | R25, R51 | R25 pass, R51 pass | passed |
 | N4 | R27, R39, R102 | R27 pass, R39 pass, R102 partly | partly |
 | N5 | U-N5, R71 | U-N5 pass, R71 pass | passed |
@@ -267,7 +267,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | S9 | R55 | R55 pass | passed |
 | S10 | R90 | R90 partly | partly |
 | S11 | R91 | R91 pass | passed |
-| S12 | R92 | R92 stale | stale |
+| S12 | R92 | R92 partly | partly |
 | O1 | R56 | R56 pass | passed |
 | O2 | R57 | R57 pass | passed |
 | O3 | R58 | R58 pass | passed |
