@@ -84,9 +84,18 @@ if a[:2] == ["api", "user"]:
 elif a[:2] == ["pr", "view"]:
     if a[2] not in heads and not branch(a[2]):
         sys.exit(f"GraphQL: Could not resolve to a PullRequest with the number of {a[2]}. (stand-in)")
+    shown = tip(a[2])
     if "headRefName" in a[-1]:  # the desk reads the head again just before the merge
         sneak(a[2])
-    print(json.dumps({"headRefOid": tip(a[2]), "headRefName": branch(a[2]) or f"rule-change/p{a[2]}",
+        shown = tip(a[2])
+        lp = os.path.join(here, "gh_lag.json")  # review 15: GitHub still shows the old head for "calls" reads (-1: always)
+        lag = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+        if a[2] in lag and lag[a[2]]["calls"] != 0:
+            shown = lag[a[2]]["old"]
+            lag[a[2]]["calls"] -= 1 if lag[a[2]]["calls"] > 0 else 0
+            json.dump(lag, open(lp, "w", encoding="utf-8"))
+            log(f"LAGGED VIEW {a[2]}: old head {shown[:8]}")
+    print(json.dumps({"headRefOid": shown, "headRefName": branch(a[2]) or f"rule-change/p{a[2]}",
                       "author": {"login": who(a[2])}, "isCrossRepository": fork(a[2])}))
 elif a[:2] == ["pr", "list"]:
     mine = "--author" in a and a[a.index("--author") + 1] == "@me"
@@ -386,12 +395,14 @@ def case_r102(scr):
     ch = chat(sb, ["yes PR7"], "2030-01-11 10:05", words="yes PR7")
     r3, r7 = events(sb, "rule_yes", "PR3"), events(sb, "rule_yes", "PR7")
     calls = open(log, encoding="utf-8").read().splitlines()
+    # review 15 (S4): these run with --no-push, so nothing is merged (before, the merge was asked here; the merge for the
+    # exact head is checked where the yes is pushed, in case_r102_prs: PR3, PR7)
     check("R102 (review 12) YES PR3 at the desk and 'yes PR7' in chat each record the pull request's head commit from "
-          "`gh pr view <n> --json headRefOid`, and the merge is asked for that exact head (--match-head-commit)",
+          "`gh pr view <n> --json headRefOid`; (review 15, S4) with --no-push neither is merged, and each says so",
           len(r3) == 1 and (r3[0].get("detail") or {}).get("head") == HEADS["3"] and len(r7) == 1
           and (r7[0].get("detail") or {}).get("head") == HEADS["7"] and "pr view 3 --json headRefOid,author,isCrossRepository" in calls
-          and f"pr merge 3 --merge --delete-branch --match-head-commit {HEADS['3']}" in calls
-          and f"pr merge 7 --merge --delete-branch --match-head-commit {HEADS['7']}" in calls, (dk.stdout + ch.stdout)[-300:])
+          and not any(c.startswith("pr merge") for c in calls)
+          and "PR3 not merged: --no-push" in dk.stdout and "PR7 not merged: --no-push" in ch.stdout, (dk.stdout + ch.stdout)[-300:])
     n_before = len(events(sb, "rule_yes"))
     none = desk(sb, ["YES PR9"], "2030-01-11 10:10")
     open(os.path.join(stub, "gh_down"), "w").close()
@@ -431,9 +442,9 @@ def case_r102_prs(scr):
     g("remote", "add", "origin", bare)
     g("push", "-q", "origin", "HEAD:main")
 
-    def desk_push(lines, now):  # the desk as he runs it: pushed at once
+    def desk_push(lines, now, env=None):  # the desk as he runs it: pushed at once
         return run([os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", now, "--no-open"],
-                   stdin="\n".join(lines) + "\nDONE\n")
+                   stdin="\n".join(lines) + "\nDONE\n", env=env)
     d = desk_push(["DONE"], "2030-01-10 20:01")
     calls = open(log, encoding="utf-8").read().splitlines()
     check("R102 (review 13) the desk shows each of his own open pull requests waiting: its title, the first 8 characters of "
@@ -524,6 +535,7 @@ def case_r102_prs(scr):
           and "PR11 was NOT merged" in d11.stdout and "more than event files" in d11.stdout and "week/PLAN.md" in d11.stdout
           and "PR11 was NOT merged" in notes and nxt.stdout.lstrip().startswith("FROM THE LOCAL RUNNER AND THE DESK")
           and "PR11 was NOT merged" in nxt.stdout, d11.stdout[-400:])
+    review15(scr, sb, g, bare, stub, log, mp, WB, desk_push)
     json.dump(META, open(mp, "w", encoding="utf-8"))
     # the push fails (GitHub's copy out of reach): the yes stays here and nothing is merged
     g("remote", "set-url", "origin", os.path.join(scr, "no-such-origin.git"))
@@ -534,6 +546,61 @@ def case_r102_prs(scr):
           "PR7 not merged: your yes is written here but not pushed yet" in df.stdout
           and len([c for c in calls if c.startswith("pr merge 7")]) == n7, df.stdout[-300:])
     json.dump(HEADS, open(hp, "w", encoding="utf-8"))
+
+
+def review15(scr, sb, g, bare, stub, log, mp, WB, desk_push):
+    """Review 15 (review 8's S1 to S3), in case_r102_prs's git world, on the working branch WB."""
+    tip = lambda b: (g("ls-remote", bare, f"refs/heads/{b}").stdout.split() or [""])[0]  # noqa: E731
+    calls = lambda: open(log, encoding="utf-8").read().splitlines()  # noqa: E731
+    g("pull", "-q", "--rebase", "origin", WB)  # the page change pushed in PR11's check
+    json.dump({**META, **{n: {"branch": WB} for n in ("13", "14", "15")}}, open(mp, "w", encoding="utf-8"))
+    # S1: this computer has a commit GitHub does not have; a yes would push it onto the pull request unseen
+    with open(os.path.join(sb, "week", "PLAN.md"), "a", encoding="utf-8") as f:
+        f.write("\nA page change made on this computer, not pushed yet (made up).\n")
+    g("commit", "-q", "-am", "a page change not pushed yet")
+    t0, h0 = tip(WB), g("rev-parse", "HEAD").stdout.strip()
+    d13 = desk_push(["YES PR13"], "2030-01-10 20:11")
+    check("R102 (review 15, S1) YES PR13 while this computer has a commit on the branch that GitHub lacks: nothing is "
+          "recorded, nothing is pushed or merged, and he is told to push this computer's work first",
+          not events(sb, "rule_yes", "PR13") and tip(WB) == t0 and g("rev-parse", "HEAD").stdout.strip() == h0
+          and not any(c.startswith("pr merge 13") for c in calls()) and "1 commit(s) on phase-a-desk-outbox-cases that are "
+          "not on GitHub yet" in d13.stdout and "Push this computer's work first" in d13.stdout, d13.stdout[-300:])
+    g("reset", "-q", "--hard", "HEAD~1")
+    # S2: GitHub shows the old head for three reads after the push, then the new one: the desk waits, then merges it
+    lag = os.path.join(stub, "gh_lag.json")
+    json.dump({"14": {"calls": 3, "old": tip(WB)}}, open(lag, "w", encoding="utf-8"))
+    d14 = desk_push(["YES PR14"], "2030-01-10 20:12")
+    t14, c = tip(WB), calls()
+    check("R102 (review 15, S2) GitHub shows PR14's old head for three reads after his yes is pushed: the desk waits until it "
+          "shows the pushed commit, then merges that head (--match-head-commit), with no refused merge",
+          len(events(sb, "rule_yes", "PR14")) == 1 and c.count(f"LAGGED VIEW 14: old head {json.load(open(lag))['14']['old'][:8]}") == 3
+          and f"pr merge 14 --merge --match-head-commit {t14}" in c and not any(x.startswith("REFUSED MERGE 14") for x in c)
+          and "PR14 merged" in d14.stdout, d14.stdout[-300:] + f" | {[x for x in c if '14' in x]}")
+    # ... and when GitHub never shows it: nothing is merged, he is told (the wait shortened for the test)
+    json.dump({"15": {"calls": -1, "old": tip(WB)}}, open(lag, "w", encoding="utf-8"))
+    d15 = desk_push(["YES PR15"], "2030-01-10 20:13", env={"PKB_GH_WAIT": "2"})
+    c = calls()
+    check("R102 (review 15, S2) GitHub never shows PR15's new head: nothing is merged (no merge is asked), he is told "
+          "GitHub still shows the old head, and the note waits at the next desk",
+          len(events(sb, "rule_yes", "PR15")) == 1 and not any(x.startswith("pr merge 15") for x in c)
+          and "PR15 was NOT merged: GitHub still shows head" in d15.stdout
+          and "PR15 was NOT merged" in open(os.path.join(sb, "studio", "runner", "desk_notes.txt"), encoding="utf-8").read(),
+          d15.stdout[-300:])
+    os.remove(lag)
+    # S3: an answer typed while this folder is on another branch is not recorded; on the working branch it is pushed
+    g("checkout", "-q", "-b", "a-fix-branch")
+    h1 = g("rev-parse", "HEAD").stdout.strip()
+    w = desk_push(["YES T010", "YES PR14"], "2030-01-10 20:14")
+    check("R102 (review 15, S3) on another branch (a-fix-branch), YES T010 and YES PR14 record nothing and push nothing; "
+          "he is told the folder is not on phase-a-desk-outbox-cases",
+          not events(sb, "yes", "T010") and len(events(sb, "rule_yes", "PR14")) == 1 and g("rev-parse", "HEAD").stdout.strip() == h1
+          and not tip("a-fix-branch") and w.stdout.count("not phase-a-desk-outbox-cases, the branch the host works on") == 2,
+          w.stdout[-400:])
+    g("checkout", "-q", WB)
+    r = desk_push(["YES T010"], "2030-01-10 20:15")
+    names = g("--git-dir", bare, "log", WB, "--name-only", "--format=").stdout
+    check("R102 (review 15, S3) back on phase-a-desk-outbox-cases, YES T010 is recorded and pushed as before",
+          len(events(sb, "yes", "T010")) == 1 and "\n  pushed" in r.stdout and "_yes_T010_" in names, r.stdout[-300:])
 
 
 def case_r40(scr):

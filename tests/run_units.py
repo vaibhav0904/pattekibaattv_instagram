@@ -663,6 +663,58 @@ def next_week_moves():
     open(pp, "w", encoding="utf-8", newline="\n").write(plan)
 
 
+def r83_marks():
+    """R83's scripted line (review 15, S5): the 28 Jan review's move (ambition to Sonu, `expected.json` slots) lasts only
+    if the weekly job writes it marked, `Sonu (moved 2030-01-28)`. Played on next_week_moves' sandbox with Sunday noon
+    (an ambition slot of week/PLAN.md) as the slot moved: marked on the 28 Jan page, the 4 Feb page keeps Sonu; in a late
+    review (the host's Tuesday build made the 4 Feb page first) the mark must be on the 4 Feb page too (weekly.md step 5),
+    else the 11 Feb page goes back to ambition."""
+    sb = os.path.join(SB, "nw")
+    wk = os.path.join(sb, "week", "weeks")
+    p5, p6, p7 = (os.path.join(wk, f"2030-W0{i}.md") for i in (5, 6, 7))
+    wp = lambda *a: run([os.path.join(sb, "_tools", "week_page.py"), *a, "--root", sb])  # noqa: E731
+    mark = "Sonu (moved 2030-01-28)"
+
+    def plan_cell(p, slot, value=None):
+        t = open(p, encoding="utf-8").read()
+        m = re.search(rf"^\| {slot} \|.*$", t, re.M)
+        if not m:
+            return None
+        cells = m.group(0).split("|")
+        if value is not None:
+            cells[7] = f" {value} "
+            open(p, "w", encoding="utf-8", newline="\n").write(t.replace(m.group(0), "|".join(cells)))
+        return cells[7].strip()
+    for p in (p5, p6, p7):
+        if os.path.exists(p):
+            os.remove(p)
+    wp("build", "--today", "2030-01-22")  # the 28 Jan page, as the host built it the Tuesday before
+    was = plan_cell(p5, "2030-02-03 12:00")
+    plan_cell(p5, "2030-02-03 12:00", mark)  # the 28 Jan review, on time: the move written on its own week's page
+    wp("build", "--today", "2030-01-29")
+    on_time = (plan_cell(p5, "2030-02-03 12:00"), plan_cell(p6, "2030-02-10 12:00"))
+    # a late review: the 4 Feb page was built (Tuesday 08:00) before the review marked the 28 Jan page
+    plan_cell(p5, "2030-02-03 12:00", was)
+    os.remove(p6)
+    wp("build", "--today", "2030-01-29")
+    plan_cell(p5, "2030-02-03 12:00", mark)
+    built = plan_cell(p6, "2030-02-10 12:00")
+    wp("build", "--today", "2030-02-05")
+    lost = plan_cell(p7, "2030-02-17 12:00")  # step 5 before review 15: the mark only on the 28 Jan page
+    os.remove(p7)
+    plan_cell(p6, "2030-02-10 12:00", mark)  # step 5 now: the move written on next week's page too
+    wp("build", "--today", "2030-02-05")
+    kept = plan_cell(p7, "2030-02-17 12:00")
+    step5 = next((x for x in open(os.path.join(HERE, "agent", "jobs", "weekly.md"), encoding="utf-8").read().splitlines()
+                  if x.startswith("5. ")), "")
+    check("R83 (review 15, S5): the 28 Jan move written `Sonu (moved 2030-01-28)` on the 28 Jan page: the 4 Feb page keeps "
+          "Sonu with its mark; in a late review, with the 4 Feb page built first, the week after keeps it only if the mark is "
+          "on the 4 Feb page too, and weekly.md step 5 says to write it there",
+          was == "ambition" and on_time == (mark, mark) and built == "ambition" and lost == "ambition" and kept == mark
+          and "written on next week's page too, with the same mark" in step5 and "already existed (a late review" in step5,
+          f"was {was}, on time {on_time}, built {built}, lost {lost}, kept {kept}")
+
+
 def r60_away():
     """R60's scripted line (review 14, MUST 2): on Mon 4 Feb, the day he leaves (AWAY 4 to 8 Feb typed on 3 Feb, with his
     yes to T057, T058 and T059, scheduled), the host's 08:00 build leaves only those three in 4 to 8 Feb; every other
@@ -728,6 +780,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r60_away(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r83_marks(); r60_away(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)
