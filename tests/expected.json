@@ -5,8 +5,14 @@
    "review": "2030-01-14",
    "move": null,
    "counted_last4": {
-    "manoj": [
-     "H012M"
+    "money": [
+     "H023-",
+     "H024W",
+     "H025-",
+     "H028-"
+    ],
+    "sonu": [
+     "H026W"
     ],
     "ambition": [
      "H013-",
@@ -14,14 +20,8 @@
      "H022-",
      "H027-"
     ],
-    "sonu": [
-     "H026W"
-    ],
-    "money": [
-     "H023-",
-     "H024W",
-     "H025-",
-     "H028-"
+    "manoj": [
+     "H012M"
     ]
    }
   },
@@ -29,8 +29,15 @@
    "review": "2030-01-21",
    "move": null,
    "counted_last4": {
-    "manoj": [
-     "H012M"
+    "money": [
+     "T009M",
+     "T010-",
+     "T011M",
+     "T014M"
+    ],
+    "sonu": [
+     "H026W",
+     "T012W"
     ],
     "ambition": [
      "H027-",
@@ -38,15 +45,8 @@
      "T008M",
      "T013M"
     ],
-    "sonu": [
-     "H026W",
-     "T012W"
-    ],
-    "money": [
-     "T009M",
-     "T010-",
-     "T011M",
-     "T014M"
+    "manoj": [
+     "H012M"
     ]
    }
   },
@@ -57,8 +57,16 @@
     "from": "ambition"
    },
    "counted_last4": {
-    "manoj": [
-     "H012M"
+    "money": [
+     "T021M",
+     "T023M",
+     "T025M",
+     "T028-"
+    ],
+    "sonu": [
+     "H026W",
+     "T012W",
+     "T026W"
     ],
     "ambition": [
      "T008M",
@@ -66,16 +74,8 @@
      "T017M",
      "T027M"
     ],
-    "sonu": [
-     "H026W",
-     "T012W",
-     "T026W"
-    ],
-    "money": [
-     "T021M",
-     "T023M",
-     "T025M",
-     "T028-"
+    "manoj": [
+     "H012M"
     ]
    }
   },
@@ -83,17 +83,17 @@
    "review": "2030-02-04",
    "move": null,
    "counted_last4": {
-    "manoj": [
-     "H012M",
-     "T040M"
-    ],
-    "ambition": [],
-    "sonu": [],
     "money": [
      "T037-",
      "T038-",
      "T039M",
      "T042-"
+    ],
+    "sonu": [],
+    "ambition": [],
+    "manoj": [
+     "H012M",
+     "T040M"
     ]
    }
   }
@@ -276,6 +276,61 @@
   ],
   "proven_beliefs_tested_in_january": [],
   "note": "Follows here are the true 7-day follows; the ledger's come from readings, so allow 0.1."
+ },
+ "score_lines_2030_01": {
+  "matched": 31,
+  "lines": {
+   "1": {
+    "high_n": 28,
+    "low_n": 3,
+    "high_mean": 2.75,
+    "low_mean": 1.33,
+    "verdict": "not enough yet"
+   },
+   "2": {
+    "high_n": 8,
+    "low_n": 23,
+    "high_mean": 2.75,
+    "low_mean": 2.57,
+    "verdict": "did not predict"
+   },
+   "3": {
+    "high_n": 29,
+    "low_n": 2,
+    "high_mean": 2.66,
+    "low_mean": 2.0,
+    "verdict": "not enough yet"
+   },
+   "4": {
+    "high_n": 25,
+    "low_n": 6,
+    "high_mean": 3.16,
+    "low_mean": 0.33,
+    "verdict": "predicted results"
+   },
+   "5": {
+    "high_n": 31,
+    "low_n": 0,
+    "high_mean": 2.61,
+    "low_mean": 0.0,
+    "verdict": "not enough yet"
+   },
+   "6": {
+    "high_n": 18,
+    "low_n": 13,
+    "high_mean": 2.44,
+    "low_mean": 2.85,
+    "verdict": "did not predict"
+   },
+   "7": {
+    "high_n": 31,
+    "low_n": 0,
+    "high_mean": 2.61,
+    "low_mean": 0.0,
+    "verdict": "not enough yet"
+   }
+  },
+  "note": "True 7-day follows; the ledger's come from the latest reading at 7 days or more, so compare verdicts and counts."
  },
  "verdict_bands": {
   "H001": "usual",

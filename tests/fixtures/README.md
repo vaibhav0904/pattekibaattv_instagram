@@ -1,6 +1,6 @@
 # The made-up rehearsal world
 
-Last updated: 22 Dec 2026 · variants are laid before the replay; the 5 Sonu-slot reels carry the valid tag `persona:sonu`
+Last updated: 23 Dec 2026 · review 7: `topic_lines.csv`, an outside page with a source not reached, variants R02 (old reels) and R87 (computer off) · 22 Dec 2026 · variants are laid before the replay; the 5 Sonu-slot reels carry the valid tag `persona:sonu`
 
 **Everything in this folder is invented.** It exists only to test the system before it runs on the real page. Nothing here is a real reel, number or account.
 
@@ -36,6 +36,7 @@ How to tell it apart from real data:
 | `reels_truth.csv` | Every posted reel, its tags, its true 7-day numbers, the beliefs it was made to test (`tests_beliefs`), and which situation it plants | script |
 | `packaging.csv` | Each posted reel's packaging checks (all complete in the main world) | `_build/make_variants.py` |
 | `variants/<case>/` | One changed thing per system case (`../cases/system.md`), laid over the sandbox for that case only, before any morning is replayed (the merge rules are at `lay_variant` in `../agent_sandbox.py`) | `_build/make_variants.py` |
+| `topic_lines.csv` | Each T reel's bank topic (`topic_id`) and its seven line scores, adding up to its topic score; line 4 planted to track follows, line 6 not (case U-I3) | `_build/make_topic_lines.py` |
 | `shelf_truth.csv` | Reels that went to the shelf, or were refused, and why | script |
 | `daily_truth.csv` | Followers and the usual reel on each morning; whether the pull exists | script |
 | `start/world.json` | The rules of the world: dates, slots, milestones, schedules, the four rules you confirmed on 21 Dec 2026, and (22 Dec) the proposed exact slot rule, the approval desk, the ping times, when graph readings count as checked, the API version and token dates, the cost limit and the minimum difference | by hand |
@@ -47,7 +48,7 @@ How to tell it apart from real data:
 | `events.csv` | Approvals, picks, outages, the computer being off, and other events by time | by hand |
 | `leak/notes.md` | A file with a fake token, for the push check | by hand |
 
-A day with no `outside/` page means nothing new was found outside that day.
+A day with no `outside/` page means every source was read and nothing new was found that day. A page with a table "Each source this morning" says which source could not be reached (`outside/2030-01-09.md`: X behind a login wall; case R01, story C6).
 
 ## Rebuilding
 
@@ -56,6 +57,7 @@ The script part is rebuilt with:
 ```
 python -I tests/fixtures/_build/make_fixtures.py
 python -X utf8 -I tests/fixtures/_build/make_variants.py
+python -X utf8 -I tests/fixtures/_build/make_topic_lines.py
 python -X utf8 -I tests/compute_expected.py
 ```
 

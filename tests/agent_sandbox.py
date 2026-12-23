@@ -299,7 +299,8 @@ def row(t, slot, status, target):
          "slot": ("noon" if slot.endswith("12:00") else "evening") if slot else "",
          "topic_score": t["topic_score"], "forecast_followers": t["forecast_followers"],
          "forecast_reason": "from the playbook belief its opening and kind match (made-up)",
-         "tests_beliefs": t.get("tests_beliefs", "")}
+         "tests_beliefs": t.get("tests_beliefs", ""),
+         "topic_id": topic_lines(target).get(t["film"], {}).get("topic_id", "")}
     folder = os.path.join(target, "reels", "scripts", t["film"])
     os.makedirs(folder, exist_ok=True)
     for fn in ("script.txt", "shots.md", "research.md"):
@@ -316,6 +317,17 @@ def row(t, slot, status, target):
             "joke,10,14,[made-up],[made-up]\nanswer,14,22,[made-up],[made-up]\nidea,22,28,[made-up],[made-up]\n"
             f"ending,28,{t['length_s']},[made-up],[made-up]\n")
     return r
+
+
+_TOPIC_LINES = {}
+
+
+def topic_lines(target):
+    """{film: row} of tests/fixtures/topic_lines.csv: each T reel's bank topic and its seven line scores (U-I3)."""
+    if target not in _TOPIC_LINES:
+        p = os.path.join(target, "tests", "fixtures", "topic_lines.csv")
+        _TOPIC_LINES[target] = {r["film"]: r for r in csv.DictReader(open(p, encoding="utf-8"))} if os.path.exists(p) else {}
+    return _TOPIC_LINES[target]
 
 
 # ------------------------------------------------------------------ the agent's earlier work
@@ -391,7 +403,10 @@ def desk_events(target, moment, led, plan, events, shelf_start=()):
         if off and off[0] <= m < off[1]:
             m = off[0] - dt.timedelta(hours=10)
         if m < moment:
-            put(m, "made", f, "making", fps)
+            # a follow-up's made event names the hit it follows (_tools/due.py reads it for the 48-hour rule, E6)
+            fu = next((mm.group(1) for e in events if e["who"] == "making" and e["event"] == "made"
+                       for mm in [re.search(rf"\b{f} \(follow-up to ([A-Z]\d{{2,3}})\)", e["detail"])] if mm), None)
+            put(m, "made", f, "making", {**fps, **({"follow_up_of": fu} if fu else {})})
         if y < moment:
             put(y, "yes", f, "desk.py", {"words": f"YES {f}", **fps})
             if m < moment:
@@ -734,32 +749,33 @@ def looks_state(target, moment, events):
 
 
 def bank_page(target, moment):
-    """topics/BANK.md as the made-up world's own bank (batch 2: agents rebuilt it from bank_start.csv each run).
-    A topic 8 weeks unpicked leaves at the first daily run (08:30) on or after that day, as R22 expects (batch 6:
-    the 4 Feb world still had TB-12)."""
-    p = os.path.join(target, "topics", "bank_start.csv")
-    if not os.path.exists(p):
+    """topics/BANK.md as the daily job left it by the moment (review 7, R7-02: the sandbox used to write a sorted page
+    of its own, always dated 7 Jan, so the case checked the test tool). `sandbox.py make` writes the start bank, not
+    ranked, dated 6 Jan; then each daily run (08:30, from 7 Jan) before the moment is replayed with the product's own
+    step, `_tools/bank.py rank` (agent/jobs/daily.md step 4), which ranks, dates and drops a topic 8 weeks unpicked
+    (R22). The daily run at or after the moment is the case's agent's work."""
+    if not os.path.exists(os.path.join(target, "topics", "bank_start.csv")):
         return
-    rows = sorted(csv.DictReader(open(p, encoding="utf-8")), key=lambda r: -int(r["total"]))
-    last_daily = (moment - dt.timedelta(minutes=1)).date() if moment.time() > dt.time(8, 30) else (moment - dt.timedelta(days=1)).date()
-    gone = [r for r in rows if r.get("last_scored") and dt.date.fromisoformat(r["last_scored"]) + dt.timedelta(days=56) <= last_daily]
-    rows = [r for r in rows if r not in gone]
-    keys = ("in_his_month", "fear_widely_held", "gap_surprises", "named_person", "worth_saving", "why_now", "follow_for_more")
-    lines = ["# The evergreen bank", "", "Last updated: 7 Jan 2030 · the made-up world's bank at the start (sandbox only)", "",
-             "Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person "
-             "to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made.**", "", "## Ranked", "",
-             "| Rank | ID | Topic | Kind | Profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Last scored | Evidence | Forecast |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for i, r in enumerate(rows, 1):
-        lines.append(f"| {i} | {r['id']} | {r['topic']} | {r['kind']} | {r['profile_line']} | "
-                     + " | ".join(r[k] for k in keys) + f" | **{r['total']}** | {r['last_scored']} | {r['evidence']} | "
-                     f"{r['forecast_followers']}: {r['forecast_reason']} |")
-    lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|"]
-    lines += [f"| {r['id']} | {r['topic']} | dropped {(dt.date.fromisoformat(r['last_scored']) + dt.timedelta(days=56)):%d %b %Y}: "
-              f"8 weeks unpicked since it was scored on {r['last_scored']}, no fresh evidence (`topics/RULES.md`) |" for r in gone]
-    if not gone:
-        lines.append("| | | |")
-    open(os.path.join(target, "topics", "BANK.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    import bank as B  # the product tool itself (_tools/bank.py), not a copy in the test
+    d = dt.date(2030, 1, 7)
+    while dt.datetime.combine(d, dt.time(8, 30)) < moment:
+        B.rank(target, d)
+        d += dt.timedelta(days=1)
+    # The topics already made stay in the bank below the ranked ones, with their line scores, so the monthly job can
+    # match each reel to its topic (agent/jobs/monthly.md "Score lines"; review 7, R7-13)
+    made = [r for r in L.Ledger(target).rows if r.get("topic_id")]
+    if made:
+        tl = topic_lines(target)
+        p = os.path.join(target, "topics", "BANK.md")
+        txt = open(p, encoding="utf-8").read().rstrip("\n")
+        lines = ["", "## Made (kept for the monthly score-line check)", "",
+                 "| ID | Topic | Made as | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in sorted(made, key=lambda r: r["topic_id"]):
+            x = tl[r["film"]]
+            sc = [x[f"line{n}"] for n in range(1, 8)]
+            lines.append(f"| {x['topic_id']} | [made-up topic of {r['film']}] | {r['film']} | " + " | ".join(sc)
+                         + f" | {sum(int(v) for v in sc)} |")
+        open(p, "w", encoding="utf-8", newline="\n").write(txt + "\n" + "\n".join(lines) + "\n")
 
 
 def write_shelf(target, shelf_rows):
@@ -787,6 +803,7 @@ def lay_variant(target, name, case):
     slots.csv        : moves reels in the truth, from the founder's merged yes on (R79)
     packaging.csv    : its rows replace the main packaging rows for the same films (R45)
     shelf_start.csv  : shelf reels the system already holds (ledger rows, SHELF.md, studio/shelf) (R38, R41, R80)
+    history_extra.csv: old reels posted before the first pull: history rows in the ledger and a line in every pull (R02)
     look_pairs.csv   : the follows of those reels, written into every reading of them (R74)
     sources_scorecard_start.csv : data/source_scorecard.csv (R76; REQ-105's home is provisional until it is built)
     pulls/<d>/, pull_<d>/ : replace that day's pull files (a README.md is skipped)
@@ -860,6 +877,9 @@ def lay_variant(target, name, case):
             if rel == "shelf_start.csv":
                 extra["shelf_start"] = list(csv.DictReader(open(full, encoding="utf-8")))
                 continue
+            if rel == "history_extra.csv":
+                add_history(target, fx, full)
+                continue
             if fn == "README.md" and (rel.startswith("pulls/") or rel.startswith("pull_")):
                 continue
             top = rel.split("/", 1)[0]
@@ -885,6 +905,44 @@ def lay_variant(target, name, case):
     return extra
 
 
+def add_history(target, fx, path):
+    """history_extra.csv (R02, review 7 R7-06): old reels posted before the first pull. Each gets a history row in the
+    ledger, as sandbox.py make gives H001-H028, and a line in every pull, its views growing a little each day."""
+    extra = list(csv.DictReader(open(path, encoding="utf-8")))
+    led = L.Ledger(target)
+    for x in extra:
+        led.rows.append({**{c: "" for c in L.COLUMNS}, "film": x["film"], "title": f"[made-up] {x['film']} (old reel)",
+                         "status": "released", "kind": "money", "viewer": "salaried", "profile_line": "none", "test": "none",
+                         "pair": "none", "story": "yes", "joke": "yes", "joke_style": "situational", "side_character": "no",
+                         "opening": "caught-mid-action", "look": "madhubani", "motions": "unknown", "camera": "unknown",
+                         "pace": "unknown", "why_now": "no", "length_s": "34", "tags_source": "script", "topic_score": "28",
+                         "forecast_followers": "2", "release_at": x["slot"],
+                         "slot": "noon" if x["slot"].endswith("12:00") else "evening", "instagram_id": x["ig_id"]})
+    led.save()
+    base = os.path.join(fx, "pulls")
+    days = sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)) and d[:4].isdigit())
+    for n, d in enumerate(days):
+        p = os.path.join(base, d, "instagram_media.csv")
+        if not os.path.exists(p):
+            continue
+        with open(p, encoding="utf-8", newline="") as f:
+            rd = csv.DictReader(f)
+            fields, rows_ = rd.fieldnames, list(rd)
+        for x in extra:
+            v = int(x["views_first_pull"]) + n * int(x["views_per_day"])
+            r = {k: "" for k in fields}
+            r.update({"ig_id": x["ig_id"], "type": "REELS", "posted_ist": x["slot"], "weekday": x["weekday"],
+                      "caption": f"[MADE-UP REEL {x['film']}] old money reel", "permalink": f"https://example.invalid/reel/{x['film']}/",
+                      "views": str(v), "reach": str(int(v * 0.84))})
+            if "views" not in fields:  # a variant pull with a renamed column (R67) keeps its own names
+                r["plays"] = r.pop("views")
+            rows_.append({k: r.get(k, "") for k in fields})
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            w.writerows(rows_)
+
+
 # ------------------------------------------------------------------ answer keys and the future
 def remove_keys(target, moment, truth, events, case):
     for p in ("tests/cases", "tests/runs", "tests/fixtures/_build", "tests/STORIES.md", "tests/run_auto.py", "tests/run_desk.py",
@@ -900,7 +958,7 @@ def remove_keys(target, moment, truth, events, case):
         if x.endswith((".py", ".sh")):
             os.remove(os.path.join(target, "tests", x))
     fx = os.path.join(target, "tests", "fixtures")
-    for fn in ("reels_truth.csv", "shelf_truth.csv", "daily_truth.csv"):
+    for fn in ("reels_truth.csv", "shelf_truth.csv", "daily_truth.csv", "topic_lines.csv"):
         p = os.path.join(fx, fn)
         if os.path.exists(p):
             os.remove(p)

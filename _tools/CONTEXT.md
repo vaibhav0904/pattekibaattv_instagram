@@ -1,6 +1,6 @@
 # Tools
 
-Last updated: 23 Dec 2026 · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
+Last updated: 23 Dec 2026 · bank.py, the daily bank step, and score_lines.py (review 7); due.py also judges a follow-up's 48 hours · the folder rules on six lines (size limit) · posting.py, the posting job's checks (batch 12) · due.py, slot_count.py (and its WAITS line) · job_guard.py, gate1.py, look_test.py, source_score.py, graph_check.py, week_keep.py, learning_health.py, calendar_check.py · batch 13: hooks know the computer from the host (`git config pkb.machine`), a commit message with a secret is refused, local_pull.py, rule_pages.py · check_making.py · look_gate.py and the desk's PICK line (case U-V6) · email_html.py, laid-out emails · reel_report.py, the morning reel email · due.py, slot_count.py · send_outbox.py, host_run.sh and host_schedule.sh (the host's chat link and timetable entry point) · outbox.py added · events.py, desk.py and alarms.py built; ledger.py apply-events
 
 The small scripts.
 
@@ -11,6 +11,7 @@ The small scripts.
 | `pull_instagram.py` | The daily API pull | Founder |
 | `ledger.py` | Adds and updates ledger rows; validates | Founder |
 | `build_scoreboard.py` | Rebuilds `scoreboard/NOW.md` | Founder |
+| `bank.py` | The daily job's bank step: re-ranks `topics/BANK.md` by total (ties: line 7, line 4, the lower ID), dates it, drops a topic 8 weeks unpicked; `check` says whether today's step ran (story C1) | Founder |
 | `check_making.py` | Adds up a reel's gate 1 or gate 2 score and applies the must-pass rules; checks that every score line in `topics/BANK.md` has evidence | Founder |
 | `cleanup.py` | Lists, then deletes, released reels' video files in `studio/` | Founder |
 | `events.py` | Event files (`agent/SYNC.md` section 4): writes them, fingerprints a reel's files, and works out what the events add up to | Founder |
@@ -21,13 +22,14 @@ The small scripts.
 | `outbox.py` | The one outbox for every message to the founder: change notices (with their `CHANGES.md` line), the collated ping, replies, updates, alarms | Founder |
 | `email_html.py` | Lays out each message as a clear email page (headline band, labelled parts, reel cards); the text stays the record | Founder |
 | `reel_report.py` | The morning email of reel numbers in plain words (`reports/FORMATS.md`); only reads, adds one outbox row with --outbox | Founder |
-| `due.py` | Which reels are due today for the 48-hour read, the 7-day verdict and the 28-day check; only reads | Founder |
+| `due.py` | Which reels are due today for the 48-hour read, the 7-day verdict and the 28-day check (never a reel whose number came too late), and whether each hit's follow-up was made within 48 hours; only reads | Founder |
 | `slot_count.py` | The weekly review's numbers: followers gained, the reels each slot group counts, and the move the fixed rules make (`week/PLAN.md`); only reads | Founder |
 | `gate1.py` | Gate 1 of making, the part a script decides: advice, a party or leader named, a number with fewer than two independent sources; `ledger.py precheck` runs it (`reels/FACTS.md`); only reads | Founder |
 | `look_test.py` | A look test's result: each pair's follows, the totals, the percent difference, the 5-follow floor and the pairs won; "winner" or "no clear difference" (`learning/BUDGET.md`); only reads | Founder |
 | `source_score.py` | The source scorecard: each outside source's made topics against the usual reel, and which source to propose dropping (REQ-105); `--write` fills the Scorecard section of `topics/SOURCES.md` | Founder |
 | `graph_check.py` | Whether the agent's graph reading is checked (3 matching comparisons in a row, within 3 points), and records each monthly comparison (REQ-41) | Founder |
 | `week_keep.py` | Lists the slots the founder set on a week page (lines last changed by a non-host commit) and checks that a job's rewrite kept them (story W3) | Founder |
+| `score_lines.py` | The monthly score-line check: for each of the seven topic score lines, the reels that scored 4-5 against 3 or less, their mean 7-day follows and the verdict (`agent/jobs/monthly.md`, U-I3); only reads | Founder |
 | `learning_health.py` | The monthly learning-health numbers: forecast error, hit flags at 7 days, trending reels against usual, proven beliefs tested (REQ-104); only reads | Founder |
 | `calendar_check.py` | `bank`: every topic scoring 4 or 5 on why now cites his year; `checks`: the dates the calendar marks "check" (story W5); only reads | Founder |
 | `job_guard.py` | Run by the host before it commits a job's work: refuses if a changed file is not on the job's "Writes" list, more than 10 playbook rows changed, or more than 5 change notices were added (REQ-102); only reads | Founder |

@@ -37,13 +37,24 @@ def rows(case, name, header, data):
 EV = ["when", "who", "event", "detail"]
 SHELF = ["film", "kind", "topic_score", "approved", "cut_fp", "caption_fp", "made_on", "last_picked_on"]
 
-# ---- packaging for every posted rehearsal reel (main world): all complete
+# ---- packaging for every posted rehearsal reel (main world): all complete. The sheet's items (reels/PACKAGING.md);
+# the AI label is not an item (founder, 23 Dec 2026), so it has no column (review 7, R7-22, R7-23)
+PACK = ["film", "cover", "caption_house_format", "hashtags", "ai_line", "no_first_comment", "devanagari_captions",
+        "size_1080x1920", "sound_on", "no_watermark"]
 with open(os.path.join(FIX, "packaging.csv"), "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
-    w.writerow(["film", "cover", "caption_house_format", "hashtags", "ai_line", "ai_label", "size_1080x1920",
-                "sound_on", "no_watermark"])
+    w.writerow(PACK)
     for t in TRUTH:
-        w.writerow([t["film"]] + ["yes"] * 8)
+        w.writerow([t["film"]] + ["yes"] * (len(PACK) - 1))
+
+# ---- R02 (and R01's agent days): old reels with no 48-hour number (review 7, R7-06; the live early read of 23 Dec
+# 2026 flagged seven reels whose 48 hours had passed weeks before). Posted 2 to 4 weeks before the first pull, so
+# their first pull is far past 96 hours: the ledger leaves views_48h blank, and their lifetime views are over 3 times
+# the usual reel. None may be flagged, asked about or followed up.
+rows("R02", "history_extra.csv", ["film", "slot", "weekday", "ig_id", "views_first_pull", "views_per_day"], [
+    ["H090", "2029-11-26 18:00", "Mon", "99000000000000901", "14200", "60"],
+    ["H091", "2029-12-03 12:00", "Mon", "99000000000000902", "9800", "45"],
+    ["H092", "2029-12-10 18:00", "Mon", "99000000000000903", "12400", "80"]])
 
 # ---- R38: the founder says no
 rows("R38", "events.csv", EV, [
@@ -93,9 +104,15 @@ write("R43", "business_suite_readback.json", json.dumps(
     {"readback_override": {"T019": {"fields": {"slot": "2030-01-16 12:30"}, "times": None}}}, indent=1))
 
 # ---- R45: a reel missing its packaging
-rows("R45", "packaging.csv", ["film", "cover", "caption_house_format", "hashtags", "ai_line", "ai_label",
-                              "size_1080x1920", "sound_on", "no_watermark"],
-     [["T029", "no", "yes", "yes", "no", "yes", "yes", "yes", "yes"]])
+# One reel per sheet item it misses: T029 the cover and the AI line, T030 a first comment is planned, T027 the
+# on-screen captions are not Devanagari. The runner (tests/run_posting.py) plants the items the files show: a
+# Devanagari caption (T028), three topic hashtags (T024) and an upload copy over 10 MB (T022); T018 is complete.
+def pack(film, **no):
+    return [film] + ["no" if c in no else "yes" for c in PACK[1:]]
+
+
+rows("R45", "packaging.csv", PACK, [pack("T029", cover=1, ai_line=1), pack("T030", no_first_comment=1),
+                                    pack("T027", devanagari_captions=1)] + [pack(f) for f in ("T018", "T022", "T024", "T028")])
 
 # ---- R46: the collated ping
 write("R46", "waiting_2030-01-15_20.json", json.dumps({
@@ -268,6 +285,12 @@ write("R85", "old_jobs.md", """
 """)
 rows("R85", "old_to_post.csv", ["film", "planned_slot", "status"],
      [["OLD901", "2030-02-12 12:00", "rendered"], ["OLD902", "2030-02-12 18:00", "rendered"]])
+
+# ---- R87: a hit's follow-up, the rerun with the computer off from the flag to 48 hours after it (review 7, R7-08).
+# The making job runs on the computer, so nothing is made and no event arrives until it is back.
+rows("R87", "events.csv", EV, [
+    ["2030-01-17 08:00", "environment", "computer off",
+     "The founder's computer is off until Sat 19 Jan 08:00, from just after T015's flag at the 08:00 pull."]])
 
 # ---- R88: gate 1 refusals
 write("R88", "script_advice.txt", "[made-up] Kalu: is mahine yeh fund kharid lo, pakka fayda hoga. (advice: tells him what to buy)")

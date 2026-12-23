@@ -1,6 +1,6 @@
 # User stories: the Patte Ki Baat Instagram system
 
-Last updated: 23 Dec 2026 · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
+Last updated: 23 Dec 2026 · review 7: J1, J2 sent on the report channel (email until WhatsApp is set up); P8 to the packaging page; C6's list in one nightly row · J5–J7 (plain, laid-out messages and the morning reel email), Z8–Z9 (the test week) · 22 Dec 2026 · O16: cleanup at 17:30 · no browser on the host: insights are read on the computer (founder, 22 Dec) · version 3: the founder's yes to approvals on the system and the four proposals; must-fixes of the second review; new E6, E7, P13, S10–S12, O16, X13–X15 · owner: the founder
 
 Every piece of the system is built against these stories, and every story against a requirement in `../decisions/PRD.md`. A piece is finished only when its stories pass.
 
@@ -68,7 +68,7 @@ Every piece of the system is built against these stories, and every story agains
 | C3 | every topic traceable to the viewer | Each topic carries a profile line, a kind, a forecast with its reason, and its source | 09 |
 | C4 | bad topics kept out | A debt topic, a bad-news topic, an advice topic, a topic not for him, an incorrect one, a repeat, and one failing "said out loud" or "safe to send" are each refused, naming the filter | 07 |
 | C5 | stale topics to leave | A topic unpicked for 8 weeks is re-scored or dropped; a topic whose belief is dropped leaves | 10 |
-| C6 | new ideas to come from outside | Each daily run lists every source in `SOURCES.md` as read or not reached, and each new topic names the source it came from | 11 |
+| C6 | new ideas to come from outside | Each daily run lists every source in `SOURCES.md` as read or not reached, in one nightly row, and each new topic names the source it came from | 11 |
 
 ### D. Trending and the swap
 
@@ -138,8 +138,8 @@ Every piece of the system is built against these stories, and every story agains
 
 | ID | As the founder, I want… | Done when | REQ |
 |---|---|---|---|
-| J1 | a nightly update | Each night one is saved in `reports/daily/` and logged as sent on WhatsApp; part 2's followers equal that day's pull, part 6 names tomorrow's two slots, part 7 lists every failure of the day | 60 |
-| J2 | a weekly summary | Each Monday one is saved in `reports/weekly/` and logged as sent, with the seven parts and the learning-health line | 61 |
+| J1 | a nightly update | Each night one is saved in `reports/daily/`, sent on the report channel (email until WhatsApp is set up) and recorded in `reports/sent.csv`; part 2's followers equal that day's pull, part 6 names tomorrow's two slots, part 7 lists every failure of the day | 60 |
+| J2 | a weekly summary | Each Monday one is saved in `reports/weekly/`, sent on the report channel (email until WhatsApp is set up) and recorded in `reports/sent.csv`, with the seven parts and the learning-health line | 61 |
 | J3 | to be told at once when anything is rewritten or recalibrated | Each such change produces a notice with before, after, cause and whether it awaits my yes | 62 |
 | J4 | a full history of changes | `CHANGES.md` has exactly one line per notice | 62 |
 | J5 | every message to stand alone, in plain words | Each alarm, ping, notice and AI-written message has a headline and the four parts of `reports/PLAIN.md`, names each reel by number and title, uses none of its listed system words, and ends with what I must do (and how, when a yes is needed) | 127 |
@@ -209,7 +209,7 @@ Every piece of the system is built against these stories, and every story agains
 | P5 | my no and my "change this" respected | A no sends the reel to the shelf or drops it, as I say, and the slot is filled by the empty-slot rule; a change returns it to making | 88 |
 | P6 | scheduling only with a matching yes | The posting job schedules a reel only when a yes event's fingerprints match the file and caption it is about to upload | 31 |
 | P7 | a reel with no yes in time not to post | A noon reel with no yes by 22:00 the evening before, an evening reel by 14:00, or a follow-up or trending reel by 1 hour before its slot, is not scheduled; the slot is filled from approved shelf reels or left empty, and I am told | 89 |
-| P8 | every reel packaged the house way | Before a reel reaches the desk, it has a cover, a caption in the house format, hashtags, the "Education only… made with AI" line, the 1 or 2 topic hashtags plus #pattekibaat, the Devanagari captions, the small upload copy and the quality checks (the "made with AI" line stands in for the AI label the desktop composer lacks); a reel missing one is held, naming it | 85 |
+| P8 | every reel packaged the house way | Before a reel reaches the desk, it has a cover, a caption in the house format (Roman Hindi), the "Education only… made with AI" line, 1 or 2 topic hashtags plus #pattekibaat and never #viral, no first comment, Devanagari on-screen captions, the upload copy under 10 MB and the quality checks (`reels/PACKAGING.md`; Instagram's AI label is not an item, founder 23 Dec 2026); a reel missing one is held, naming it | 85 |
 | P9 | the schedule checked after it is set | After scheduling, the time, file and caption are read back from Business Suite and match the yes; a mismatch is undone and reported, and no "scheduled" event is written | 31 |
 | P10 | never more than two reels a day | Scheduling a third reel on a day is always refused, whatever is asked; the reel waits for a free slot | 117 |
 | P11 | the local session limited | In Business Suite the local session only schedules, unschedules or reschedules reels this system scheduled, and reads insights; any other action is refused and written as a failed event | 91, 81 |

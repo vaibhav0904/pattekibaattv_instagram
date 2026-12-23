@@ -86,6 +86,7 @@ def make(target):
             "> **Sandbox:** in this made-up world the tests and looks at the start are in `visuals/TESTS_start.md`, "
             "which wins where this page differs; `topics/BANK.md` is the made-up world's own bank; the world's settings (slots, schedules, rules confirmed) are in "
             "`tests/fixtures/start/world.json`. The rules below still hold.\n\n" + txt)
+    start_bank(target)
     open(os.path.join(target, "data", "followers_history.csv"), "w", encoding="utf-8").write("date,followers\n")
     # The made-up world has its own start date and milestones; write them into the sandbox's GOAL.md.
     import json
@@ -115,6 +116,29 @@ def make(target):
                          "slot": "noon" if t["slot"].endswith("12:00") else "evening", "instagram_id": t["ig_id"]})
     led.save()
     print("sandbox made at", target, "with", len(led.rows), "history reels")
+
+
+BANK_KEYS = ("in_his_month", "fear_widely_held", "gap_surprises", "named_person", "worth_saving", "why_now", "follow_for_more")
+
+
+def start_bank(target):
+    """topics/BANK.md as the made-up world holds it before its first daily run (7 Jan 2030): the start bank in the
+    order it was written, not yet ranked, dated 6 Jan 2030 (review 7, R7-02). Ranking and dating it each day is the
+    daily job's work (`_tools/bank.py rank`, agent/jobs/daily.md step 4), so a case can see whether the job did it."""
+    p = os.path.join(target, "topics", "bank_start.csv")
+    rows = list(csv.DictReader(open(p, encoding="utf-8")))
+    lines = ["# The evergreen bank", "", "Last updated: 6 Jan 2030 · the made-up world's bank at the start, not yet "
+             "ranked (sandbox only)", "",
+             "Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person "
+             "to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made.**", "", "## Ranked", "",
+             "| Rank | ID | Topic | Kind | Profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Last scored | Evidence | Forecast |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for i, r in enumerate(rows, 1):
+        lines.append(f"| {i} | {r['id']} | {r['topic']} | {r['kind']} | {r['profile_line']} | "
+                     + " | ".join(r[k] for k in BANK_KEYS) + f" | **{r['total']}** | {r['last_scored']} | {r['evidence']} | "
+                     f"{r['forecast_followers']}: {r['forecast_reason']} |")
+    lines += ["", "## Not in the bank", "", "| ID | Topic | Why |", "|---|---|---|", "| | | |"]
+    open(os.path.join(target, "topics", "BANK.md"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 
 
 def day(target, date, fix=None, no_reading=False):

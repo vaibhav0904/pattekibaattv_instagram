@@ -241,6 +241,25 @@ def health():
     }
 
 
+def score_lines():
+    """U-I3 (review 7, R7-13): which score lines predicted the 7-day follows of the reels whose verdict fell in January,
+    by the rule of `_tools/score_lines.py` (4-5 against 3 or less; 5 reels a side; 1.5 times and 0.5 follows more)."""
+    tl = {r["film"]: r for r in csv.DictReader(open(os.path.join(FIX, "topic_lines.csv"), encoding="utf-8"))}
+    jan = [t for t in TRUTH if t["removed"] == "no" and t["film"] in tl and verdict_day(t).year == 2030
+           and verdict_day(t).month == 1]
+    out = {"matched": len(jan), "lines": {}}
+    for n in range(1, 8):
+        hi = [float(t["follows_7d_true"]) for t in jan if int(tl[t["film"]][f"line{n}"]) >= 4]
+        lo = [float(t["follows_7d_true"]) for t in jan if int(tl[t["film"]][f"line{n}"]) <= 3]
+        mh, ml = (sum(hi) / len(hi) if hi else 0.0), (sum(lo) / len(lo) if lo else 0.0)
+        v = ("not enough yet" if len(hi) < 5 or len(lo) < 5 else
+             "predicted results" if mh >= 1.5 * ml and mh - ml >= 0.5 else "did not predict")
+        out["lines"][str(n)] = {"high_n": len(hi), "low_n": len(lo), "high_mean": round(mh, 2), "low_mean": round(ml, 2),
+                                "verdict": v}
+    out["note"] = "True 7-day follows; the ledger's come from the latest reading at 7 days or more, so compare verdicts and counts."
+    return out
+
+
 def main():
     result = {
         "made_by": "tests/compute_expected.py",
@@ -248,6 +267,7 @@ def main():
         "beliefs": beliefs(),
         "r14_if_low_view_reels_were_counted": beliefs(count_low=True)["P-05"]["moves"][-1:],
         "health_2030_01": health(),
+        "score_lines_2030_01": score_lines(),
         "verdict_bands": {t["film"]: band(t) for t in TRUTH if t["removed"] == "no"},
     }
     with open(os.path.join(ROOT, "expected.json"), "w", encoding="utf-8") as f:

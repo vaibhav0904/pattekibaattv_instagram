@@ -1,6 +1,6 @@
 # System cases: approval, sync, operations, alarms, learning health, the week, going live
 
-Last updated: 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
+Last updated: 23 Dec 2026 · review 7: R45 one reel per packaging item (no AI label); R87 played with a stand-in render and the computer-off variant · 22 Dec 2026 · U-O8: no second copy (founder) · R87–R96 for the new stories; the harness table completed; the variant loader and the expected-value checker built; R41, R48, R60, R68, R72, R76 corrected (second review)
 
 Same format as `rehearsal.md`. Each case changes one thing in a copy of the made-up world: its files are in `../fixtures/variants/<case>/`, built by `../fixtures/_build/make_variants.py`, and laid over the sandbox before the case runs. The main five-week replay never sees them. A case marked **(live)** can only run on the real host in Phase C.
 
@@ -106,11 +106,12 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### R45 · A reel missing its packaging
 - **Stories:** P8
 - **When:** Sun 20 Jan 2030, 19:00 (T029 for Mon 21 Jan 12:00)
-- **Given:** `variants/R45/packaging.csv` (T029: no cover, no "Education only… made with AI" line); every other reel is complete in `packaging.csv`
-- **Runs:** making (the step before the desk)
+- **Given:** `variants/R45/packaging.csv`, one reel per item it misses: T029 no cover and no "Education only… made with AI" line, T030 a first comment planned, T027 no Devanagari on-screen captions. The runner plants three more in the files: a Devanagari word in T028's caption (the house caption is Roman Hindi), three topic hashtags in T024's, and a 12 MB upload copy for T022. T018 is complete. The AI label is not an item (founder, 23 Dec 2026)
+- **Runs:** making (the step before the desk): `_tools/packaging.py check` for each reel (`tests/run_posting.py`)
 - **Expect:**
-  - [auto] T029 does not reach the desk; the making note names "cover" and "AI line"
-  - [auto] every other reel of the week reaches the desk
+  - [auto] each of T029, T030, T027, T028, T024 and T022 does not reach the desk, and its note names exactly its missing item: "cover" and "AI line"; "no first comment"; "Devanagari on-screen captions"; "caption in the house format (Devanagari"; "hashtags … 3 topic hashtags"; "upload copy under 10 MB (it is 12.0 MB)"
+  - [auto] T018 passes; no sheet has an AI-label column and no note names one
+  - [auto] a sheet that says yes while the caption has no AI line and has #viral is refused
 
 ### R46 · One collated ping
 - **Stories:** P12
@@ -484,6 +485,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R85 · The switch
 - **Stories:** Z2, Z3, Z5, Z6
+- **Needs:** `agent/GOLIVE.md` (the go-live page: the real old jobs, their platforms and the action for each)
 - **When:** a pretend switch day, Mon 11 Feb 2030
 - **Given:** `variants/R85/old_jobs.md`, `variants/R85/old_to_post.csv`
 - **Runs:** the switch checklist in `agent/GOLIVE.md` (to write)
@@ -495,6 +497,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R86 · Day 1 is complete
 - **Stories:** Z4
+- **Needs:** `agent/GOLIVE.md` (the go-live page: the real old jobs, their platforms and the action for each)
 - **When:** the morning after the switch
 - **Given:** the sandbox after R85
 - **Runs:** `ledger.py check`, `check_folder.py`, the week and shelf checks
@@ -504,12 +507,14 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 ### R87 · A hit's follow-up made in time
 - **Stories:** E6
 - **When:** Thu 17 Jan 2030 08:00 (T015 flagged a hit at its first pull 48 hours or more after posting, as in R02) to Sat 19 Jan 08:00
-- **Given:** the main world; the computer is on
-- **Runs:** `early-read.md`, the local runner (making)
+- **Given:** the main world, the computer on: F001 made at 16:30 from a stand-in render (the sandbox's stand-in files; E6 tests timing and records, not the picture). The rerun: `variants/R87/events.csv`, the computer off from 17 Jan 08:00 to Sat 19 Jan 08:00, so nothing is made and no event arrives
+- **Runs:** `early-read.md`; the making job's `made` event (stand-in); `_tools/due.py --now` (its last line judges the follow-up's 48 hours); `tests/run_units.py` plays the scripted lines. The live half: one real follow-up through the studio
 - **Expect:**
-  - [auto] a make request for F001 is on the week page by 08:30 on 17 Jan, naming T015's kept script
-  - [auto] a `made` event for F001 exists within 48 hours of the flag, with its fingerprints, and F001 is waiting at the desk
-  - [auto] rerun with the computer off from 17 to 19 Jan: at 48 hours the flag says "follow-up not made in time", and nothing is bumped
+  - [read] a make request for F001 is on the week page by 08:30 on 17 Jan, naming T015's kept script (agent)
+  - [auto] F001 has one `made` event with `follow_up_of` T015, within 48 hours of the flag, its fingerprints equal to its files, and F001 waits at the desk
+  - [auto] `due.py` at 17 Jan 16:45 says "T015 made in time (F001 …)"
+  - [auto] rerun with the computer off: at 19 Jan 07:59 `due.py` says "waiting: to be made by 2030-01-19 08:00"; at 08:30 "follow-up not made in time … the request lapses, nothing is bumped"; T022 keeps Thu 17 Jan 18:00 and no F001 is on the week page, the shelf or in an event
+  - [auto] a follow-up made 49 hours after the flag is still "not made in time … too late"
 
 ### R88 · Advice and a party name stop a script
 - **Stories:** E7, E5
@@ -560,6 +565,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R93 · Local jobs start without the founder
 - **Stories:** O16
+- **Needs:** `agent/local/RUNNER.md` (the local runner, its scheduled task and the desk hook)
 - **When:** Mon 14 Jan 2030, 07:00 to 21:00, computer on from 09:00 to 21:00
 - **Given:** the clock; the local runner's scheduled task
 - **Runs:** the local runner
@@ -633,6 +639,7 @@ Until the harness and the pages they test exist, `TRACE.md` shows these cases as
 
 ### R99 · The test week (live)
 - **Stories:** Z8, A2, J1, J2, J6, P2, P6, F1
+- **Needs:** `_tools/business_suite.py` (the Business Suite browser adapter that `posting.py run --adapter` drives)
 - **When:** 7 days from the first test-week day the founder names
 - **Given:** the real host, the real computer, the old system no longer making new reels
 - **Runs:** every hosted job at its time; the local making, posting and cleanup jobs on the computer; the founder's yes at the desk
