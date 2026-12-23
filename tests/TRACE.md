@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 139 cases · blocked: 3 · failing: 4 · not run: 4 · partly: 32 · passed: 122 · stale: 1
+145 requirements · 166 stories · 139 cases · blocked: 2 · failing: 4 · not run: 4 · partly: 32 · passed: 123 · stale: 1
 
 ## By requirement
 
@@ -81,7 +81,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-53 | W9 | R24 | passed |
 | REQ-94 | Q5 | R74, R97 | passed |
 | REQ-54 | V1 | R35 | passed |
-| REQ-55 | V2, V3 | U-V2, U-V3 | partly |
+| REQ-55 | V2, V3 | U-V2, U-V3 | passed |
 | REQ-56 | V4, V5, V6 | R35, U-V4, U-V5, U-V6 | passed |
 | REQ-57 | V7, V8, Q5 | R31, R32, R33, R74, R97 | passed |
 | REQ-58 | V9 | U-V9 | passed |
@@ -229,7 +229,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | M4 | R06, U-M4, R80 | R06 pass, U-M4 pass, R80 pass | passed |
 | V1 | R35 | R35 pass | passed |
 | V2 | U-V2 | U-V2 pass | passed |
-| V3 | U-V3 | U-V3 blocked | blocked |
+| V3 | U-V3 | U-V3 pass | passed |
 | V4 | R35, U-V4 | R35 pass, U-V4 pass | passed |
 | V5 | U-V5 | U-V5 pass | passed |
 | V6 | U-V6 | U-V6 pass | passed |
@@ -334,5 +334,4 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Case | Stories | Waits for |
 |---|---|---|
 | U-F2 | F2 | needs the founder's hand reading of three real reels and the agent's reading of the same graphs on the live host |
-| U-V3 | V3 | blocked: needs the studio render on the computer (10:30-18:00) |
 | R99 | Z8, A2, J1, J2, J6, P2, P6, F1 | `_tools/business_suite.py` (the Business Suite browser adapter that `posting.py run --adapter` drives) |
