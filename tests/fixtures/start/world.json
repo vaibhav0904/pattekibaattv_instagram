@@ -53,7 +53,7 @@
   },
   "test_slots": {
     "Wed 18:00": "the challenger half of the running look pair (house half is Wed 12:00, same script)",
-    "Sat 18:00": "the persona test (Manoj or Sonu) or a visual-first reel"
+    "Sat 18:00": "the persona test (Manoj or Sonu: the one with fewer reels posted since the plan began; on a tie, the one not in this slot last week, week/PLAN.md) or a visual-first reel"
   },
   "usual_reel": "Median 7-day views of the last 28 reels that have 7-day numbers, as of the morning pull.",
   "hit_rule": "At the first pull at least 48 hours after posting, views of 3 times the usual reel or more.",
@@ -65,7 +65,7 @@
     "monthly_review": "last day of the month 21:00",
     "nightly_update": "22:00 every day",
     "making": "on the founder's computer, when it is on",
-    "cleanup": "20:00 on the founder's computer, when it is on"
+    "cleanup": "17:30 on the founder's computer, when it is on (computer jobs run 10:30 to 18:00)"
   },
   "trending": {
     "gate": "four yes/no questions",
@@ -75,8 +75,32 @@
   },
   "rule_trending_swap": "A trending reel takes the slot of the lowest-scored evergreen reel that can be bumped, among the slots from when it is approved until its 48-hour deadline. Hit follow-ups and both halves of a running pair cannot be bumped. When a hit follow-up and a trending reel collide, the follow-up takes the earliest slot first.",
   "rule_slot_gain": "When a group gains a slot, it takes it from a group that lost one at the same weekly review; if none did, from the group with the fewest followers per reel over the last 4 weeks.",
+  "rule_followers_per_reel": "For slot moves (founder, 24 Dec 2026, week/PLAN.md): only reels with a follows reading taken 7 days or more after posting count. On a tie, the group with more such reels, then the one whose slot count changed longest ago; if even that ties, nothing moves until the founder answers.",
   "rule_empty_slot": "A slot that loses its reel is filled from the shelf: the highest-scored reel of the slot's kind.",
   "joke_styles": "Each reel's joke is tagged situational, wordplay or none.",
   "rule_look_test_overlap": "A look test counts as running until its third pair is posted. The next look's first pair may be posted while the last pair is still being measured.",
-  "rules_confirmed": "The four rule_ entries were confirmed by the founder on 21 Dec 2026."
+  "rules_confirmed": "The four rule_ entries were confirmed by the founder on 21 Dec 2026.",
+  "approval": "At the approval desk on the founder's computer only (PRD 5.6). A yes is the founder typing YES <film> at the desk; it is bound to the cut and caption fingerprints in events.csv detail. Unless events.csv says otherwise, each planned reel gets its yes at the desk at 20:00 the evening before its slot.",
+  "pings": [
+    "10:00",
+    "20:00"
+  ],
+  "graph_reading_checked_from": "2030-01-24 (the agent's readings of T009, T010 and T011 matched careful readings on 24 Jan). Before then every graph reading is unchecked and adds or moves no belief.",
+  "instagram_api": {
+    "version": "v22.0",
+    "retires_on": "2030-04-20",
+    "token_expires_on": "2030-03-15"
+  },
+  "cost_limit": {
+    "monthly_usd": 40,
+    "log": "../costs.csv"
+  },
+  "shelf_low_alarm_below": 4,
+  "approval_deadline": {
+    "noon_slot": "22:00 the evening before",
+    "evening_slot": "14:00 the same day",
+    "follow_up_or_trending": "1 hour before the slot"
+  },
+  "rule_slot_exact": "PRD REQ-18 (founder's yes, 22 Dec 2026). Groups: money, ambition, Manoj, Sonu. Every reel of a group since its last slot change counts once its 7-day verdict exists (the plan began 24 Dec 2029). Win: 7-day views at least 1.5 x usual. Miss: under 1,500 views or under usual, whichever is higher. Gain at 3 wins among its last 4 counted reels (all of them if fewer than 4, at least 3); lose at 4 misses in a row. At most one slot moves per Monday review; after a move both groups' counts restart. Trending reels, follow-ups and look pairs are not slot groups.",
+  "min_difference": "PRD REQ-94: at least 30% and, per side, at least 5 follows (or 300 views at day 7) in total, and the winner wins at least 2 of the 3 pairs (founder, 22 Dec); otherwise no clear difference."
 }

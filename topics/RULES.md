@@ -1,6 +1,6 @@
 # Topic rules
 
-Last updated: 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
+Last updated: 23 Dec 2026 · a 4 or 5 on why now cites his year (case R81) · 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
 
 ## The three kinds of reel
 
@@ -13,7 +13,7 @@ Last updated: 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4
 ## Rules for all three
 
 - **Good news only.** Of the four reels where the fear turned out true, three stayed below the usual reel and the fourth (S131) only reached it (`learning/PLAYBOOK.md`, P-02).
-- **No debt topics.** They are embarrassing to send, and none has travelled.
+- **No debt topics.** They are embarrassing to send, and none has travelled. A purchase usually made with a loan counts as debt, even when the topic is only its down payment (founder, 22 Dec 2026: "first car or first house: the down payment at 25" is a debt reel).
 - **His own money or his own ambition,** never an abstract example with no link to his life.
 
 ## Two tracks, never ranked against each other
@@ -46,7 +46,7 @@ Each line is scored 1 to 5. **Each score cites evidence:** a search trend, a rea
 | 3 | The gap surprises him | The real answer is far from what he believed |
 | 4 | A named person to send it to | He can name that person at once |
 | 5 | Worth saving | He will need it again within a year |
-| 6 | Why now | Its season is this month (appraisal, tax filing, Budget) |
+| 6 | Why now | Its season is this month (appraisal, tax filing, Budget). **A 4 or 5 cites his year** (`CALENDAR.md`: its "When" row, for example "his year: January, tax-proof season"); `_tools/calendar_check.py bank` fails a topic that does not |
 | 7 | Follow for more | A stranger would expect ten more reels like this, for him |
 
 **27 or more: made. 21 to 26: reworked. Under 21: dropped.** These are starting values. The monthly review checks each line against results and may propose new weights.
@@ -61,7 +61,7 @@ Each line is scored 1 to 5. **Each score cites evidence:** a search trend, a rea
 
 - When it is made.
 - When two similar reels have failed: the belief behind it is dropped.
-- After 8 weeks without being picked: it is re-scored with fresh evidence, or dropped with the reason.
+- After 8 weeks without being picked: it is re-scored with fresh evidence, or dropped with the reason. **Fresh evidence** is at least one new source, reel or belief dated inside those 8 weeks that changes or confirms a score line; a calendar date alone is not fresh evidence. Without it, the topic is dropped (it may come back later as a new candidate).
 
 ## Inside and outside
 

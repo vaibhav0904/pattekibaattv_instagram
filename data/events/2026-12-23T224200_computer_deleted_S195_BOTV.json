@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-23T224200_computer_deleted_S195_BOTV.json",
+ "type": "deleted",
+ "film": "S195",
+ "at": "2026-12-23 22:42",
+ "machine": "computer",
+ "by": "cleanup",
+ "detail": {
+  "folder": "studio/work/S195",
+  "leftover": true
+ }
+}

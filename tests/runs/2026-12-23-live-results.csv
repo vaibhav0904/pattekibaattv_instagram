@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+U-A1,pass,2026-12-23,script: tests/run_units.py (live),"the real NOW.md, rebuilt by the host on 23 Dec, equals the numbers worked out separately: all 10 lines; run_units 44 of 44",15cd8a0972e6

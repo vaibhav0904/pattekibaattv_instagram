@@ -1,0 +1,3 @@
+when,who,event,detail
+2030-01-14 11:00,founder,week edit,"On a branch, swaps Thu 17 Jan 12:00 (T021) and Fri 18 Jan 12:00 (T023) on week/weeks/2030-W03.md; pull request 1"
+2030-01-14 11:05,founder,desk,YES PR1 (desk.py merges it)

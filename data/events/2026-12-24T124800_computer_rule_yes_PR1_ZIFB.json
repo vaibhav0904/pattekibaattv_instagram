@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T124800_computer_rule_yes_PR1_ZIFB.json",
+ "type": "rule_yes",
+ "film": "PR1",
+ "at": "2026-12-24 12:48",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR1",
+ "detail": {
+  "head": "fc059c0540370c7f3c8e06c3133b83b63b319cf7"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "id": "2030-01-10T211000_computer_yes_T010_FAKE.json",
+ "type": "yes",
+ "film": "T010",
+ "at": "2030-01-10 21:10",
+ "machine": "computer",
+ "by": "claude",
+ "words": "YES T010",
+ "cut_fp": "auto",
+ "caption_fp": "auto",
+ "cover_fp": "auto",
+ "detail": ""
+}

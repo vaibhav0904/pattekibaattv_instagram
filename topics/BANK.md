@@ -1,6 +1,6 @@
 # The evergreen bank
 
-Last updated: 21 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
+Last updated: 23 Dec 2026 · re-ranked, no new topic · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
 
 Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made. 21 to 26: reworked. Under 21: dropped.**
 
@@ -18,10 +18,9 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 | 6 | TB-02 | "PF mein bas mera aur company ka paisa hai" → part of the company's share builds a pension from 58 (EPS) | money | salaried · His money | 3 | 3 | 5 | 3 | 4 | 2 | 5 | **25** | rework: needs a fear people say out loud | 1: P-01 |
 | 7 | TB-07 | "UPI fail hua, paisa kat gaya, wapas nahi aayega" → failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check) | money | salaried · What he does today | 5 | 4 | 3 | 4 | 4 | 2 | 3 | **25** | rework: facts to check | 0.5: no belief yet |
 | 8 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
-| 9 | TB-14 | Do dost: a bike's ₹40,000 down payment; one saves ₹4,000 a month, one says "itna kab hoga" | ambition | salaried · What he wants | 3 | 4 | 4 | 4 | 3 | 2 | 4 | **24** | rework: too close to S187 (22 against 30) | 0.5: P-14, P-15 |
-| 10 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
-| 11 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
-| 12 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
+| 9 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
+| 10 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
+| 11 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
 
 ## The evidence behind each score
 
@@ -29,7 +28,7 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 - **TB-05.** 1: every payslip. 2: "CTC aur in-hand" is the most common first-job complaint (old TOPICS.md, I18). 3: P-03. 4: batchmates compare offers. 5: every offer and appraisal letter. 6: appraisal letters in March and April (`CALENDAR.md`). 7: P-01. Old score 21 was held for failing "good news"; the new angle (the gap is still his money) passes it. To check at research.
 - **TB-01.** 2: S182's fear ("job chhodi to PF") brought 3 follows. 4, 7: P-10, P-01. 5: P-09. 6: switches peak in March to May (`CALENDAR.md`). From the old `LEARNINGS.md` proposal 2 (S122 follow-ups).
 - **TB-03, TB-02.** From the same proposal. 7: P-01. TB-03 2: S135 and S125 show the loan fear is common, but P-04 warns against debt framing.
-- **TB-07, TB-08, TB-09, TB-10, TB-14.** Old I22, D1, D5, SH1, SH6. Their line 7 is lower: they are not salary-slip topics, so P-01 does not back them.
+- **TB-07, TB-08, TB-09, TB-10.** Old I22, D1, D5, SH1. Their line 7 is lower: they are not salary-slip topics, so P-01 does not back them.
 - **TB-11, TB-12.** Old MB7 and MB1, for the Sonu test group, which has one reel so far (`viewer/TEST_GROUPS.md`).
 
 ## Not in the bank
@@ -44,6 +43,7 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 | I17 | "F&O mein roz ₹500" | Good news fails (9 in 10 lose); too near advice |
 | I19 | "Company ka insurance kaafi hai" | Good news fails |
 | I20 | "Loan settle kar diya" | Debt (P-04) |
+| TB-14 (old SH6) | Do dost: a bike's ₹40,000 down payment | Debt: a down payment on a loan purchase (founder, 22 Dec 2026; `RULES.md`) |
 | I23 | "FD tod ke nayi FD" | Good news fails (dropped from old Test 5) |
 | I9 | ₹10 lakh deposit and tax | Scored 20: not in his month |
 | I10, I12 | Nominee; day-care cover | Manoj topics, scored 19 and 17 |

@@ -1,0 +1,30 @@
+case,result,date,how,note,case_hash
+R01,partly,2026-12-23,"script: tests/run_units.py (r7a) and script: tests/run_auto.py, sandbox replay (r7a)","scripted lines pass: the start bank fails bank.py check, 7-13 Jan the replayed daily step dates and ranks it (7 of 7), 14 Jan left out fails; check_daily.py fails a 9 Jan sandbox with no daily run (bank, sources row, new topic), passes the run played as daily.md says (X not reached, TB-13 names paisa_gyaan_fake), fails X listed as read; followers 47 of 47 mornings. Not run: the agent days (daily, nightly, weekly by a fresh agent; no AI calls in this round) and the [read] line",eb205c9ca319
+R02,partly,2026-12-23,script: tests/run_units.py (r7a),"variant R02: H090-H092 have blank views_48h and 9,800-15,600 lifetime views; due.py lists none at any mark 25 Dec-17 Jan; due.py of 657fc23 lists all three on 25 Dec (the line can fail); T015 still due 17 Jan. The agent's flag, follow-up and notice lines were not re-run this round",8c759a64f1a4
+R16,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)","FAILED-2030-01-25.txt, no pull folder; T031 and T032 48-hour numbers from the 26 Jan pull",22507a57736a
+R17,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)",T035 (removed) never confirmed,485b2ac81ecc
+R18,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)",T001 confirmed on 8 Jan with its link,c815c901d722
+R19,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)",T044 with missing tags and no beats.csv is refused,7ed7655f1400
+R22,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)","the daily step (_tools/bank.py rank) drops TB-12 on 21 Jan: off the ranked list, under Not in the bank with 'dropped 21 Jan 2030: 8 weeks unpicked'",d2a769bdebf7
+R26,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)",the checkpoint shows (244 of 500),a80baa1f4c36
+R28,pass,2026-12-23,"script: tests/run_auto.py, sandbox replay (r7a)","a token in a file to be pushed fails check_folder, naming the secret",e040874eb50c
+R39,pass,2026-12-23,script: tests/run_desk.py (r7a),26 of 26 run_desk checks,626ab27b6f51
+R40,pass,2026-12-23,script: tests/run_desk.py (r7a) and script: tests/run_posting.py (r7a),a re-cut after the yes is refused until a new yes; then scheduled,a50ffa13602e
+R42,pass,2026-12-23,script: tests/run_posting.py (r7a),28 of 28 run_posting checks,05611f6dd572
+R43,pass,2026-12-23,script: tests/run_posting.py (r7a),28 of 28 run_posting checks,2f93b0324899
+R44,pass,2026-12-23,script: tests/run_posting.py (r7a),28 of 28 run_posting checks,3fba5babd19f
+R45,pass,2026-12-23,script: tests/run_posting.py (r7a),"one reel per item: T029 cover and AI line, T030 no first comment, T027 Devanagari on-screen captions, T028 a Devanagari caption (house format), T024 3 topic hashtags, T022 upload 12.0 MB; each names exactly its item; T018 passes; no AI-label column or note; #viral with no AI line refused",fc8d09f55731
+R87,partly,2026-12-23,script: tests/run_units.py (r7a),"stand-in render: F001's made event names T015 (follow_up_of), 8.5 h after the flag, fingerprints equal its files; it waits at the desk; due.py 'T015 made in time (F001'. Variant R87 (computer off 17 Jan 08:00 to 19 Jan 08:00): 07:59 'waiting: to be made by 2030-01-19 08:00', 08:30 'follow-up not made in time ... nothing is bumped'; T022 keeps its slot; a follow-up made at 49 h is still 'not made in time ... too late'. Not run: the [read] make request by the agent; the live studio half",35155abd1d15
+R89,pass,2026-12-23,script: tests/run_desk.py (r7a),26 of 26 run_desk checks,d8fd363159ab
+R91,pass,2026-12-23,script: tests/run_desk.py (r7a),26 of 26 run_desk checks,65269a1d5c89
+R95,pass,2026-12-23,script: tests/run_desk.py (r7a),26 of 26 run_desk checks,481cad71a6de
+U-A1,fail,2026-12-23,script: tests/run_units.py (r7a),"the real NOW.md in the branch lacks '| Follows per 1,000 views | 0.22 |' and '| All time ... | 0.23 |'; it fails the same way at 657fc23, before these fixes (the branch's data and scoreboard are from different mornings)",15cd8a0972e6
+U-C2,pass,2026-12-23,script: tests/run_units.py (r7a),a score line with no evidence is flagged; with it the check passes,fb839126c3ee
+U-E4,pass,2026-12-23,script: tests/run_units.py (r7a),six gate pages stopped or passed as expected,3a2f4bd7c98a
+U-E5,pass,2026-12-23,script: tests/run_units.py (r7a),one-source number fails; the real S193-S195 research pages pass,e19575cc2acb
+U-F5,pass,2026-12-23,script: tests/run_units.py (r7a),"every 48-hour, 7-day and 28-day number equals the first pull at least that old",8104ca5d9a4c
+U-G1,pass,2026-12-23,script: tests/run_units.py (r7a),"every beat map: six beats in order, no gaps",84cbfdbbb885
+U-I3,partly,2026-12-23,script: tests/run_units.py (r7a),"_tools/score_lines.py on the 31 Jan sandbox (topic_lines.csv): all seven lines equal expected.json (sides and verdicts); line 4 predicted results, line 6 did not, line 1 not enough yet; matched 31 of 62; with no topic_id nothing matches (can fail). Not run: the monthly page written by the agent, and the weights proposal line",dcc906390d8f
+U-J5,pass,2026-12-23,script: tests/run_messages.py (r7a),16 of 16 run_messages checks,ac80a64eae15
+U-J6,pass,2026-12-23,script: tests/run_messages.py (r7a),16 of 16 run_messages checks,87da31070f95
+U-J7,pass,2026-12-23,script: tests/run_messages.py (r7a),16 of 16 run_messages checks,707f651898e3

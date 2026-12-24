@@ -9,6 +9,7 @@ What was decided, when and why.
 | Page | Holds | Owner |
 |---|---|---|
 | `LOG.md` | The dated decision log, newest first | Founder and agent |
+| `PRD.md` | What the system must do: every requirement, where it lives, and the stories that test it | Founder |
 | `PROPOSAL_v4.md` | The proposal this system was built from (founding record) | Founder |
 | `BUILD_PLAN.md` | The approved build plan (founding record) | Founder |
 

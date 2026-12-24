@@ -1,0 +1,13 @@
+{
+ "id": "2030-01-15T110000_computer_failed_T020_EEEE.json",
+ "type": "failed",
+ "film": "T020",
+ "at": "2030-01-15 11:00",
+ "machine": "computer",
+ "by": "posting",
+ "words": "",
+ "cut_fp": "auto",
+ "caption_fp": "auto",
+ "cover_fp": "auto",
+ "detail": "Business Suite read-back: caption did not match (made-up)"
+}

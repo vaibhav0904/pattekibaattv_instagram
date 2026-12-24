@@ -1,9 +1,31 @@
 #!/bin/sh
-# Runs before every commit: the staged files are checked for secrets and size.
+# Runs before every commit: the staged files are checked for secrets and size, and on the computer's main the commit
+# may change only what the computer writes (agent/SYNC.md section 2: new events, readings, graphs, reels/scripts/).
+# On the host a rule page is committed only on a rule-change/ branch; AGENTS.md changed must carry a new date line.
+# The machine is named once with: git config pkb.machine computer   (or: host)
 root="$(git rev-parse --show-toplevel)"
 py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
 [ -z "$py" ] && { echo "no working python found: the folder check cannot run, so this is blocked" >&2; exit 1; }
-files="$(git diff --cached --name-only --diff-filter=ACM)"
+if [ "$(git config --get pkb.machine)" = "computer" ] && [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+  all="$(git -c core.quotePath=false diff --cached --name-only)"
+  [ -n "$all" ] && { "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --computer-main $all >&2 || {
+    echo "commit refused: on main the computer may only add events, readings, graphs and reels/scripts" >&2; exit 1; }; }
+fi
+# on the host a rule page is committed only on a rule-change/ (or held/) branch, never on the working branch (R7-17, R7-19)
+if [ "$(git config --get pkb.machine)" = "host" ]; then
+  all="$(git -c core.quotePath=false diff --cached --name-only --no-renames)"
+  [ -n "$all" ] && { "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --host-commit "$(git symbolic-ref --short -q HEAD)" $all >&2 || {
+    echo "commit refused: a rule page changes only by a pull request (agent/SYNC.md section 3)" >&2; exit 1; }; }
+fi
+# on the host no event already written is changed or deleted, and no founder answer or computer event is added, even in
+# a commit the host's AI makes itself (_tools/job_guard.py; review 9, R9-01)
+if [ "$(git config --get pkb.machine)" = "host" ]; then
+  "$py" -X utf8 -I "$root/_tools/job_guard.py" --root "$root" --staged-events "$(git symbolic-ref --short -q HEAD)" >&2 || {
+    echo "commit refused: on the host an event is never changed or removed, and no founder answer or computer event is added (agent/SYNC.md section 4)" >&2; exit 1; }
+fi
+# AGENTS.md changed: its 'Last updated' line must move too (every machine; case U-L1)
+"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --agents-dated >&2 || { echo "commit refused: AGENTS.md is not dated" >&2; exit 1; }
+files="$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM)"
 [ -z "$files" ] && exit 0
 "$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --files $files || {
   echo "commit blocked: a staged file looks like it holds a secret, or is over 1 MB" >&2

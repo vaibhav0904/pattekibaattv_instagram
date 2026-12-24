@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-23T151658_computer_made_S195_NTIV.json",
+ "type": "made",
+ "film": "S195",
+ "at": "2026-12-23 15:16",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:ede6d9012d088f688daadd9e10cc30ea742b744b424dd062dc676c0ab018d5e8",
+ "caption_fp": "sha256:2a6fa4b879c78149b2f720d7d317b0c785649e74edd4facf4e7b026ce192a4c3",
+ "cover_fp": "sha256:84ad9af7268df829cca616c6582da955e0af5bb7b1c3f56aee1332c2926c15f7"
+}

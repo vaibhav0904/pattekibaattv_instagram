@@ -1,0 +1,425 @@
+id,when,kind,channel,text
+2026-12-23T00:51-0001,2026-12-23 00:51,alarm,ping,"The shelf has 0 approved reel(s), under 4."
+2026-12-22T19:38-0002,2026-12-22 19:38,update,whatsapp,"Nightly update — 2026-12-23 01:06 IST
+1. Today's reels: S140, S182, S119, S187 released 2026-12-21; no 48h or 7d numbers yet. S186 (2026-12-18) has 48h: 6,893 views, 23.8% skip.
+2. The page: 40 followers, +3.4/day (7d), 53 reels, 141,735 total views, 0.75 per reel. Next milestone 500 by 21 Jan 2027 (29 days), need 15.9/day. Pace behind 3.4 vs 15.9.
+3. Reels that crossed a mark: 48h read S186 6,893 views. 7d reads: S124 13,072 views (hit, 8.6x usual), S129 1,323 views, S133 1,314 views, S121 1,614 views. 28d: S001-b 1,803, S001-a 1,624, S010 1,663, S007 1,953. No belief status moved today.
+4. What the agent did today: 21 Dec 09:58 pull filled numbers; ledger updated with yes_at column; no topics added or dropped; no pages rewritten.
+5. What it needs from you: shelf has 0 approved reels (alarm); no reels held at the desk for yes.
+6. Tomorrow (Thu 24 Dec): 12:00 money — empty, no approved shelf reel of that kind; 6 PM ambition — empty, no approved shelf reel of that kind. Default from PLAN.md.
+7. What failed: no pull today (newest pull 21 Dec 09:58). Computer looks off since no event recorded (last_computer_event null). No reels refused. No outbox rows on nightly channel. Instruction from LOG.md 22 Dec: ""Whether to stop the old folder's scheduled jobs is open, for the founder"" — did not follow, decision is open."
+2026-12-23T08:05-0003,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-22 18:01 (id 18440834428195073) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0004,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-22 12:01 (id 17920838586515621) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0005,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 18:01 (id 18116878099892023) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T08:05-0006,2026-12-23 08:05,alarm,whatsapp,"ALARM: a post at 2026-12-21 12:00 (id 18082366142459252) was not scheduled by this system. If the old folder's jobs still post, stop them."
+2026-12-23T03:02-0007,2026-12-23 03:02,update,nightly,Daily run 2026-12-23: pull exists (2026-12-23 08:00); no new topics; no trending candidates; no outside sources reached (all not tested yet); shelf empty; no milestone due today; re-ranked BANK and TRENDING with no changes
+2026-12-23T03:18-0008,2026-12-23 03:18,update,nightly,"late: S123's 48-hour read was due 2026-12-18, the pull failed"
+2026-12-23T03:18-0009,2026-12-23 03:18,notice,whatsapp,"CHANGE · 2026-12-23 03:18
+Page: week/weeks/2026-W52.md
+Before: no make requests
+After: 7 make requests for follow-ups to S124, S109, S134, S122, S117, S186, S182
+Because: 7 reels reached 3x usual (4,584 views) at 48-hour read
+Status: waiting for your yes at the desk"
+2026-12-23T03:18-0010,2026-12-23 03:18,ping,whatsapp,"Waiting at the desk on your computer (Wed 23 Dec 03:18):
+- no reel waits
+- The shelf has 0 approved reel(s), under 4.
+Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing."
+2026-12-23T08:50-0011,2026-12-23 08:50,update,nightly,verdict job run 2026-12-23 08:50: starting
+2026-12-23T08:50-0012,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 test reel not in ledger; no 7d or 28d numbers for any reel posted 2026-12-21 or later; pull of 2026-12-23 08:00 has no 7d/28d data yet
+2026-12-23T08:50-0013,2026-12-23 08:50,update,nightly,"verdict job 2026-12-23: S193 not in ledger; no 7d numbers for S140, S182, S119, S187 (posted 2026-12-21); pull of 2026-12-23 08:00 has 48h only"
+2026-12-23T08:50-0014,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 added to viewer evidence
+2026-12-23T08:50-0015,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 verdict written; no 7d/28d numbers yet for posted 2026-12-21 reels; beliefs not moved
+2026-12-23T08:50-0016,2026-12-23 08:50,update,nightly,verdict job 2026-12-23: S193 added to learning/PLAYBOOK.md evidence; viewer/VIEWER.md updated
+2026-12-23T08:50-0017,2026-12-23 08:50,update,nightly,verdict job 2026-12-23 complete: S193 verdict written; no belief moves; no test completion; no change notice needed
+2026-12-23T09:25-0018,2026-12-23 09:25,notice,whatsapp,"CHANGE · 2026-12-23 09:25
+Page: week/weeks/2026-W52.md
+Before: 
+After: make request for S182 follow-up added
+Because: S182 hit at 48-hour read (4,599 views, 3x usual 1,528)
+Status: waiting for your yes at the desk"
+2026-12-23T09:25-0019,2026-12-23 09:25,update,whatsapp,Follow-up request for S182 is coming to the desk. Yes needed by 25 Dec 2026 09:23 if it is to post in the earliest slot.
+2026-12-23T10:01-0020,2026-12-23 10:01,ping,whatsapp,"Waiting at the desk on your computer (Wed 23 Dec 10:01):
+- no reel waits
+- rule change PR1 Some title (YES PR1 or NO PR1 <reason>), no deadline
+Answer at the desk (_tools/desk.py). A yes here on WhatsApp counts as nothing."
+2026-12-23T12:47-0021,2026-12-23 12:47,summary,email,"Your reels this morning, Wed 23 Dec: 42 followers
+
+YOUR PAGE
+Followers: 42 (+2 since Mon 21 Dec, +19 in the last 7 days).
+All your reels together: 147,421 views, across 57 posts.
+A normal reel of ours gets about 1,528 views in its first week (the middle of our last 28 reels). Every reel below is compared to that.
+Numbers from Instagram at Wed 23 Dec, 08:00; ""since the last numbers"" means since Mon 21 Dec, 09:58.
+
+YOUR REELS FROM THE LAST 7 DAYS (newest first): 14
+
+Untitled reel posted Tue 22 Dec by the old reel system on your computer (this system did not make it, so it has no title here)
+Posted Tue 22 Dec, 18:01 (yesterday)
+Views: 138 (new since the last numbers)
+So far 9% of what a normal reel gets in its first week, with 6 days of its first week left.
+46% of viewers swiped away in the first seconds; on average people watched 11 seconds.
+Likes 0 · comments 0 · shares 0 · saves 0
+https://www.instagram.com/reel/DhQDsVIhtaM/
+
+Untitled reel posted Tue 22 Dec by the old reel system on your computer (this system did not make it, so it has no title here)
+Posted Tue 22 Dec, 12:01 (yesterday)
+Views: 1,673 (new since the last numbers)
+Already 1.1 times what a normal reel gets in its whole first week, with 6 days of its first week left: doing well.
+31% of viewers swiped away in the first seconds; on average people watched 34 seconds.
+Likes 41 · comments 0 · shares 0 · saves 3
+https://www.instagram.com/reel/DhPahVxg1eM/
+
+Untitled reel posted Mon 21 Dec by the old reel system on your computer (this system did not make it, so it has no title here)
+Posted Mon 21 Dec, 18:01 (2 days ago)
+Views: 1,423 (new since the last numbers)
+So far 93% of what a normal reel gets in its first week, with 5 days of its first week left.
+30% of viewers swiped away in the first seconds; on average people watched 17 seconds.
+Likes 18 · comments 0 · shares 1 · saves 0
+https://www.instagram.com/reel/DhNe4knTdh6/
+
+Untitled reel posted Mon 21 Dec by the old reel system on your computer (this system did not make it, so it has no title here)
+Posted Mon 21 Dec, 12:00 (2 days ago)
+Views: 1,574 (new since the last numbers)
+Already 1.0 times what a normal reel gets in its whole first week, with 5 days of its first week left: doing well.
+33% of viewers swiped away in the first seconds; on average people watched 18 seconds.
+Likes 14 · comments 0 · shares 1 · saves 0
+https://www.instagram.com/reel/DhM1ovayWvG/
+
+S187 · 22 se saving shuru karu ya 30 se? ₹2,000 mahine ka sapna 🌱 ₹
+Posted Sun 20 Dec, 18:00 (3 days ago)
+Views: 1,218 (+373 since the last numbers)
+So far 80% of what a normal reel gets in its first week, with 4 days of its first week left.
+34% of viewers swiped away in the first seconds; on average people watched 16 seconds of 37.
+Likes 16 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhK6CpiPkcA/
+
+S119 · Flight ticket raat-o-raat mehnga? App ne meri search dekh li
+Posted Sun 20 Dec, 12:00 (3 days ago)
+Views: 1,799 (+5 since the last numbers)
+Already 1.2 times what a normal reel gets in its whole first week, with 4 days of its first week left: doing well.
+24% of viewers swiped away in the first seconds; on average people watched 23 seconds of 43.
+Likes 20 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhKQ4CqhTYM/
+
+S182 · Job chhodi to PF par interest band ho jaata hai? 3 saal PF j
+Posted Sat 19 Dec, 18:01 (4 days ago)
+Views: 4,599 (+75 since the last numbers)
+Already 3.0 times what a normal reel gets in its whole first week, with 3 days of its first week left: a hit.
+27% of viewers swiped away in the first seconds; on average people watched 18 seconds of 32.
+Likes 53 · comments 0 · shares 2 · saves 18
+New followers from this reel (read by hand on 2026-12-21): 3
+https://www.instagram.com/reel/DhIVUpJPqAl/
+
+S140 · RBI ne 4 December 2026 ko repo rate 5.50% se 6% kiya. To kya
+Posted Sat 19 Dec, 12:00 (4 days ago)
+Views: 1,351 (+3 since the last numbers)
+So far 88% of what a normal reel gets in its first week, with 3 days of its first week left.
+37% of viewers swiped away in the first seconds; on average people watched 16 seconds of 40.
+Likes 14 · comments 0 · shares 1 · saves 1
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhHsFU8oHgC/
+
+S186 · PF mat katwao, in-hand badhega? Pehli naukri mein ₹1,800 har
+Posted Fri 18 Dec, 18:01 (5 days ago)
+Views: 7,016 (+123 since the last numbers)
+Already 4.6 times what a normal reel gets in its whole first week, with 2 days of its first week left: a hit.
+24% of viewers swiped away in the first seconds; on average people watched 21 seconds.
+Likes 99 · comments 0 · shares 11 · saves 17
+New followers from this reel (read by hand on 2026-12-21): 3
+https://www.instagram.com/reel/DhFwjGFR3zN/
+
+S191 · ₹500 se achaar ka karobaar: Krishna Yadav ji ki sachchi kaha
+Posted Fri 18 Dec, 12:00 (5 days ago)
+Views: 445 (+1 since the last numbers)
+So far 29% of what a normal reel gets in its first week, with 2 days of its first week left.
+40% of viewers swiped away in the first seconds; on average people watched 9 seconds of 40.
+Likes 2 · comments 0 · shares 0 · saves 2
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhFHQtSwVW4/
+
+S130 · Aapki sale wali aakhiri jacket kitne ki thi? Ek number likh
+Posted Thu 17 Dec, 18:01 (6 days ago)
+Views: 414 (+2 since the last numbers)
+So far 27% of what a normal reel gets in its first week, with 1 day of its first week left.
+40% of viewers swiped away in the first seconds; on average people watched 14 seconds of 54.
+Likes 3 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhDLthAKyv1/
+
+S137 · CIBIL score khud check karne par gir jaata hai kya? Nahi! Kh
+Posted Thu 17 Dec, 12:00 (6 days ago)
+Views: 1,143 (+1 since the last numbers)
+So far 75% of what a normal reel gets in its first week, with 1 day of its first week left.
+39% of viewers swiped away in the first seconds; on average people watched 14 seconds of 40.
+Likes 12 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhCic54ByCT/
+
+S123 · FD par TDS kata, to paisa gaya? Nahi! ₹12,000 wapas aa sakte
+Posted Wed 16 Dec, 18:01 (7 days ago)
+Views: 3,194 (+16 since the last numbers)
+Already 2.1 times what a normal reel gets in its whole first week, its first week ends today: doing well.
+30% of viewers swiped away in the first seconds; on average people watched 20 seconds of 36.
+Likes 48 · comments 0 · shares 5 · saves 15
+New followers from this reel (read by hand on 2026-12-21): 1
+https://www.instagram.com/reel/DhAm7W4TKc5/
+
+S134 · Gira hua share ""wapas aane do"" bolke pakde baithe ho? Kalu n
+Posted Wed 16 Dec, 12:00 (7 days ago)
+Views: 10,506 (+75 since the last numbers)
+Already 6.9 times what a normal reel gets in its whole first week, its first week ends today: a hit.
+21% of viewers swiped away in the first seconds; on average people watched 26 seconds of 53.
+Likes 141 · comments 0 · shares 11 · saves 33
+New followers from this reel (read by hand on 2026-12-17): 7
+https://www.instagram.com/reel/Dg_9sfgBQdO/
+
+THE 7 DAYS BEFORE THAT: 11 reels, first-week views
+- 15 Dec S122 · PF nikala to ₹60,000 tax? Ye darr kitna sach : 10,261 (6.7 times normal, a hit)
+- 15 Dec S135 · Personal loan jaldi chukaya to penalty lagegi: 1,313 (0.9 times normal, about normal)
+- 14 Dec S131 · Credit card se ATM cash nikala, to pehle din : 1,670 (1.1 times normal, about normal)
+- 14 Dec S125 · Ek EMI chhooti to jail? Nahi! Ek missed EMI k: 824 (0.5 times normal, below normal)
+- 12 Dec S121 · ₹1 lakh bonus pe ₹31,200 tax? Ye darr hai. As: 1,614 (1.1 times normal, about normal)
+- 12 Dec S133 · ITR late bhara to ₹5,000 fine lagta hai? Haan: 1,314 (0.9 times normal, about normal)
+- 11 Dec S129 · Credit card ka sirf minimum due bhara, to poo: 1,323 (0.9 times normal, about normal)
+- 11 Dec S124 · Card band kiya to CIBIL 780 se 600? Ruko, peh: 13,072 (8.6 times normal, a hit)
+- 10 Dec S112 · ₹2 swipe mein VIP Airport Lounge sach mein FR: 1,438 (0.9 times normal, about normal)
+- 10 Dec S065 · Kalu ki fees bachi, par wo patte Chinki ke ki: 1,547 (1.0 times normal, about normal)
+- 09 Dec S117 · Jio ₹299, Airtel ₹299, Vi ₹299?! July 2024 me: 7,641 (5.0 times normal, a hit)
+
+IN SHORT
+Of the 11 reels with a full first week: 3 hits (3 times normal or more: S124, S122, S117); best S124 (8.6 times), weakest S125 (0.5 times).
+Of the 14 newer reels, still in their first week: doing best so far S134 (6.9 times a normal week already).
+
+What you need to do: nothing. This is for your information; it comes every morning after Instagram's numbers arrive.
+Instagram does not tell this system how many followers each reel brought. That number appears only where it was read by hand, so it is missing for most reels."
+2026-12-23T12:47-0022,2026-12-23 12:47,alarm,whatsapp,"Needs your decision: the old reel system is still posting by itself (4 reels in 2 weeks)
+
+What happened: 4 reels went up on Instagram that this new system did not make or plan: Mon 21 Dec 12:00 (1,574 views so far); Mon 21 Dec 18:01 (1,423 views so far); Tue 22 Dec 12:01 (1,673 views so far); Tue 22 Dec 18:01 (138 views so far).
+
+Why it matters: The old reel system on your computer still posts on its own timetable. While it does, the new system cannot plan the posting times, and it learns less from those reels, because it does not know their subject or what was expected of them. Their numbers are still in your morning reel email.
+
+What it is based on: this morning's list of posts from Instagram, compared with the new system's list of reels it made.
+
+What you need to do: decide whether the old system keeps posting. (1) Keep it: the page stays active while the new system has no reels of its own ready; this message then comes once a day. (2) Stop it: only reels you approve in the new system get posted. Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it. To answer, tell Claude in the project chat on your computer: keep the old system, or stop the old system."
+2026-12-23T14:05-0023,2026-12-23 14:05,alarm,whatsapp,"FIXED (no longer true): Needs your decision: the old reel system is still posting by itself (4 reels in 2 weeks)
+
+This problem has gone away by itself. Nothing for you to do.
+
+The earlier message said:
+What happened: 4 reels went up on Instagram that this new system did not make or plan: Mon 21 Dec 12:00 (1,574 views so far); Mon 21 Dec 18:01 (1,423 views so far); Tue 22 Dec 12:01 (1,673 views so far); Tue 22 Dec 18:01 (138 views so far).
+
+Why it matters: The old reel system on your computer still posts on its own timetable. While it does, the new system cannot plan the posting times, and it learns less from those reels, because it does not know their subject or what was expected of them. Their numbers are still in your morning reel email.
+
+What it is based on: this morning's list of posts from Instagram, compared with the new system's list of reels it made.
+
+What you need to do: decide whether the old system keeps posting. (1) Keep it: the page stays active while the new system has no reels of its own ready; this message then comes once a day. (2) Stop it: only reels you approve in the new system get posted. Claude's advice: keep it until the new system has at least 4 reels you have approved, then stop it. To answer, tell Claude in the project chat on your computer: keep the old system, or stop the old system."
+2026-12-23T20:04-0024,2026-12-23 20:04,ping,whatsapp,Note: open pull requests could not be listed (gh not available).
+2026-12-23T22:00-0025,2026-12-23 22:00,update,whatsapp,"# Nightly update, 23 Dec 2026
+Last updated: 23 Dec 2026 · the send line gives --now (ag1: three test runs stamped the real clock and two then edited the outbox by hand) · part 4 from the day's bank and trending lines (ag1: the 9 Jan update said no topic was added when TB-13 was) · part 7 also names a catch-up after the host was down, old-folder changes, messages sent by email instead, a pause (batch 14) · 22 Dec 2026 · how to tell the computer is off (batch 5) · messages go through the one outbox, _tools/outbox.py · first version · owner: the founder
+
+Nightly update — 2026-12-23 22:00 IST
+
+1. Today's reels: the new system posted no reels today. The old reel system on your computer posted four reels on Monday 21 December and Tuesday 22 December: S140 · RBI ne 4 December 2026 ko repo rate 5.50% se 6% kiya. To kya (4 days old, 1,351 views so far); S182 · Job chhodi to PF par interest band ho jaata hai? 3 saal PF j (4 days old, 4,599 views so far, about 3 times what a normal reel gets in its first week); S119 · Flight ticket raat-o-raat mehnga? App ne meri search dekh li (3 days old, 1,799 views so far); and S187 · 22 se saving shuru karu ya 30 se? ₹2,000 mahine ka sapna (3 days old, 1,218 views so far). The morning email has the full numbers.
+
+2. The page: 42 followers now, up 2 since Monday 21 December and up 19 in the last 7 days. 53 reels posted, 147,421 total views, about 0.79 new followers per reel. Next milestone is 500 followers by 21 January 2027, which is 29 days away, needing about 16 new followers a day. Today we are gaining 2.7 a day, so we are behind.
+
+3. Reels that crossed a mark today: S182 reached 4,599 views at its 48-hour check, about 3 times what a normal reel gets in its first week (about 1,500). S186 reached 7,016 views at 5 days, about 4.6 times normal. S134 is still at 10,506 views after 7 days, about 6.9 times normal. S124 is at 13,072 views after 7 days, about 8.6 times normal. No belief status moved today.
+
+4. What the agent did today: the 08:00 pull of 23 December filled the numbers. The ledger was updated with the yes_at column. No topics were added or dropped in the bank or trending list. No pages were rewritten.
+
+5. What it needs from you: the shelf now has 3 reels you approved today at 3:43 PM — S193 · Proof nahi diye, TDS kat gaya, S194 · CTC 12 lakh, haath mein itna kam?, and S195 · Job badli to purana PF phas gaya — but none are posted yet. A follow-up request for S182 is waiting at the desk; it needs your yes by 25 December at 9:23 AM if it is to post in the earliest slot. Nothing else needs your decision.
+
+6. Tomorrow (Friday 24 December): 12:00 money — empty, no approved shelf reel of that kind ready; 6 PM ambition — empty, no approved shelf reel of that kind ready. Default from the plan.
+
+7. What failed: the host was down on Tuesday 22 December 2026 — there was no daily update file, no pull folder, and no failed pull file for that day. Late: written on 23 December, the host was down on 22 December. That day holds no numbers of its own. The old reel system changed nothing since 22 December (old_folder.py report found nothing). No message went by email yesterday (send_outbox.py found none for 22 December). The system is not paused. The computer's last event was at 5:51 PM today, so it is on.
+
+Messages sent since the last update (23 December 01:06) on the nightly channel:
+- 03:02 update,nightly: daily run 2026-12-23: pull exists (2026-12-23 08:00); no new topics; no trending candidates; no outside sources reached; shelf empty; no milestone due today; re-ranked bank and trending with no changes
+- 03:18 update,nightly: late: S123's 48-hour read was due 2026-12-18, the pull failed
+- 08:50 update,nightly: verdict job run 2026-12-23 08:50: starting
+- 08:50 update,nightly: verdict job 2026-12-23: S193 test reel not in ledger; no 7d or 28d numbers for any reel posted 2026-12-21 or later; pull of 2026-12-23 08:00 has no 7d/28d data yet
+- 08:50 update,nightly: verdict job 2026-12-23: S193 not in ledger; no 7d numbers for S140, S182, S119, S187 (posted 2026-12-21); pull of 2026-12-23 08:00 has 48h only
+- 08:50 update,nightly: verdict job 2026-12-23: S193 added to viewer evidence
+- 08:50 update,nightly: verdict job 2026-12-23: S193 verdict written; no 7d/28d numbers yet for posted 2026-12-21 reels; beliefs not moved
+- 08:50 update,nightly: verdict job 2026-12-23: S193 added to learning/PLAYBOOK.md evidence; viewer/VIEWER.md updated
+- 08:50 update,nightly: verdict job 2026-12-23 complete: S193 verdict written; no belief moves; no test completion; no change notice needed
+
+What you need to do: nothing for now. The three test reels are ready for your eyes when you have time. If you want the S182 follow-up to post, say yes S182 at the approval screen on your computer before 25 December 9:23 AM.
+"
+2026-12-24T07:05-0026,2026-12-24 07:05,alarm,ping,"Still true since 2026-12-23: Only 3 finished reels with your yes are waiting to be posted (S193 · Proof nahi diye, TDS kat gaya? ₹31,200 refund bankar lautega, S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, S195 · Job badli to PF phas gaya? Ek UAN, umar bhar). The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+"
+2026-12-24T08:00-0027,2026-12-24 08:00,summary,email,"Your reels this morning, Thu 24 Dec: 42 followers
+
+YOUR PAGE
+Followers: 42 (+0 since Wed 23 Dec, +19 in the last 7 days).
+All your reels together: 151,078 views, across 59 posts.
+A normal reel of ours gets about 1,568 views in its first week (the middle of our last 28 reels). Every reel below is compared to that.
+Numbers from Instagram at Thu 24 Dec, 08:00; ""since the last numbers"" means since Wed 23 Dec, 08:00.
+
+YOUR REELS FROM THE LAST 7 DAYS: 14 reels, newest first
+
+X006 · a post this system did not make
+Posted: Wed 23 Dec, 18:01 (yesterday)
+Views: 2,157 (new since the last numbers)
+Already 1.4 times what a normal reel gets in its whole first week, with 6 days of its first week left: doing well.
+27% of viewers swiped away in the first seconds; on average people watched 19 seconds.
+Likes 30 · comments 0 · shares 0 · saves 1
+https://www.instagram.com/reel/DhSogavs4Dt/
+
+X005 · a post this system did not make
+Posted: Wed 23 Dec, 12:01 (yesterday)
+Views: 1,351 (new since the last numbers)
+So far 86% of what a normal reel gets in its first week, with 6 days of its first week left.
+35% of viewers swiped away in the first seconds; on average people watched 15 seconds.
+Likes 11 · comments 1 · shares 0 · saves 0
+https://www.instagram.com/reel/DhR_TzLKq7Y/
+
+X004 · a post this system did not make
+Posted: Tue 22 Dec, 18:01 (2 days ago)
+Views: 158 (+20 since the last numbers)
+So far 10% of what a normal reel gets in its first week, with 5 days of its first week left.
+44% of viewers swiped away in the first seconds; on average people watched 12 seconds.
+Likes 0 · comments 0 · shares 0 · saves 0
+https://www.instagram.com/reel/DhQDsVIhtaM/
+
+X003 · a post this system did not make
+Posted: Tue 22 Dec, 12:01 (2 days ago)
+Views: 1,673 (+0 since the last numbers)
+Already 1.1 times what a normal reel gets in its whole first week, with 5 days of its first week left: doing well.
+31% of viewers swiped away in the first seconds; on average people watched 34 seconds.
+Likes 41 · comments 0 · shares 0 · saves 3
+https://www.instagram.com/reel/DhPahVxg1eM/
+
+X002 · Bank doob gaya to Papa ke ₹8 lakh gaye? Nahi! Har bank mein ₹5 lakh tak beema ha
+Posted: Mon 21 Dec, 18:01 (3 days ago)
+Views: 1,429 (+6 since the last numbers)
+So far 91% of what a normal reel gets in its first week, with 4 days of its first week left.
+30% of viewers swiped away in the first seconds; on average people watched 17 seconds.
+Likes 18 · comments 0 · shares 1 · saves 0
+https://www.instagram.com/reel/DhNe4knTdh6/
+
+X001 · Thela kholna hai? ₹5,100 ki sale hui, par jar mein kitna bacha? ₹0. Hisaab: ₹4,5
+Posted: Mon 21 Dec, 12:00 (3 days ago)
+Views: 1,577 (+3 since the last numbers)
+Already 1.0 times what a normal reel gets in its whole first week, with 4 days of its first week left: doing well.
+33% of viewers swiped away in the first seconds; on average people watched 18 seconds.
+Likes 14 · comments 0 · shares 1 · saves 0
+https://www.instagram.com/reel/DhM1ovayWvG/
+
+S187 · 22 se saving shuru karu ya 30 se? ₹2,000 mahine ka sapna 🌱 ₹
+Posted: Sun 20 Dec, 18:00 (4 days ago)
+Views: 1,219 (+1 since the last numbers)
+So far 78% of what a normal reel gets in its first week, with 3 days of its first week left.
+33% of viewers swiped away in the first seconds; on average people watched 16 seconds of 37.
+Likes 16 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhK6CpiPkcA/
+
+S119 · Flight ticket raat-o-raat mehnga? App ne meri search dekh li
+Posted: Sun 20 Dec, 12:00 (4 days ago)
+Views: 1,800 (+1 since the last numbers)
+Already 1.1 times what a normal reel gets in its whole first week, with 3 days of its first week left: doing well.
+24% of viewers swiped away in the first seconds; on average people watched 23 seconds of 43.
+Likes 20 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhKQ4CqhTYM/
+
+S182 · Job chhodi to PF par interest band ho jaata hai? 3 saal PF j
+Posted: Sat 19 Dec, 18:01 (5 days ago)
+Views: 4,611 (+12 since the last numbers)
+Already 2.9 times what a normal reel gets in its whole first week, with 2 days of its first week left: doing well.
+27% of viewers swiped away in the first seconds; on average people watched 18 seconds of 32.
+Likes 54 · comments 0 · shares 2 · saves 18
+New followers from this reel (read by hand on 2026-12-21): 3
+https://www.instagram.com/reel/DhIVUpJPqAl/
+
+S140 · RBI ne 4 December 2026 ko repo rate 5.50% se 6% kiya. To kya
+Posted: Sat 19 Dec, 12:00 (5 days ago)
+Views: 1,352 (+1 since the last numbers)
+So far 86% of what a normal reel gets in its first week, with 2 days of its first week left.
+37% of viewers swiped away in the first seconds; on average people watched 16 seconds of 40.
+Likes 14 · comments 0 · shares 1 · saves 1
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhHsFU8oHgC/
+
+S186 · PF mat katwao, in-hand badhega? Pehli naukri mein ₹1,800 har
+Posted: Fri 18 Dec, 18:01 (6 days ago)
+Views: 7,041 (+25 since the last numbers)
+Already 4.5 times what a normal reel gets in its whole first week, with 1 day of its first week left: a hit.
+24% of viewers swiped away in the first seconds; on average people watched 21 seconds.
+Likes 99 · comments 0 · shares 11 · saves 17
+New followers from this reel (read by hand on 2026-12-21): 3
+https://www.instagram.com/reel/DhFwjGFR3zN/
+
+S191 · ₹500 se achaar ka karobaar: Krishna Yadav ji ki sachchi kaha
+Posted: Fri 18 Dec, 12:00 (6 days ago)
+Views: 445 (+0 since the last numbers)
+So far 28% of what a normal reel gets in its first week, with 1 day of its first week left.
+40% of viewers swiped away in the first seconds; on average people watched 9 seconds of 40.
+Likes 2 · comments 0 · shares 0 · saves 2
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhFHQtSwVW4/
+
+S130 · Aapki sale wali aakhiri jacket kitne ki thi? Ek number likh
+Posted: Thu 17 Dec, 18:01 (7 days ago)
+Views: 414 (+0 since the last numbers)
+So far 26% of what a normal reel gets in its first week, its first week ends today.
+40% of viewers swiped away in the first seconds; on average people watched 14 seconds of 54.
+Likes 3 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhDLthAKyv1/
+
+S137 · CIBIL score khud check karne par gir jaata hai kya? Nahi! Kh
+Posted: Thu 17 Dec, 12:00 (7 days ago)
+Views: 1,143 (+0 since the last numbers)
+So far 73% of what a normal reel gets in its first week, its first week ends today.
+39% of viewers swiped away in the first seconds; on average people watched 14 seconds of 40.
+Likes 12 · comments 0 · shares 0 · saves 0
+New followers from this reel (read by hand on 2026-12-21): 0
+https://www.instagram.com/reel/DhCic54ByCT/
+
+THE 7 DAYS BEFORE THAT: 12 reels, first-week views
+- 16 Dec S123 · FD par TDS kata, to paisa gaya? Nahi! ₹12,000: 3,214 (2.0 times normal, well above normal)
+- 16 Dec S134 · Gira hua share ""wapas aane do"" bolke pakde ba: 10,513 (6.7 times normal, a hit)
+- 15 Dec S122 · PF nikala to ₹60,000 tax? Ye darr kitna sach : 10,261 (6.5 times normal, a hit)
+- 15 Dec S135 · Personal loan jaldi chukaya to penalty lagegi: 1,313 (0.8 times normal, about normal)
+- 14 Dec S131 · Credit card se ATM cash nikala, to pehle din : 1,670 (1.1 times normal, about normal)
+- 14 Dec S125 · Ek EMI chhooti to jail? Nahi! Ek missed EMI k: 824 (0.5 times normal, below normal)
+- 12 Dec S121 · ₹1 lakh bonus pe ₹31,200 tax? Ye darr hai. As: 1,614 (1.0 times normal, about normal)
+- 12 Dec S133 · ITR late bhara to ₹5,000 fine lagta hai? Haan: 1,314 (0.8 times normal, about normal)
+- 11 Dec S129 · Credit card ka sirf minimum due bhara, to poo: 1,323 (0.8 times normal, about normal)
+- 11 Dec S124 · Card band kiya to CIBIL 780 se 600? Ruko, peh: 13,072 (8.3 times normal, a hit)
+- 10 Dec S112 · ₹2 swipe mein VIP Airport Lounge sach mein FR: 1,438 (0.9 times normal, about normal)
+- 10 Dec S065 · Kalu ki fees bachi, par wo patte Chinki ke ki: 1,547 (1.0 times normal, about normal)
+
+IN SHORT
+Of the 12 reels with a full first week: 3 hits (3 times normal or more: S124, S134, S122); best S124 (8.3 times), weakest S125 (0.5 times).
+Of the 14 newer reels, still in their first week: doing best so far S186 (4.5 times a normal week already).
+
+What you need to do: nothing. This is for your information; it comes every morning after Instagram's numbers arrive.
+Instagram does not tell this system how many followers each reel brought. That number appears only where it was read by hand, so it is missing for most reels."
+2026-12-24T08:05-0028,2026-12-24 08:05,alarm,whatsapp,"ALARM: 1 reel went up on Instagram that no system planned
+
+What happened: 1 reel went up that neither this system nor the old system's booked list (data/old_booked.csv) has: Wed 23 Dec at 12:01 """" (1,351 views so far, https://www.instagram.com/reel/DhR_TzLKq7Y/).
+
+Why it matters: Nothing should post without your yes. Someone, or a tool, may be posting to the page, or a booking was missed when the old system's list was taken.
+
+What it is based on: this morning's list of posts from Instagram, compared with this system's reels and the old system's booked list.
+
+What you need to do: check the posts in Meta Business Suite (Content, then Published). If you posted them yourself, tell Claude in the project chat so it adds them; if not, change your Instagram password.
+You will not get this message again for these reels; it comes again only when another such reel appears."
+2026-12-24T08:30-0029,2026-12-24 08:30,update,ping,"The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-24-0836-daily on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-24.md is not on the daily job's Writes list . Tell Claude in the project chat whether to keep it."
+2026-12-24T10:00-0030,2026-12-24 10:00,ping,whatsapp,"Needs your decision: 2 things waiting for your yes (Thu 24 Dec 10:00)
+
+What is waiting for your yes, soonest deadline first:
+1. A change to how the system works: the whole new system: rules, scripts and jobs (its number is PR1). No deadline. Type: YES PR1   or   NO PR1 <why>
+2. A change to how the system works: the slot rule: week/PLAN.md (its number is PR2). No deadline. Type: YES PR2   or   NO PR2 <why>
+
+Also for your information:
+- Still true since 2026-12-23: Only 3 finished reels with your yes are waiting to be posted (S193 · Proof nahi diye, TDS kat gaya? ₹31,200 refund bankar lautega, S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, S195 · Job badli to PF phas gaya? Ek UAN, umar bhar). The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+- The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-24-0836-daily on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-24.md is not on the daily job's Writes list . Tell Claude in the project chat whether to keep it.
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
+2026-12-24T12:34-0031,2026-12-24 12:34,update,whatsapp,"The graph job ran today. The retention graphs for S193, S194 and S195 are missing from data/graphs/ (only .gitkeep is there). The beat maps were read, but without the graph points the hold and drop values could not be filled. The graph_check status is unchecked. The founder should check whether the hand reading pushed the graph files, or run it again."

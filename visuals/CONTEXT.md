@@ -22,5 +22,5 @@ Read `SHOW.md`, then `TESTS.md` for the house look, then that look's `SKILL.md`.
 ## Rules for this folder
 
 - A look that needs the dogs redrawn is rejected.
-- Only the founder moves a look from swatch to pilot, and from test to house.
+- Only the founder moves a look from swatch to pilot, and from test to house. A move to pilot first runs `_tools/look_gate.py check <look>`, which allows it only after his `PICK <look>` at the desk.
 - At most one look test at a time.

@@ -1,6 +1,6 @@
 # Visual tests
 
-Last updated: 21 Dec 2026 · first version, from the build plan (Decision 6) · owner: the founder (the agent proposes)
+Last updated: 22 Dec 2026 · verdicts need 2 of 3 pairs (founder, 22 Dec) · 21 Dec 2026 · first version, from the build plan (Decision 6) · owner: the founder (the agent proposes)
 
 ## Now
 
@@ -21,7 +21,7 @@ Last updated: 21 Dec 2026 · first version, from the build plan (Decision 6) · 
 | 3. Pick | The founder chooses by eye which swatches go on. The agent cannot judge beauty | **The founder** |
 | 4. Pilot | The look is written as a draft skill (`styles/<name>/`, status `pilot`) and one full reel is made in it | |
 | 5. Paired test | **The same script is made in the house look and the challenger.** The house half posts Wednesday noon, the challenger Wednesday 6 PM (`week/PLAN.md`). **Three pairs before any verdict** | |
-| 6. Verdict | Judged on skip rate, the share still watching at the end of the hook, average watch time, and follows per 1,000 views. **A look with more views but fewer follows is not made house** | The agent proposes; **the founder says yes** |
+| 6. Verdict | Judged on skip rate, the share still watching at the end of the hook, average watch time, and follows per 1,000 views. **A look with more views but fewer follows is not made house**; a winner needs the minimum difference in `learning/BUDGET.md` (30%, each side at least 5 follows, and at least 2 of the 3 pairs won) | The agent proposes; **the founder says yes** |
 | 7. Outcome | **House**, **rotation** (wins for one kind of reel), or **retired** (moved to `_archive/` with why) | **The founder** |
 
 This is how Madhubani was chosen on 6 Dec 2026: four folk styles on one scene, and the founder picked one.

@@ -1,6 +1,6 @@
 # The viewer
 
-Last updated: 21 Dec 2026 · first version, from the proposal (section 4.1) · owner: the founder (the agent adds evidence)
+Last updated: 23 Dec 2026 · the verdicts' evidence moved to `EVIDENCE.md` (S122, S131), so this rule page holds no data the host writes (review 8, R8-04) · 21 Dec 2026 · first version, from the proposal (section 4.1) · owner: the founder
 
 ## Who he is
 
@@ -21,7 +21,7 @@ How sure: **guess** (our belief, not yet checked), **research** (outside researc
 | His year | Tax-proof season (January), Budget (1 Feb), appraisal and bonus (March to April), Form 16 and tax filing (June to July), job switches | known dates | `topics/CALENDAR.md` |
 | Who is around him | Office friends, flatmates, batchmates, a younger sibling, parents | guess | |
 
-When a verdict bears on a line, the agent adds the reel to that line's evidence. It does not change a line's wording; it may propose a change at the monthly review.
+When a verdict bears on a line, the agent adds a row to `EVIDENCE.md` (the column above is the proposal's evidence of 21 Dec 2026). It does not change this page or a line's wording; it may propose a change at the monthly review.
 
 ## Why him
 

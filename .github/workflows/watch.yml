@@ -1,0 +1,39 @@
+# The watcher on GitHub's own machines (review 11; _tools/gh_watch.py, case R103, agent/HOSTING.md "The GitHub watcher").
+# Last updated: 24 Dec 2026 · re-pinned: answers merged in from a working branch count, a squash only for pages its pull request changed, events-only commits after the approved head (review 14) · re-pinned: a squash merge held to the approved head, only its own issues trusted (review 13) · 23 Dec 2026 · first version
+# It only reads the repo and opens issues ("Watcher: ..."), which GitHub emails to the founder. The host's GitHub key
+# must not have the "Workflows" permission, so the host cannot change this file. It runs the copy of gh_watch.py pinned
+# below by its git blob id, never the copy in the pushed commit: a host that edits _tools/gh_watch.py changes nothing
+# here. To update the watcher: commit the new gh_watch.py, then set PIN to `git rev-parse HEAD:_tools/gh_watch.py`
+# (from the computer, whose login may change workflow files).
+name: watch
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    if: github.event_name != 'push' || github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: the pinned watcher
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIN: 59297c4fafcd1a90028841bcf455558a6a1f05bb
+        run: |
+          if ! git cat-file blob "$PIN" > "$RUNNER_TEMP/gh_watch.py" 2>/dev/null; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Watcher: its pinned script is missing" \
+              --body "The watcher could not find its pinned script ($PIN) in the repo's history, so nothing was checked on this run. Tell Claude in the project chat on your computer."
+            exit 1
+          fi
+          python3 -I "$RUNNER_TEMP/gh_watch.py" --root "$GITHUB_WORKSPACE" --issue

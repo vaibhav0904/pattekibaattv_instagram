@@ -1,0 +1,19 @@
+S195 · "Job badli to purana PF phas gaya" (TB-01) · Madhubani · test reel, second round of build Phase D, 23 Dec 2026 · not offered, not posted
+Beliefs used: P-01 (salary-slip topic: PF), P-07 (Kalu at the moment of the switch, fear number ₹1.8 lakh), P-08 (answer held past 10 s while he checks his own UAN), P-09 (a rule he will need at every switch), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1 as S193. The fixed ending (Darr vs Asal show line) is cut in after the last line.
+
+s01_kalu: [panicked] नौकरी बदली, पुराना पीएफ फँस गया!
+s02_kalu: [worried] तीन साल का एक लाख अस्सी हज़ार, पुरानी कंपनी में अटका!
+s03_chinki: रुक। तेरा यूएएन नंबर बदला क्या?
+s04_kalu: यूएएन? वो तो वही है।
+s05_chinki: [teasing] तो फँसा कैसे? घर बदला था, तो नाम भी बदल गया था?
+s06_kalu: [sad] नाम तो कालू ही है!
+s07_nana: पीएफ का नाम है यूएएन। एक यूएएन, उम्र भर। नई नौकरी बस नया डिब्बा जोड़ती है।
+s08_chinki: पोर्टल पर ट्रांसफर डाल। ज़्यादातर केस में पुरानी कंपनी की हाँ भी नहीं चाहिए।
+s09_kalu: [curious] और मेरे तीन साल?
+s10_nana: जुड़ जाते हैं। तीन और दो, पूरे पाँच साल, टैक्स के हिसाब में भी।
+s11_kalu: [happy] मतलब पीएफ फँसा नहीं, मेरे साथ चलता है!
+
+Tags (for the ledger row; values from reels/TAGS.md):
+kind money · viewer salaried · profile_line What worries him · test none · pair none · story yes · joke yes · joke_style situational · side_character no · opening number-in-your-face · look madhubani · motions camera-always-moves;leaf-flight;lip-sync-acting;number-card-reveal · camera mixed · pace fast · why_now no (evergreen; switches peak March to May) · length_s from the finished reel
+Forecast: 3 followers by day 7, because P-01, S182 and S186 (3 follows each); TB-01's bank forecast is 3.

@@ -1,0 +1,472 @@
+{
+ "made_by": "tests/compute_expected.py",
+ "slots": [
+  {
+   "review": "2030-01-14",
+   "move": null,
+   "waits": null,
+   "counted_last4": {
+    "ambition": [
+     "H013-",
+     "H017M",
+     "H022-",
+     "H027-"
+    ],
+    "manoj": [
+     "H012M"
+    ],
+    "money": [
+     "H023-",
+     "H024W",
+     "H025-",
+     "H028-"
+    ],
+    "sonu": [
+     "H026W"
+    ]
+   }
+  },
+  {
+   "review": "2030-01-21",
+   "move": null,
+   "waits": null,
+   "counted_last4": {
+    "ambition": [
+     "H027-",
+     "T003-",
+     "T008M",
+     "T013M"
+    ],
+    "manoj": [
+     "H012M",
+     "T012W"
+    ],
+    "money": [
+     "T009M",
+     "T010-",
+     "T011M",
+     "T014M"
+    ],
+    "sonu": [
+     "H026W"
+    ]
+   }
+  },
+  {
+   "review": "2030-01-28",
+   "move": null,
+   "waits": {
+    "to": null,
+    "from": "ambition",
+    "why": "followers per reel over the last 4 weeks: manoj 7.0 from 1 full-week reel, money 3.1 from 18 full-week reels, sonu 7.0 from 1 full-week reel; no test of the rule settles which group: nothing moves until the founder answers"
+   },
+   "counted_last4": {
+    "ambition": [
+     "T008M",
+     "T013M",
+     "T017M",
+     "T027M"
+    ],
+    "manoj": [
+     "H012M",
+     "T012W"
+    ],
+    "money": [
+     "T021M",
+     "T023M",
+     "T025M",
+     "T028-"
+    ],
+    "sonu": [
+     "H026W",
+     "T026W"
+    ]
+   }
+  },
+  {
+   "review": "2030-02-04",
+   "move": null,
+   "waits": null,
+   "counted_last4": {
+    "ambition": [
+     "T027M",
+     "T031-",
+     "T036M",
+     "T041M"
+    ],
+    "manoj": [
+     "H012M",
+     "T012W",
+     "T040M"
+    ],
+    "money": [
+     "T037-",
+     "T038-",
+     "T039M",
+     "T042-"
+    ],
+    "sonu": [
+     "H026W",
+     "T026W"
+    ]
+   }
+  }
+ ],
+ "slots_late_review_2030_01_29": {
+  "review": "2030-01-29",
+  "move": {
+   "to": "sonu",
+   "from": "ambition",
+   "why": "followers per reel over the last 4 weeks: manoj 7.0 from 1 full-week reel, money 2.8 from 20 full-week reels, sonu 7.0 from 2 full-week reels"
+  },
+  "waits": null,
+  "counted_last4": {
+   "ambition": [
+    "T008M",
+    "T013M",
+    "T017M",
+    "T027M"
+   ],
+   "manoj": [
+    "H012M",
+    "T012W"
+   ],
+   "money": [
+    "T025M",
+    "T028-",
+    "T029M",
+    "T030M"
+   ],
+   "sonu": [
+    "H026W",
+    "T026W"
+   ]
+  }
+ },
+ "beliefs": {
+  "P-05": {
+   "start_status": "backed",
+   "in_start_playbook": [],
+   "listed_not_counted": [
+    {
+     "reel": "T051",
+     "decided_on": "2030-02-11 10:00:00",
+     "why": "under 500 views"
+    }
+   ],
+   "final": "guess",
+   "moves": [
+    {
+     "reel": "H010",
+     "for": true,
+     "decided_on": "2030-01-07 10:00:00",
+     "before": "backed",
+     "after": "backed"
+    },
+    {
+     "reel": "H015",
+     "for": true,
+     "decided_on": "2030-01-10 10:00:00",
+     "before": "backed",
+     "after": "backed"
+    },
+    {
+     "reel": "H023",
+     "for": false,
+     "decided_on": "2030-01-14 10:00:00",
+     "before": "backed",
+     "after": "backed"
+    },
+    {
+     "reel": "T039",
+     "for": false,
+     "decided_on": "2030-02-04 10:00:00",
+     "before": "backed",
+     "after": "guess"
+    }
+   ]
+  },
+  "P-06": {
+   "start_status": "backed",
+   "in_start_playbook": [
+    [
+     "H002",
+     "for",
+     "2030-01-01 08:30:00"
+    ],
+    [
+     "H007",
+     "for",
+     "2030-01-04 08:30:00"
+    ]
+   ],
+   "listed_not_counted": [],
+   "final": "backed",
+   "moves": [
+    {
+     "reel": "H018",
+     "for": true,
+     "decided_on": "2030-01-09 08:30:00",
+     "before": "backed",
+     "after": "backed"
+    },
+    {
+     "reel": "H021",
+     "for": true,
+     "decided_on": "2030-01-11 08:30:00",
+     "before": "backed",
+     "after": "backed"
+    }
+   ]
+  },
+  "P-07": {
+   "start_status": "guess",
+   "in_start_playbook": [],
+   "listed_not_counted": [],
+   "final": "guess",
+   "moves": []
+  },
+  "P-08": {
+   "start_status": "dropped",
+   "in_start_playbook": [],
+   "listed_not_counted": [
+    {
+     "reel": "H009",
+     "decided_on": "2030-01-05 08:30:00",
+     "why": "no clear result"
+    },
+    {
+     "reel": "H025",
+     "decided_on": "2030-01-13 08:30:00",
+     "why": "no clear result"
+    }
+   ],
+   "final": "dropped",
+   "moves": [
+    {
+     "reel": "H014",
+     "for": false,
+     "decided_on": "2030-01-07 08:30:00",
+     "before": "dropped",
+     "after": "dropped"
+    },
+    {
+     "reel": "T041",
+     "for": true,
+     "decided_on": "2030-02-04 08:30:00",
+     "before": "dropped",
+     "after": "dropped"
+    }
+   ]
+  },
+  "P-09": {
+   "start_status": "guess",
+   "in_start_playbook": [],
+   "listed_not_counted": [],
+   "final": "guess",
+   "moves": [
+    {
+     "reel": "H026",
+     "for": true,
+     "decided_on": "2030-01-13 08:30:00",
+     "before": "guess",
+     "after": "guess"
+    },
+    {
+     "reel": "T026",
+     "for": true,
+     "decided_on": "2030-01-27 08:30:00",
+     "before": "guess",
+     "after": "guess"
+    }
+   ]
+  }
+ },
+ "r14_if_low_view_reels_were_counted": [
+  {
+   "reel": "T051",
+   "for": false,
+   "decided_on": "2030-02-11 10:00:00",
+   "before": "guess",
+   "after": "dropped"
+  }
+ ],
+ "health_2030_01": {
+  "verdicts_in_january": 62,
+  "mean_abs_forecast_error": 0.55,
+  "hit_flags": [
+   {
+    "reel": "T015",
+    "band_at_7d": "above"
+   }
+  ],
+  "trending_passed": [
+   {
+    "reel": "N01R",
+    "band_at_7d": "above",
+    "times_usual": 1.95
+   },
+   {
+    "reel": "N02R",
+    "band_at_7d": "above",
+    "times_usual": 1.61
+   }
+  ],
+  "proven_beliefs_tested_in_january": [],
+  "note": "Follows here are the true 7-day follows; the ledger's come from readings, so allow 0.1."
+ },
+ "score_lines_2030_01": {
+  "matched": 31,
+  "lines": {
+   "1": {
+    "high_n": 28,
+    "low_n": 3,
+    "high_mean": 2.75,
+    "low_mean": 1.33,
+    "verdict": "not enough yet"
+   },
+   "2": {
+    "high_n": 8,
+    "low_n": 23,
+    "high_mean": 2.75,
+    "low_mean": 2.57,
+    "verdict": "did not predict"
+   },
+   "3": {
+    "high_n": 29,
+    "low_n": 2,
+    "high_mean": 2.66,
+    "low_mean": 2.0,
+    "verdict": "not enough yet"
+   },
+   "4": {
+    "high_n": 25,
+    "low_n": 6,
+    "high_mean": 3.16,
+    "low_mean": 0.33,
+    "verdict": "predicted results"
+   },
+   "5": {
+    "high_n": 31,
+    "low_n": 0,
+    "high_mean": 2.61,
+    "low_mean": 0.0,
+    "verdict": "not enough yet"
+   },
+   "6": {
+    "high_n": 18,
+    "low_n": 13,
+    "high_mean": 2.44,
+    "low_mean": 2.85,
+    "verdict": "did not predict"
+   },
+   "7": {
+    "high_n": 31,
+    "low_n": 0,
+    "high_mean": 2.61,
+    "low_mean": 0.0,
+    "verdict": "not enough yet"
+   }
+  },
+  "note": "True 7-day follows; the ledger's come from the latest reading at 7 days or more, so compare verdicts and counts."
+ },
+ "verdict_bands": {
+  "H001": "usual",
+  "H002": "usual",
+  "H003": "usual",
+  "H004": "usual",
+  "H005": "usual",
+  "H006": "above",
+  "H007": "usual",
+  "H008": "usual",
+  "H009": "usual",
+  "H010": "usual",
+  "H011": "usual",
+  "H012": "below",
+  "H013": "usual",
+  "H014": "usual",
+  "H015": "above",
+  "H016": "usual",
+  "H017": "usual",
+  "H018": "usual",
+  "H019": "usual",
+  "H020": "above",
+  "H021": "usual",
+  "H022": "usual",
+  "H023": "usual",
+  "H024": "above",
+  "H025": "usual",
+  "H026": "above",
+  "H027": "usual",
+  "H028": "usual",
+  "T001": "usual",
+  "T002": "usual",
+  "T003": "usual",
+  "T004": "usual",
+  "T005": "usual",
+  "T006": "above",
+  "T007": "usual",
+  "T008": "below",
+  "T009": "usual",
+  "T010": "usual",
+  "T011": "usual",
+  "T012": "above",
+  "T013": "below",
+  "T014": "usual",
+  "T015": "above",
+  "T016": "usual",
+  "T017": "below",
+  "N01R": "above",
+  "T019": "usual",
+  "T020": "usual",
+  "T021": "usual",
+  "F001": "above",
+  "T023": "usual",
+  "N02R": "above",
+  "T025": "below",
+  "T026": "above",
+  "T027": "below",
+  "T028": "usual",
+  "T029": "usual",
+  "T030": "usual",
+  "T031": "usual",
+  "T032": "usual",
+  "T033": "usual",
+  "T034": "usual",
+  "T036": "below",
+  "T037": "usual",
+  "T038": "usual",
+  "T039": "usual",
+  "T040": "usual",
+  "T041": "usual",
+  "T042": "usual",
+  "T043": "usual",
+  "T018": "usual",
+  "T045": "above",
+  "T046": "usual",
+  "T047": "usual",
+  "T048": "usual",
+  "T049": "usual",
+  "T050": "usual",
+  "T051": "below",
+  "T052": "usual",
+  "T053": "usual",
+  "T054": "usual",
+  "T055": "usual",
+  "T056": "usual",
+  "T057": null,
+  "T058": null,
+  "T059": null,
+  "T060": null,
+  "T061": null,
+  "T062": null,
+  "T063": null,
+  "T064": null,
+  "T065": null,
+  "T066": null,
+  "T067": null,
+  "T068": null,
+  "T069": null,
+  "T070": null
+ }
+}

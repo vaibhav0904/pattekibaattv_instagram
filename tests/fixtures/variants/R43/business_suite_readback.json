@@ -1,0 +1,10 @@
+{
+ "readback_override": {
+  "T019": {
+   "fields": {
+    "slot": "2030-01-16 12:30"
+   },
+   "times": null
+  }
+ }
+}

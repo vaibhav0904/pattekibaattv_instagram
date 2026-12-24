@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs on every commit message: a message holding a token or password is refused, and is never shown back.
+# The computer's mark (review 10, R10-03): on the computer (git config pkb.machine computer) every commit message gets the
+# trailer "Pkb-Machine: computer"; the morning rule audit (_tools/rule_pages.py --audit) trusts a rule-page commit only
+# with it or through a pull request the founder said yes to. On the host a message carrying the mark is refused, and the
+# host's pre-push refuses a commit with it (_tools/job_guard.py). A --no-verify commit or push skips this: GitHub's
+# protection, the founder's (decisions/LOG.md, Open); the GitHub watcher (.github/workflows/watch.yml) names what slips by.
+root="$(git rev-parse --show-toplevel)"
+py=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c "" >/dev/null 2>&1 && { py="$c"; break; }; done
+[ -z "$py" ] && { echo "no working python found: the message check cannot run, so this is blocked" >&2; exit 1; }
+"$py" -X utf8 -I "$root/_tools/check_folder.py" --root "$root" --message "$1" >&2 || { echo "commit blocked: the message holds a secret" >&2; exit 1; }
+machine="$(git config --get pkb.machine)"
+# the mark is matched by one Python function (_tools/mark.py), exactly, ASCII, case-sensitive, the whole line (R11-02)
+if [ "$machine" = "host" ] && "$py" -X utf8 -I "$root/_tools/mark.py" looks "$1"; then
+  echo "commit refused: the message carries the computer's mark (Pkb-Machine), or a line made to look like it, which only the computer's hook adds" >&2; exit 1
+fi
+if [ "$machine" = "computer" ] && ! "$py" -X utf8 -I "$root/_tools/mark.py" has "$1"; then
+  git interpret-trailers --in-place --if-exists add --trailer "Pkb-Machine: computer" "$1" \
+    && "$py" -X utf8 -I "$root/_tools/mark.py" has "$1" || {
+    echo "commit refused: the computer's mark could not be added to the message" >&2; exit 1; }
+fi
+exit 0

@@ -1,6 +1,6 @@
 # The week
 
-Last updated: 21 Dec 2026 · first version, from the proposal (section 7) · owner: the founder
+Last updated: 24 Dec 2026 · the day the plan began (review 19) · followers per reel: full-week numbers only, and the tie-break (founder) · 22 Dec 2026 · the Saturday persona goes to the group with fewer reels · a miss is under 1,500 views or under usual, whichever is higher; low-view reels count as misses (founder, 22 Dec)
 
 ## Slots
 
@@ -21,17 +21,22 @@ The default layout (the agent may move reels inside it):
 
 ## How the split changes
 
-Checked at the Monday review, on reels with 7-day numbers.
+Founder's yes to the exact rule, 22 Dec 2026. Checked at the Monday review.
 
-- **A kind or test group gains a slot** when three of its reels beat the usual reel.
-- **It loses a slot** when four of its reels in a row fall below the usual reel.
-- **Where a gained slot comes from:** a group that lost one at the same review; if none did, the group with the fewest followers per reel over the last 4 weeks. (Founder, 21 Dec 2026.)
-- **No group goes below one slot** without the founder's yes.
-- **The cap on trending bumps** (two a week) moves by the same rule.
+- **The groups that hold slots:** money, ambition, Manoj and Sonu. A persona (Manoj or Sonu) starts in the Saturday test slot. **Which persona gets it:** the one with fewer reels posted since the plan began; on a tie, the one not posted in the Saturday slot last week (founder, 22 Dec 2026: "fewer reels"; the tie-break is Claude's, for his check). A gained slot makes one regular slot its own. The Wednesday test slot always holds the running look pair's challenger and is not a group. Trending reels, follow-ups and look pairs are not groups.
+- **Which reels count:** every reel of a group posted since its last slot change (or since the plan began), once its 7-day verdict exists. A reel with very few views counts too: it is a miss (founder, 22 Dec 2026).
+- **A win** is a reel at 1.5 times the usual reel or more at day 7 (the verdict band "above"). **A miss** is a reel under 1,500 views at day 7, or under the usual reel, whichever bar is higher (founder, 22 Dec 2026: "any reel reaching below 1,500 should be marked as a miss"). This is not the verdict band "below", which starts at 0.67 times usual.
+- **Gain a slot:** 3 wins among its last 4 counted reels (with at least 3 counted). **Lose a slot:** 4 misses in a row.
+- **The plan began:** 24 Dec 2026, the day this system took over from the old one. No reel posted before that day counts.
+- **At most one slot moves per review.** After a move, both groups' counts restart.
+- **Where a gained slot comes from:** a group that lost one at the same review; if none did, the group with the fewest followers per reel over the last 4 weeks (founder, 21 Dec 2026). **Where a lost slot goes, if no group gains:** the group with the most followers per reel over the last 4 weeks. **Two groups qualify to gain:** the one with more followers per reel over the last 4 weeks.
+- **Followers per reel, for these moves (founder, 24 Dec 2026):** only reels with full-week numbers count, that is, a follows reading taken 7 days or more after posting. **On a tie,** the group with more such reels wins; if still tied, the one whose slot count changed longest ago. If even that ties, nothing moves until the founder answers. `_tools/slot_count.py` names the group; nobody picks it by hand.
+- **No group goes below one slot** without the founder's yes at the desk.
+- **Trending bumps** are capped at two a week (Monday to Sunday, India time); the cap does not move.
 - **One hit is not a finding.** It triggers a follow-up (`SWAP.md`), and the follow-ups give three-reel evidence within a week.
 
 Every slot change sends a change notice.
 
-## Three a day
+## Never a third
 
-A third daily reel is a phase 1 test, not the default. It needs the founder's yes.
+**Never more than two reels a day, counting every kind. No extra slot, ever** (founder, 16 Dec 2026). A reel that finds no free slot waits.

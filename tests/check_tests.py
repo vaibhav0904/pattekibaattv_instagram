@@ -6,7 +6,8 @@ Prints a coverage table and exits with 1 if anything is wrong:
   - a case naming a story that does not exist;
   - a case naming a fixture file that does not exist;
   - a rehearsal case with no planted reel or event behind it, where one is needed;
-  - a fixture that looks real (an S film number, a real Instagram link, a 2026 date).
+  - a fixture that looks real (an S film number, a real Instagram link, a 2026 date);
+  - a case with more than one row in tests/results.csv (review 10, R10-05).
 """
 import csv
 import os
@@ -30,10 +31,10 @@ if len(stories) != len(set(stories)):
     problems.append("a story ID is used twice in STORIES.md")
 
 cases = {}
-for name in ("rehearsal.md", "unit.md"):
+for name in ("rehearsal.md", "unit.md", "system.md"):
     text = read(os.path.join(ROOT, "cases", name))
     for block in re.split(r"\n(?=#{2,3} [RU]-?[A-Z]?\d)", text):
-        m = re.match(r"#{2,3} ((?:R\d\d)|(?:U-[A-Z]\d+))", block)
+        m = re.match(r"#{2,3} ((?:R\d{2,3})|(?:U-[A-Z]\d+)) ", block)  # R100 and on (review 7)
         if not m:
             continue
         cid = m.group(1)
@@ -47,7 +48,7 @@ for cid, (named, block) in cases.items():
     for s in named:
         if s not in stories:
             problems.append(f"{cid}: names story {s}, which is not in STORIES.md")
-    for ref in re.findall(r"`(?:\.\./fixtures/)?((?:pulls|outside|chat|graphs|beats|leak|start|readings)/[^`\s]+)`", block):
+    for ref in re.findall(r"`(?:\.\./fixtures/)?((?:pulls|outside|chat|graphs|beats|leak|start|readings|variants)/[^`\s]+)`", block):
         if "<" in ref:
             continue
         if ref in MISSING_ON_PURPOSE:
@@ -56,6 +57,16 @@ for cid, (named, block) in cases.items():
             continue
         if not os.path.exists(os.path.join(FIX, ref)):
             problems.append(f"{cid}: refers to fixtures/{ref}, which does not exist")
+
+# One row per case in results.csv (review 10, R10-05): build_trace.py reads the last row of a case, so a second row
+# hides which result is meant. A new run replaces the case's row; the full history is in tests/runs/.
+with open(os.path.join(ROOT, "results.csv"), encoding="utf-8") as f:
+    seen = {}
+    for r in csv.DictReader(f):
+        seen[r["case"]] = seen.get(r["case"], 0) + 1
+for cid, n in seen.items():
+    if n > 1:
+        problems.append(f"tests/results.csv: {cid} has {n} rows; keep one per case (the newest)")
 
 covered = {s: [c for c, (named, _) in cases.items() if s in named] for s in stories}
 for s, cs in covered.items():

@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+R102,partly,2026-12-24,"script: tests/run_desk.py (case_r102; case_r102_prs in a git world with a bare remote; the enforcing gh stand-in) (r16)","36 of 36 [auto]: the 34 of r15 and 2 new (review 16): a GitHub clone always answers on phase-a-desk-outbox-cases; a staged change makes the desk refuse and record nothing; the agent lines not replayed",cfa50d1475da

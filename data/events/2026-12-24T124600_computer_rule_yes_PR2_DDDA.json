@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T124600_computer_rule_yes_PR2_DDDA.json",
+ "type": "rule_yes",
+ "film": "PR2",
+ "at": "2026-12-24 12:46",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR2",
+ "detail": {
+  "head": "e691c5e1eed1804cd25cc6072c7ac1fc0eb6f848"
+ }
+}

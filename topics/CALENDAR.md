@@ -1,8 +1,8 @@
 # His year
 
-Last updated: 21 Dec 2026 · first version · owner: the agent
+Last updated: 23 Dec 2026 · the January checks are written in `CALENDAR_CHECKS.md`, not here: this is a rule page (review 9, R9-04) · a Checked section each January (case R81) · 21 Dec 2026 · first version · owner: the founder (a rule page; changes by pull request)
 
-The dates that make a topic timely. The score's "Why now" line uses this page. Dates marked "check" are confirmed by the agent each year from official sources before use.
+The dates that make a topic timely. The score's "Why now" line uses this page. Dates marked "check" are confirmed by the agent each January from official sources before use, and each check is written in `CALENDAR_CHECKS.md`, a data page; this page is never written by a job.
 
 | When | What happens for him | Topics it can carry |
 |---|---|---|

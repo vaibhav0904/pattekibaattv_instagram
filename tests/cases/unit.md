@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 21 Dec 2026 · first version, for the founder's review
+Last updated: 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -16,7 +16,8 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Given:** the real ledger and `followers_history.csv` (**real**)
 - **Do:** run `build_scoreboard.py`
 - **Expect:**
-  - [auto] `scoreboard/NOW.md` shows 40 followers, 0.75 followers per reel, a usual reel of 1,528 views (median 7-day views of the 28 reels whose 7-day pull came on time; the earlier 1,577 was the median of lifetime views), 0.17 follows per 1,000 views over the last 28 reels and 0.27 all time, 3.1 new followers a day against 14.8 needed, and the next milestone
+  - [auto] every number on `scoreboard/NOW.md` equals the same number worked out separately by `run_auto.py` from the ledger and `followers_history.csv` on the day of the run (the values move with every pull, so none is fixed here)
+  - [auto] on the data of commit 29fecde (21 Dec 2026) it showed 40 followers, 0.75 followers per reel, a usual reel of 1,528 views (median 7-day views of the 28 reels whose 7-day pull came on time; the earlier 1,577 was the median of lifetime views), 0.17 follows per 1,000 views over the last 28 reels and 0.27 all time, 3.1 new followers a day against 14.8 needed, and the next milestone
   - [auto] it shows pace: new followers a day now, and the rate needed for the next milestone
 
 ## Viewer
@@ -35,7 +36,8 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Given:** a sandbox with one made-up verdict for a reel tagged with the profile line "What worries him"
 - **Do:** run `verdict.md`
 - **Expect:**
-  - [auto] the reel is listed under that line's evidence in `viewer/VIEWER.md`; nothing else in the page changes
+  - [auto] the reel is added as one row under that line in `viewer/EVIDENCE.md` (line, film, bands, for or against, date); `viewer/VIEWER.md` does not change
+  - [auto] through the host's hooks (the harness's git world, review 8, R8-04): the evidence row is committed on `main` and pushed; the same evidence written into `viewer/VIEWER.md` is refused as a rule page; `rule_pages.py` does not list `viewer/EVIDENCE.md`; `verdict.md` step 6b and `agent/SYNC.md`'s verdict row name `viewer/EVIDENCE.md`, and `viewer/CONTEXT.md` lists it (`tests/run_safety.py --only U-B2`)
 
 ## Topics
 
@@ -92,10 +94,10 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 ### U-F2 · The agent's reading matches a hand reading
 
 - **Stories:** F2
-- **Given:** three real reels, read by hand and by the agent through the insights-only login (**live**, Phase C)
+- **Given:** three real reels, read by the scheduled reading on the computer (`agent/local/hand-reading.md`) and by the founder looking at the same insights himself (**live**, Phase C)
 - **Expect:**
-  - [auto] follows, profile visits, non-follower share and age split match exactly
-  - [auto] graph points match within 2 seconds and 3 percentage points
+  - [auto] follows, non-follower share and age split match exactly
+  - [auto] while the graph switch is on (`data/READING_GUIDE.md`): graph points match within 2 seconds and 3 percentage points
 
 ### U-F3 · Every number says where it came from
 
@@ -120,7 +122,7 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Stories:** G1
 - **Given:** `../fixtures/beats/`
 - **Expect:**
-  - [auto] each file has the six beats in order, with no gaps or overlaps, ending at the reel's length
+  - [auto] each file has the six beats in order, with no gaps or overlaps, ending at the reel's length; a `side_character` row, where present, is an overlay inside those six (it may overlap them) and is not one of the six
   - [auto] each row has a line and a shot
 
 ### U-G3 · The graph is read into plain words
@@ -156,10 +158,11 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 ### U-I3 · Score weights are checked monthly
 
 - **Stories:** I3
-- **Given:** the rehearsal ledger at 31 Jan
-- **Do:** run `monthly.md`
+- **Given:** the rehearsal ledger at 31 Jan 23:00; each T reel has a bank topic and its seven line scores (`../fixtures/topic_lines.csv`, kept in the sandbox bank's "Made" table): line 4 planted to track follows, line 6 not; line 1 has only three reels at 3 or less
+- **Do:** run `monthly.md` (its score-line numbers come from `_tools/score_lines.py --month 2030-01`)
 - **Expect:**
-  - [auto] the monthly page shows, for each of the seven score lines, how well it matched the results
+  - [auto] for each of the seven lines, the reels on each side (4-5 against 3 or less) and the verdict equal `score_lines_2030_01` in `expected.json`: line 4 "predicted results", line 6 "did not predict", line 1 "not enough yet"; the page states how many reels were matched (31 of 62)
+  - [auto] with no `topic_id` nothing is matched and every line is "not enough yet" (the check can fail)
   - [auto] any change to the weights is a proposal, waiting for your yes
 
 ### U-I4 · The recipe changes slowly
@@ -178,16 +181,20 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Expect:**
   - [auto] one line for every change notice sent, with date, page, before, after and cause
   - [auto] the count matches the notices in the captured messages
+  - [auto] the page is newest first and every line has a before and an after: `_tools/outbox.py changes-check` fails on a planted page with an older line above a newer one and an empty before, naming both; the next `notice` (itself of an earlier time) puts every line in order and writes an empty before as "nothing", and the check passes (review 9, R9-12; `run_desk.py` case_outbox)
 
 ## Folder upkeep
 
 ### U-L1 · The root files hold only the map
 
 - **Stories:** L1
-- **Given:** `CLAUDE.md`, `AGENTS.md`
+- **Given:** `CLAUDE.md`, `AGENTS.md`; the harness's git world (a host and a computer clone, hooks on); the repo's history
 - **Expect:**
   - [auto] `CLAUDE.md` is one line
   - [auto] `AGENTS.md` is about 60 lines or fewer, and no rule, number or threshold in it also appears in a page
+  - [auto] on any machine, a commit that changes `AGENTS.md` but not its 'Last updated' line is refused by the pre-commit hook; with a new date line it is accepted
+  - [auto] on the host, a commit that changes `AGENTS.md` (or another rule page) on the working branch is refused by the pre-commit hook; the same change on a `rule-change/` branch is accepted, so it can only arrive as a proposal
+  - [auto] every commit in the repo's history since that hook was added that changed `AGENTS.md` also changed its 'Last updated' line
 
 ### U-L2 · The folder check catches breakages
 
@@ -270,3 +277,33 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Do:** any build step or rehearsal run
 - **Expect:**
   - [auto] the list taken after is identical
+
+
+### U-J5 · Every message stands alone
+
+- **Stories:** J5
+- **Given:** a sandbox with an alarm of each kind raised (`_tools/alarms.py` at a moment with a failed pull, a reel near its deadline, a post this system did not make), a ping with a reel and a pull request waiting, and one change notice of each status
+- **Expect:**
+  - [auto] each message's first line is a headline and the second is blank; it has "What happened:", "Why it matters:", "What it is based on:" and "What you need to do:" (a ping has its list and "To answer:")
+  - [auto] each reel is named with its title; none of the words in `reports/PLAIN.md`'s "Never" column appears
+  - [auto] a message that needs a yes says the exact line to type and that a reply does nothing
+
+### U-J6 · The morning reel email
+
+- **Stories:** J6
+- **Given:** the real folder's last two pulls (read only), and a sandbox where today's pull failed
+- **Do:** run `_tools/reel_report.py --today <the pull's day>`; then the morning run in the failed sandbox
+- **Expect:**
+  - [auto] every reel posted in the last 14 days appears once; its views, likes, comments, shares and saves equal the pull's; its change equals today's views minus the previous pull's
+  - [auto] the followers line equals `followers_history.csv`; the "normal reel" equals `ledger.usual_reel`
+  - [auto] with today's pull failed, no reel email is added and the failed-pull alarm is
+
+### U-J7 · Emails that are easy to read
+
+- **Stories:** J7
+- **Given:** one alarm, one ping, one notice and one reel email from U-J5 and U-J6
+- **Do:** `_tools/email_html.py` on each, and `send_outbox.py --dry-run`
+- **Expect:**
+  - [auto] each page has the headline band in the colour for its kind, a labelled section for each of the four parts, a reel card per reel and a "What you need to do" box; the plain text holds the same words
+  - [read] on a phone-sized screen each page reads clearly
+

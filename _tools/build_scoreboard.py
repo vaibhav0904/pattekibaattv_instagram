@@ -117,7 +117,7 @@ Followers from `data/followers_history.csv` ({f_date:%d %b %Y}); reels from `dat
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ap.add_argument("--today", default=dt.date.today().isoformat())
+    ap.add_argument("--today", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat())
     a = ap.parse_args()
     print(build(a.root, dt.date.fromisoformat(a.today)))
 

@@ -11,6 +11,7 @@ Usage:
   python -I _tools/pull_instagram.py                    pull now (needs the two variables)
   python -I _tools/pull_instagram.py --replay <folder>  tests: copy a saved pull instead of calling Instagram
   python -I _tools/pull_instagram.py --root <sandbox>   write into a sandbox copy
+  python -I _tools/pull_instagram.py --replay-error <json>  tests: Instagram answers with this API error
 
 After a pull it adds the day's followers to data/followers_history.csv. A failed pull writes
 data/pulls/FAILED-<date>.txt with the reason (never the token), so the nightly update can say so.
@@ -22,6 +23,7 @@ import json
 import os
 import shutil
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -37,8 +39,39 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 def get(path, params, token):
     q = dict(params, access_token=token)
     url = f"{GRAPH}/{path}?{urllib.parse.urlencode(q)}"
-    with urllib.request.urlopen(url, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read().decode("utf-8"))
+        except ValueError:
+            body = {}
+        raise RuntimeError(api_error(body) or f"HTTP {e.code}") from None
+
+
+def api_error(body):
+    """The plain reason for an API error answer (cases R66, R67): an expired token says so, and how to renew it."""
+    err = (body or {}).get("error") or {}
+    if not err:
+        return ""
+    if err.get("code") == 190:
+        return ("token expired or not valid (Instagram error 190: " + str(err.get("message", ""))[:120] +
+                "). Renew it in the host's private settings")
+    return f"Instagram error {err.get('code')}: {str(err.get('message', ''))[:160]}"
+
+
+def check_columns(folder):
+    """A saved pull must carry every metric column; a renamed one (for example "plays" for "views") fails the pull,
+    and its file is kept for a look (case R67)."""
+    with open(os.path.join(folder, "instagram_media.csv"), encoding="utf-8-sig", newline="") as f:
+        head = next(csv.reader(f), [])
+    missing = [c for c in ["ig_id", "posted_ist"] + REEL_METRICS if c not in head]
+    if missing:
+        extra = [c for c in head if c not in COLUMNS]
+        raise RuntimeError("the API answer has no " + ", ".join(f'"{c}"' for c in missing) + " column" +
+                           (f" (it has {', '.join(repr(c) for c in extra)}: a renamed metric?)" if extra else "") +
+                           "; nothing is filled from it, and the file is kept for a look")
 
 
 def scrub(msg, token):
@@ -83,7 +116,7 @@ def pull(root, now):
     folder = os.path.join(root, "data", "pulls", now.strftime("%Y-%m-%d"))
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "instagram_media.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     json.dump({"username": acct["username"], "followers": acct.get("followers_count"),
@@ -99,6 +132,7 @@ def replay(root, src, now):
 
 
 def finish(root, folder, now, source):
+    check_columns(folder)
     json.dump({"pulled_at": now.strftime("%Y-%m-%d %H:%M"), "source": source},
               open(os.path.join(folder, "pull.json"), "w", encoding="utf-8"), indent=1)
     acct = json.load(open(os.path.join(folder, "account.json"), encoding="utf-8"))
@@ -107,7 +141,7 @@ def finish(root, folder, now, source):
     rows = list(csv.DictReader(open(hist, encoding="utf-8"))) if os.path.exists(hist) else []
     rows = [r for r in rows if r["date"] != day] + [{"date": day, "followers": acct["followers"]}]
     with open(hist, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "followers"])
+        w = csv.DictWriter(f, fieldnames=["date", "followers"], lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(rows, key=lambda r: r["date"]))
 
@@ -117,9 +151,12 @@ def main():
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--replay", help="a saved pull folder to copy instead of calling Instagram (tests)")
     ap.add_argument("--now", help="pretend time, YYYY-MM-DD HH:MM (tests)")
+    ap.add_argument("--replay-error", help="a saved API error answer (JSON) to stand for Instagram's reply (tests)")
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(IST).replace(tzinfo=None)
     try:
+        if a.replay_error:
+            raise RuntimeError(api_error(json.load(open(a.replay_error, encoding="utf-8"))) or "API error")
         if a.replay:
             folder, source = replay(a.root, a.replay, now), "replay of " + os.path.basename(a.replay.rstrip("/\\"))
         else:
