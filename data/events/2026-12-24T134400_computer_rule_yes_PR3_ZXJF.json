@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T134400_computer_rule_yes_PR3_ZXJF.json",
+ "type": "rule_yes",
+ "film": "PR3",
+ "at": "2026-12-24 13:44",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR3",
+ "detail": {
+  "head": "ff2a05861c8ca780abba096bfc9a175080b2b2ce"
+ }
+}
