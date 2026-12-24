@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-24T173800_computer_unscheduled_S113_XNUH.json",
+ "type": "unscheduled",
+ "film": "S113",
+ "at": "2026-12-24 17:38",
+ "machine": "computer",
+ "by": "posting",
+ "detail": {
+  "to": "drafts",
+  "slot": "2026-12-29 18:00",
+  "for": "S193",
+  "draft_yes": "2026-12-24T152100_computer_draft_yes_S113_FFRE.json",
+  "why": "old booked reel replaced, with the founder's DRAFT at the desk",
+  "run_started": "2026-12-24 17:09"
+ }
+}
