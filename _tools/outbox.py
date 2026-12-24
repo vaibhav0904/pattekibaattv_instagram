@@ -84,9 +84,9 @@ def is_make_request(after):
 def how_to_decide(after):
     """How he answers a waiting notice. Only a film or a PR can be answered at the desk; anything else (a viewer or bio
     proposal, a held slot move) is answered in the project chat, where Claude records it (review 18)."""
-    m = re.match(r"([A-Z]{1,2}\d{2,3}[A-Za-z]?) ·", after or "") or re.search(r"\b(PR ?\d+)\b", after or "")
+    m = re.match(r"([A-Z]{1,2}\d{2,3}[A-Za-z]?) ·", after or "") or re.search(r"\b(PR ?#?\d+)\b", after or "")
     if m:
-        return how("YES " + m.group(1).replace(" ", ""))
+        return how("YES " + m.group(1).replace(" ", "").replace("#", ""))
     return "Tell Claude in the project chat yes or no, and which change you mean; Claude writes your answer down and makes it. Replying to this email does nothing."
 
 

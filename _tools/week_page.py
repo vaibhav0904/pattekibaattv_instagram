@@ -242,7 +242,7 @@ def day_slots(day, times, src, occ):
     return out
 
 
-def week_rows(root, monday, src, events, today=None):
+def week_rows(root, monday, src, events, today=None, fills=None):
     occ, led = occupants(root, events)
     away = away_days(root) if today else []
     booked = {b["slot"]: b for b in E.old_booked(root)}
@@ -260,6 +260,9 @@ def week_rows(root, monday, src, events, today=None):
                 film, note = occ[slot]
             r = led.get(film) if film else None
             b = booked.get(slot)
+            new = (fills or {}).get(slot)
+            if new and (not film or (b and film == b["film"] and film in dyes)):
+                film, note, r = new, "", led.get(new)
             if b and film and film != b["film"] and b["film"] not in gone:
                 note = (f"replaces old booked {b['film']}: " +
                         ("DRAFT given, it goes to Drafts when this reel is scheduled" if b["film"] in dyes else f"needs DRAFT {b['film']} at the desk"))
@@ -327,6 +330,85 @@ def fix_deadlines(rest, hits):
                 line = NOTE_TIME.sub(f"({t:%d %b %H:%M}, `_tools/due.py`)", line)
         out.append(line)
     return out
+
+
+def made_followups(events, hits):
+    """{hit: the follow-up made for it in time} from the `made` events with `follow_up_of` (as _tools/due.py followups)."""
+    out = {}
+    for e in sorted((e for e in events if e.get("type") == "made" and e.get("follow_up_of") in hits), key=lambda e: e["at"]):
+        if L.parse_time(e["at"]) <= hits[e["follow_up_of"]]:
+            out.setdefault(e["follow_up_of"], e["film"])
+    return out
+
+
+def follow_requests(rest, hits):
+    """[(line number, cells, columns, hit)] of every follow-up make request in a page's lines."""
+    out, col = [], None
+    for i, line in enumerate(rest):
+        if line.startswith("| Requested |"):
+            col = [c.strip() for c in line.strip().strip("|").split("|")]
+        elif not line.startswith("|"):
+            col = None
+        elif col and not line.startswith("|---") and "Film" in col and "What" in col and "Status" in col:
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) != len(col):
+                continue
+            film, what = c[col.index("Film")], c[col.index("What")]
+            m = FOLLOW_OF.search(film) or FOLLOW_OF.search(what)
+            hit = m.group(1) if m and m.group(1) in hits else film if film in hits and what.lower().startswith("follow-up") else None
+            if hit:
+                out.append((i, c, col, hit))
+    return out
+
+
+def fix_status(rest, hits, made, today):
+    """Each open follow-up request marked `made: <film>` once its follow-up exists, or `lapsed` the day after its deadline
+    (review 19: S182's request stayed open after S195 was made for it, so the making job could have made a second one)."""
+    rest = list(rest)
+    for i, c, col, hit in follow_requests(rest, hits):
+        k = col.index("Status")
+        if c[k].lower() in ("open", "waiting") and (hit in made or hits[hit].date() < today):
+            c[k] = f"made: {made[hit]}" if hit in made else "lapsed"
+            rest[i] = "| " + " | ".join(c) + " |"
+    return rest
+
+
+def open_request(root):
+    """True when any week page holds a make request still open (the local runner's reason to start making)."""
+    for p in pages(root).values():
+        col = None
+        for line in p["rest"]:
+            if line.startswith("| Requested |"):
+                col = [c.strip() for c in line.strip().strip("|").split("|")]
+            elif not line.startswith("|"):
+                col = None
+            elif col and "Status" in col and not line.startswith("|---"):
+                c = [x.strip() for x in line.strip().strip("|").split("|")]
+                if len(c) == len(col) and c[col.index("Status")].lower() in ("open", "waiting"):
+                    return True
+    return False
+
+
+def replacements(root, have, events, hits, times, today):
+    """{slot: film}: the approved shelf reel that takes a slot still to come: a follow-up made in time takes its request's
+    target slot, and a new reel on an old booked reel's topic takes that reel's slot once he said DRAFT (review 19: his
+    DRAFT S035g for 28 Dec 12:00 never reached the week page, so S035g would have posted). week_rows uses it only where
+    the slot is empty or the old booked reel in it has his DRAFT; it never moves another reel."""
+    led = L.Ledger(root)
+    placed = {v.get("film") for p in have.values() for v in p["slots"].values() if v.get("film")}
+    ready = lambda f: (led.get(f) or {}).get("status") == "shelf" and led.get(f).get("yes_at") and f not in placed  # noqa: E731
+    out, made = {}, made_followups(events, hits)
+    for p in have.values():
+        for _, c, col, hit in follow_requests(p["rest"], hits):
+            if hit in made and ready(made[hit]) and "Target slot" in col:
+                s = target_slot(c[col.index("Target slot")], p["monday"], times)
+                if s:
+                    out.setdefault(s, made[hit])
+    dyes, slot_of = E.draft_yes(events), {b["film"]: b["slot"] for b in E.old_booked(root)}
+    for new, old in same_topic(root).items():
+        if old in dyes and slot_of.get(old) and ready(new) and new not in out.values():
+            out.setdefault(slot_of[old], new)
+    return {s: f for s, f in out.items() if s[:10] > today.isoformat()}
 
 
 FILM_ID = re.compile(r"^[A-Z]{1,3}\d{2,3}(?:R|[a-z])?$")
@@ -503,6 +585,7 @@ def build(root, today, review=False):
     this = monday_of(today)
     booked_weeks = {monday_of(dt.date.fromisoformat(b["slot"][:10])) for b in E.old_booked(root) if b["slot"]}
     hits = hit_deadlines(root)
+    made, fills = made_followups(events, hits), replacements(root, have, events, hits, slot_times(root), today)
     for monday in (this, this + dt.timedelta(days=7)):
         srcs = [(n, p) for n, p in have.items() if p["monday"] == monday]
         # next week's page, when none exists, from Tuesday on, or on Monday once the review has run (--review; the
@@ -526,8 +609,8 @@ def build(root, today, review=False):
                     cur[k] = cur.get(k) or x
             rest += [x for x in p["rest"] if x not in rest or not x.strip()]
             updated = updated or p["updated"]
-        rest = fix_deadlines(rest, hits)
-        writes.append((right, render(monday, week_rows(root, monday, slots, events, today), rest, updated, today)))
+        rest = fix_status(fix_deadlines(rest, hits), hits, made, today)
+        writes.append((right, render(monday, week_rows(root, monday, slots, events, today, fills), rest, updated, today)))
         for n, _ in srcs:
             if n != right:
                 removes.append(n)
@@ -582,6 +665,9 @@ def check(root, today):
                 problems.append(f"no week page shows {b['slot']}, which the old booked reel {b['film']} holds")
             continue
         s = p["slots"].get(b["slot"], {})
+        if s.get("film") == b["film"] and b["film"] in E.draft_yes(events) and b["slot"][:10] > today.isoformat():
+            problems.append(f"{iso_name(p['monday'])} {b['slot']}: the founder said DRAFT {b['film']}, but the page still "
+                            f"shows it and names no reel to take its place, so it would post")
         if s.get("film") != b["film"] and b["film"] not in s.get("note", ""):
             problems.append(f"{iso_name(p['monday'])} {b['slot']}: shows {s.get('film') or 'no film'}, but the old booked reel "
                             f"{b['film']} holds it and is not named")
