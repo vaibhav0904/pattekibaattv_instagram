@@ -478,6 +478,26 @@ def case_r85(scr):
     check("R85 (24 Dec live) none of these three posts raises the 'no system planned' alarm",
           "no system planned" not in open(os.path.join(sb, "reports", "ALARMS.csv"), encoding="utf-8").read()
           if os.path.exists(os.path.join(sb, "reports", "ALARMS.csv")) else al.returncode == 0, (al.stdout + al.stderr)[-300:])
+    # review 19: a stranger's posts beside a booked slot: OLD901's own post (12:01) and strangers at 12:08 and 12:25
+    lines_ = list(csv.DictReader(open(lp, encoding="utf-8")))
+    with open(lp, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        for r in lines_:
+            if r["film"] == "OLD901":
+                r.update({"status": "scheduled", "instagram_id": "", "link": "", "confirmed_on": ""})
+            w.writerow(r)
+    with open(os.path.join(pd, "instagram_media.csv"), "a", encoding="utf-8") as fh:
+        fh.write("9021,REEL,2030-02-12 12:08,Tue,,https://example.invalid/reel/9021/,50,40\n"
+                 "9022,REEL,2030-02-12 12:25,Tue,,https://example.invalid/reel/9022/,60,40\n")
+    fl = tool(sb, "ledger.py", "fill", "--today", "2030-02-13")
+    xs = {r["instagram_id"] for r in csv.DictReader(open(lp, encoding="utf-8")) if r["film"].startswith("X")}
+    check("R85 (review 19) of three posts near one booked slot the closest is the booked reel, and the others get their own rows",
+          ledger_row(sb, "OLD901")["instagram_id"] == "9011" and {"9021", "9022"} <= xs, f"{ledger_row(sb, 'OLD901')['instagram_id']} {xs} {fl.stderr[-200:]}")
+    tool(sb, "alarms.py", "--now", "2030-02-13 09:05")
+    ob = [r["text"] for r in csv.DictReader(open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8")) if "no system planned" in r["text"]]
+    check("R85 (review 19) and the alarm names those two only", len(ob) == 1 and "ALARM: 2 reels" in ob[0] and "9021" in ob[0] and "9022" in ob[0]
+          and "9011" not in ob[0], ob[:1])
     # the switch list: the variant is the real list in agent/GOLIVE.md
     gl = os.path.join(HERE, "agent", "GOLIVE.md")
     real = [l for l in open(gl, encoding="utf-8").read().split("## The old jobs", 1)[1].split("\n## ", 1)[0].splitlines() if l.startswith("|")]

@@ -403,8 +403,13 @@ def deadline_one_source():
     for f in glob.glob(os.path.join(root, "data", "events", "*_made_*.json")):
         if json.load(open(f, encoding="utf-8")).get("follow_up_of") == "S182":
             os.remove(f)
+    for f in glob.glob(os.path.join(root, "data", "events", "*_draft_yes_*.json")):  # given later, 23 Dec 22:25
+        os.remove(f)
     w = os.path.join(root, "week", "weeks", "2026-W53.md")
     t = open(w, encoding="utf-8").read().replace("25 Dec 2026 08:00 (48 hours", "25 Dec 2026 09:23 (48 hours")
+    t = re.sub(r"\| (made: S195|lapsed) \|", "| waiting |", t)  # as it stood on 23 Dec, whatever the host has marked since
+    if "09:23 (48 hours" not in t:
+        sys.exit("deadline_one_source: the live week page no longer holds S182's request; give this check its own page")
     open(w, "w", encoding="utf-8").write(t)
     wp = [os.path.join(HERE, "_tools", "week_page.py")]
     x = run(wp + ["check", "--root", root, "--today", "2026-12-24"])
@@ -802,8 +807,9 @@ def slot_rule():
     check("slot rule: a giver tie on reels too: the oldest change gives (ambition, never changed); with no change it WAITS",
           named(o)[-1:] == ["ambition"] and "WAITS" in move(p), move(o) + " / " + move(p))
     o = play(wins + mon + amb(1), split="12 money, 1 ambition, 1 tests")
-    check("slot rule: a group with one slot never gives it (ambition fewest, one slot: his money gives)",
-          named(o)[-1:] == ["money"], move(o))
+    check("slot rule: the group with the fewest followers per reel gives; with one slot it WAITS for his yes, and no other "
+          "group gives instead (review 19)", named(o)[-1:] == ["ambition"] and "WAITS for the founder's yes at the desk: "
+          "ambition has 1 slot" in o, o.strip().splitlines()[-1])
     o = play(base + [manoj], split="12 money, 1 ambition, 1 tests")
     check("slot rule: no group below one slot: ambition losing its only slot WAITS for his yes",
           "WAITS for the founder's yes at the desk: ambition has 1 slot" in o, o.strip().splitlines()[-1])
@@ -818,6 +824,94 @@ def slot_rule():
           "manoj: four misses in a row, but it has no slot of its own to lose" in o, move(o))
     o = play(base + flop, split="8 money, 3 ambition, 1 Manoj, 2 tests")
     check("slot rule: two groups losing at one review: the rule does not say which goes first, so it WAITS", "WAITS" in move(o) and not named(o), move(o))
+
+
+def review19():
+    """24 Dec 2026, live: his DRAFT S035g (28 Dec 12:00) never reached the week page; verdicts were written as sentences,
+    so no reel counted as a win; the old system's reels were counted."""
+    root = os.path.join(SB, "r19")
+    shutil.rmtree(root, ignore_errors=True)
+    tool = lambda n, *a: run([os.path.join(HERE, "_tools", n), *(["--root", root] if n == "ledger.py" else []), *a,  # noqa: E731
+                              *([] if n == "ledger.py" else ["--root", root])])
+    cols = open(os.path.join(HERE, "data", "ledger.csv"), encoding="utf-8").readline().strip().split(",")
+    rows = [{"film": "S901", "status": "confirmed", "kind": "money", "release_at": "2030-01-02 12:00", "hit": "yes", "pull_48h": "2030-01-05 08:00",
+             "views_7d": "9000", "verdict": "views above usual (6.71x), follows above usual (0.68 per 1000)", "verdict_on": "2030-01-09"},
+            {"film": "S900", "status": "confirmed", "kind": "money", "release_at": "2029-12-02 12:00", "verdict": "28-day views 1,948; 7-day views missing, cannot compare", "verdict_on": "2030-01-02"},
+            {"film": "S902", "status": "shelf", "kind": "money", "topic_score": "29", "yes_at": "2030-01-06 15:00"},
+            {"film": "S903", "status": "shelf", "kind": "money", "topic_score": "32", "yes_at": "2030-01-06 15:00"},
+            {"film": "OLD91", "status": "scheduled", "kind": "money", "release_at": "2030-01-14 12:00", "tags_source": "judgement"},
+            {"film": "OLD92", "status": "scheduled", "kind": "money", "release_at": "2030-01-14 18:00", "tags_source": "judgement"}]
+
+    def lay(events, page_status="waiting"):
+        shutil.rmtree(root, ignore_errors=True)
+        out = ",".join(cols) + "\n" + "".join(",".join('"' + r.get(c, "") + '"' for c in cols) + "\n" for r in rows)
+        mk(os.path.join(root, "data", "ledger.csv"), out)
+        mk(os.path.join(root, "data", "old_booked.csv"), open(os.path.join(HERE, "data", "old_booked.csv"), encoding="utf-8").readline()
+           + booked("OLD91", "2030-01-14 12:00") + booked("OLD92", "2030-01-14 18:00"))
+        mk(os.path.join(root, "agent", "GOLIVE.md"), "- **S903 is OLD92's natural replacement.**\n")
+        shutil.copy(os.path.join(HERE, "week", "PLAN.md"), os.path.join(root, "week", "PLAN.md")) if os.path.isdir(os.path.join(root, "week")) else (
+            os.makedirs(os.path.join(root, "week")), shutil.copy(os.path.join(HERE, "week", "PLAN.md"), os.path.join(root, "week", "PLAN.md")))
+        mk(os.path.join(root, "week", "weeks", "2030-W03.md"),
+           "# Week 2030-W03\n\nLast updated: 5 Jan 2030\n\n## Slots\n\n| Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |\n|---|---|---|---|---|---|---|---|\n"
+           "| 2030-01-14 12:00 | OLD91 | money | - | none | none | money | old booked, rated keep |\n"
+           "| 2030-01-14 18:00 | OLD92 | money | - | none | none | money | old booked, rated keep |\n\n## Make requests\n\n"
+           "| Requested | Film | What | From | Target slot | Lapses | Status |\n|---|---|---|---|---|---|---|\n"
+           f"| yes | S901 | follow-up to \"a hit\" | money | Mon 14 Jan 12:00 | 7 Jan 2030 08:00 | {page_status} |\n")
+        for i, (kind, film, at, extra) in enumerate(events):
+            mk(os.path.join(root, "data", "events", f"{at.replace(' ', 'T').replace(':', '')}00_computer_{kind}_{film}_AAA{i}.json"),
+               json.dumps({"id": f"e{i}", "type": kind, "film": film, "at": at, "machine": "computer", "by": "desk.py", **extra}))
+
+    head = open(os.path.join(HERE, "data", "old_booked.csv"), encoding="utf-8").readline().strip().split(",")
+
+    def booked(film, slot):
+        v = {"film": film, "slot_ist": slot, "title": film + " title", "verdict": "keep", "listed_on": "2030-01-01"}
+        return ",".join(v.get(c, "") for c in head) + "\n"
+
+    def page():
+        t = open(os.path.join(root, "week", "weeks", "2030-W03.md"), encoding="utf-8").read()
+        return {s: re.search(rf"^\| 2030-01-14 {s} \| (\w+) \|", t, re.M).group(1) for s in ("12:00", "18:00")}, t
+    made = ("made", "S902", "2030-01-06 09:20", {"follow_up_of": "S901"})
+    draft = lambda f, s: ("draft_yes", f, "2030-01-06 22:25", {"by": "chat", "words": f"DRAFT {f}", "detail": {"slot": s}})  # noqa: E731
+    d1, d2 = draft("OLD91", "2030-01-14 12:00"), draft("OLD92", "2030-01-14 18:00")
+    lay([made, d1])
+    before = tool("week_page.py", "check", "--today", "2030-01-10")
+    tool("week_page.py", "build", "--today", "2030-01-10")
+    got, t = page()
+    again = tool("week_page.py", "build", "--today", "2030-01-10").stdout
+    check("review 19: DRAFT given and the follow-up made: check says the old reel would still post, build puts the made reel in "
+          "the slot and marks the request made, and a second build changes nothing",
+          before.returncode == 1 and "said DRAFT OLD91" in before.stdout and got == {"12:00": "S902", "18:00": "OLD92"}
+          and "| made: S902 |" in t and "replaces old booked OLD91: DRAFT given" in t and "nothing to change" in again
+          and tool("week_page.py", "check", "--today", "2030-01-10").returncode == 0, f"{before.stdout.strip()[:160]} | {got} | {again.strip()}")
+    lay([made])
+    tool("week_page.py", "build", "--today", "2030-01-10")
+    check("review 19: without his DRAFT the old booked reel keeps its slot, though the follow-up is made", page()[0]["12:00"] == "OLD91", page()[0])
+    lay([d2])
+    tool("week_page.py", "build", "--today", "2030-01-10")
+    got, t = page()
+    check("review 19: DRAFT for a booked reel puts the reel on its topic (agent/GOLIVE.md) in its slot; a request with no reel "
+          "made has lapsed the day after its deadline", got == {"12:00": "OLD91", "18:00": "S903"} and "| lapsed |" in t, f"{got} {t[-200:]}")
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import week_page as WP
+    lapsed = WP.open_request(root)
+    lay([])
+    check("review 19: only an open request makes the runner start making, not the table's heading", WP.open_request(root) and not lapsed)
+    bad = tool("ledger.py", "set", "--film", "S901", "--col", "verdict", "--value", "views above usual, follows usual")
+    good = tool("ledger.py", "set", "--film", "S902", "--col", "verdict", "--value", "above/pending")
+    f = tool("ledger.py", "fill", "--today", "2030-01-10")
+    led = {r["film"]: r for r in csv.DictReader(open(os.path.join(root, "data", "ledger.csv"), encoding="utf-8"))}
+    check("review 19: a verdict written as a sentence is refused; one already there is put in the one form, and one with no "
+          "7-day views is cleared", bad.returncode != 0 and "one form" in bad.stdout + bad.stderr and good.returncode == 0
+          and led["S901"]["verdict"] == "above/above" and led["S900"]["verdict"] == led["S900"]["verdict_on"] == "",
+          f"{(bad.stdout + bad.stderr)[-120:]} {f.stdout[-200:]} {led['S901']['verdict']!r}")
+    c = tool("slot_count.py", "--today", "2030-01-14")
+    p = os.path.join(root, "week", "PLAN.md")
+    txt = open(p, encoding="utf-8").read()
+    mk(p, txt.replace("**The plan began:** 24 Dec 2026", "**The plan began:** 3 Jan 2030"))
+    later = tool("slot_count.py", "--today", "2030-01-14")
+    check("review 19: a reel at 6.71 times usual counts as a win; one posted before the plan began does not count",
+          "money: 1 counted; last 4: S901W" in c.stdout and "**The plan began:** 24 Dec 2026" in txt and "money: 0 counted" in later.stdout,
+          c.stdout + c.stderr + later.stdout)
 
 
 def slot_world():
@@ -905,6 +999,32 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r83_marks(); slot_rule(); slot_world(); r60_away(); ui3()
+    # ONLY=<name>,<name> runs a part (the parts are independent, so they can run side by side)
+    only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
+    for name, part in (
+            ("ua1", lambda: ua1()),
+            ("uc2", lambda: uc2()),
+            ("ue4", lambda: ue4()),
+            ("ue5", lambda: ue5()),
+            ("ug1", lambda: ug1()),
+            ("uf5", lambda: uf5(os.path.join(SB, "f5"))),
+            ("r01_daily", lambda: r01_daily()),
+            ("r01_made", lambda: r01_made()),
+            ("late_read", lambda: late_read()),
+            ("deadline_one_source", lambda: deadline_one_source()),
+            ("r02_old", lambda: r02_old()),
+            ("r87", lambda: r87()),
+            ("r90", lambda: r90()),
+            ("next_week", lambda: next_week()),
+            ("next_week_moves", lambda: next_week_moves()),
+            ("r83_marks", lambda: r83_marks()),
+            ("slot_rule", lambda: slot_rule()),
+            ("review19", lambda: review19()),
+            ("slot_world", lambda: slot_world()),
+            ("r60_away", lambda: r60_away()),
+            ("ui3", lambda: ui3()),
+    ):
+        if only is None or name in only:
+            part()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

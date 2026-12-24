@@ -47,6 +47,10 @@ case "$TASK" in
     # slot's film, old booked reels included (W3; review 7, 23 Dec 2026). Both change nothing on a second run.
     py _tools/ledger.py import-booked
     py _tools/week_page.py build --today "$TODAY"
+    # a DRAFT he gave that no reel can follow yet: the old reel would still post, so the nightly update says it (review 19)
+    py _tools/week_page.py check --today "$TODAY" | grep 'said DRAFT' | while IFS= read -r l; do
+      note "A decision of yours is not carried out yet: ${l#*: }. Tell Claude in the project chat."
+    done
     py _tools/pull_instagram.py --now "$NOW" && py _tools/ledger.py fill --today "$TODAY" \
       && PULLED=1
     py _tools/build_scoreboard.py --today "$TODAY"

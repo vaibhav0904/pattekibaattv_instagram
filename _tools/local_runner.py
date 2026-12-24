@@ -37,6 +37,7 @@ Tests: --now is a pretend clock; PKB_MAIL_LOG=<file> stands in for the mail serv
 Secrets are read from the environment only, and never printed.
 """
 import argparse
+import csv
 import datetime as dt
 import glob
 import json
@@ -124,34 +125,54 @@ def waiting_to_post(root):
 def make_work(root):
     shelf = os.path.join(root, "studio", "shelf")
     n = len([d for d in os.listdir(shelf) if os.path.isdir(os.path.join(shelf, d))]) if os.path.isdir(shelf) else 0
-    weeks = sorted(glob.glob(os.path.join(root, "week", "weeks", "*.md")))
-    req = bool(weeks) and re.search(r"make request", open(weeks[-1], encoding="utf-8").read(), re.I) is not None
+    import week_page as WP
+    req = WP.open_request(root)  # an open row, not the words: the table's own heading said "Make requests" (review 19)
     if n < 4:
         return f"the shelf holds {n} reels, fewer than 4"
     if req:
-        return "the week page has a make request"
+        return "the week page has an open make request"
     return None
 
 
-def reading_done(root, day):
-    """True when the day's insights reading was really written: an exit code of 0 does not show it (24 Dec 2026)."""
-    p = os.path.join(root, "data", "readings", f"{day}.csv")
+def reading_gap(root, day):
+    """Why the day's insights reading is not done, or "" when it is: an exit code of 0 does not show it (24 Dec 2026), nor
+    does a file with one row or one that never reached GitHub, where the host reads it (review 19)."""
+    rel = f"data/readings/{day}.csv"
     try:
-        with open(p, encoding="utf-8") as f:
-            return sum(1 for x in f if x.strip()) > 1
+        with open(os.path.join(root, *rel.split("/")), encoding="utf-8-sig") as f:
+            got = sum(1 for x in csv.DictReader(f) if any((v or "").strip() for v in x.values() if isinstance(v, str)))
     except OSError:
-        return False
+        return f"it wrote no {rel}"
+    pulls = sorted(p for p in glob.glob(os.path.join(root, "data", "pulls", "2*", "instagram_media.csv"))
+                   if os.path.basename(os.path.dirname(p)) <= day)
+    want = 1
+    if pulls:
+        first = str(dt.date.fromisoformat(day) - dt.timedelta(days=28))
+        with open(pulls[-1], encoding="utf-8-sig") as f:
+            want = max(1, sum(1 for x in csv.DictReader(f) if (x.get("posted_ist") or "")[:10] >= first) // 2)
+    if got < want:
+        return f"it read only {got} reel{'s' if got != 1 else ''}, where at least {want} were expected"
+    if os.path.exists(os.path.join(root, ".git")) and git(root, "rev-parse", "@{u}").returncode == 0 \
+            and git(root, "cat-file", "-e", f"@{{u}}:{rel}").returncode != 0:
+        return f"{rel} is on this computer but was not sent to GitHub"
+    return ""
+
+
+def reading_done(root, day):
+    return not reading_gap(root, day)
 
 
 def no_reading_note(root, state_dir, now):
     """The hand reading ended without a reading: tell him once a day; the next run of the day tries again."""
+    last = slot_of(now) is not None and slot_of(now).time() == LAST
+    again = ("This was the day's last run; the next reading is on Monday or Thursday." if last else
+             "The runner tries again at its next run today (the last is 17:30).")
     return alarm(root, state_dir, now,
-                 f"ALARM: today's insights reading was not made\n\nWhat happened: the hand reading ran at {now:%H:%M} but "
-                 f"wrote no data/readings/{now:%Y-%m-%d}.csv.\n\nWhy it matters: follows and the watch graph come only from "
+                 f"ALARM: today's insights reading was not made\n\nWhat happened: the hand reading ran at {now:%H:%M}, but "
+                 f"{reading_gap(root, now.strftime('%Y-%m-%d'))}.\n\nWhy it matters: follows and the watch graph come only from "
                  f"this reading; without it those numbers stay old.\n\nWhat it is based on: the local runner looked for the "
                  f"file after the job ended.\n\nWhat you need to do: keep Chrome open on this computer, with the Claude "
-                 f"extension on and Instagram logged in as Patte Ki Baat. The runner tries again at its next run today "
-                 f"(the last is 17:30).")
+                 f"extension on and Instagram logged in as Patte Ki Baat. {again}")
 
 
 def decide(root, now, state):
@@ -392,6 +413,12 @@ def posting_note(root, state_dir, now, what):
                  note=True)
 
 
+def job_cmd(job, now):
+    """The command that starts one job. Auto mode: no prompt for him (founder, 23 Dec 2026). --chrome for the hand reading:
+    without it the job has no browser (24 Dec 2026)."""
+    return ["claude", *(["--chrome"] if job == "hand-reading" else []), "-p", "--permission-mode", "auto", prompt(job, now)]
+
+
 def prompt(job, now):
     return (f"You are the local agent of the Patte Ki Baat Instagram system on the founder's computer. The time is "
             f"{now:%Y-%m-%d %H:%M} (India time). Read AGENTS.md and do its start of every run, then carry out "
@@ -463,8 +490,7 @@ def main():
         json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
         json.dump({"job": job, "pid": os.getpid(), "since": now.strftime("%Y-%m-%d %H:%M")}, open(lp, "w", encoding="utf-8"))
         cmd = shlex.split(a.cmd.replace("{job}", job).replace("{now}", now.strftime("%Y-%m-%d_%H:%M")), posix=True) if a.cmd \
-            else ["claude", *(["--chrome"] if job == "hand-reading" else []), "-p", "--permission-mode", "auto", prompt(job, now)]
-        # Auto mode: no prompt for him (founder, 23 Dec 2026). --chrome: without it the job has no browser (24 Dec 2026)
+            else job_cmd(job, now)
         r = subprocess.run(cmd, cwd=a.root)
         parts.append(f"ran {job} ({why}): exit {r.returncode}")
         if job == "hand-reading" and not reading_done(a.root, key[:10]):

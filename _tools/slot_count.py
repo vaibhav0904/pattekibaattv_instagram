@@ -11,7 +11,7 @@ Prints:
     M (miss) or - (neither), and its last four;
   - the move the fixed rules make (week/PLAN.md "How the split changes"), or "no move".
 Rules, from week/PLAN.md: a reel counts once its 7-day verdict exists (ledger `verdict_on` on or before today),
-if it was posted since its group's last slot change (--since; default: every reel). A win is the verdict band
+if it was posted since its group's last slot change (--since; default: since the plan began, week/PLAN.md). A win is the verdict band
 "above" (1.5 times usual or more). A miss is under 1,500 views at day 7, or under the usual reel at its verdict,
 whichever is higher. Gain a slot: 3 wins among the last 4 counted (at least 3 counted). Lose a slot: 4 misses in a
 row. At most one move per review. Who receives or gives the slot is named here too: followers per reel over the
@@ -57,7 +57,10 @@ def usual_at(rows, day):
 
 
 def result(r, rows):
-    band = (r.get("verdict") or "").split("/")[0].strip()
+    if (r.get("verdict") or "").strip() and not L.verdict_form(r["verdict"]):
+        sys.exit(f"slot_count: {r['film']}'s verdict cannot be read ({r['verdict'][:60]!r}); no slot moves until it has "
+                 "data/COLUMNS.md's form (above/usual)")
+    band = (L.verdict_form(r.get("verdict")) or "").split("/")[0]
     v = L.num(r.get("views_7d"))
     u = usual_at(rows, verdict_on(r)) or 0
     if band == "above":
@@ -122,6 +125,15 @@ def per_reel(rows, g, today):
     return (sum(vals) / len(vals), len(vals)) if vals else (None, 0)
 
 
+def plan_start(root):
+    """The day the plan began (week/PLAN.md, "**The plan began:** 24 Dec 2026"): a group's count starts there when its
+    slots never changed (review 19: reels of the old system were counted), or None when the page does not say."""
+    import re
+    p = os.path.join(root, "week", "PLAN.md")
+    m = re.search(r"\*\*The plan began:\*\* (\d{1,2} \w{3} \d{4})", open(p, encoding="utf-8").read()) if os.path.exists(p) else None
+    return dt.datetime.strptime(m.group(1), "%d %b %Y").date() if m else None
+
+
 def pick(rows, today, since, among, most=True):
     """The group that receives (most=True) or gives (most=False) a slot by week/PLAN.md: followers per reel over 4 weeks
     on full-week numbers; a tie goes to the group with more such reels, then to the one whose slot changed longer ago
@@ -159,13 +171,13 @@ def main(argv=None):
     else:
         print("followers gained: not known (no follower numbers a week apart)")
 
-    counted = {g: [] for g in GROUPS}
+    counted, start = {g: [] for g in GROUPS}, plan_start(a.root)
     for r in sorted(rows, key=lambda r: r["release_at"]):
         g = group(r)
         vo = verdict_on(r)
         if g is None or vo is None or vo > today:
             continue
-        if g in since and dt.date.fromisoformat(r["release_at"][:10]) < since[g]:
+        if since.get(g, start) and dt.date.fromisoformat(r["release_at"][:10]) < since.get(g, start):
             continue
         counted.setdefault(g, []).append((r["film"], result(r, rows)))
     for g in GROUPS:
@@ -194,7 +206,7 @@ def main(argv=None):
                 return
         donor = losses[0] if losses else None
         if not donor:
-            donor, why = pick(rows, today, since, [g for g in GROUPS if g != gainer and slots(g) > 1], most=False)
+            donor, why = pick(rows, today, since, [g for g in GROUPS if g != gainer and slots(g) >= 1], most=False)
             print(f"giver: {why}")
         if not donor:
             print(f"move: {gainer} gains a slot; WAITS for the founder's yes at the desk on which group gives it")

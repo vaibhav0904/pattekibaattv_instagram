@@ -279,8 +279,8 @@ def fill(led, today):
             for _, rows, _ in pulls:
                 hit = [x for x in rows.values() if x.get("posted_ist") and x["ig_id"] not in used
                        and abs((parse_time(x["posted_ist"]) - posted).total_seconds()) <= NEAR_S]  # S126: 18:01 for 18:00
-                if len(hit) == 1 and len(same_slot) == 1:
-                    r["instagram_id"] = hit[0]["ig_id"]
+                if hit and len(same_slot) == 1:  # the closest post is the booked reel; any other is adopted as unknown
+                    r["instagram_id"] = min(hit, key=lambda x: abs((parse_time(x["posted_ist"]) - posted).total_seconds()))["ig_id"]
                     break
         if not r["instagram_id"]:
             continue
@@ -363,7 +363,39 @@ def adopt_unknown_posts(led, today, days=14):
 
 
 OLD_TITLE = "an old-system reel, posted as booked before the switch"
-NEAR_S = 1800  # Instagram posts a booked reel within a few minutes of its time (alarms.py uses the same 30 minutes)
+NEAR_S = 600  # a booked reel goes up within a minute or two of its time; 10 minutes, and only the closest post (review 19:
+# with 30 minutes a stranger's post at 18:25 became the booked 18:00 reel); alarms.py uses the same
+BANDS = ("above", "usual", "below")
+
+
+def verdict_form(text):
+    """data/COLUMNS.md's one form of a verdict, `<views band>/<follows band or pending>`, or None. Also reads the
+    sentences the host's agent wrote in December 2026 ("views above usual (6.71x), follows usual"), which no script
+    could read, so no reel ever counted as a win (review 19)."""
+    t = (text or "").strip().lower()
+    m = re.fullmatch(r"(above|usual|below)\s*/\s*(above|usual|below|pending)", t)
+    if not m:
+        m = re.match(r"views (above|usual|below)\b.*?\bfollows (above|usual|below|pending)\b", t)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def mend_verdicts(led):
+    """Before `fill`: a verdict written as a sentence is put in the one form; one with no 7-day views behind it is no
+    verdict (S014 and S040, "28-day views 1,948; 7-day views missing") and is cleared."""
+    changed = []
+    for r in led.rows:
+        v = r["verdict"]
+        if not v or verdict_form(v) == v:
+            continue
+        if verdict_form(v):
+            r["verdict"] = verdict_form(v)
+        elif not r["views_7d"]:
+            r["verdict"], r["verdict_on"] = "", ""
+        else:
+            changed.append(f"{r['film']}: its verdict cannot be read ({v[:60]}); write it as above/usual/below for views, a slash, then follows")
+            continue
+        changed.append(f"{r['film']} verdict: {v[:60]!r} -> {r['verdict'] or 'none'!r}")
+    return changed
 
 
 def first_booked(root):
@@ -376,7 +408,7 @@ def first_booked(root):
 
 
 def booked_row_near(led, at, film=None):
-    """The `scheduled` row with no Instagram ID whose release time is within 30 minutes of `at`, or None."""
+    """The `scheduled` row with no Instagram ID whose release time is within NEAR_S of `at`, or None."""
     t = parse_time(at)
     for r in led.rows:
         if r["status"] == "scheduled" and not r["instagram_id"] and r["release_at"] and (film is None or r["film"] == film):
@@ -389,7 +421,7 @@ def booked_row_near(led, at, film=None):
 
 
 def relink_booked(led):
-    """Repairs before `fill`: a post adopted as an X row by mistake (before `fill` matched within 30 minutes, 24 Dec
+    """Repairs before `fill`: a post adopted as an X row by mistake (before `fill` matched near times, 24 Dec
     2026: S126 posted 18:01 for 18:00 became X006) gives its ID and link to the booked row, and the X row goes; `fill`
     then fills the booked row's numbers. X rows posted before the old list's first slot are named as the old system's."""
     changed = []
@@ -619,7 +651,7 @@ def main(argv=None):
         led.save()
         print(f"added {row['film']}")
     elif args.cmd == "fill":
-        changed = relink_booked(led)
+        changed = mend_verdicts(led) + relink_booked(led)
         changed += fill(led, dt.date.fromisoformat(args.today))
         changed += adopt_unknown_posts(led, dt.date.fromisoformat(args.today))
         led.save()
@@ -632,6 +664,9 @@ def main(argv=None):
             die(f"{args.film} is not in the ledger")
         if args.col not in COLUMNS:
             die(f"{args.col} is not a ledger column (data/COLUMNS.md)")
+        if args.col == "verdict" and args.value and verdict_form(args.value) != args.value:
+            die(f"a verdict has one form (data/COLUMNS.md): views band / follows band, each above, usual or below, or pending "
+                f"for follows, for example above/usual; {args.value!r} is not in it. The numbers go in learning/verdicts/.")
         r[args.col] = args.value
         led.save()
         print(f"{args.film}.{args.col} = {args.value}")

@@ -204,17 +204,27 @@ def active(root, now):
         listed = min((b["listed_on"] for b in booked), default="")
         first = min((b["slot_ist"][:16] for b in booked), default="")  # a post before the first booked slot was already up
 
-        def near(when):  # Instagram posts a booked reel within a few minutes of its time
+        # a booked slot excuses one post only, the closest within ledger.py's NEAR_S (review 19: with 30 minutes and any
+        # number of posts, a stranger's post beside a booked slot raised no alarm)
+        media = list(csv.DictReader(open(lmedia, encoding="utf-8")))
+        posted = []
+        for m in media:
             try:
-                t = dt.datetime.strptime(when, "%Y-%m-%d %H:%M")
+                posted.append((m.get("ig_id") or m.get("id") or "",
+                               dt.datetime.strptime((m.get("posted_ist") or m.get("timestamp") or "")[:16], "%Y-%m-%d %H:%M")))
             except ValueError:
-                return False
-            return any(abs((t - dt.datetime.strptime(s, "%Y-%m-%d %H:%M")).total_seconds()) <= 1800 for s in bslots)
+                pass
+        excused = set()
+        for s in bslots:
+            t = dt.datetime.strptime(s, "%Y-%m-%d %H:%M")
+            by = sorted((abs((p - t).total_seconds()), i) for i, p in posted)
+            if by and by[0][0] <= L.NEAR_S:
+                excused.add(by[0][1])
         found = []
-        for m in csv.DictReader(open(lmedia, encoding="utf-8")):
+        for m in media:
             mid = m.get("ig_id") or m.get("id") or ""
             when = (m.get("posted_ist") or m.get("timestamp") or "")[:16]
-            if listed and (when[:10] < listed or (first and when < first) or near(when)):
+            if listed and (when[:10] < listed or (first and when < first) or mid in excused):
                 continue
             if mid and (mid in adopted or (mid not in ids and when[:16] not in sched)) and when[:10] >= cutoff and L.num(m.get("views")) > 0:
                 found.append((when, m.get("permalink", ""), L.num(m.get("views")), (m.get("caption") or "")[:60]))

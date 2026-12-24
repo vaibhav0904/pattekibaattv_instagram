@@ -33,7 +33,7 @@ def main(argv=None):
     print("2. hit flags:")
     hits = [r for r in inm if r.get("hit") == "yes"]
     for r in hits:
-        v, f = (r["verdict"].split("/") + [""])[:2]
+        v, f = ((L.verdict_form(r["verdict"]) or r["verdict"]).split("/") + [""])[:2]
         print(f"   {r['film']}: views {v}, follows per 1,000 {f}; " + ("still above on views" if v == "above" else "not above on views")
               + ("; still above on follows" if f == "above" else "; not above on follows"))
     if not hits:
@@ -42,7 +42,7 @@ def main(argv=None):
     tr = [r for r in inm if r.get("kind") == "now"]
     for r in tr:
         u = SC.usual_at(rows, SC.verdict_on(r)) or 1
-        print(f"   {r['film']}: {r['verdict'].split('/')[0]} on views, {float(r['views_7d']) / u:.2f} times usual ({r['views_7d']} against {u:,.0f})")
+        print(f"   {r['film']}: {(L.verdict_form(r['verdict']) or r['verdict']).split('/')[0]} on views, {float(r['views_7d']) / u:.2f} times usual ({r['views_7d']} against {u:,.0f})")
     if not tr:
         print("   none")
     print("4. proven beliefs:")

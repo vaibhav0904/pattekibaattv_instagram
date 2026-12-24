@@ -10,7 +10,7 @@ The runner is `_tools/local_runner.py`. It is not an AI job: it decides, starts 
 
 1. **Takes the lock.** If an earlier run is still going, it starts nothing (no job runs twice at once).
 2. **Decides what is due,** by the clock and the folder, and starts each due job in turn with `claude -p` and the job file (posting excepted):
-   - `hand-reading.md`: Monday and Thursday, at the first run of the day, started with `--chrome` so it can use the founder's browser. It counts as done only when `data/readings/<today>.csv` holds a reading: otherwise the runner tells the founder once that day and tries again at the next run.
+   - `hand-reading.md`: Monday and Thursday, at the first run of the day, started with `--chrome` so it can use the founder's browser. It counts as done only when `data/readings/<today>.csv` holds at least half of the last 28 days' reels and is on GitHub: otherwise the runner tells the founder once that day and tries again at the next run.
    - `posting.md`: **never started by the runner** (review 9, R9-02). When `posting.py plan` has a reel to schedule in a slot of the next 7 days, or one to unschedule, the runner leaves a desk note and a mail-queue item: "a watched posting run is due: <films, slots>", once a day for the same list. The only Business Suite adapter is the watched Claude-in-Chrome run (`posting.md` "The live run"), so posting waits for the founder. A shelf reel with a yes and no slot does nothing.
    - `making.md`: when the shelf holds fewer than 4 reels, or the latest week page has a make request.
    - `cleanup.md`: once a day, at the 17:30 run.

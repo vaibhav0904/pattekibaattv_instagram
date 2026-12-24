@@ -11,6 +11,7 @@ the pull's Instagram is a stand-in inside this process, mail goes to a message-l
 and one line per case; exits 1 if any check failed.
 """
 import contextlib
+import datetime as dt
 import glob
 import io
 import json
@@ -546,8 +547,16 @@ def case_r93(scr):
           and "ran hand-reading" in o3 and "no reading was written" not in o3
           and "skip hand-reading: today's reading is already made" in o4 and mail.count("insights reading was not made") == 1,
           (o1 + o2 + o3 + o4)[-400:] + mail)
-    check("the runner starts the hand reading with the browser switch (--chrome), and no other job with it",
-          '["--chrome"] if job == "hand-reading" else []' in open(os.path.join(HERE, "_tools", "local_runner.py"), encoding="utf-8").read())
+    import local_runner as LR0
+    cmds = {j: LR0.job_cmd(j, dt.datetime(2030, 1, 17, 10, 30)) for j in ("hand-reading", "making", "cleanup")}
+    check("the runner starts the hand reading with the browser switch (--chrome), and no other job with it; all in auto mode",
+          "--chrome" in cmds["hand-reading"] and not any("--chrome" in cmds[j] for j in ("making", "cleanup"))
+          and all(c[0] == "claude" and c[c.index("--permission-mode") + 1] == "auto" and f"agent/local/{j}.md" in c[-1] for j, c in cmds.items()), cmds)
+    write(os.path.join(root4, "data", "pulls", "2030-01-17", "instagram_media.csv"),
+          "ig_id,posted_ist\n" + "".join(f"{i},2030-01-{i:02d} 12:00\n" for i in range(1, 11)))
+    part = LR0.reading_gap(root4, "2030-01-17")
+    write(os.path.join(root4, "data", "readings", "2030-01-17.csv"), "film,follows\n" + "".join(f"T{i:03d},1\n" for i in range(9)))
+    check("a reading of one reel where ten were posted is not done; one of nine is", "read only 1 reel" in part and LR0.reading_gap(root4, "2030-01-17") == "", part)
     # a job started at 17:30 still running at 18:30 is not stopped; a run while it goes starts nothing
     root2 = os.path.join(scr, "r93b")
     H.rmtree(root2)
