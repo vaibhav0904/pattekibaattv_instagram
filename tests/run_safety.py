@@ -598,6 +598,14 @@ def case_r93(scr):
     drop = ("PKB_MAIL_LOG", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_APP_PASSWORD", "REPORT_EMAIL_TO")
     sys.path.insert(0, os.path.join(HERE, "_tools"))
     import local_runner as LR
+    pl = json.loads(run([*PY, os.path.join(sb, "_tools", "posting.py"), "plan", "--root", sb, "--now", "2030-01-11 10:30"]).stdout)
+    booked = [e for e in glob.glob(os.path.join(sb, "data", "events", "*_scheduled_T00*.json"))]
+    check("(review 21) reels booked by us whose time has passed (T001 to T008) are never listed to unschedule",
+          len(booked) == 8 and pl["unschedule"] == [] and pl["keep"] == [], f"{len(booked)} booked; {pl['unschedule']}")
+    early = json.loads(run([*PY, os.path.join(sb, "_tools", "posting.py"), "plan", "--root", sb, "--now", "2030-01-10 17:55"]).stdout)
+    check("(review 21) before its time a booked reel whose slot is on the week page is kept (T008, 18:00)", early["keep"] == ["T008"] and early["unschedule"] == [], str(early["keep"]))
+    for e in booked:  # without their `scheduled` events, T001 to T008 are reels with a yes and no slot due
+        os.remove(e)
     shelf_yes = LR.waiting_to_post(sb)
     p1 = run(r3 + ["--now", "2030-01-11 10:30"], drop=drop)
     notes = os.path.join(sb, "studio", "runner", "desk_notes.txt")

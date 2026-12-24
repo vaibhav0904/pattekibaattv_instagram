@@ -127,6 +127,8 @@ def main():
                 bad.append(f"{f}'s files do not match its latest `made` event")
         if r["release_at"] and r["status"] == "scheduled" and f not in yes:
             bad.append(f"{f} has a slot but no desk yes in data/events/")
+        if r["status"] == "scheduled" and f in yes and not any(e.get("type") == "scheduled" and e.get("film") == f for e in evs):
+            bad.append(f"{f} is scheduled in the ledger but no `scheduled` event says it was booked (review 21)")
         if f in yes and not E.same_cut(yes[f], latest.get(f)):
             bad.append(f"{f}'s desk yes does not match its latest `made` event")
         if f in yes and "no yes" in (r.get("founder_note") or ""):

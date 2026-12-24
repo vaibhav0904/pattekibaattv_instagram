@@ -392,7 +392,7 @@ def case_r102(scr):
     log = os.path.join(stub, "gh_calls.log")
     open(log, "w").close()
     dk = desk(sb, ["YES PR3"], "2030-01-11 10:00")
-    ch = chat(sb, ["yes PR7"], "2030-01-11 10:05", words="yes PR7")
+    ch = chat(sb, ["yes PR7"], "2030-01-11 10:05", words="yes PR7", shared="PR7=" + HEADS["7"][:8])
     r3, r7 = events(sb, "rule_yes", "PR3"), events(sb, "rule_yes", "PR7")
     calls = open(log, encoding="utf-8").read().splitlines()
     # review 15 (S4): these run with --no-push, so nothing is merged (before, the merge was asked here; the merge for the
@@ -458,7 +458,7 @@ def case_r102_prs(scr):
     n0 = len(events(sb, "rule_yes"))
     d5 = desk_push(["YES PR5", "YES PR6"], "2030-01-10 20:02")
     c5 = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:03", "--no-push", "--by", "chat",
-              "--words", "yes PR5", "yes PR5"])
+              "--words", "yes PR5", "--shared", "PR5=" + HEADS["5"], "yes PR5"])
     check("R102 (review 13) a yes to a pull request opened by another user (PR5) or from a fork (PR6) records nothing, at the "
           "desk and in chat, and he is told why",
           len(events(sb, "rule_yes")) == n0 and "opened by a-stranger, not by you (pkb-founder)" in d5.stdout
@@ -480,10 +480,21 @@ def case_r102_prs(scr):
           "AT MERGE 3 origin holds rule_yes: True" in calls and "pushed" in d3.stdout
           and all(c.endswith(": True") for c in calls if c.startswith("AT MERGE")), [c for c in calls if c.startswith("AT")])
     ch = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:06", "--by", "chat",
-              "--words", "yes PR7", "yes PR7"])
+              "--words", "yes PR7", "--shared", "PR7=" + HEADS["7"], "yes PR7"])
     calls = open(log, encoding="utf-8").read().splitlines()
     check("R102 (review 13) in chat too: 'yes PR7' is pushed before the merge",
           ch.returncode == 0 and "AT MERGE 7 origin holds rule_yes: True" in calls, (ch.stdout + ch.stderr)[-300:])
+    # review 21: in chat his yes is for the head shown there, as at the desk
+    n7, m7 = len(events(sb, "rule_yes")), sum(c.startswith("pr merge") for c in calls)
+    late = [run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:06", "--by", "chat",
+                 "--words", "yes PR3", *x, "yes PR3"]) for x in ([], ["--shared", "PR3=33333333"], ["--shared", "PR3=aaaa"])]
+    calls = open(log, encoding="utf-8").read().splitlines()
+    check("R102 (review 21) in chat, 'yes PR3' with no head shown, with the head from before a new commit, or with fewer than 8 "
+          "characters of it records and merges nothing, and says why",
+          len(events(sb, "rule_yes")) == n7 and sum(c.startswith("pr merge") for c in calls) == m7
+          and all(x.returncode == 1 for x in late) and "was not given as shown in this chat" in late[0].stdout
+          and "it changed since it was shown (head 33333333 then, aaaaaaaa now)" in late[1].stdout
+          and "was not given as shown in this chat" in late[2].stdout, " | ".join((x.stdout + x.stderr)[-200:] for x in late))
     dn = desk_push(["NO PR1 not now"], "2030-01-10 20:07")
     calls = open(log, encoding="utf-8").read().splitlines()
     check("R102 (review 13) NO PR1 writes his no, pushes it, then closes the pull request (gh pr close 1)",
@@ -515,7 +526,7 @@ def case_r102_prs(scr):
     json.dump({**META, "12": {"branch": WB}}, open(mp, "w", encoding="utf-8"))
     tip0 = (g("ls-remote", bare, f"refs/heads/{WB}").stdout.split() or [""])[0]
     c12 = run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:08", "--by", "chat",
-               "--words", "yes PR12", "yes PR12"])
+               "--words", "yes PR12", "--shared", f"PR12={tip0}", "yes PR12"])
     tip12 = (g("ls-remote", bare, f"refs/heads/{WB}").stdout.split() or [""])[0]
     calls = open(log, encoding="utf-8").read().splitlines()
     check("R102 (review 14, MUST 1) in chat too: 'yes PR12' on the desk's own branch is pushed, and the new head is merged",

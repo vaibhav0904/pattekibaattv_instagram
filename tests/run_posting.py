@@ -181,10 +181,23 @@ def case_r44(scr):
     if os.path.exists(st):
         os.remove(st)
     desk(comp, "YES F001\nYES N02R", "2030-01-17 17:00")
+    # Business Suite refuses to take T022 off (it does not know it): nothing new may go on that day
+    comp2, st2 = comp + "_stuck", os.path.join(scr, "r44_stuck.bsuite.json")
+    shutil.rmtree(comp2, ignore_errors=True)
+    shutil.copytree(comp, comp2)
+    if os.path.exists(st2):
+        os.remove(st2)
+    p = posting(comp2, "2030-01-17 17:00", st2, ["--no-pull", "--no-push"])
+    check("R44 (review 21) when the bumped T022 cannot be unscheduled, F001 is not scheduled that day",
+          "F001" not in bs_state(st2)["scheduled"] and "not scheduled F001: T022 could not be unscheduled" in p.stdout, p.stdout.strip()[:300])
+    # Business Suite holds the reel the posting job booked at 18:00 before the swap
+    json.dump({"scheduled": {"T022": {"slot": "2030-01-17 18:00"}}, "drafts": {}, "log": []}, open(st, "w", encoding="utf-8"))
     p = posting(comp, "2030-01-17 17:00", st)
     sched = bs_state(st)["scheduled"]
     check("R44 the third Thursday reel (N02R at 21:00) is refused, with its reason; no scheduled event",
           "N02R" not in sched and not events(comp, "scheduled", "N02R") and "not scheduled N02R: a third reel on 2030-01-17" in p.stdout, p.stdout.strip()[-300:])
+    check("R44 (review 21) T022, booked at 18:00 and bumped by F001, is unscheduled in the same run that schedules F001",
+          "unscheduled T022: the week page moved its slot" in p.stdout, p.stdout.strip()[:300])
     check("R44 F001 (18:00), the second Thursday reel, is scheduled", sched.get("F001", {}).get("slot") == "2030-01-17 18:00")
     wk = os.path.join(comp, "week", "weeks", "2030-W03.md")  # the host's week page, as the computer pulled it
     # the swap (R03, a fresh-agent case) puts N02R in Fri 18 Jan 18:00 and T024 goes to the shelf; posting then takes it

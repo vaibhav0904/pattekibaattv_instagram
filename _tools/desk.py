@@ -482,7 +482,8 @@ def merge_pr(root, n, pr_branches, now, head=None):
 
 def answer(root, line, now, items, opened, st, pr_branches=False, shown_prs=None):
     """One typed line -> (events to write [(kind, film, fields)], reply, after) or ([], reason).
-    shown_prs: {n: head} of the pull requests the desk showed; a YES PR<n> must match it (None: not at the desk).
+    shown_prs: {n: head} of the pull requests the desk showed; a YES PR<n> must match it (in chat, answer.py passes
+    the heads shown there; the first 8 characters or more are enough).
     An answer that counts is still refused, with nothing recorded, if sync_problem() names a reason (review 15)."""
     evs, reply, after = read_answer(root, line, now, items, opened, st, pr_branches, shown_prs)
     why = sync_problem(root, rule=any(k == "rule_yes" for k, _, _ in evs)) if evs else None
@@ -508,7 +509,7 @@ def read_answer(root, line, now, items, opened, st, pr_branches=False, shown_prs
         if shown_prs is not None and n not in shown_prs:
             return [], (f"the yes to pull request {n} is not recorded: it was not shown at this desk (only your own open "
                         f"pull requests are shown); look at it first"), None
-        if shown_prs is not None and shown_prs[n] != head:
+        if shown_prs is not None and not head.startswith(shown_prs[n]):
             return [], (f"the yes to pull request {n} is not recorded: it changed since it was shown (head {shown_prs[n][:8]} "
                         f"then, {head[:8]} now). It is shown again below: look at it again"), ("reshow",)
         return [("rule_yes", f"PR{n}", {"detail": {"head": head}})], f"yes to pull request {n} at its head {head[:8]}: merging it", ("merge", n, head)

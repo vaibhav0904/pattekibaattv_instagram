@@ -978,6 +978,11 @@ def slot_world():
         mv = next((x for x in o.splitlines() if x.startswith("move:")), "")
         ok = (mv == f"move: {want['move']['from']} loses a slot, to {want['move']['to']}" if want["move"] else
               mv.startswith(f"move: {want['waits']['from']} loses a slot; WAITS") if want["waits"] else mv == "move: no move")
+        led = {x["film"]: x for x in csv.DictReader(open(os.path.join(sb, "data", "ledger.csv"), encoding="utf-8"))}
+        shown = {f: v.replace(",", "") for f, v in re.findall(r"([A-Z]\d{3}) ([\d,]+) \((?:win|miss|neither); usual then", o)}
+        last4 = [x[:-1] for g in want["counted_last4"].values() for x in g]
+        check(f"R08 {want['review']}: slot_count.py prints each last counted reel's views at day 7, as the ledger holds them (review 21)",
+              sorted(shown) == sorted(last4) and all(float(led[f]["views_7d"]) == float(v) for f, v in shown.items()), str(shown)[:200])
         check(f"R83 {want['review']}: slot_count.py's counted reels and move equal expected.json", r.returncode == 0 and ok
               and got == want["counted_last4"], f"{mv}; {[g for g in got if got[g] != want['counted_last4'].get(g)]}{r.stderr[-200:]}")
 
