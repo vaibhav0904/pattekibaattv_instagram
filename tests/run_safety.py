@@ -482,6 +482,9 @@ flag = os.environ.get("STUB_WAIT")
 if flag:
     while not os.path.exists(flag):
         time.sleep(0.2)
+if job == "hand-reading" and not os.path.exists("no_browser"):
+    os.makedirs("data/readings", exist_ok=True)
+    open(f"data/readings/{now[:10]}.csv", "w", encoding="utf-8").write("film,follows\nT001,1\n")
 open(log, "a", encoding="utf-8").write(f"{now} end {job}\n")
 '''
 
@@ -525,6 +528,26 @@ def case_r93(scr):
     check("every run writes one log line naming each job started or skipped and why",
           len(log) == len(times) and all(("skip" in x or "ran" in x or "still going" in x) for x in log)
           and "outside the starting hours" in log[0] and "ran making (the shelf holds 2 reels, fewer than 4)" in log[3], log[3][:160])
+    # 24 Dec 2026: the live hand reading had no browser, wrote nothing, ended with exit 0 and counted as done
+    root4 = os.path.join(scr, "r93n")
+    H.rmtree(root4)
+    shutil.copytree(root, root4, ignore=shutil.ignore_patterns("runner", "readings"))
+    write(os.path.join(root4, "no_browser"), "1")
+    r4 = [*PY, os.path.join(HERE, "_tools", "local_runner.py"), "--root", root4, "--start", "--no-fetch", "--cmd", cmd]
+    nd = ("PKB_MAIL_LOG", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_APP_PASSWORD", "REPORT_EMAIL_TO")
+    o1 = run(r4 + ["--now", "2030-01-17 10:30"], drop=nd).stdout
+    o2 = run(r4 + ["--now", "2030-01-17 14:30"], drop=nd).stdout
+    os.remove(os.path.join(root4, "no_browser"))
+    o3 = run(r4 + ["--now", "2030-01-17 16:30"], drop=nd).stdout
+    o4 = run(r4 + ["--now", "2030-01-17 17:30"], drop=nd).stdout
+    mail = run(r4[:-3] + ["--mail-list"], drop=nd).stdout
+    check("a hand reading that writes no reading is told once a day and tried again at the next run, until the file is there",
+          "no reading was written: told by" in o1 and "already told today" in o2 and "ran hand-reading" in o2
+          and "ran hand-reading" in o3 and "no reading was written" not in o3
+          and "skip hand-reading: today's reading is already made" in o4 and mail.count("insights reading was not made") == 1,
+          (o1 + o2 + o3 + o4)[-400:] + mail)
+    check("the runner starts the hand reading with the browser switch (--chrome), and no other job with it",
+          '["--chrome"] if job == "hand-reading" else []' in open(os.path.join(HERE, "_tools", "local_runner.py"), encoding="utf-8").read())
     # a job started at 17:30 still running at 18:30 is not stopped; a run while it goes starts nothing
     root2 = os.path.join(scr, "r93b")
     H.rmtree(root2)
