@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T165300_computer_rule_yes_PR5_XHZB.json",
+ "type": "rule_yes",
+ "film": "PR5",
+ "at": "2026-12-24 16:53",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR5",
+ "detail": {
+  "head": "b6f391c20c80116aa1dfccef80a0e1aec7f2047a"
+ }
+}
