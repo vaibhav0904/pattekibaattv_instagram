@@ -19,3 +19,6 @@ id,applied_at,result
 2026-12-24T152100_computer_draft_yes_S113_FFRE.json,2026-12-24 17:05,applied
 2026-12-24T152100_computer_rule_yes_PR4_FRXP.json,2026-12-24 17:05,applied
 2026-12-24T165300_computer_rule_yes_PR5_XHZB.json,2026-12-24 17:05,applied
+2026-12-24T171600_computer_failed_S035g_PJKH.json,2026-12-24 17:30,applied
+2026-12-24T171900_computer_scheduled_S195_KTTS.json,2026-12-24 17:30,applied
+2026-12-24T171900_computer_unscheduled_S035g_YNZH.json,2026-12-24 17:30,applied
