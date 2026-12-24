@@ -423,3 +423,12 @@ Also for your information:
 
 To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
 2026-12-24T12:34-0031,2026-12-24 12:34,update,whatsapp,"The graph job ran today. The retention graphs for S193, S194 and S195 are missing from data/graphs/ (only .gitkeep is there). The beat maps were read, but without the graph points the hold and drop values could not be filled. The graph_check status is unchecked. The founder should check whether the hand reading pushed the graph files, or run it again."
+2026-12-24T20:00-0032,2026-12-24 20:00,alarm,ping,Pull requests could not be listed: gh command not found on this host.
+2026-12-24T20:00-0033,2026-12-24 20:00,ping,whatsapp,"Notes from the system (Thu 24 Dec 20:00); nothing needs your yes
+
+Nothing waits for your yes right now.
+
+Also for your information:
+- Pull requests could not be listed: gh command not found on this host.
+
+What you need to do: nothing. This is for your information."
