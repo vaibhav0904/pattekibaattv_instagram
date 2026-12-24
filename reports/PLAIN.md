@@ -1,6 +1,6 @@
 # How every message to the founder is written
 
-Last updated: 23 Dec 2026 · first version (founder: the messages were too short to understand or decide from) · owner: the founder
+Last updated: 24 Dec 2026 · how a proposal with no film or PR is answered (review 18) · 23 Dec 2026 · first version (founder: the messages were too short to understand or decide from) · owner: the founder
 
 Every email or WhatsApp message to the founder follows this page: the scripts' fixed texts, and everything the agent writes (nightly update, weekly summary, change notices, replies, notes). The founder reads them on his phone, often days later, with nothing else open. A message he cannot act on from the message alone has failed.
 
@@ -30,6 +30,8 @@ The subject line says the same as "what happened", in under 10 words, and starts
 A yes or no is given only on his computer, never by replying to a message (a reply does nothing). Every message that needs a decision says, word for word:
 
 > To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run `python -I _tools/desk.py`, and type `<the exact line, for example YES PR1>`, then `DONE`. Replying to this email does nothing.
+
+A proposal that names no film and no pull request (the viewer, the bio, a slot move that waits) cannot be answered there: "Tell Claude in the project chat yes or no, and which change you mean; Claude writes your answer down and makes it. Replying to this email does nothing."
 
 ## Words never used, and what to say instead
 

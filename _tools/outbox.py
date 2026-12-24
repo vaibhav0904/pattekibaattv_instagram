@@ -18,6 +18,7 @@ import argparse
 import csv
 import datetime as dt
 import os
+import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -80,6 +81,15 @@ def is_make_request(after):
     return "make request" in (after or "").lower()
 
 
+def how_to_decide(after):
+    """How he answers a waiting notice. Only a film or a PR can be answered at the desk; anything else (a viewer or bio
+    proposal, a held slot move) is answered in the project chat, where Claude records it (review 18)."""
+    m = re.match(r"([A-Z]{1,2}\d{2,3}[A-Za-z]?) ·", after or "") or re.search(r"\b(PR ?\d+)\b", after or "")
+    if m:
+        return how("YES " + m.group(1).replace(" ", ""))
+    return "Tell Claude in the project chat yes or no, and which change you mean; Claude writes your answer down and makes it. Replying to this email does nothing."
+
+
 def notice(root, now, page, before, after, because, status, matters=""):
     when = now.strftime("%Y-%m-%d %H:%M")
     if status == "waiting" and is_make_request(after):
@@ -91,7 +101,7 @@ def notice(root, now, page, before, after, because, status, matters=""):
             "nothing now, and do not answer yet: the reel is not made. It will be made, and once it is made it is "
             "offered to you for your yes (on your computer, or in your Claude chat), with how to answer. Nothing is "
             "posted without that yes." if status == "request" else
-            "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how("YES <the film or PR named above>"))
+            "your yes is needed before this goes ahead. Until you answer, nothing changes. " + how_to_decide(after))
     text = (f"{head}\n\nWhat happened: {after} (before: {before or 'nothing'}). Changed on {now:%a %d %b, %H:%M}; "
             f"written in {page}.\n\nWhy it matters: {matters or 'it changes what the system plans or believes from now on.'}"
             f"\n\nWhat it is based on: {because}\n\nWhat you need to do: {todo}")

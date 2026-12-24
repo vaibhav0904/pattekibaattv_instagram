@@ -94,6 +94,12 @@ def u_j5(scr):
     check("U-J5 every message that needs a yes says exactly how to answer", not yes, [t.splitlines()[0] for t in yes][:2])
     reply = [t for t in texts if "_tools/desk.py" in t and "Replying to this email does nothing" not in t]
     check("U-J5 and that a reply does nothing", not reply, len(reply))
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import outbox as O
+    said = [O.how_to_decide(x) for x in ("N09R · a reel about the budget at Fri 18:00", "PR7 a clearer ending", "the viewer becomes 25 to 34, as T026 showed")]
+    check("U-J5 a waiting notice names the film or PR to answer; a proposal with neither is answered in the project chat",
+          "type YES N09R," in said[0] and "type YES PR7," in said[1] and "project chat" in said[2] and "YES " not in said[2], said)
+    check("U-J5 no message holds an unfilled blank such as <the film or PR named above>", not [t for t in texts if "named above>" in t])
     return sb, msgs
 
 
