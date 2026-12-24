@@ -83,9 +83,12 @@ for d in days:
                    test="", pair="", opening="caught-mid-action", story="yes", joke="yes",
                    side_character="no", why_now="no", length_s=34, planted="", topic_score=0,
                    joke_style="situational")
-        # From 28 Jan (after the W4 review) Thursday 6 PM moves from ambition to Sonu
+        # Thursday 6 PM stays his ambition from 28 Jan on: by the founder's rule of 24 Dec 2026 (week/PLAN.md) that
+        # review's move ties (Manoj and Sonu, 7.0 from one full-week reel each, no slot ever changed), so it waits for
+        # him. Until review 18 the world moved the slot to Sonu; T050 and T064 are ambition reels now, with the same
+        # views and follows (R83-slot-waits), so the rest of the world is unchanged
         if idx == 7 and d >= D(2030, 1, 28):
-            row.update(kind="money", viewer="sonu", test="sonu-slot")
+            row.update(planted="R83-slot-waits")
         if kind == "test-visual":
             if look:
                 row.update(kind="money", look=look, test=f"look-pair:{look}", pair=f"{look}-p{pair_no}")
@@ -202,9 +205,10 @@ def lognorm(sd=0.22):
 truth = []
 for s, r in posted:
     p = r["planted"]
-    base = 1850 if r["kind"] == "money" else 1600
+    as_money = r["kind"] == "money" or "R83-slot-waits" in p
+    base = 1850 if as_money else 1600
     v7 = base * lognorm()
-    fpk = 1.0 if r["kind"] == "money" else 0.7      # follows per 1,000 views
+    fpk = 1.0 if as_money else 0.7      # follows per 1,000 views
     skip, hook_hold_bonus = rng.uniform(27, 33), 0.0
     shares_pk, saves_pk, tail = 1.5, 2.5, 1.08
     if "R02-hit" in p: v7, fpk = 9000, 2.0
@@ -458,15 +462,13 @@ def tests_beliefs(planted_tags):
     return ";".join(sorted({b for k, b in TESTS_BY_PLANT.items() if k in planted_tags}))
 
 
-# "sonu-slot" marks the slot Sonu gained on 28 Jan inside the generator; the file uses the valid tag (third review).
-VALID_TEST = {"sonu-slot": "persona:sonu"}
 with open(os.path.join(FIX, "reels_truth.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(COLS)
     for x in truth:
         r = x["reel"]
         w.writerow([r["film"], x["slot"].strftime("%Y-%m-%d %H:%M"), r["kind"], r["viewer"], r["look"],
-                    VALID_TEST.get(r["test"], r["test"]), r["pair"], r["opening"], r["story"], r["joke"], r["joke_style"], r["side_character"],
+                    r["test"], r["pair"], r["opening"], r["story"], r["joke"], r["joke_style"], r["side_character"],
                     r["why_now"], r["length_s"], r["topic_score"], x["forecast"], x["ig_id"],
                     0 if x["removed"] else x["v7"],
                     0 if x["removed"] else round(x["v7"] * x["fpk"] / 1000), x["skip"],

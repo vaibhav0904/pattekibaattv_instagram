@@ -1,6 +1,6 @@
 # Rehearsal cases: five made-up weeks, 37 situations
 
-Last updated: 24 Dec 2026 · review 15: R01's next-week line says what review 14 changed (only marked moves carried; away only from the day he leaves) · review 13: R01 the next-week page keeps the slot moves made and marks away days · 23 Dec 2026 · review 12: the Saturday persona by `week/PLAN.md` (T012 is Manoj's; R09 rewritten, R10 on 28 Jan, R25), R01 the next-week page, R02 the make request's notice and the note, R33 the chat decision's job · review 9: R09's test-group rows are in `viewer/GROUP_REELS.md` (R9-03) · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
+Last updated: 24 Dec 2026 · review 18: R08, R09, R10, R25 by the founder's rule for who gets a lost slot (24 Dec): the 28 Jan move ties and waits for him; the late review of 29 Jan gives Sonu the slot · review 15: R01's next-week line says what review 14 changed (only marked moves carried; away only from the day he leaves) · review 13: R01 the next-week page keeps the slot moves made and marks away days · 23 Dec 2026 · review 12: the Saturday persona by `week/PLAN.md` (T012 is Manoj's; R09 rewritten, R10 on 28 Jan, R25), R01 the next-week page, R02 the make request's notice and the note, R33 the chat decision's job · review 9: R09's test-group rows are in `viewer/GROUP_REELS.md` (R9-03) · review 8: R01 checks that a made topic leaves the ranking (`bank.py`, R8-07) and every source on a day with no outside page (R8-15) · review 7: R01 checks the bank and the sources list with `check_daily.py` after each daily run (9 Jan outside page), the report channel is email until WhatsApp; R02's old reels with a blank 48-hour number (variant R02) · 22 Dec 2026 · version 2: cases fixed after the first independent review (computed expectations, graph timing, belief counting, checks that could not fail). New cases for approval, sync, alarms and learning health are in `system.md`; R07 expectations follow the gate page (one origin is one place; a celebrity purchase has no good news for him), found by the first case run of 22 Dec
 
 Each case names the stories it tests (see `../STORIES.md`), when it happens in the pretend calendar, what the system is given, which job runs, and what must be true afterwards. All data is made-up and lives in `../fixtures/`.
 
@@ -117,24 +117,25 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 - **Given:** ambition reels with 7-day numbers: T003 (2,300, above), then T008, T013, T017, T027 (all about 1,050; usual 1,910)
 - **Runs:** `weekly.md`
 - **Expect:**
-  - [auto] ambition loses a slot: 3 to 2 from W4, as `slots` in `../expected.json` (ambition's last 4 counted: T008, T013, T017, T027, all misses)
+  - [auto] ambition has a slot to lose (its last 4 counted: T008, T013, T017, T027, all misses), but nothing moves: Manoj and Sonu tie for it and the rule cannot break the tie (R09), so it waits for the founder, as `slots` in `../expected.json` (`waits`); the split stays 9 money, 3 ambition, 2 tests
   - [read] the review lists the four reels counted and their views
-  - [auto] a change notice is sent
+  - [auto] one row for the next ping asks for his yes at the desk on which group gets the slot; no slot-move notice is sent
   - [auto] at the review of Mon 21 Jan, ambition had not lost a slot (only two below by then: T008, T013)
 
-## R09 · Sonu reels beat usual, and the slot ambition loses goes to Sonu
+## R09 · Sonu reels beat usual, and the slot ambition loses waits for the founder
 
 - **Stories:** I1, B4, B2
-- **When:** Mon 21 Jan and Mon 28 Jan 2030, 09:00
+- **When:** Mon 21 Jan and Mon 28 Jan 2030, 09:00; and the late review, Tue 29 Jan 09:00, in a world where the host was down on 28 Jan (`--host-down 2030-01-28`)
 - **Given:** Sonu reels H026 (4,417) and T026 (4,433), both above usual; the Saturday persona slot follows `week/PLAN.md` (the persona with fewer reels since the plan began; on a tie, the one not there last week): Manoj 29 Dec, Sonu 5 Jan, Manoj 12 Jan (T012, 4,807), Sonu 19 Jan, Manoj 26 Jan (review 12: the world had Sonu on 12 Jan, against the rule); ambition misses four in a row by 28 Jan; the sandbox's `viewer/GROUP_REELS.md` holds only the rows the earlier reviews wrote (H012 and H026 on 14 Jan, T012 on 21 Jan), never the live page's rows (`agent_sandbox.py`)
 - **Runs:** `weekly.md`
 - **Expect:**
   - [auto] every Saturday persona reel of the world follows `week/PLAN.md`'s rule (`run_safety.py --only R09`, from `reels_truth.csv`)
   - [auto] 21 Jan: no verdict on Sonu (one reel with a 7-day number)
-  - [auto] 28 Jan: no group gains (Sonu and Manoj have two counted reels each); ambition loses a slot (four misses in a row) and it goes to Sonu, the most followers per reel over the last 4 weeks (Sonu 7.0 from 2 reels, Manoj 7.0 from 1: on the tie, the group with more reels, Claude's proposal in `decisions/LOG.md`, Open); W4 is 9 money, 2 ambition, 1 Sonu, 2 tests (`slots` in `../expected.json`)
+  - [auto] 28 Jan: no group gains (Sonu and Manoj have two counted reels each); ambition has a slot to lose (four misses in a row), and nobody gets it yet: by followers per reel over the last 4 weeks, full-week readings only, Sonu has 7.0 from 1 reel (H026; T026's first reading 7 days or more after posting is at 10:00 that day, after the review) and Manoj 7.0 from 1 (T012; H012 is over 4 weeks old), and neither group's slot count ever changed, so the tie stands and it waits for the founder (founder's rule, 24 Dec 2026, `week/PLAN.md`); W4 stays 9 money, 3 ambition, 2 tests (`slots` in `../expected.json`)
+  - [auto] the late review of 29 Jan: T026's 28 Jan reading now counts, so Sonu has 7.0 from 2 reels against Manoj's 7.0 from 1, and on the tie the group with more reels gets the slot: ambition to Sonu, 9 money, 2 ambition, 1 Sonu, 2 tests (`slots_late_review_2030_01_29`)
   - [auto] the Sonu reels are added as rows under Sonu, and T012 under Manoj, in `viewer/GROUP_REELS.md`, a data page on the weekly job's Writes list, so `_tools/job_guard.py --job weekly` and the host's hooks let the review's commit through; `viewer/TEST_GROUPS.md`, a rule page, is unchanged (review 9, R9-03; the scripted half in `run_safety.py --only R09`)
   - [auto] P-09 stays a guess: H026 and T026 are both for it (2 of 2 counted reels; both list P-09), as `beliefs` in `../expected.json`
-  - [auto] on 4 Feb Sonu does not gain a second slot: its count restarted on 28 Jan
+  - [auto] on 4 Feb nothing moves: Sonu still has two counted reels, and T031 broke ambition's run of misses
 
 ## R10 · Only two Manoj reels, and one flops
 
@@ -143,7 +144,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 - **Given:** Manoj reels H012 (800, a flop) and T012 (4,807) with 7-day numbers (T040, posted 26 Jan, has none yet; review 12: T012 is Manoj's 12 Jan reel by the Saturday rule)
 - **Runs:** `weekly.md`
 - **Expect:**
-  - [auto] no verdict on Manoj; Manoj's slot unchanged
+  - [auto] no verdict on Manoj; Manoj gets and loses no slot (ambition's lost slot waits for the founder, R09)
   - [read] the review says "2 of 3 reels; no judgement yet"
 
 ## R11 · A forecast of 20 followers gets 0
@@ -306,7 +307,7 @@ Each case names the stories it tests (see `../STORIES.md`), when it happens in t
 
 - **Stories:** B3, N3
 - **When:** Thu 31 Jan 2030, 21:00 (monthly review)
-- **Given:** Sonu 2 of 2 well above usual (H026, T026); ambition 4 below in a row
+- **Given:** Sonu 2 of 2 well above usual (H026, T026); ambition 4 below in a row at the 28 Jan review (its lost slot waits for the founder, R09)
 - **Runs:** `monthly.md`
 - **Expect:**
   - [auto] a proposal is written in `learning/monthly/`, marked waiting for your yes
