@@ -261,6 +261,24 @@ def load_readings(root, today):
     return out
 
 
+COUNTS = (("likes", "likes_7d"), ("comments", "comments_7d"), ("shares", "shares_7d"), ("saved", "saves_7d"))
+
+
+def slipped(seen, t, src):
+    """The last real count before a slip to 0 in the pull taken at `t`, or None when its 0 can be believed.
+    An API slip (S134, 24 Dec 2026: 0 shares after 11): the count is 0 after an earlier pull had some, and either
+    3 or more vanished at once, or the pull says 0 interactions in all beside likes, comments, shares or saves."""
+    x = next((x for u, x in seen if u == t), None)
+    if x is None or str(x.get(src, "")).strip() == "" or num(x.get(src)) != 0:
+        return None
+    before = [y.get(src) for u, y in seen if u < t and num(y.get(src)) > 0]
+    if not before:
+        return None
+    odd = str(x.get("total_interactions", "")).strip() != "" and num(x.get("total_interactions")) == 0 \
+        and any(num(x.get(s)) > 0 for s, _ in COUNTS)
+    return before[-1] if odd or num(before[-1]) >= 3 else None
+
+
 def fill(led, today):
     pulls = load_pulls(led.root, today)
     readings = load_readings(led.root, today)
@@ -310,17 +328,23 @@ def fill(led, today):
                 r["skip_7d"] = x.get("reels_skip_rate", "")
                 ms = num(x.get("ig_reels_avg_watch_time"))
                 r["watch_avg_s_7d"] = f"{ms / 1000:.1f}" if ms else ""
-                for src, dst in (("likes", "likes_7d"), ("comments", "comments_7d"),
-                                 ("shares", "shares_7d"), ("saved", "saves_7d")):
+                for src, dst in COUNTS:
                     r[dst] = x.get(src, "")
             changed.append(f"{r['film']} {age} numbers")
+        # A 7-day count that slipped to 0, just filled or stored earlier: keep the last real count before it.
+        if r["pull_7d"]:
+            for src, dst in COUNTS:
+                real = slipped(seen, parse_time(r["pull_7d"]), src) if r[dst] != "" and num(r[dst]) == 0 else None
+                if real is not None:
+                    r[dst] = real
+                    changed.append(f"{r['film']} {dst}: {real}, not 0 (the pull of {r['pull_7d']} slipped)")
         # The latest reading at or after 7 days (or the latest at all, if none is that old).
         reads = [(t, rows[r["instagram_id"]]) for t, rows in readings if r["instagram_id"] in rows]
         if reads:
             late = [(t, x) for t, x in reads if (t - posted).total_seconds() >= 168 * 3600]
             t, x = (late or reads)[-1]
             r["follows"] = x.get("follows", "")
-            r["profile_visits"] = x.get("profile_visits", "")
+            r["profile_visits"] = ""  # no longer read (founder, 24 Dec 2026)
             r["non_follower_pct"] = x.get("non_follower_pct", "")
             r["men_18_24_pct"] = x.get("men_18-24", "")
             r["men_25_34_pct"] = x.get("men_25-34", "")

@@ -7,16 +7,30 @@ of the outbox (once a day per job), so the nightly update tells the founder what
 
 While a `PAUSE` file is in the folder, or this month's spend has reached the limit (COST_LIMIT_USD, set on the host;
 reports/costs.csv), only the pull (`morning`), the alarm check, the chat link and the nightly update run.
+The graph job is also stopped, with no note, while the graph switch in data/READING_GUIDE.md is off.
 """
 import argparse
 import csv
 import datetime as dt
 import os
+import re
 import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outbox as O  # noqa: E402
+
+GRAPH_ON = re.compile(r"^\*\*Graph reading: on\*\*", re.M)
+
+
+def graph_on(root):
+    """The graph switch in data/READING_GUIDE.md (founder, 24 Dec 2026); anything but a plain "on" is off."""
+    try:
+        with open(os.path.join(root, "data", "READING_GUIDE.md"), encoding="utf-8") as f:
+            return bool(GRAPH_ON.search(f.read()))
+    except OSError:
+        return False
+
 
 ALLOWED = {"morning", "alarms", "send", "nightly"}
 SAYS = {"daily": "the morning topic and trending job", "early-read": "the check 2 days after posting",
@@ -61,6 +75,9 @@ def main():
     a = ap.parse_args()
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(
         dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None, second=0, microsecond=0)
+    if a.job == "graph" and not graph_on(a.root):  # his decision, not a postponement: no note to him
+        print("skip: graph reading is off (data/READING_GUIDE.md, the graph switch)")
+        return 1
     ok, why = check(a.root, a.job, now)
     if ok:
         print("run")
