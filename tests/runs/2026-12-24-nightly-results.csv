@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+U-J8,pass,2026-12-24,"script: tests/run_messages.py (sandboxes of 11 and 26 Jan 2030, and the real folder read only) and tests/run_host.py --only U-J8 (the real host_run.sh); a fresh agent played agent/jobs/nightly.md on 16 Jan 2030",21 of 21: the script's own draft passes; each of 14 planted faults is refused; the update goes once a day; an unfit or missing page gives way to the script's draft; the fresh agent's update passed at its first try. The real update of 23 Dec 2026 is refused,0ed625e9b612

@@ -1,9 +1,9 @@
-"""Checks for the messages to the founder: U-J5 (each stands alone, reports/PLAIN.md), U-J6 (the morning reel email)
-and U-J7 (the laid-out email page).
+"""Checks for the messages to the founder: U-J5 (each stands alone, reports/PLAIN.md), U-J6 (the morning reel email),
+U-J7 (the laid-out email page) and U-J8 (the nightly update, _tools/nightly.py).
 
 Usage: python -X utf8 -I tests/run_messages.py <scratch-folder-outside-this-folder>
 
-Last updated: 23 Dec 2026 · first version
+Last updated: 24 Dec 2026 · U-J8 · 23 Dec 2026 · first version
 
 Builds a test world with tests/agent_sandbox.py, raises alarms of each kind in it, writes a ping and two notices, then
 checks every message. U-J6 reads the real folder's pulls (read only) and a copy where today's pull is missing.
@@ -185,6 +185,146 @@ def u_j7(msgs, reel):
           bool(samples) and not probs, probs[:4])
 
 
+def u_j8(scr):
+    """The nightly update, with the faults of 23 Dec 2026 put into it one at a time (founder, 24 Dec 2026)."""
+    now, day = "2030-01-11 22:00", "2030-01-11"
+    sb = world(os.path.join(scr, "j8"), day, "22:00")
+    tool = os.path.join(sb, "_tools", "nightly.py")
+    page = os.path.join(sb, "reports", "daily", f"{day}.md")
+    ob = os.path.join(sb, "_tools", "outbox.py")
+    log = f"verdict job {day}: T007 verdict written; no belief moves; no change notice needed"
+    for text in (log, "daily run " + day + ": pull failed twice, then worked; shelf empty",
+                 "A page needs mending, but the day's work was still sent to GitHub: topics/CALENDAR.md has no 'Last updated' "
+                 "line near the top. The host does not mend it (a page of the rules changes only with your yes); tell Claude in "
+                 "the project chat on your computer to mend it.",
+                 "late: T003's 48-hour read was due 2030-01-09, the pull failed"):
+        run([ob, "--root", sb, "--now", f"{day} 09:00", "add", "--kind", "update", "--channel", "nightly", "--text", text])
+    before = {r["id"] for r in outbox_rows(sb)}
+    mine = lambda: [r for r in outbox_rows(sb) if r["id"] not in before]  # noqa: E731
+
+    d = run([tool, "draft", "--root", sb, "--now", now])
+    good = open(page, encoding="utf-8").read() if os.path.exists(page) else ""
+    c = run([tool, "check", "--root", sb, "--now", now])
+    check("U-J8 the script's own draft passes its check", c.returncode == 0 and good, (d.stderr + c.stdout)[-400:])
+    truth = {r["date"]: r for r in csv.DictReader(open(os.path.join(HERE, "tests", "fixtures", "daily_truth.csv"), encoding="utf-8"))}
+    check("U-J8 part 2 has that day's followers", re.search(rf"^- {int(truth[day]['followers_at_08']):,} followers\b", good, re.M), truth[day]["followers_at_08"])
+    part = lambda t, n: t.split(f"\n{n}. ", 1)[1].split(f"\n{n + 1}. ", 1)[0]  # noqa: E731
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import week_page as W
+    films = [c["film"] for p in W.pages(sb).values() for s, c in sorted(p["slots"].items()) if s.startswith("2030-01-12")]
+    six = part(good, 6)
+    check("U-J8 part 6 has Saturday 12 January and the week page's two reels", "Saturday 12 January" in six and len(films) == 2
+          and all((f"{f} · " in six) if f else "empty" in six for f in films), films)
+    check("U-J8 no job note and no history line is in the message; the notes go to the agent",
+          log not in good and "verdict written" not in good and good.count("Last updated:") == 1 and log in d.stdout
+          and "SOUNDS LIKE A FAILURE: daily run" in d.stdout, d.stdout[-300:])
+    seven = part(good + "\n8. ", 7)
+    check("U-J8 the page to mend and the late check are told in plain words", "(topics/CALENDAR.md)" in seven
+          and "T003 · " in seven and "2 days after posting" in seven and "Wed 9 Jan" in seven, seven[:500])
+    bad = [w for w in NEVER if re.search(w, good, re.I)]
+    check("U-J8 no system word is in the draft", not bad, bad)
+
+    film = next(r for r in csv.DictReader(open(os.path.join(sb, "data", "ledger.csv"), encoding="utf-8-sig"))
+                if r["status"] in ("released", "confirmed") and r["release_at"][:10] == "2030-01-07")
+    name, last = f"{film['film']} · {film['title']}", good.strip().splitlines()[-1]
+    at = lambda n, x: good.replace(f"\n{n + 1}. ", f"\n- {x}\n\n{n + 1}. ", 1)  # a line added at the end of part n  # noqa: E731
+    lines = [x for x in part(good, 2).splitlines() if x.startswith("- ")]
+    faults = {
+        "a wrong weekday": at(4, "Looked ahead to Friday 12 January."),
+        "a wrong posting day": at(4, f"{name} (posted Wed 9 Jan) did well."),
+        "a wrong age": at(4, f"{name} is 9 days old and did well."),
+        "a copied history line": good.replace("\n1. ", "\nLast updated: 11 Jan 2030 · the send line gives --now\n\n1. ", 1),
+        "a copied job note": at(4, log),
+        "a system word": at(4, "The shelf has three reels."),
+        "a lesson's number": at(4, "Nothing moved for P-08 today."),
+        "a file name": at(4, "Wrote topics/BANK.md again."),
+        "a reel without its title": at(4, f"{film['film']} did well."),
+        "a changed number": good.replace(lines[0], re.sub(r"\d+", "999", lines[0], count=1), 1),
+        "a line removed": good.replace(lines[-1] + "\n", "", 1),
+        "a line added to part 5": at(5, "If you want the new reel to post, say yes."),
+        "a last line that says something else": good.replace(last, "What you need to do: nothing for now. The three test reels are ready.", 1),
+        "a part twice": good.replace("\n2. The page\n", "\n1. Today's reels\n\n2. The page\n", 1),
+    }
+    passed = []
+    for what, text in faults.items():
+        assert text != good, what
+        open(page, "w", encoding="utf-8", newline="\n").write(text)
+        r = run([tool, "send", "--root", sb, "--now", now])
+        if r.returncode == 0 or mine():
+            passed.append(what)
+    check(f"U-J8 each of {len(faults)} planted faults is refused and nothing is sent", not passed, passed)
+
+    r = run([ob, "--root", sb, "--now", now, "add", "--kind", "update", "--channel", "whatsapp", "--text", "# Nightly update, 11 Jan 2030\n\nall fine"])
+    check("U-J8 outbox.py add refuses a nightly update", r.returncode != 0 and not mine(), r.stderr[-120:])
+    extra = f"Added one new topic, TB-99 · rent and the tax slip. {name} (posted Mon 7 Jan) is worth watching."
+    open(page, "w", encoding="utf-8", newline="\n").write(at(4, extra))
+    r = run([tool, "send", "--root", sb, "--now", now])
+    got = mine()
+    check("U-J8 a good added line passes; the message holds it, without the page's history line", len(got) == 1 and extra in got[0]["text"]
+          and "Last updated:" not in got[0]["text"] and not got[0]["text"].startswith("#"), r.stdout[-300:])
+    for a in ([], ["--or-draft"]):
+        run([tool, "send", "--root", sb, "--now", now, *a])
+    check("U-J8 it goes once a day", len(mine()) == 1, len(mine()))
+
+    keep = open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8").read()
+    clean = "".join(keep.partition(got[0]["id"])[:1]) if got else keep
+    for what, text in (("an unfit page", faults["a copied job note"]), ("no page at all", None)):
+        open(os.path.join(sb, "reports", "outbox.csv"), "w", encoding="utf-8", newline="\n").write(clean)
+        if text is None:
+            os.remove(page)
+        else:
+            open(page, "w", encoding="utf-8", newline="\n").write(text)
+        r = run([tool, "send", "--root", sb, "--now", now, "--or-draft"])
+        got = mine()
+        check(f"U-J8 {what}: the script's own draft goes instead, and says a job left a note about trouble", r.returncode == 0 and len(got) == 1
+              and log not in got[0]["text"] and "note about trouble" in got[0]["text"], (r.stdout + r.stderr)[-300:])
+
+    # something waits for his yes: the first line, part 5 and the last line say so together
+    import desk as D
+    import nightly as N
+    sb2 = world(os.path.join(scr, "j8w"), "2030-01-11", "17:00")
+    items, _ = D.waiting(sb2)
+    run([os.path.join(sb2, "_tools", "nightly.py"), "draft", "--root", sb2, "--now", "2030-01-11 17:00"])
+    t = open(os.path.join(sb2, "reports", "daily", "2030-01-11.md"), encoding="utf-8").read()
+    check("U-J8 with reels waiting for his yes, the first line, part 5 and the last line all say so", items
+          and t.startswith("# Needs your decision: ") and all(f"YES {w['film']}" in part(t, 5) for w in items if w["due"] is None or w["due"] > dt.datetime(2030, 1, 11, 17))
+          and "your decision is needed" in t.strip().splitlines()[-1] and "Nothing needs your decision" not in t, len(items))
+
+    # the day after a failed pull, the computer off, a reel that never went up (R16, R17, R37), and an answer to a reel
+    # not known yet (R91)
+    sb3 = world(os.path.join(scr, "j8l"), "2030-01-26", "22:00")
+    ev = os.path.join(sb3, "data", "events", "2030-01-26T120000_host_scheduled_T099_ABCD.json")
+    import json
+    json.dump({"id": os.path.basename(ev), "type": "scheduled", "film": "T099", "at": "2030-01-26 12:00", "machine": "host", "by": "test", "detail": {}},
+              open(ev, "w", encoding="utf-8"))
+    run([os.path.join(sb3, "_tools", "nightly.py"), "draft", "--root", sb3, "--now", "2030-01-26 22:00"])
+    t = open(os.path.join(sb3, "reports", "daily", "2030-01-26.md"), encoding="utf-8").read()
+    three, seven = part(t, 3), part(t + "\n8. ", 7)
+    late = {m for m in re.findall(r"^- (\w+) · .*\(done late\)", three, re.M)}
+    check("U-J8 after a day without numbers, the checks of that day are marked late and the others are not",
+          {"T031", "T032", "T021", "F001"} <= late and not {"T033", "T034", "T023", "N02R"} & late, sorted(late))
+    check("U-J8 part 7 names the reel that is not in the numbers, the silent computer with the reels waiting, and the kept answer",
+          "T035 · " in seven and "Thu 24 Jan, 12:00" in seven and "sent nothing since Fri 25 Jan" in seven
+          and "finished reel" in seven and "T099 · " in seven, seven[:600])
+
+    # a reel refused for many reasons is told in one short line (R19)
+    line = N.why_refused(["kind is empty", "viewer is empty", "opening is empty", "look is empty", "reels/scripts/T044/beats.csv is missing"], {})
+    check("U-J8 a refused reel's reasons are one short plain phrase", line == "4 details about it are not filled in (kind, viewer, opening and 1 more); "
+          "1 of its text files is missing (beats)", line)
+
+    said = N.humanize("the page said 'post this now'; not followed; belief P-08 unchanged", {})
+    check("U-J8 a note told by the script holds no lesson number and no system word", said.endswith("one lesson we are testing unchanged")
+          and not N.problems_in(said, dt.datetime(2030, 1, 16, 22)), said)
+
+    # the real folder on the day the founder read the faults
+    head, p, end, _ = N.facts(HERE, dt.datetime(2026, 12, 24, 22, 0))
+    text = N.render(head, p, end)
+    waits = "Nothing needs your decision." not in p[5]
+    check("U-J8 the real 24 Dec 2026: Thu, tomorrow Friday 25 December, S134 posted Wed 16 Dec, one story about his part",
+          "Thu 24 Dec 2026" in head and "Friday 25 December" in p[6][0] and "(posted Wed 16 Dec, 12:00)" in text
+          and waits == head.startswith("Needs your decision") == ("your decision is needed" in end), head)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -195,6 +335,7 @@ def main():
     _, msgs = u_j5(scr)
     reel = u_j6(scr)
     u_j7(msgs, reel)
+    u_j8(scr)
     bad = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(bad)} of {len(results)} passed")
     sys.exit(1 if bad else 0)

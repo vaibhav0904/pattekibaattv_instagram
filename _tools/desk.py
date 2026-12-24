@@ -160,8 +160,9 @@ def cleanup_list_fp(root):
     return cleanup_list(root)[0]
 
 
-def show_booked(root, now, st):
-    """Old booked reels whose slot the week page now gives to another reel: each needs DRAFT <film> before the swap."""
+def booked_asks(root, now, st):
+    """Old booked reels whose slot the week page now gives to another reel: each needs DRAFT <film> before the swap.
+    [(the booked reel, the reels planned there, whether DRAFT is given)]; the nightly update lists them too (nightly.py)."""
     by_slot = {}
     for f, sl in week_slots(root).items():
         by_slot.setdefault(sl, []).append(f)
@@ -173,6 +174,11 @@ def show_booked(root, now, st):
         other = [f for f in by_slot.get(b["slot"], []) if f != b["film"]]
         if other:
             ask.append((b, other, b["film"] in dyes))
+    return ask
+
+
+def show_booked(root, now, st):
+    ask = booked_asks(root, now, st)
     if ask:
         print(f"\nOld booked reels the week page replaces: {len(ask)} (answer DRAFT <film> to let posting move it to Drafts)")
         for b, other, said in ask:
