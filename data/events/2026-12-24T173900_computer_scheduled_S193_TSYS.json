@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-24T173900_computer_scheduled_S193_TSYS.json",
+ "type": "scheduled",
+ "film": "S193",
+ "at": "2026-12-24 17:39",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:6660f5028a42a2e4856bf07ea4f4f827a130bc531e45673705e453e88e96207f",
+ "caption_fp": "sha256:d9b51928a9643c15634fac668b63a5f41d39faf9aca3f9fa0fefb7af6032b64f",
+ "cover_fp": "sha256:d065239c76f903a7008721b05452283c0d8fbf63ed52eb4d380865e3cdd33a06",
+ "detail": {
+  "slot": "2026-12-29 18:00",
+  "run_started": "2026-12-24 17:09"
+ }
+}
