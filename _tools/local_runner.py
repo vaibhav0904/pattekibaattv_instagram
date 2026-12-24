@@ -133,6 +133,27 @@ def make_work(root):
     return None
 
 
+def reading_done(root, day):
+    """True when the day's insights reading was really written: an exit code of 0 does not show it (24 Dec 2026)."""
+    p = os.path.join(root, "data", "readings", f"{day}.csv")
+    try:
+        with open(p, encoding="utf-8") as f:
+            return sum(1 for x in f if x.strip()) > 1
+    except OSError:
+        return False
+
+
+def no_reading_note(root, state_dir, now):
+    """The hand reading ended without a reading: tell him once a day; the next run of the day tries again."""
+    return alarm(root, state_dir, now,
+                 f"ALARM: today's insights reading was not made\n\nWhat happened: the hand reading ran at {now:%H:%M} but "
+                 f"wrote no data/readings/{now:%Y-%m-%d}.csv.\n\nWhy it matters: follows and the watch graph come only from "
+                 f"this reading; without it those numbers stay old.\n\nWhat it is based on: the local runner looked for the "
+                 f"file after the job ended.\n\nWhat you need to do: keep Chrome open on this computer, with the Claude "
+                 f"extension on and Instagram logged in as Patte Ki Baat. The runner tries again at its next run today "
+                 f"(the last is 17:30).")
+
+
 def decide(root, now, state):
     """[(job, reason)] due at this run, and [(job, why not)]."""
     slot = slot_of(now)
@@ -148,8 +169,10 @@ def decide(root, now, state):
         if job == "hand-reading":
             if now.weekday() not in (0, 3):
                 skip.append((job, "only Monday and Thursday"))
+            elif reading_done(root, key[:10]):
+                skip.append((job, "today's reading is already made"))
             elif (done.get(job) or "")[:10] == key[:10]:
-                skip.append((job, "already ran today"))
+                due.append((job, "today's earlier run wrote no reading"))
             else:
                 due.append((job, "Monday or Thursday, first run of the day"))
         elif job == "posting":
@@ -440,9 +463,18 @@ def main():
         json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
         json.dump({"job": job, "pid": os.getpid(), "since": now.strftime("%Y-%m-%d %H:%M")}, open(lp, "w", encoding="utf-8"))
         cmd = shlex.split(a.cmd.replace("{job}", job).replace("{now}", now.strftime("%Y-%m-%d_%H:%M")), posix=True) if a.cmd \
-            else ["claude", "-p", "--permission-mode", "auto", prompt(job, now)]  # Auto mode: no prompt for him (founder, 23 Dec 2026)
+            else ["claude", *(["--chrome"] if job == "hand-reading" else []), "-p", "--permission-mode", "auto", prompt(job, now)]
+        # Auto mode: no prompt for him (founder, 23 Dec 2026). --chrome: without it the job has no browser (24 Dec 2026)
         r = subprocess.run(cmd, cwd=a.root)
         parts.append(f"ran {job} ({why}): exit {r.returncode}")
+        if job == "hand-reading" and not reading_done(a.root, key[:10]):
+            disk = load(sp, {})
+            if disk.get("reading_told") == key[:10]:
+                parts.append("no reading was written: already told today")
+            else:
+                parts.append(f"no reading was written: told by {no_reading_note(a.root, sd, now)}")
+                disk["reading_told"] = key[:10]
+                json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
     if a.start and [j for j, _ in due if j != "posting"]:
         try:
             os.remove(lp)
