@@ -1,6 +1,6 @@
 # The agent
 
-Last updated: 23 Dec 2026 · GOLIVE.md, the old jobs and the switch (review 7) · `SECRETS.md`, every secret by name and where it lives (review 7, R7-32) · `local/RUNNER.md`, the local runner (R7-33) · 22 Dec 2026 · the scouting job added (batch 4) · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 24 Dec 2026 · the old system's booked reels post on their own until 3 Jan, never a surprise (founder) · 23 Dec 2026 · GOLIVE.md, the old jobs and the switch (review 7) · `SECRETS.md`, every secret by name and where it lives (review 7, R7-32) · `local/RUNNER.md`, the local runner (R7-33) · 22 Dec 2026 · the scouting job added (batch 4) · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 What the agent does, when, and what it may never do.
 
@@ -18,6 +18,8 @@ What the agent does, when, and what it may never do.
 ## Read first
 
 Read this page, then the one job file for the task.
+
+**Reels that post on their own (until 3 Jan 2027).** The old system booked reels on Instagram ahead of the switch (`data/old_booked.csv`, 23 Dec 2026 to 3 Jan 2027). They go live by themselves, as booked; this system has not posted anything yet. In every message call each one "an old booked reel, posted as booked" and never a surprise or an unknown post. A post from before the list's first slot is the old system's too (the ledger names it so). Only a post that neither system booked is an alarm (`_tools/alarms.py`).
 
 ## What the agent changes by itself
 

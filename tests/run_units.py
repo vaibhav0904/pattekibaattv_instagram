@@ -398,6 +398,14 @@ def deadline_one_source():
     shutil.rmtree(root, ignore_errors=True)
     for d in ("data", "week"):
         shutil.copytree(os.path.join(HERE, d), os.path.join(root, d))
+    # the state of 23 Dec, whatever the live folder holds now: the page's own time, and no reel filling the request yet
+    # (24 Dec: the host's build fixed the page, and S195 was recorded as the follow-up)
+    for f in glob.glob(os.path.join(root, "data", "events", "*_made_*.json")):
+        if json.load(open(f, encoding="utf-8")).get("follow_up_of") == "S182":
+            os.remove(f)
+    w = os.path.join(root, "week", "weeks", "2026-W53.md")
+    t = open(w, encoding="utf-8").read().replace("25 Dec 2026 08:00 (48 hours", "25 Dec 2026 09:23 (48 hours")
+    open(w, "w", encoding="utf-8").write(t)
     wp = [os.path.join(HERE, "_tools", "week_page.py")]
     x = run(wp + ["check", "--root", root, "--today", "2026-12-24"])
     check("E6 week_page.py check fails while the week page's follow-up deadline (25 Dec 09:23) differs from due.py's",
@@ -585,10 +593,11 @@ def next_week():
           and "| 2030-02-02 18:00 | empty | - | - | none | none | test: persona or visual-first |" in page
           and "made week/weeks/2030-W05.md" in b.stdout, f"monday {mon}, review {rev}, {len(rows)} rows; {b.stdout.strip()[-120:]}")
     check("review 12: the open make request's target slot (Mon 28 Jan 12:00) names it and takes no shelf reel; the shelf's "
-          "reels fill the first free plain money and ambition slots, approved first (T018, T022, then T024); a look pair's "
+          "reels with a yes fill the first free plain money and ambition slots (T018, T022); T024, with no yes, takes none "
+          "(week/SWAP.md: a slot with no approved reel stays empty; agent play of 24 Dec 2026); a look pair's "
           "half and the test slots stay free; a second build changes nothing and week_page.py check passes",
           "| 2030-01-28 12:00 | empty | - | - | none | none | money | make request: follow-up to the hit T029 (open) |" in page
-          and "| 2030-01-28 18:00 | T018 |" in page and "| 2030-01-29 12:00 | T022 |" in page and "| 2030-01-29 18:00 | T024 |" in page
+          and "| 2030-01-28 18:00 | T018 |" in page and "| 2030-01-29 12:00 | T022 |" in page and "| 2030-01-29 18:00 | empty |" in page and "| T024 |" not in page
           and "| 2030-01-30 12:00 | empty |" in page and "nothing to change" in again.stdout
           and wp("check", "--today", "2030-01-22").returncode == 0, "; ".join(rows[:4]))
 
@@ -609,7 +618,7 @@ def next_week_moves():
     open(p4, "w", encoding="utf-8", newline="\n").write(t)
     led = L.Ledger(sb)  # three more money reels on the shelf (made up), so the shelf reaches his away days
     base = led.get("T024")
-    led.rows += [{**base, "film": f} for f in ("T091", "T092", "T093")]
+    led.rows += [{**base, "film": f, "yes_at": "2030-01-20 10:00"} for f in ("T091", "T092", "T093")]  # approved: only those take a slot
     led.save()
     d = subprocess.run(PY + [os.path.join(sb, "_tools", "desk.py"), "--root", sb, "--now", "2030-01-22 07:00", "--no-push",
                              "--no-open"], capture_output=True, text=True, encoding="utf-8", input="AWAY 2030-02-01 TO 2030-02-02\nDONE\n")

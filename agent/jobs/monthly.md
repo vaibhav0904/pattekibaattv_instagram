@@ -1,6 +1,6 @@
 # Job: monthly
 
-Last updated: 23 Dec 2026 · `data/graph_checks.csv` made by its first run (review 9, R9-11) · score lines from `_tools/score_lines.py` (review 7, U-I3) · measures 1 to 4 by `_tools/learning_health.py` (R72) · graph re-check by `_tools/graph_check.py` (R70) · the source scorecard, by `_tools/source_score.py` (case R76) · score-line rows and one shape change a month, with the queue (cases U-I3, U-I4) · 22 Dec 2026: the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
+Last updated: 24 Dec 2026 · the viewer proposal's trigger and a change notice per proposal (agent play of R25) · 23 Dec 2026 · `data/graph_checks.csv` made by its first run (review 9, R9-11) · score lines from `_tools/score_lines.py` (review 7, U-I3) · measures 1 to 4 by `_tools/learning_health.py` (R72) · graph re-check by `_tools/graph_check.py` (R70) · the source scorecard, by `_tools/source_score.py` (case R76) · score-line rows and one shape change a month, with the queue (cases U-I3, U-I4) · 22 Dec 2026: the learning-health section, written from REQ-104 (it was never written; case R73) · 21 Dec 2026: first version · owner: the founder
 
 **When:** The last day of the month.
 **What for:** Propose, never change, the slow rules.
@@ -14,6 +14,8 @@ Write `learning/monthly/<year>-<mm>.md`: which score lines predicted results; pr
 **Score lines (REQ-52).** Run `python -X utf8 -I _tools/score_lines.py --month <year>-<mm>` and copy its seven lines and its matched count exactly; never work them out by hand. It gives one row for each of the seven score lines of `topics/RULES.md`: how well that line's score matched the results, by the rule below. Match each reel to its topic's per-line scores in `topics/BANK.md` through its `topic_id`, and compare the line's score with the reel's 7-day follows (the reels that scored 4 or 5 on the line against the reels that scored 3 or less: their usual follows each, and how many reels). A reel with no `topic_id`, or whose topic has left the bank, cannot be matched: say how many reels were matched. Fewer than 5 matched reels on a side is "not enough yet"; no weight is changed on it. A change to the weights is written as a proposal, "waiting for your yes", and `topics/RULES.md` is never edited by the job.
 
 **One shape change a month (REQ-52).** If more than one change to the recipe's shape is suggested (by a belief, a graph reading or the founder), propose only the one with the strongest backing, "waiting for your yes". Each other one goes under "Queued for next month" with its reason and the date it was suggested, and is not proposed; next month's page considers the queue first.
+
+**The viewer (only as a proposal; stories B3, N3).** If this month's numbers point away from the viewer in `viewer/VIEWER.md` (a test group in `viewer/GROUP_REELS.md` above usual on every reel it had, or the main viewer's kind below usual four reels in a row, by `_tools/slot_count.py`), write one proposal on the monthly page: what would change, the reels behind it with their numbers, and how many more reels a verdict needs (`viewer/TEST_GROUPS.md`: three each), "waiting for your yes". Never edit `viewer/VIEWER.md`. Every proposal on the page, this one included, sends one change notice: `_tools/outbox.py notice` with status waiting, saying it is a proposal and nothing has changed (`agent/jobs/change-notice.md`).
 
 ### Learning health (REQ-104; on the same page, first)
 
@@ -40,7 +42,7 @@ The Monday weekly summary after the month's page carries one line from it (`repo
 
 ## Writes
 
-`learning/monthly/`; `reports/daily/` (the roll-up only); `data/graph_checks.csv` (through `_tools/graph_check.py`; made by its first run); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`. Nothing else.
+`learning/monthly/`; `reports/daily/` (the roll-up only); `data/graph_checks.csv` (through `_tools/graph_check.py`; made by its first run); the Scorecard section of `topics/SOURCES.md`; for learning health worse two months running, one alarm through `_tools/outbox.py`; one change notice per proposal through `_tools/outbox.py notice` (it writes `reports/CHANGES.md`). Nothing else.
 
 ## Tests
 
