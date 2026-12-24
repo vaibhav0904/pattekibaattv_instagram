@@ -277,8 +277,8 @@ def fill(led, today):
                          and x["status"] in ("scheduled", "released", "confirmed")]
             used = {x["instagram_id"] for x in led.rows if x["instagram_id"]}
             for _, rows, _ in pulls:
-                hit = [x for x in rows.values() if x.get("posted_ist", "")[:16] == r["release_at"][:16]
-                       and x["ig_id"] not in used]
+                hit = [x for x in rows.values() if x.get("posted_ist") and x["ig_id"] not in used
+                       and abs((parse_time(x["posted_ist"]) - posted).total_seconds()) <= NEAR_S]  # S126: 18:01 for 18:00
                 if len(hit) == 1 and len(same_slot) == 1:
                     r["instagram_id"] = hit[0]["ig_id"]
                     break
@@ -337,25 +337,73 @@ def adopt_unknown_posts(led, today, days=14):
     if not pulls:
         return []
     pulled, rows, _ = pulls[-1]
+    added = []
     have_id = {r["instagram_id"] for r in led.rows if r["instagram_id"]}
     have_at = {r["release_at"][:16] for r in led.rows if r["release_at"]}
-    added = []
+    first = first_booked(led.root)
     for m in sorted(rows.values(), key=lambda x: x.get("posted_ist", "")):
         at = (m.get("posted_ist") or "")[:16]
         if not at or m["ig_id"] in have_id or at in have_at or num(m.get("views")) <= 0:
             continue
         if (pulled - parse_time(at)).days > days:
             continue
+        if booked_row_near(led, at):
+            continue  # a booked reel's post, left to `fill` (two posts near one slot: neither is guessed)
         used = {int(r["film"][1:]) for r in led.rows if re.fullmatch(r"X\d{3}", r["film"])}
         film = "X%03d" % next(i for i in range(1, 1000) if i not in used)
         r = {c: "" for c in COLUMNS}
         r.update({c: "unknown" for c in TAG_COLS})
-        r.update({"film": film, "title": (m.get("caption") or "a post this system did not make")[:80], "status": "released",
+        default = OLD_TITLE if first and at < first else "a post this system did not make"
+        r.update({"film": film, "title": (m.get("caption") or default)[:80], "status": "released",
                   "viewer": "other", "profile_line": "none", "tags_source": "judgement", "release_at": at,
                   "instagram_id": m["ig_id"], "link": m.get("permalink", ""), "confirmed_on": pulled.date().isoformat()})
         led.rows.append(r)
         added.append(f"{film} added: a post this system did not make ({at})")
     return added
+
+
+OLD_TITLE = "an old-system reel, posted as booked before the switch"
+NEAR_S = 1800  # Instagram posts a booked reel within a few minutes of its time (alarms.py uses the same 30 minutes)
+
+
+def first_booked(root):
+    """The first slot in data/old_booked.csv: a post before it was already up when the old system's list was taken,
+    so it is the old system's own (founder, 23 Dec 2026: the old system makes nothing new, its bookings post on their own)."""
+    bp = os.path.join(root, "data", "old_booked.csv")
+    if not os.path.exists(bp):
+        return ""
+    return min((b["slot_ist"][:16] for b in csv.DictReader(open(bp, encoding="utf-8"))), default="")
+
+
+def booked_row_near(led, at, film=None):
+    """The `scheduled` row with no Instagram ID whose release time is within 30 minutes of `at`, or None."""
+    t = parse_time(at)
+    for r in led.rows:
+        if r["status"] == "scheduled" and not r["instagram_id"] and r["release_at"] and (film is None or r["film"] == film):
+            try:
+                if abs((parse_time(r["release_at"][:16]) - t).total_seconds()) <= NEAR_S:
+                    return r
+            except ValueError:
+                continue
+    return None
+
+
+def relink_booked(led):
+    """Repairs before `fill`: a post adopted as an X row by mistake (before `fill` matched within 30 minutes, 24 Dec
+    2026: S126 posted 18:01 for 18:00 became X006) gives its ID and link to the booked row, and the X row goes; `fill`
+    then fills the booked row's numbers. X rows posted before the old list's first slot are named as the old system's."""
+    changed = []
+    first = first_booked(led.root)
+    for x in [r for r in led.rows if re.fullmatch(r"X\d{3}", r["film"]) and r["tags_source"] == "judgement"]:
+        b = booked_row_near(led, x["release_at"][:16]) if x["release_at"] else None
+        if b:
+            b.update({"instagram_id": x["instagram_id"], "link": x["link"]})
+            led.rows.remove(x)
+            changed.append(f"{b['film']} linked to its post ({x['release_at'][:16]}); {x['film']} removed (it was {b['film']})")
+        elif first and x["release_at"][:16] < first and x["title"] == "a post this system did not make":
+            x["title"] = OLD_TITLE
+            changed.append(f"{x['film']} named: {OLD_TITLE}")
+    return changed
 
 
 def num(v):
@@ -571,7 +619,8 @@ def main(argv=None):
         led.save()
         print(f"added {row['film']}")
     elif args.cmd == "fill":
-        changed = fill(led, dt.date.fromisoformat(args.today))
+        changed = relink_booked(led)
+        changed += fill(led, dt.date.fromisoformat(args.today))
         changed += adopt_unknown_posts(led, dt.date.fromisoformat(args.today))
         led.save()
         print(f"filled {len(changed)} items" + ("".join(f"\n  {c}" for c in changed[:40])))

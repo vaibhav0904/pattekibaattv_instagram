@@ -446,6 +446,38 @@ def case_r85(scr):
     i3 = tool(sb, "ledger.py", "import-booked")
     check("R85 a booked reel whose tag sheet breaks reels/TAGS.md is refused, and nothing is written",
           i3.returncode == 1 and "OLD903" in i3.stderr and "kind" in i3.stderr and open(lp, encoding="utf-8").read() == before, i3.stderr[-200:])
+    # 24 Dec 2026, live: S126 (booked 18:00) posted at 18:01 and became an unknown X row; the 12:01 post, already up
+    # when the old list was taken, raised "no system planned". The pull: OLD901 at 12:01 and OLD902 at 18:01; a post
+    # before the list's first slot; OLD902's post already adopted by mistake as an X row (the live repair).
+    pd = os.path.join(sb, "data", "pulls", "2030-02-13")
+    os.makedirs(pd, exist_ok=True)
+    head = "ig_id,type,posted_ist,weekday,caption,permalink,views,reach\n"
+    open(os.path.join(pd, "instagram_media.csv"), "w", encoding="utf-8").write(head
+        + "9011,REEL,2030-02-12 12:01,Tue,,https://example.invalid/reel/9011/,900,800\n"
+        + "9012,REEL,2030-02-12 18:01,Tue,,https://example.invalid/reel/9012/,700,600\n"
+        + "9010,REEL,2030-02-11 09:00,Mon,,https://example.invalid/reel/9010/,300,250\n")
+    json.dump({"pulled_at": "2030-02-13 08:00"}, open(os.path.join(pd, "pull.json"), "w", encoding="utf-8"))
+    rows_ = list(csv.DictReader(open(lp, encoding="utf-8")))
+    cols = list(rows_[0].keys())
+    x = {c: "" for c in cols}
+    x.update({"film": "X901", "title": "a post this system did not make", "status": "released", "viewer": "other",
+              "tags_source": "judgement", "release_at": "2030-02-12 18:01", "instagram_id": "9012",
+              "link": "https://example.invalid/reel/9012/", "confirmed_on": "2030-02-13"})
+    with open(lp, "a", encoding="utf-8", newline="") as fh:
+        csv.DictWriter(fh, fieldnames=cols).writerow(x)
+    fl = tool(sb, "ledger.py", "fill", "--today", "2030-02-13")
+    o1, o2 = ledger_row(sb, "OLD901"), ledger_row(sb, "OLD902")
+    xs = [r for r in csv.DictReader(open(lp, encoding="utf-8")) if r["film"].startswith("X")]
+    check("R85 (24 Dec live) a booked reel posted a minute late is linked to its post (OLD901 at 12:01); one already "
+          "adopted as an X row by mistake gets its post back and the X row goes (OLD902, X901); a post before the "
+          "list's first slot is named the old system's reel",
+          o1 and o1["instagram_id"] == "9011" and o2 and o2["instagram_id"] == "9012" and not any(r["film"] == "X901" for r in xs)
+          and any(r["instagram_id"] == "9010" and r["title"] == "an old-system reel, posted as booked before the switch" for r in xs),
+          fl.stdout[-300:] + fl.stderr[-200:] + f" | {o1 and o1['instagram_id']} {o2 and o2['instagram_id']} {[(r['film'], r['instagram_id'], r['title'][:30]) for r in xs]}")
+    al = tool(sb, "alarms.py", "--now", "2030-02-13 08:05")
+    check("R85 (24 Dec live) none of these three posts raises the 'no system planned' alarm",
+          "no system planned" not in open(os.path.join(sb, "reports", "ALARMS.csv"), encoding="utf-8").read()
+          if os.path.exists(os.path.join(sb, "reports", "ALARMS.csv")) else al.returncode == 0, (al.stdout + al.stderr)[-300:])
     # the switch list: the variant is the real list in agent/GOLIVE.md
     gl = os.path.join(HERE, "agent", "GOLIVE.md")
     real = [l for l in open(gl, encoding="utf-8").read().split("## The old jobs", 1)[1].split("\n## ", 1)[0].splitlines() if l.startswith("|")]

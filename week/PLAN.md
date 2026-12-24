@@ -1,6 +1,6 @@
 # The week
 
-Last updated: 22 Dec 2026 · the Saturday persona goes to the group with fewer reels · a miss is under 1,500 views or under usual, whichever is higher; low-view reels count as misses (founder, 22 Dec)
+Last updated: 24 Dec 2026 · followers per reel: full-week numbers only, and the tie-break (founder) · 22 Dec 2026 · the Saturday persona goes to the group with fewer reels · a miss is under 1,500 views or under usual, whichever is higher; low-view reels count as misses (founder, 22 Dec)
 
 ## Slots
 
@@ -29,6 +29,7 @@ Founder's yes to the exact rule, 22 Dec 2026. Checked at the Monday review.
 - **Gain a slot:** 3 wins among its last 4 counted reels (with at least 3 counted). **Lose a slot:** 4 misses in a row.
 - **At most one slot moves per review.** After a move, both groups' counts restart.
 - **Where a gained slot comes from:** a group that lost one at the same review; if none did, the group with the fewest followers per reel over the last 4 weeks (founder, 21 Dec 2026). **Where a lost slot goes, if no group gains:** the group with the most followers per reel over the last 4 weeks. **Two groups qualify to gain:** the one with more followers per reel over the last 4 weeks.
+- **Followers per reel, for these moves (founder, 24 Dec 2026):** only reels with full-week numbers count, that is, a follows reading taken 7 days or more after posting. **On a tie,** the group with more such reels wins; if still tied, the one whose slot count changed longest ago. If even that ties, nothing moves until the founder answers. `_tools/slot_count.py` names the group; nobody picks it by hand.
 - **No group goes below one slot** without the founder's yes at the desk.
 - **Trending bumps** are capped at two a week (Monday to Sunday, India time); the cap does not move.
 - **One hit is not a finding.** It triggers a follow-up (`SWAP.md`), and the follow-ups give three-reel evidence within a week.

@@ -196,11 +196,13 @@ def active(root, now):
                    and x["confirmed_on"] == latest[-1]}
         cutoff = (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
         # data/old_booked.csv: what the old system booked before the switch (founder, 23 Dec 2026: it makes nothing new).
-        # Those posts, and anything older than the list, are expected; only a post nobody planned is an alarm.
+        # Those posts, and anything older than the list or its first slot (24 Dec 2026: the 23 Dec 12:01 reel was the old
+        # system's, already up when the list was taken), are expected; only a post nobody planned is an alarm.
         bp = os.path.join(root, "data", "old_booked.csv")
         booked = list(csv.DictReader(open(bp, encoding="utf-8"))) if os.path.exists(bp) else []
         bslots = {b["slot_ist"][:16] for b in booked if b["verdict"] != "archived"}
         listed = min((b["listed_on"] for b in booked), default="")
+        first = min((b["slot_ist"][:16] for b in booked), default="")  # a post before the first booked slot was already up
 
         def near(when):  # Instagram posts a booked reel within a few minutes of its time
             try:
@@ -212,7 +214,7 @@ def active(root, now):
         for m in csv.DictReader(open(lmedia, encoding="utf-8")):
             mid = m.get("ig_id") or m.get("id") or ""
             when = (m.get("posted_ist") or m.get("timestamp") or "")[:16]
-            if listed and (when[:10] < listed or near(when)):
+            if listed and (when[:10] < listed or (first and when < first) or near(when)):
                 continue
             if mid and (mid in adopted or (mid not in ids and when[:16] not in sched)) and when[:10] >= cutoff and L.num(m.get("views")) > 0:
                 found.append((when, m.get("permalink", ""), L.num(m.get("views")), (m.get("caption") or "")[:60]))
