@@ -1,6 +1,6 @@
 # The reading
 
-Last updated: 23 Dec 2026 · the graph file's header named, `second,pct_watching` (ag2, U-F2) · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
+Last updated: 24 Dec 2026 · the watch graph is not on either web page, so no graph file is written until it is found; profile visits left blank unless the page names them (first full reading, 24 Dec) · 23 Dec 2026 · the graph file's header named, `second,pct_watching` (ag2, U-F2) · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
@@ -11,10 +11,17 @@ The API does not give some numbers. They are read from each reel's insights, on 
 | Number | Where in the insights |
 |---|---|
 | Follows from the reel | Reel insights: "Follows" |
-| Profile visits from the reel | Reel insights: "Profile activity" |
+| Profile visits from the reel | Reel insights: only a line named "Profile visits". "Profile activity" is not it (see "What the web pages do not show") |
 | Share of viewers who do not follow | Reel insights: "Views" split by followers and non-followers |
 | Age and gender | Reel insights: "Audience" |
-| The retention graph | Reel insights: the watch graph |
+| The retention graph | Reel insights: the watch graph, when a page shows it (see "What the web pages do not show") |
+
+## What the web pages do not show
+
+Found at the reading of 24 Dec 2026 (52 reels):
+
+- **The watch graph** is not on Instagram's web insights page (all 52 reels) or on Business Suite's reel page (read top to bottom on one reel). While that is so, write no file in `data/graphs/`, and say in the reading's report that the graphs were not read. Never work a graph out from the average watch time or the skip rate. The first reading that finds the graph on a page names that page here, by a pull request.
+- **Profile visits:** "Profile activity" was the same number as "Follows" on every reel, so it cannot be trusted as a count of visits. Leave `profile_visits` blank, never 0, unless the page has a line named "Profile visits". The `profile_visits` numbers in `data/readings/2026-12-24.csv` were taken from "Profile activity": do not use them.
 
 ## How it is written
 
