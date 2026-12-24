@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+R104,pass,2026-12-24,"script: tests/run_host.py --only R104 (the real host_run.sh on the pretend clock, a git world)",8 of 8: DRAFT at 15:08 is on the page after the 15:15 run; nothing pushed when nothing is new; a failed page build is tried again at the next run; the old reels stay scheduled in the ledger,cc5e8e5db5a3

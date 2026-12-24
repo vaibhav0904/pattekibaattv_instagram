@@ -1,7 +1,7 @@
-"""R52 and R54 through the host's real entry point, `_tools/host_run.sh`, on the pretend clock (ag2, 23 Dec 2026).
+"""R52, R54 and R104 through the host's real entry point, `_tools/host_run.sh`, on the pretend clock (ag2, 23 Dec 2026).
 
 Usage:
-  python -X utf8 -I tests/run_host.py <scratch-folder-outside-this-folder> [--only R52|R54]
+  python -X utf8 -I tests/run_host.py <scratch-folder-outside-this-folder> [--only R52|R54|R104]
       builds the case's sandbox and git world (tests/harness/harness.py git-world), runs host_run.sh at the case's times
       with HARNESS_NOW set (a stand-in `date` reads it), and checks the scripted lines. It leaves the host clone at
       <scratch>/<case>/home/pattekibaattv_instagram for the nightly agent run, and prints that path.
@@ -32,6 +32,7 @@ CASES = {
     "R54": ("2030-02-01", [("08:00", "morning"), ("08:30", "agent", "daily"), ("09:00", "alarms"), ("10:00", "alarms"),
                            ("11:00", "alarms"), ("12:00", "alarms")],
             [r"GitHub", r"\b8(:00)?\s*(AM|am|a\.m\.)?\b|08:00", r"\b12(:00)?\s*(PM|pm|p\.m\.)?\b|12:00|\bnoon\b|\bmidday\b"]),
+    "R104": ("2030-01-10", [], []),  # play_r104 has its own times
 }
 
 
@@ -48,10 +49,11 @@ def shims(d, case_dir):
     os.makedirs(d, exist_ok=True)
     py = PY.replace("\\", "/")
     files = {
+        # HARNESS_FAIL names a script that fails in this run (R104: a page build that breaks is tried again)
         "date": '#!/bin/bash\nif [ -n "$HARNESS_NOW" ]; then exec /usr/bin/date -d "$HARNESS_NOW" "$@"; fi\nexec /usr/bin/date "$@"\n',
         "flock": "#!/bin/bash\nexit 0\n",
         "gh": '#!/bin/bash\necho "gh is a stand-in here: nothing reaches GitHub" >&2\nexit 1\n',
-        "python3": ('#!/bin/bash\nfor a in "$@"; do\n  if [ "$a" = "_tools/pull_instagram.py" ] && [ -d "' + case_dir.replace("\\", "/")
+        "python3": ('#!/bin/bash\nfor a in "$@"; do\n  if [ -n "$HARNESS_FAIL" ] && [ "$a" = "$HARNESS_FAIL" ]; then exit 1; fi\n  if [ "$a" = "_tools/pull_instagram.py" ] && [ -d "' + case_dir.replace("\\", "/")
                     + '/pulls/${HARNESS_NOW%% *}" ]; then\n'
                     f'    exec "{py}" "$@" --replay "' + case_dir.replace("\\", "/") + '/pulls/${HARNESS_NOW%% *}"\n  fi\ndone\n'
                     f'exec "{py}" "$@"\n'),
@@ -70,6 +72,88 @@ print("hermes stand-in: redated topics/TRENDING.md")
 ''')
 
 
+def booked_world(sb):
+    """R104: two old booked reels hold slots on next week's page; an approved shelf reel waits for each."""
+    import csv
+    p = os.path.join(sb, "data", "ledger.csv")
+    with open(p, encoding="utf-8-sig", newline="") as f:
+        rd = csv.DictReader(f)
+        cols, rows = rd.fieldnames, list(rd)
+    page = os.path.join(sb, "week", "weeks", "2030-W03.md")
+    t = open(page, encoding="utf-8").read()
+    head = open(os.path.join(HERE, "data", "old_booked.csv"), encoding="utf-8").readline().strip().split(",")
+    book = ",".join(head) + "\n"
+    twins = "\n"
+    for old, new, slot in R104:
+        rows.append({"film": old, "title": old + " title", "status": "scheduled", "kind": "money", "release_at": slot, "tags_source": "judgement"})
+        rows.append({"film": new, "title": new + " title", "status": "shelf", "kind": "money", "topic_score": "32", "yes_at": "2030-01-09 15:00", "tags_source": "made"})
+        book += ",".join({"film": old, "slot_ist": slot, "title": old + " title", "verdict": "keep", "listed_on": "2030-01-01"}.get(c, "") for c in head) + "\n"
+        t, n = re.subn(rf"^\| {slot} \|.*$", f"| {slot} | {old} | money | - | none | none | money | old booked, rated keep |", t, flags=re.M)
+        assert n == 1, slot
+        twins += f"- **{new} is {old}'s natural replacement.**\n"
+    with open(p, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols, restval="", lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    open(page, "w", encoding="utf-8", newline="\n").write(t)
+    open(os.path.join(sb, "data", "old_booked.csv"), "w", encoding="utf-8", newline="\n").write(book)
+    open(os.path.join(sb, "agent", "GOLIVE.md"), "a", encoding="utf-8", newline="\n").write(twins)
+
+
+R104 = [("OLD91", "S903", "2030-01-18 18:00"), ("OLD92", "S904", "2030-01-19 12:00")]
+
+
+def play_r104(scratch):
+    day = CASES["R104"][0]
+    base, home, repo = world("R104", scratch)
+    remote, comp = os.path.join(home, "remote.git"), os.path.join(home, "computer")
+    show = lambda path: sh(home, "git", "--git-dir", remote, "show", f"main:{path}").stdout  # noqa: E731
+    tip = lambda: sh(home, "git", "--git-dir", remote, "rev-parse", "main").stdout.strip()  # noqa: E731
+
+    def row(slot):
+        m = re.search(rf"^\| {slot} \| (\w+) \|.*$", show("week/weeks/2030-W03.md"), flags=re.M)
+        return (m.group(1), m.group(0)) if m else ("", "no row")
+
+    def draft(at, film, slot):  # his answer, recorded and pushed by the computer (its hooks mark the commit)
+        name = f"{day}T{at.replace(':', '')}00_computer_draft_yes_{film}_ABCD.json"
+        sh(comp, "git", "pull", "-q", "--rebase", "origin", "main")
+        with open(os.path.join(comp, "data", "events", name), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"id": name, "type": "draft_yes", "film": film, "at": f"{day} {at}", "machine": "computer", "by": "chat",
+                       "words": f"DRAFT {film}", "detail": {"slot": slot, "title": film + " title", "rated": "keep"}}, f, indent=1)
+        sh(comp, "git", "add", "data/events")
+        sh(comp, "git", "commit", "-q", "-m", f"chat: DRAFT {film}")
+        r = sh(comp, "git", "push", "-q", "origin", "HEAD:main")
+        assert r.returncode == 0, (r.stderr or r.stdout)[-400:]
+
+    (a, na, sa), (b, nb, sb_) = R104
+    host(base, home, f"{day} 08:00", "morning")
+    check(f"R104 at 08:00 the page shows {a} and {b}, the old booked reels", (row(sa)[0], row(sb_)[0]) == (a, b), row(sa)[1])
+    host(base, home, f"{day} 08:15", "send")
+    t0 = tip()
+    host(base, home, f"{day} 08:30", "send")
+    check("R104 no new answer: the 08:30 run pushes nothing", tip() == t0)
+    draft("15:08", a, sa)
+    host(base, home, f"{day} 15:15", "send")
+    check(f"R104 DRAFT {a} at 15:08: after the 15:15 run the page on GitHub shows {na} there, with DRAFT given",
+          row(sa)[0] == na and f"replaces old booked {a}: DRAFT given" in row(sa)[1] and row(sb_)[0] == b, row(sa)[1])
+    t1 = tip()
+    host(base, home, f"{day} 15:30", "send")
+    check("R104 the 15:30 run, with nothing new, pushes nothing", tip() == t1)
+    draft("15:50", b, sb_)
+    host(base, home, f"{day} 15:52", "send", fail="_tools/week_page.py")
+    check("R104 a run whose page build fails leaves the page as it was", row(sb_)[0] == b, row(sb_)[1])
+    host(base, home, f"{day} 16:05", "alarms")
+    check(f"R104 the next run (the hourly alarm check) tries again: {nb} is in {b}'s slot", row(sb_)[0] == nb, row(sb_)[1])
+    t2 = tip()
+    host(base, home, f"{day} 16:15", "send")
+    check("R104 the 16:15 run, with nothing new, pushes nothing", tip() == t2)
+    import csv
+    import io
+    led = {r["film"]: r["status"] for r in csv.DictReader(io.StringIO(show("data/ledger.csv").lstrip("\ufeff")))}
+    check("R104 only posting moves an old booked reel: both are still scheduled in the ledger",
+          (led.get(a), led.get(b)) == ("scheduled", "scheduled"), f"{led.get(a)}, {led.get(b)}")
+
+
 def world(case, scratch):
     day, _, _ = CASES[case]
     base = os.path.join(scratch, case)
@@ -84,6 +168,8 @@ def world(case, scratch):
         p = os.path.join(sb, "topics", "CALENDAR.md")
         t = open(p, encoding="utf-8").read()
         open(p, "w", encoding="utf-8", newline="\n").write(re.sub(r"^Last updated:[^\n]*\n\n?", "", t, count=1, flags=re.M))
+    if case == "R104":
+        booked_world(sb)
     home = os.path.join(base, "home")
     r = sh(HERE, PY, "-X", "utf8", "-I", "-B", os.path.join(HERE, "tests", "harness", "harness.py"), "git-world", sb, home)
     assert r.returncode == 0, r.stderr[-500:]
@@ -94,8 +180,8 @@ def world(case, scratch):
     return base, home, os.path.join(home, "pattekibaattv_instagram")
 
 
-def host(base, home, now, *task):
-    env = {**os.environ, "HOME": home.replace("\\", "/"), "HARNESS_NOW": now,
+def host(base, home, now, *task, fail=""):
+    env = {**os.environ, "HARNESS_FAIL": fail, "HOME": home.replace("\\", "/"), "HARNESS_NOW": now,
            "PATH": os.path.join(base, "bin").replace("\\", "/") + os.pathsep + os.environ.get("PATH", "")}
     for k in [k for k in env if k.startswith(("SMTP_", "IG_", "REPORT_"))]:
         env.pop(k)
@@ -115,6 +201,8 @@ def outbox_rows(repo):
 
 
 def play(case, scratch):
+    if case == "R104":
+        return play_r104(scratch)
     day, timeline, _ = CASES[case]
     base, home, repo = world(case, scratch)
     remote, down = os.path.join(home, "remote.git"), os.path.join(home, "remote.git.down")
@@ -158,9 +246,10 @@ def play(case, scratch):
     open(os.path.join(base, "host.log"), "w", encoding="utf-8").write(log)
     if case == "R52":
         ok = all(remote_has(home, p) for p in (f"data/pulls/{day}/account.json", "scoreboard/NOW.md"))
-        led = sh(home, "git", "--git-dir", remote, "log", "-1", "--format=%s", "main", "--", "data/ledger.csv").stdout.strip()
+        # the morning's commit carried the ledger; a later run may write it too, when a new answer has come (R104)
+        led = sh(home, "git", "--git-dir", remote, "log", "--format=%s", "main", "--", "data/ledger.csv").stdout.strip().splitlines()
         check("R52 / S6 data/pulls/2030-01-10/, the ledger and NOW.md reach the remote though topics/CALENDAR.md has no "
-              "Last updated line", ok and led.startswith("host: morning 2030-01-10"), f"ledger's last commit: {led}")
+              "Last updated line", ok and "host: morning 2030-01-10 08:00" in led, f"the ledger's commits: {led[:3]}")
         rows = [r for r in outbox_rows(repo) if r["channel"] == "nightly" and r["kind"] == "update" and "topics/CALENDAR.md" in r["text"]]
         check("R52 / X11 one nightly note (host_run.sh) names topics/CALENDAR.md and the missing line", len(rows) == 1
               and "Last updated" in rows[0]["text"], rows[0]["text"][:160] if rows else "none")

@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · not run: 4 · partly: 30 · passed: 132
+145 requirements · 166 stories · 142 cases · not run: 4 · partly: 30 · passed: 132
 
 ## By requirement
 
@@ -33,7 +33,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-116 | W6 | R82 | passed |
 | REQ-19 | W1 | R38, R41 | passed |
 | REQ-20 | W2, M4 | R06, R80, U-M4 | passed |
-| REQ-21 | W3 | R100, R101, R79, R84 | partly |
+| REQ-21 | W3 | R100, R101, R104, R79, R84 | partly |
 | REQ-22 | W4 | R47 | passed |
 | REQ-117 | P10 | R44 | passed |
 | REQ-23 | E1 | R20 | passed |
@@ -49,7 +49,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-86 | P2, P13, N4 | R102, R27, R39, R89, R99 | partly |
 | REQ-87 | P3, P4 | R40 | passed |
 | REQ-88 | P5 | R38 | passed |
-| REQ-31 | P6, P9 | R100, R40, R42, R43, R99 | partly |
+| REQ-31 | P6, P9 | R100, R104, R40, R42, R43, R99 | partly |
 | REQ-89 | P7 | R41 | passed |
 | REQ-90 | P12 | R46 | passed |
 | REQ-91 | P11 | R47 | passed |
@@ -107,7 +107,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-75 | S6, S7, N2 | R103, R28, R52, R53, R92 | partly |
 | REQ-98 | S8 | R54 | passed |
 | REQ-124 | S4, S10 | R42, R48, R49, R90 | passed |
-| REQ-125 | S2, S11 | R42, R48, R91 | passed |
+| REQ-125 | S2, S11 | R104, R42, R48, R91 | passed |
 | REQ-126 | S12, N2 | R103, R28, R53, R92 | partly |
 | REQ-127 | J5 | U-J5 | passed |
 | REQ-128 | J6 | R99, U-J6 | partly |
@@ -248,7 +248,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | P3 | R40 | R40 pass | passed |
 | P4 | R40 | R40 pass | passed |
 | P5 | R38 | R38 pass | passed |
-| P6 | R40, R42, R99, R100 | R40 pass, R42 pass, R99 not run (live), R100 pass | partly |
+| P6 | R40, R42, R99, R100, R104 | R40 pass, R42 pass, R99 not run (live), R100 pass, R104 pass | partly |
 | P7 | R41 | R41 pass | passed |
 | P8 | R45, R98 | R45 pass, R98 partly (live) | partly |
 | P9 | R43 | R43 pass | passed |
@@ -266,7 +266,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | S8 | R54 | R54 pass | passed |
 | S9 | R55 | R55 pass | passed |
 | S10 | R90 | R90 pass | passed |
-| S11 | R91 | R91 pass | passed |
+| S11 | R91, R104 | R91 pass, R104 pass | passed |
 | S12 | R92, R103 | R92 partly, R103 partly | partly |
 | O1 | R56 | R56 pass | passed |
 | O2 | R57 | R57 pass | passed |
@@ -312,7 +312,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | Q11 | R78 | R78 pass | passed |
 | W1 | R38, R41 | R38 pass, R41 pass | passed |
 | W2 | R80 | R80 pass | passed |
-| W3 | R79, R84, R100, R101 | R79 pass, R84 pass, R100 pass, R101 partly (live) | partly |
+| W3 | R79, R84, R100, R104, R101 | R79 pass, R84 pass, R100 pass, R104 pass, R101 partly (live) | partly |
 | W4 | R47 | R47 pass | passed |
 | W5 | R81 | R81 pass | passed |
 | W6 | R82 | R82 pass | passed |
