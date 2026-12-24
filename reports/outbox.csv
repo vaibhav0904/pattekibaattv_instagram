@@ -399,3 +399,13 @@ Of the 14 newer reels, still in their first week: doing best so far S186 (4.5 ti
 
 What you need to do: nothing. This is for your information; it comes every morning after Instagram's numbers arrive.
 Instagram does not tell this system how many followers each reel brought. That number appears only where it was read by hand, so it is missing for most reels."
+2026-12-24T08:05-0028,2026-12-24 08:05,alarm,whatsapp,"ALARM: 1 reel went up on Instagram that no system planned
+
+What happened: 1 reel went up that neither this system nor the old system's booked list (data/old_booked.csv) has: Wed 23 Dec at 12:01 """" (1,351 views so far, https://www.instagram.com/reel/DhR_TzLKq7Y/).
+
+Why it matters: Nothing should post without your yes. Someone, or a tool, may be posting to the page, or a booking was missed when the old system's list was taken.
+
+What it is based on: this morning's list of posts from Instagram, compared with this system's reels and the old system's booked list.
+
+What you need to do: check the posts in Meta Business Suite (Content, then Published). If you posted them yourself, tell Claude in the project chat so it adds them; if not, change your Instagram password.
+You will not get this message again for these reels; it comes again only when another such reel appears."
