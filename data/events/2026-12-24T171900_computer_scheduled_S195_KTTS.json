@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-24T171900_computer_scheduled_S195_KTTS.json",
+ "type": "scheduled",
+ "film": "S195",
+ "at": "2026-12-24 17:19",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:ede6d9012d088f688daadd9e10cc30ea742b744b424dd062dc676c0ab018d5e8",
+ "caption_fp": "sha256:2a6fa4b879c78149b2f720d7d317b0c785649e74edd4facf4e7b026ce192a4c3",
+ "cover_fp": "sha256:84ad9af7268df829cca616c6582da955e0af5bb7b1c3f56aee1332c2926c15f7",
+ "detail": {
+  "slot": "2026-12-28 12:00",
+  "run_started": "2026-12-24 17:09"
+ }
+}
