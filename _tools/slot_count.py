@@ -8,7 +8,8 @@ Prints:
   - followers gained this week: the newest follower number on or before today, minus the one on or before
     today minus 7 days (data/followers_history.csv);
   - for each slot group (money, ambition, manoj, sonu): its counted reels, oldest first, each marked W (win),
-    M (miss) or - (neither), and its last four;
+    M (miss) or - (neither), and its last four; under it, each of those four with its views at day 7 and the usual
+    reel at its verdict, so the weekly page takes the numbers from here (R08; review 21);
   - the move the fixed rules make (week/PLAN.md "How the split changes"), or "no move".
 Rules, from week/PLAN.md: a reel counts once its 7-day verdict exists (ledger `verdict_on` on or before today),
 if it was posted since its group's last slot change (--since; default: since the plan began, week/PLAN.md). A win is the verdict band
@@ -171,7 +172,7 @@ def main(argv=None):
     else:
         print("followers gained: not known (no follower numbers a week apart)")
 
-    counted, start = {g: [] for g in GROUPS}, plan_start(a.root)
+    counted, views, start = {g: [] for g in GROUPS}, {}, plan_start(a.root)
     for r in sorted(rows, key=lambda r: r["release_at"]):
         g = group(r)
         vo = verdict_on(r)
@@ -180,9 +181,14 @@ def main(argv=None):
         if since.get(g, start) and dt.date.fromisoformat(r["release_at"][:10]) < since.get(g, start):
             continue
         counted.setdefault(g, []).append((r["film"], result(r, rows)))
+        views[r["film"]] = (L.num(r.get("views_7d")), usual_at(rows, vo))
     for g in GROUPS:
         L4 = counted[g][-4:]
         print(f"{g}: {len(counted[g])} counted; last 4: " + (" ".join(f"{f}{x}" for f, x in L4) or "none"))
+        if L4:
+            print("  views at day 7: " + ", ".join(
+                f"{f} {views[f][0]:,.0f} ({dict(W='win', M='miss').get(x, 'neither')}; usual then "
+                + (f"{views[f][1]:,.0f})" if views[f][1] else "not known)") for f, x in L4))
     gains = [g for g in GROUPS if len(counted[g]) >= 3 and sum(x == "W" for _, x in counted[g][-4:]) >= 3]
     losses = [g for g in GROUPS if len(counted[g]) >= 4 and all(x == "M" for _, x in counted[g][-4:])]
     split = current_split(a.root)

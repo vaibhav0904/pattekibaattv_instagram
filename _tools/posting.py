@@ -112,12 +112,17 @@ def make_plan(root, now, listed=None):
         if r.get("release_at") and r["film"] not in gone and r.get("status") not in ("dropped", "shelf", "refused", "making", ""):
             day_load.setdefault(r["release_at"][:10], set()).add(r["film"])
     horizon = now + dt.timedelta(days=7)
-    for f in sorted(st["films"], key=lambda x: (slots.get(x) or dt.datetime.max, x)):
+    want_of = lambda f: (slots[f].strftime("%Y-%m-%d %H:%M") if slots.get(f) and now <= slots[f] <= horizon else None)  # noqa: E731
+    order = sorted(st["films"], key=lambda x: (slots.get(x) or dt.datetime.max, x))
+    todo = []  # first what is booked already, so a reel taken off a day frees its place for the one that replaces it
+    for f in order:  # (review 21: a bumped reel comes last in this order, so its replacement was refused as "a third reel")
         s = st["films"][f]
         cur = scheduled_now(st["events"], f)
-        slot = slots.get(f)
         have = (cur.get("detail") or {}).get("slot") if cur else None
-        want = slot.strftime("%Y-%m-%d %H:%M") if slot and now <= slot <= horizon else None
+        want = want_of(f)
+        if cur and have and L.parse_time(have) <= now:
+            continue  # its booked time has passed: it has posted, so there is nothing to unschedule (review 21: every reel
+            # posted this way was then listed "unschedule", which would have moved a live reel to Drafts)
         if cur and (not s["yes"] or have != want):
             why = "its yes was cancelled (no, change or void)" if not s["yes"] else "the week page moved its slot"
             plan["unschedule"].append({"film": f, "why": why, "slot": have})
@@ -126,6 +131,9 @@ def make_plan(root, now, listed=None):
         if cur:
             plan["keep"].append(f)
             continue
+        todo.append(f)
+    for f in todo:
+        s, slot, want = st["films"][f], slots.get(f), want_of(f)
         if not want or not s["made"]:
             continue
         if not s["yes"]:
@@ -202,6 +210,7 @@ def run(root, now, adapter, pull=True, push=True):
         return ["Business Suite did not answer (" + listed["error"] + "); nothing scheduled"], []
     plan, st = make_plan(root, now, listed)
     names = []
+    stuck = {}  # day -> the reel that could not be taken off it: nothing new goes on that day in this run (review 21)
     for u in plan["unschedule"]:
         r = adapter.call("unschedule", u["film"])
         if r.get("ok"):
@@ -211,10 +220,14 @@ def run(root, now, adapter, pull=True, push=True):
             names.append(E.write(root, now, "computer", "failed", u["film"], "posting",
                                  detail={"step": "unschedule", "error": r.get("error", "Business Suite would not unschedule it")}))
             out.append(f"{u['film']}: could not unschedule it ({r})")
+            stuck[u["slot"][:10]] = u["film"]
     for f, why in plan["refused"]:
         out.append(f"not scheduled {f}: {why}")
     for it in plan["schedule"]:
         f = it["film"]
+        if it["slot"][:10] in stuck:
+            out.append(f"not scheduled {f}: {stuck[it['slot'][:10]]} could not be unscheduled from {it['slot'][:10]}, so that day has no free place yet")
+            continue
         if it.get("replaces"):  # the old booked reel goes to Drafts first, only now that its replacement is ready
             b = it["replaces"]
             r = adapter.call("draft", b)

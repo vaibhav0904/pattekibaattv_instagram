@@ -437,6 +437,10 @@ def desk_events(target, moment, led, plan, events, shelf_start=()):
             put(y, "yes", f, "desk.py", {"words": f"YES {f}", **fps})
             if m < moment:
                 r["yes_at"] = y.strftime("%Y-%m-%d %H:%M")
+                if r["status"] in ("scheduled", "released", "confirmed") and r["release_at"]:
+                    # the ledger says it was booked, so the posting job's event is here too (review 21, R01: with none,
+                    # the 7 Jan nightly told him to check Instagram and book the reels himself)
+                    put(y + dt.timedelta(minutes=1), "scheduled", f, "posting", {**fps, "detail": {"slot": r["release_at"][:16]}})
     for e in events:
         # the founder's one-line note on a reel, typed at the desk as NOTE <film> <text> (batch 7: it was never written)
         if e["who"] == "founder" and e["event"] == "note" and T(e["when"]) < moment:
