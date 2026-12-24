@@ -1,6 +1,6 @@
 # Trending topics
 
-Last updated: 23 Dec 2026 · no candidate passed today · 23 Dec 2026: first version, from the proposal (section 4.4) · owner: the founder (rules); the agent (candidates)
+Last updated: 24 Dec 2026 · no candidate passed today · 24 Dec 2026: no new candidates; no trending reel; no news passed the four-question gate
 
 ## The gate: four yes/no questions
 

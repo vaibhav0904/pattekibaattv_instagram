@@ -1,6 +1,6 @@
 # The evergreen bank
 
-Last updated: 23 Dec 2026 · re-ranked, no new topic · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
+Last updated: 24 Dec 2026 · no new topic; re-ranked with no changes · 24 Dec 2026: no new topics added; bank re-ranked; calendar_check flagged TB-09 (no calendar line cited in Evidence table cell)
 
 Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made. 21 to 26: reworked. Under 21: dropped.**
 
@@ -10,23 +10,20 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 
 | Rank | ID | Topic: the fear → the real answer | Kind | Viewer · profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Status | Forecast |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | TB-04 | "Proofs nahi diye to January mein TDS kat gaya, paisa gaya" → the extra TDS is an advance; it comes back as a refund when he files | money | salaried · What worries him | 5 | 4 | 4 | 5 | 4 | 5 | 5 | **32** | made | 2: P-01, S123 (TDS, 3,178 views, 1 follow) |
-| 2 | TB-05 | "CTC 12 lakh, haath mein itna kam? Company kha gayi" → most of the gap is still his: both PF shares, gratuity; the tax is smaller than he fears | money | salaried · What worries him | 5 | 5 | 4 | 5 | 4 | 4 | 5 | **32** | made | 3: P-01, P-03, S109 (4 follows) |
-| 3 | TB-01 | "Job badli to purana PF phas gaya" → one UAN carries it; the transfer is online and the years count together | money | salaried · What worries him | 3 | 4 | 4 | 5 | 5 | 3 | 5 | **29** | made | 3: P-01, S182 and S186 (3 follows each) |
-| 4 | TB-03 | "Paise chahiye to personal loan hi rasta hai" → a PF advance for illness, marriage or a house is his own money, with no interest | money | salaried · What worries him | 3 | 3 | 4 | 4 | 5 | 2 | 5 | **26** | rework: keep it far from debt (P-04) | 1: P-01, against P-04 |
-| 5 | TB-08 | "UPI fraud ho gaya, paisa gaya" → reported within 3 working days, his loss can be zero (RBI) | money | salaried · What worries him | 3 | 4 | 4 | 5 | 5 | 2 | 3 | **26** | rework: the "unless you shared the OTP" case must not turn it into bad news (P-02) | 1: P-10 |
-| 6 | TB-02 | "PF mein bas mera aur company ka paisa hai" → part of the company's share builds a pension from 58 (EPS) | money | salaried · His money | 3 | 3 | 5 | 3 | 4 | 2 | 5 | **25** | rework: needs a fear people say out loud | 1: P-01 |
-| 7 | TB-07 | "UPI fail hua, paisa kat gaya, wapas nahi aayega" → failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check) | money | salaried · What he does today | 5 | 4 | 3 | 4 | 4 | 2 | 3 | **25** | rework: facts to check | 0.5: no belief yet |
-| 8 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
-| 9 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
-| 10 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
-| 11 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
+| 1 | TB-03 | "Paise chahiye to personal loan hi rasta hai" → a PF advance for illness, marriage or a house is his own money, with no interest | money | salaried · What worries him | 3 | 3 | 4 | 4 | 5 | 2 | 5 | **26** | rework: keep it far from debt (P-04) | 1: P-01, against P-04 |
+| 2 | TB-08 | "UPI fraud ho gaya, paisa gaya" → reported within 3 working days, his loss can be zero (RBI) | money | salaried · What worries him | 3 | 4 | 4 | 5 | 5 | 2 | 3 | **26** | rework: the "unless you shared the OTP" case must not turn it into bad news (P-02) | 1: P-10 |
+| 3 | TB-02 | "PF mein bas mera aur company ka paisa hai" → part of the company's share builds a pension from 58 (EPS) | money | salaried · His money | 3 | 3 | 5 | 3 | 4 | 2 | 5 | **25** | rework: needs a fear people say out loud | 1: P-01 |
+| 4 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
+| 5 | TB-07 | "UPI fail hua, paisa kat gaya, wapas nahi aayega" → failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check) | money | salaried · What he does today | 5 | 4 | 3 | 4 | 4 | 2 | 3 | **25** | rework: facts to check | 0.5: no belief yet |
+| 6 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
+| 7 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
+| 8 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
 
 ## The evidence behind each score
 
 - **TB-04.** 1, 6: HR asks for proofs every January (`CALENDAR.md`). 2: "TDS kat gaya" is the fear S123 used. 3: P-03 (fear overturned). 4: the office group gets the same HR email. 5: he files every year. 7: P-01.
 - **TB-05.** 1: every payslip. 2: "CTC aur in-hand" is the most common first-job complaint (old TOPICS.md, I18). 3: P-03. 4: batchmates compare offers. 5: every offer and appraisal letter. 6: appraisal letters in March and April (`CALENDAR.md`). 7: P-01. Old score 21 was held for failing "good news"; the new angle (the gap is still his money) passes it. To check at research.
-- **TB-01.** 2: S182's fear ("job chhodi to PF") brought 3 follows. 4, 7: P-10, P-01. 5: P-09. 6: switches peak in March to May (`CALENDAR.md`). From the old `LEARNINGS.md` proposal 2 (S122 follow-ups).
+- **TB-09.** 3: S182's fear ("job chhodi to PF") brought 3 follows. 4, 7: P-10, P-01. 5: P-09. 6: not in his month; no calendar season (founder, 22 Dec 2026: "scored 20: not in his month") |
 - **TB-03, TB-02.** From the same proposal. 7: P-01. TB-03 2: S135 and S125 show the loan fear is common, but P-04 warns against debt framing.
 - **TB-07, TB-08, TB-09, TB-10.** Old I22, D1, D5, SH1. Their line 7 is lower: they are not salary-slip topics, so P-01 does not back them.
 - **TB-11, TB-12.** Old MB7 and MB1, for the Sonu test group, which has one reel so far (`viewer/TEST_GROUPS.md`).
@@ -52,3 +49,11 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 | SH2, SH4, SH5, SH7, SH8, SH10 | Do Dost, Ek Din ka Hisaab | EMI framing (SH2); under 21 for him; paused groups |
 | MB2 to MB6, MB8 | Small-business lessons | Kept in the old folder; the Sonu test needs only two more |
 | X4, X5 | Comment reply; "samjho" explainer | Waiting for a real question; the explainer group is paused |
+
+## Made (kept for the monthly score-line check)
+
+| ID | Topic | Made as | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TB-04 | "Proofs nahi diye to January mein TDS kat gaya, paisa gaya" → the extra TDS is an advance; it comes back as a refund when he files | S193 | 5 | 4 | 4 | 5 | 4 | 5 | 5 | 32 |
+| TB-05 | "CTC 12 lakh, haath mein itna kam? Company kha gayi" → most of the gap is still his: both PF shares, gratuity; the tax is smaller than he fears | S194 | 5 | 5 | 4 | 5 | 4 | 4 | 5 | 32 |
+| TB-01 | "Job badli to purana PF phas gaya" → one UAN carries it; the transfer is online and the years count together | S195 | 3 | 4 | 4 | 5 | 5 | 3 | 5 | 29 |
