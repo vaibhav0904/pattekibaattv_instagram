@@ -440,7 +440,7 @@ def new_week(root, monday, have, events, today):
     """The slots of a week no page holds yet (review 12: every weekly agent wrote next week's page by hand): each slot at
     week/PLAN.md's time with its kind from PLAN.md's default layout; a reel scheduled there or an old booked reel holds
     it (week_rows); an open make request names its slot; a free money or ambition slot takes a finished reel from the
-    shelf (ledger status shelf: approved first, then the higher topic score, `week/SHELF.md` "Order"), never one another
+    shelf (ledger status shelf with a yes, never one without: week/SWAP.md; then the higher topic score, `week/SHELF.md` "Order"), never one another
     page already places, never a booked reel's topic twice (R10-06). The Monday review may then change it.
     Review 13: each slot's kind is a slot move marked on this week's page, else PLAN.md's default (review 14); a free
     slot on a day he is away is "empty: away" once he has left (week/SWAP.md: only reels scheduled before he left post
@@ -450,7 +450,9 @@ def new_week(root, monday, have, events, today):
     occ, led = occupants(root, events)
     reqs = open_requests(have, monday, times)
     placed = {v.get("film") for p in have.values() for v in p["slots"].values() if v.get("film")}
-    shelf = sorted((r for r in led.rows if r["status"] == "shelf" and r["film"] not in placed),
+    # only an approved reel (a yes at the desk) takes a slot; with none, the slot stays empty (week/SWAP.md; agent play
+    # of 24 Dec 2026: T024, with no yes, was placed)
+    shelf = sorted((r for r in led.rows if r["status"] == "shelf" and r.get("yes_at") and r["film"] not in placed),
                    key=lambda r: (not r.get("yes_at"), -int(r["topic_score"] or 0) if str(r["topic_score"] or "0").isdigit() else 0, r["film"]))
     twins = same_topic(root)
     src = {}

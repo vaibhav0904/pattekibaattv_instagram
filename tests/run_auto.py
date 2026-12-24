@@ -47,7 +47,8 @@ def real_folder():
     media = {x["ig_id"]: x for x in csv.DictReader(open(os.path.join(HERE, "data/pulls/2026-12-21/instagram_media.csv"), encoding="utf-8-sig"))}
     views = sum(L.num(media[r["instagram_id"]]["views"]) for r in led.rows if r["instagram_id"] in media)
     # the 53 reels posted by 21 Dec 2026; reels made since (making, shelf, scheduled) have no link or ID yet
-    old = [r for r in led.rows if r["status"] not in ("making", "shelf", "scheduled", "dropped")]
+    old = [r for r in led.rows if r["status"] not in ("making", "shelf", "scheduled", "dropped")
+           and r["release_at"][:10] <= "2026-12-21" and not r["film"].startswith("X")]  # the 53; X rows are posts adopted later
     check("ledger: the 53 reels posted by 21 Dec 2026, 141,735 views, every posted row has a link and an ID",
           len(old) == 53 and views == 141735 and all(r["link"] and r["instagram_id"] for r in old),
           f"{len(old)} posted rows of {len(led.rows)}, {views:,.0f} views")
