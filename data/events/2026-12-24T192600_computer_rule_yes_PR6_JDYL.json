@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T192600_computer_rule_yes_PR6_JDYL.json",
+ "type": "rule_yes",
+ "film": "PR6",
+ "at": "2026-12-24 19:26",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR6",
+ "detail": {
+  "head": "9c599119c152e45765b1e72db19267314b4a816d"
+ }
+}
