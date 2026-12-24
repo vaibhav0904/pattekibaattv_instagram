@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24T152100_computer_rule_yes_PR4_FRXP.json",
+ "type": "rule_yes",
+ "film": "PR4",
+ "at": "2026-12-24 15:21",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR4",
+ "detail": {
+  "head": "2c571260197a988cb9c0b3db202d46b361344854"
+ }
+}
