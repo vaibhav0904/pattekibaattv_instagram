@@ -1,6 +1,8 @@
 # Job: graph
 
-Last updated: 23 Dec 2026 · step 5: checked or unchecked by `_tools/graph_check.py` (cases R70, R77) · step 6: a repeated loss at one kind of shot proposes a skill rule; the columns and drop_beat none defined (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · read at the first reading on or after day 7; drop_beat defined against each beat's usual loss
+Last updated: 24 Dec 2026 · off while the graph switch is off (founder) · 23 Dec 2026 · step 5: checked or unchecked by `_tools/graph_check.py` (cases R70, R77) · step 6: a repeated loss at one kind of shot proposes a skill rule; the columns and drop_beat none defined (batch 4) · no browser on the host: insights are read on the computer (founder, 22 Dec) · read at the first reading on or after day 7; drop_beat defined against each beat's usual loss
+
+**Off while `data/READING_GUIDE.md` "The graph switch" says off (founder, 24 Dec 2026):** then do nothing, write nothing and send nothing.
 
 **When:** at the first reading (Monday or Thursday) on or after day 7; graphs come only with the readings.
 **What for:** Read the retention graph against the beat map.

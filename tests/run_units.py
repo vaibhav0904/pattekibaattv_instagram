@@ -213,6 +213,54 @@ def uf5(sb):
 
 
 # ---------------------------------------------------------------- R01 (C1, C6): the daily output checker can fail and pass
+def slip_and_switch():
+    """A count that slips to 0 (S134, 24 Dec 2026) and the graph switch (founder, 24 Dec 2026)."""
+    day = lambda n: dt.datetime(2030, 1, n, 8, 0)
+    def pull(n, shares, total, likes="141"):
+        return day(n), {"likes": likes, "comments": "0", "shares": shares, "saved": "33", "total_interactions": total}
+    for name, seen, src, want in (
+            ("11 shares then 0, 0 interactions beside likes", [pull(7, "11", "185"), pull(8, "0", "0")], "shares", "11"),
+            ("3 or more gone at once, interactions given", [pull(7, "11", "185"), pull(8, "0", "174")], "shares", "11"),
+            ("one share taken back is believed", [pull(7, "1", "175"), pull(8, "0", "174")], "shares", None),
+            ("never had any", [pull(7, "0", "174"), pull(8, "0", "0")], "shares", None),
+            ("a later count is never used", [pull(8, "0", "0"), pull(9, "11", "185")], "shares", None),
+            ("a count above 0 is left alone", [pull(7, "11", "185"), pull(8, "9", "0")], "shares", None)):
+        got = L.slipped(seen, day(8), src)
+        check(f"slipped count: {name}", got == want, f"got {got}")
+    # through `fill`, on a ledger that already stored the slipped 0
+    sb = os.path.join(SB, "slip")
+    shutil.rmtree(sb, ignore_errors=True)
+    r = {c: "" for c in L.COLUMNS}
+    r.update(film="T001", status="confirmed", release_at="2030-01-01 07:00", instagram_id="9", confirmed_on="2030-01-02",
+             pull_7d="2030-01-08 08:00", views_7d="100", likes_7d="141", comments_7d="0", shares_7d="0", saves_7d="33",
+             profile_visits="9")
+    mk(os.path.join(sb, "data", "ledger.csv"), ",".join(L.COLUMNS) + "\n" + ",".join(r[c] for c in L.COLUMNS) + "\n")
+    for n, sh, tot in ((7, "11", "185"), (8, "0", "0")):
+        d = os.path.join(sb, "data", "pulls", f"2030-01-{n:02d}")
+        mk(os.path.join(d, "instagram_media.csv"), "ig_id,posted_ist,views,likes,comments,shares,saved,total_interactions\n"
+           f"9,2030-01-01 07:00,100,141,0,{sh},33,{tot}\n")
+    mk(os.path.join(sb, "data", "readings", "2030-01-08.csv"), "ig_id,follows,profile_visits\n9,9,9\n")
+    led = L.Ledger(sb)
+    L.fill(led, dt.date(2030, 1, 8))
+    x = led.rows[0]
+    check("slipped count: a stored 0 is mended, the others kept", (x["shares_7d"], x["likes_7d"], x["comments_7d"]) == ("11", "141", "0"),
+          f"{x['shares_7d']}, {x['likes_7d']}, {x['comments_7d']}")
+    check("profile visits are not filled, follows are", (x["profile_visits"], x["follows"]) == ("", "9"))
+    check("slipped count: a second fill changes nothing", not [c for c in L.fill(led, dt.date(2030, 1, 8)) if "slipped" in c])
+    # the switch
+    for name, text, want in (("off", "**Graph reading: off** (founder)", "skip: graph reading is off"),
+                             ("no line", "nothing here", "skip: graph reading is off"), ("on", "**Graph reading: on** (x)", "run")):
+        g = os.path.join(SB, "switch-" + name.replace(" ", ""))
+        mk(os.path.join(g, "data", "READING_GUIDE.md"), "# x\n\n" + text + "\n")
+        o = run([os.path.join(HERE, "_tools", "gate.py"), "graph", "--root", g]).stdout.strip()
+        v = run([os.path.join(HERE, "_tools", "gate.py"), "verdict", "--root", g]).stdout.strip()
+        check(f"graph switch {name}: graph job {want[:4]}, verdict runs, no note sent",
+              o.startswith(want) and v == "run" and not os.path.exists(os.path.join(g, "reports", "outbox.csv")), o)
+    check("graph switch: a made-up sandbox has it on",
+          run([os.path.join(HERE, "_tools", "gate.py"), "graph", "--root", os.path.join(SB, "f5")]).stdout.strip() == "run")
+    check("graph switch: the real page is off", run([os.path.join(HERE, "_tools", "gate.py"), "graph"]).stdout.startswith("skip: graph reading is off"))
+
+
 def r01_daily():
     """tests/check_daily.py is the [auto] check of R01's daily lines after the agent runs. Here it is proven on the 9 Jan
     world (review 7, R7-02, R7-03): it fails a sandbox where no daily run happened, passes one where the run did what
@@ -1004,7 +1052,7 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    # ONLY=<name>,<name> runs a part side by side (next_week, next_week_moves and r83_marks share one world: run them together, in that order)
+    # ONLY=<name>,<name> runs a part side by side (next_week, next_week_moves and r83_marks share one world: run them together, in that order; slip_and_switch needs uf5 first)
     only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
     for name, part in (
             ("ua1", lambda: ua1()),
@@ -1013,6 +1061,7 @@ if __name__ == "__main__":
             ("ue5", lambda: ue5()),
             ("ug1", lambda: ug1()),
             ("uf5", lambda: uf5(os.path.join(SB, "f5"))),
+            ("slip_and_switch", lambda: slip_and_switch()),
             ("r01_daily", lambda: r01_daily()),
             ("r01_made", lambda: r01_made()),
             ("late_read", lambda: late_read()),

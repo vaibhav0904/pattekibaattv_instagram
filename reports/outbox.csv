@@ -422,3 +422,4 @@ Also for your information:
 - The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-24-0836-daily on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-24.md is not on the daily job's Writes list . Tell Claude in the project chat whether to keep it.
 
 To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
+2026-12-24T12:34-0031,2026-12-24 12:34,update,whatsapp,"The graph job ran today. The retention graphs for S193, S194 and S195 are missing from data/graphs/ (only .gitkeep is there). The beat maps were read, but without the graph points the hold and drop values could not be filled. The graph_check status is unchecked. The founder should check whether the hand reading pushed the graph files, or run it again."

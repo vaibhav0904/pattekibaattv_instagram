@@ -76,6 +76,13 @@ def make(target):
             if x.startswith("|---") and table == 2:
                 out += ["| Manoj | none yet (fewer than three reels) | 2030-01-07 |", "| Sonu | none yet (fewer than three reels) | 2030-01-07 |"]
         open(gp, "w", encoding="utf-8").write("\n".join(out) + "\n")
+    # The made-up world has watch graphs, so its graph switch is on: the graph cases still run while the real one is off
+    # (founder, 24 Dec 2026).
+    rg = os.path.join(target, "data", "READING_GUIDE.md")
+    if os.path.exists(rg):
+        txt = open(rg, encoding="utf-8").read().replace("**Graph reading: off** (founder, 24 Dec 2026)",
+                                                        "**Graph reading: on** (sandbox only)")
+        open(rg, "w", encoding="utf-8").write(txt)
     # The made-up world tests a warli look (start/visuals_and_tests.md); give it a skill folder so its tag is valid.
     wa = os.path.join(target, "visuals", "styles", "warli")
     os.makedirs(wa, exist_ok=True)

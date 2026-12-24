@@ -24,7 +24,7 @@ Followers from `data/followers_history.csv` (24 Dec 2026); reels from `data/ledg
 | Usual reel (median 7-day views) | 1,568 |
 | Follows per 1,000 views | 0.30 |
 | Sends + saves per 1,000 views | 2.22 |
-| All time: follows read ÷ all views × 1,000 | 0.25 |
+| All time: follows read ÷ all views × 1,000 | 0.26 |
 
 ## Goal
 

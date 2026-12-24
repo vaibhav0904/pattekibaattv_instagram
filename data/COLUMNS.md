@@ -1,6 +1,6 @@
 # The ledger's columns
 
-Last updated: 22 Dec 2026 · a verdict uses its own day's usual reel · one form for a half-finished verdict (batch 3) · yes_at added (filled from the desk events)
+Last updated: 24 Dec 2026 · profile visits no longer read; a count that slipped to 0 is not believed; graph columns blank while the switch is off · 22 Dec 2026 · a verdict uses its own day's usual reel · one form for a half-finished verdict (batch 3) · yes_at added (filled from the desk events)
 
 `ledger.csv` has one row per reel. Each column has one owner. Write with `_tools/ledger.py`, never by hand.
 
@@ -37,11 +37,13 @@ Each age's numbers come from the first daily pull at least that many hours after
 | Column | Who | Meaning |
 |---|---|---|
 | `views_48h`, `skip_48h`, `pull_48h` | P | Views, skip rate (%) and the pull date, at 48 hours |
-| `views_7d`, `reach_7d`, `skip_7d`, `watch_avg_s_7d`, `likes_7d`, `comments_7d`, `shares_7d`, `saves_7d`, `pull_7d` | P | At 7 days (168 hours) |
+| `views_7d`, `reach_7d`, `skip_7d`, `watch_avg_s_7d`, `likes_7d`, `comments_7d`, `shares_7d`, `saves_7d`, `pull_7d` | P | At 7 days (168 hours). A like, comment, share or save count that fell to 0 by an API slip is not believed: the last count before it is kept (`_tools/ledger.py`, `slipped`) |
 | `views_28d`, `pull_28d` | P | At 28 days (672 hours) |
-| `follows`, `profile_visits`, `non_follower_pct`, `men_18_24_pct`, `men_25_34_pct`, `reading_on`, `reading_source` | R | From the latest reading at or after 7 days. Until one exists, the latest earlier reading is shown, so the scoreboard is not empty; `reading_on` tells which. A verdict uses follows only from a reading at or after 7 days (`agent/jobs/verdict.md`). Source: `api`, `agent reading` or `hand reading` |
+| `follows`, `profile_visits`, `non_follower_pct`, `men_18_24_pct`, `men_25_34_pct`, `reading_on`, `reading_source` | R | From the latest reading at or after 7 days. Until one exists, the latest earlier reading is shown, so the scoreboard is not empty; `reading_on` tells which. A verdict uses follows only from a reading at or after 7 days (`agent/jobs/verdict.md`). Source: `api`, `agent reading` or `hand reading`. **`profile_visits` is no longer read and stays blank** (founder, 24 Dec 2026) |
 
 ## The graph
+
+Blank while the graph switch is off (`data/READING_GUIDE.md` "The graph switch").
 
 | Column | Who | Meaning |
 |---|---|---|
