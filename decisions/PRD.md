@@ -150,7 +150,7 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 |---|---|---|---|
 | REQ-33 | One API pull a day at 08:00 India time on the host; the token comes only from environment variables | `_tools/pull_instagram.py` | F1, N2 |
 | REQ-34 | A failed pull writes a failure file naming the cause and is reported; no number is guessed | `_tools/pull_instagram.py` | F4 |
-| REQ-35 | The numbers the API lacks (follows, profile visits, non-follower share, age split, graph) are read Mon and Thu at 10:30 by Claude on the founder's computer, in his own logged-in browser; the host has no browser and no Instagram login [founder 22 Dec] | `data/READING_GUIDE.md` | F2 |
+| REQ-35 | The numbers the API lacks (follows, profile visits, non-follower share, age split, graph) are read Mon and Thu at 10:30 by Claude on the founder's computer, in his own logged-in browser; the host has no browser and no Instagram login [founder 22 Dec] **From 24 Dec 2026: no profile visits, and no graph while the graph switch is off** [founder 24 Dec] | `data/READING_GUIDE.md` | F2 |
 | REQ-36 | Every number carries its date and source; **raw pulls and readings are never edited** | `data/COLUMNS.md` | F3, O7, L4 |
 | REQ-37 | 48-hour, 7-day and 28-day numbers come from the first pull after that age, and only if it came in time (≤ 4 d, ≤ 10 d, ≤ 35 d); otherwise blank | `_tools/ledger.py` | F5 |
 | REQ-38 | A reel is "confirmed live" when a pull finds it by its ID with views above zero | `_tools/ledger.py` | M1 |
@@ -161,17 +161,17 @@ The shelf of finished, approved reels is the buffer: a day with the computer off
 | ID | Requirement | Lives in | Stories |
 |---|---|---|---|
 | REQ-39 | Every reel has a beat map with exact seconds | `reels/scripts/<film>/beats.csv` | G1 |
-| REQ-40 | **At the first reading on or after day 7** (graphs come only with the Monday and Thursday readings), the graph is read against the beats: hold at each beat, the biggest drop, in plain words | `agent/jobs/graph.md` (to fix) | G2, G3 |
-| REQ-41 | The agent's graph reading is "unchecked" until it matches a careful reading on three reels; unchecked readings add and move no belief; one reel a month is re-checked | `data/READING_GUIDE.md` | Q4, Q9 |
+| REQ-40 | **At the first reading on or after day 7** (graphs come only with the Monday and Thursday readings), the graph is read against the beats: hold at each beat, the biggest drop, in plain words **Off while the graph switch is off** [founder 24 Dec] | `agent/jobs/graph.md` (to fix) | G2, G3 |
+| REQ-41 | The agent's graph reading is "unchecked" until it matches a careful reading on three reels; unchecked readings add and move no belief; one reel a month is re-checked **Off while the graph switch is off** [founder 24 Dec] | `data/READING_GUIDE.md` | Q4, Q9 |
 | REQ-42 | Under 500 views the reading is "weak" and moves no belief alone | `agent/jobs/graph.md` | G5 |
-| REQ-43 | The weekly review builds a beat table; a beat losing more than usual in three reels becomes a guess (only from checked readings) | `agent/jobs/weekly.md` | G4 |
+| REQ-43 | The weekly review builds a beat table; a beat losing more than usual in three reels becomes a guess (only from checked readings) **Off while the graph switch is off** [founder 24 Dec] | `agent/jobs/weekly.md` | G4 |
 
 ### 5.9 Verdicts and the playbook
 
 | ID | Requirement | Lives in | Stories |
 |---|---|---|---|
 | REQ-44 | 48-hour read flags hits only (3 × usual) and proposes a follow-up | `agent/jobs/early-read.md` | H1 |
-| REQ-45 | 7-day verdict: numbers, above/usual/below for views and follows, graph reading, forecast against result, beliefs, the founder's note, and which "usual reel" definition was used | `agent/jobs/verdict.md` | H2, H3, Z7 |
+| REQ-45 | 7-day verdict: numbers, above/usual/below for views and follows, graph reading, forecast against result, beliefs, the founder's note, and which "usual reel" definition was used (no graph reading while the graph switch is off) | `agent/jobs/verdict.md` | H2, H3, Z7 |
 | REQ-46 | Follows for a verdict come only from a reading ≥ 7 days after posting; until then the follows half is pending | `agent/jobs/verdict.md` | W8 |
 | REQ-47 | Beliefs move only by the written status rules, only from reels that listed them (REQ-24); under 500 views a reel counts against a views belief and does not count for any other [founder 22 Dec] | `learning/PLAYBOOK.md` | H3, H4, Q6 |
 | REQ-48 | At 28 days the verdict changes only if views doubled | `agent/jobs/verdict.md` | H5 |

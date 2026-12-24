@@ -147,7 +147,7 @@ def no_reading_note(root, state_dir, now):
     """The hand reading ended without a reading: tell him once a day; the next run of the day tries again."""
     return alarm(root, state_dir, now,
                  f"ALARM: today's insights reading was not made\n\nWhat happened: the hand reading ran at {now:%H:%M} but "
-                 f"wrote no data/readings/{now:%Y-%m-%d}.csv.\n\nWhy it matters: follows and the watch graph come only from "
+                 f"wrote no data/readings/{now:%Y-%m-%d}.csv.\n\nWhy it matters: follows and the age split come only from "
                  f"this reading; without it those numbers stay old.\n\nWhat it is based on: the local runner looked for the "
                  f"file after the job ended.\n\nWhat you need to do: keep Chrome open on this computer, with the Claude "
                  f"extension on and Instagram logged in as Patte Ki Baat. The runner tries again at its next run today "

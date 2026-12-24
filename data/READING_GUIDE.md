@@ -1,6 +1,6 @@
 # The reading
 
-Last updated: 24 Dec 2026 · the watch graph is not on either web page, so no graph file is written until it is found; profile visits left blank unless the page names them (first full reading, 24 Dec) · 23 Dec 2026 · the graph file's header named, `second,pct_watching` (ag2, U-F2) · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
+Last updated: 24 Dec 2026 · the graph switch, off; profile visits no longer read (founder, 24 Dec) · 23 Dec 2026 · the graph file's header named, `second,pct_watching` (ag2, U-F2) · `graph_checks.csv` made by its first run (review 9, R9-11) · is it checked: `graph_check.py` · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · the hand reading writes its files only; the host fills the ledger
 
 The API does not give some numbers. They are read from each reel's insights, on Monday and Thursday at 10 AM.
 
@@ -11,25 +11,34 @@ The API does not give some numbers. They are read from each reel's insights, on 
 | Number | Where in the insights |
 |---|---|
 | Follows from the reel | Reel insights: "Follows" |
-| Profile visits from the reel | Reel insights: only a line named "Profile visits". "Profile activity" is not it (see "What the web pages do not show") |
 | Share of viewers who do not follow | Reel insights: "Views" split by followers and non-followers |
 | Age and gender | Reel insights: "Audience" |
-| The retention graph | Reel insights: the watch graph, when a page shows it (see "What the web pages do not show") |
+| The retention graph | Reel insights: the watch graph (off: see "The graph switch") |
 
-## What the web pages do not show
+## The graph switch
 
-Found at the reading of 24 Dec 2026 (52 reels):
+**Graph reading: off** (founder, 24 Dec 2026)
 
-- **The watch graph** is not on Instagram's web insights page (all 52 reels) or on Business Suite's reel page (read top to bottom on one reel). While that is so, write no file in `data/graphs/`, and say in the reading's report that the graphs were not read. Never work a graph out from the average watch time or the skip rate. The first reading that finds the graph on a page names that page here, by a pull request.
-- **Profile visits:** "Profile activity" was the same number as "Follows" on every reel, so it cannot be trusted as a count of visits. Leave `profile_visits` blank, never 0, unless the page has a line named "Profile visits". The `profile_visits` numbers in `data/readings/2026-12-24.csv` were taken from "Profile activity": do not use them.
+Instagram's web insights page does not show the watch graph (looked for on 52 reels, 24 Dec 2026), nor does Business Suite's reel page (read top to bottom on one reel). While the line above says off:
+
+- the reading writes no file in `data/graphs/`, and no job reports a graph as missing;
+- the graph job does not run (`_tools/gate.py` stops it), and the graph columns of the ledger stay blank;
+- the verdict has no graph line, the weekly review no beat table or beat guess, the monthly page no graph re-check;
+- nobody works a graph out from the average watch time or the skip rate.
+
+Skip rate and average watch time still come from the daily pull. To turn it on again, once a page shows the graph: change the line to "Graph reading: on" and name the page, by a pull request. The sandbox builders set it to on in their copies, so the graph cases still run.
+
+**Profile visits are not read** (founder, 24 Dec 2026). The page's "Profile activity" was the same number as "Follows" on all 52 reels, so it cannot be trusted as a count of visits. The ledger's `profile_visits` column stays blank.
 
 ## How it is written
 
-- One file per reading: `data/readings/<date>.csv`, with the same columns as the old readings plus `non_follower_pct` and `profile_visits`.
-- The graph: points every second, as the share still watching, into `data/graphs/<film>.csv`, with the header `second,pct_watching` (a whole second, then the share as a number such as `61.5`; second 0 is 100), from second 0 to the reel's last second. The picture itself is not kept.
+- One file per reading: `data/readings/<date>.csv`, with the same columns as the old readings plus `non_follower_pct`.
+- The graph (only while the switch is on): points every second, as the share still watching, into `data/graphs/<film>.csv`, with the header `second,pct_watching` (a whole second, then the share as a number such as `61.5`; second 0 is 100), from second 0 to the reel's last second. The picture itself is not kept.
 - Push the two files and stop. The host's next run (`ledger.py fill`) copies the reading into the ledger; the computer never writes the ledger (`agent/SYNC.md`).
 
 ## Reading the graph against the beats
+
+Only while the graph switch is on.
 
 Done at 7 days, for every reel (`agent/jobs/graph.md`).
 

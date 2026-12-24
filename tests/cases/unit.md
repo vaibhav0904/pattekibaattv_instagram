@@ -96,8 +96,8 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Stories:** F2
 - **Given:** three real reels, read by the scheduled reading on the computer (`agent/local/hand-reading.md`) and by the founder looking at the same insights himself (**live**, Phase C)
 - **Expect:**
-  - [auto] follows, profile visits, non-follower share and age split match exactly
-  - [auto] graph points match within 2 seconds and 3 percentage points
+  - [auto] follows, non-follower share and age split match exactly
+  - [auto] while the graph switch is on (`data/READING_GUIDE.md`): graph points match within 2 seconds and 3 percentage points
 
 ### U-F3 · Every number says where it came from
 
