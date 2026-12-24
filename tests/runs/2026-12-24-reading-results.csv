@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+U-F2,partly,2026-12-24,"the founder's phone screenshots of S134, S122 and S182 against data/readings/2026-12-24.csv (tests/runs/2026-12-24-founder-reading.md)","follows and non-followers match exactly, 3 of 3. Ages do not match exactly: the web page leaves out 13-17, and on the same base they are within 1.1 points. The graph line does not apply while the switch is off; its made-up part passed on 23 Dec (6 of 6)",7bd333ee6e4b

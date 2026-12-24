@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 141 cases · not run: 4 · partly: 29 · passed: 132 · stale: 1
+145 requirements · 166 stories · 141 cases · not run: 4 · partly: 30 · passed: 132
 
 ## By requirement
 
@@ -59,7 +59,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-92 | O5 | R60 | passed |
 | REQ-33 | F1, N2 | R01, R103, R28, R53, R92, R99, U-F1 | partly |
 | REQ-34 | F4 | R16, R17, R65 | passed |
-| REQ-35 | F2 | U-F2 | stale |
+| REQ-35 | F2 | U-F2 | partly |
 | REQ-36 | F3, O7, L4 | R62, U-F3 | passed |
 | REQ-37 | F5 | U-F5 | passed |
 | REQ-38 | M1 | R18, R37 | passed |
@@ -189,7 +189,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | E6 | R87, R100 | R87 pass, R100 pass | passed |
 | E7 | R88 | R88 pass | passed |
 | F1 | R01, U-F1, R99 | R01 pass, U-F1 partly, R99 not run (live) | partly |
-| F2 | U-F2 | U-F2 stale | stale |
+| F2 | U-F2 | U-F2 partly | partly |
 | F3 | U-F3 | U-F3 pass | passed |
 | F4 | R16, R17, R65 | R16 pass, R17 pass, R65 pass | passed |
 | F5 | U-F5 | U-F5 pass | passed |
