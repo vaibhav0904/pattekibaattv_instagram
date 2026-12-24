@@ -10,7 +10,13 @@
  "broken": [],
  "away": [],
  "failed": [],
- "rule_yes": [],
+ "rule_yes": [
+  "PR2",
+  "PR1",
+  "PR3",
+  "PR4",
+  "PR5"
+ ],
  "rule_no": [],
  "list_yes": [
   {
@@ -26,5 +32,5 @@
    }
   }
  ],
- "last_computer_event": "2026-12-24 09:20"
+ "last_computer_event": "2026-12-24 16:53"
 }
