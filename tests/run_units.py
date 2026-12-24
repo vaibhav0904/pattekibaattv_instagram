@@ -897,12 +897,12 @@ def review19():
     lay([])
     check("review 19: only an open request makes the runner start making, not the table's heading", WP.open_request(root) and not lapsed)
     bad = tool("ledger.py", "set", "--film", "S901", "--col", "verdict", "--value", "views above usual, follows usual")
-    good = tool("ledger.py", "set", "--film", "S902", "--col", "verdict", "--value", "above/pending")
+    good = tool("ledger.py", "set", "--film", "S902", "--col", "verdict", "--value", "above/pending (late: no pull on its day)")
     f = tool("ledger.py", "fill", "--today", "2030-01-10")
     led = {r["film"]: r for r in csv.DictReader(open(os.path.join(root, "data", "ledger.csv"), encoding="utf-8"))}
     check("review 19: a verdict written as a sentence is refused; one already there is put in the one form, and one with no "
           "7-day views is cleared", bad.returncode != 0 and "one form" in bad.stdout + bad.stderr and good.returncode == 0
-          and led["S901"]["verdict"] == "above/above" and led["S900"]["verdict"] == led["S900"]["verdict_on"] == "",
+          and led["S902"]["verdict"] == "above/pending (late: no pull on its day)" and led["S901"]["verdict"] == "above/above" and led["S900"]["verdict"] == led["S900"]["verdict_on"] == "",
           f"{(bad.stdout + bad.stderr)[-120:]} {f.stdout[-200:]} {led['S901']['verdict']!r}")
     c = tool("slot_count.py", "--today", "2030-01-14")
     p = os.path.join(root, "week", "PLAN.md")
@@ -999,7 +999,7 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    # ONLY=<name>,<name> runs a part (the parts are independent, so they can run side by side)
+    # ONLY=<name>,<name> runs a part side by side (next_week, next_week_moves and r83_marks share one world: run them together, in that order)
     only = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
     for name, part in (
             ("ua1", lambda: ua1()),

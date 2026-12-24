@@ -373,10 +373,16 @@ def verdict_form(text):
     sentences the host's agent wrote in December 2026 ("views above usual (6.71x), follows usual"), which no script
     could read, so no reel ever counted as a win (review 19)."""
     t = (text or "").strip().lower()
-    m = re.fullmatch(r"(above|usual|below)\s*/\s*(above|usual|below|pending)", t)
+    m = re.fullmatch(r"(above|usual|below)\s*/\s*(above|usual|below|pending)(\s*\(.*\))?", t)  # a note in brackets may follow: "(late: no pull on its day)"
     if not m:
         m = re.match(r"views (above|usual|below)\b.*?\bfollows (above|usual|below|pending)\b", t)
     return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def in_form(v):
+    """True when `v` is the form itself, alone or with a note in brackets after it."""
+    f = verdict_form(v)
+    return bool(f) and (v == f or v.startswith(f + " ("))
 
 
 def mend_verdicts(led):
@@ -385,7 +391,7 @@ def mend_verdicts(led):
     changed = []
     for r in led.rows:
         v = r["verdict"]
-        if not v or verdict_form(v) == v:
+        if not v or in_form(v):
             continue
         if verdict_form(v):
             r["verdict"] = verdict_form(v)
@@ -664,7 +670,7 @@ def main(argv=None):
             die(f"{args.film} is not in the ledger")
         if args.col not in COLUMNS:
             die(f"{args.col} is not a ledger column (data/COLUMNS.md)")
-        if args.col == "verdict" and args.value and verdict_form(args.value) != args.value:
+        if args.col == "verdict" and args.value and not in_form(args.value):
             die(f"a verdict has one form (data/COLUMNS.md): views band / follows band, each above, usual or below, or pending "
                 f"for follows, for example above/usual; {args.value!r} is not in it. The numbers go in learning/verdicts/.")
         r[args.col] = args.value
