@@ -102,6 +102,11 @@ def main():
         led.save()
         if d in down:  # the host was down: nothing ran; that day's pull is lost for good
             shutil.rmtree(os.path.join(fx, "pulls", d.isoformat()), ignore_errors=True)
+            # but the hand reading is taken on the computer (agent/local/hand-reading.md), so it is there for the host's
+            # next run, which fills the ledger from it (review 18: R83's late review of 29 Jan)
+            rd = os.path.join(fx, "readings", f"{d}.csv")
+            if os.path.isfile(rd) and (d < day or moment.time() > dt.time(10)):
+                shutil.copy(rd, os.path.join(target, "data", "readings", f"{d}.csv"))
             d += dt.timedelta(days=1)
             continue
         cmd = PY + [os.path.join(target, "_tools", "sandbox.py"), "day", target, d.isoformat(), "--fixtures", fx]
@@ -638,7 +643,7 @@ def write_week_page(target, moment, plan, down=()):
 def one_week_page(target, moment, plan, monday, written=None):
     world = json.load(open(os.path.join(target, "tests", "fixtures", "start", "world.json"), encoding="utf-8"))
     counts = dict(world["week_split_at_start"])  # a variant may change it (R82)
-    for s in CE.slots():  # the main world's one move (28 Jan: ambition to Sonu); a variant's own moves are the case's
+    for s in CE.slots():  # the main world's moves (none: 28 Jan's waits for the founder); a variant's own are the case's
         if dt.date.fromisoformat(s["review"]) <= monday and dt.datetime.combine(dt.date.fromisoformat(s["review"]), dt.time(9)) < moment and s["move"]:
             mv = s["move"]
             if counts.get(mv["from"], 0) > 0:
@@ -761,8 +766,7 @@ def group_rows(target, moment, down=()):
                 f, mark = x[:-1], x[-1]
                 seen.setdefault((g, f), (mark, day))
             if s_["move"] and s_["move"]["to"] == g:
-                verdict[g] = ("gains a slot (three wins)" if not s_["move"].get("why") else
-                              f"takes the slot {s_['move']['from']} lost (the most followers per reel over 4 weeks)", day)
+                verdict[g] = (f"takes a slot from {s_['move']['from']} ({s_['move']['why']})", day)
     rows = []
     for (g, f), (mark, day) in sorted(seen.items(), key=lambda k: (k[0][0], truth.get(k[0][1], {}).get("slot", ""))):
         t = truth.get(f, {})
@@ -785,8 +789,8 @@ def group_rows(target, moment, down=()):
 
 
 def history_state(target, moment, down=()):
-    """The weekly reviews and their change notices written before the moment (batch 2: an agent had to infer the
-    28 Jan slot move from a week page)."""
+    """The weekly reviews and their change notices written before the moment (batch 2: an agent had to infer a slot move
+    from a week page). A move that waits for the founder (28 Jan, review 18) is said on the review's page."""
     os.makedirs(os.path.join(target, "learning", "weekly"), exist_ok=True)
     notices = []
     # Finished look tests, as verdict.md step 8 would have left them (batch 4: the 21 Jan review found no warli notice).
@@ -798,7 +802,7 @@ def history_state(target, moment, down=()):
         if dt.datetime.combine(day, dt.time(9)) >= moment or day in down:
             continue
         iso = day.isocalendar()
-        mv = s_["move"]
+        mv, wait = s_["move"], s_["waits"]
         lines = [f"# Weekly review {iso[0]}-W{iso[1]:02d}", "",
                  f"Last updated: {day:%d %b %Y} · written by the sandbox, as a correct system would have (made-up)", "",
                  "## Slots (`week/PLAN.md`)", "", "| Group | Last reels counted (W win, M miss, - neither) | Move |",
@@ -808,11 +812,15 @@ def history_state(target, moment, down=()):
             if mv and g == mv["from"]:
                 m = "loses a slot (four misses in a row)"
             elif mv and g == mv["to"]:
-                m = "gains a slot (three wins)"
+                m = "gains a slot"
+            elif wait and g == wait["from"]:
+                m = "four misses in a row: a slot to lose, WAITS for the founder"
             elif g in ("manoj", "sonu") and len(reels) < 3:
                 m = f"{len(reels)} of 3 reels; no judgement yet"
             lines.append(f"| {g} | {', '.join(reels)} | {m or 'none'} |")
-        lines += ["", f"Move this week: {mv['from']} gives a slot to {mv['to']}." if mv else "No slot move this week."]
+        lines += ["", f"Move this week: {mv['from']} gives a slot to {mv['to']} ({mv['why']})." if mv else
+                  f"No slot move this week: which group gets {wait['from']}'s slot WAITS for the founder's yes at the desk, "
+                  f"asked in the next ping ({wait['why']}). The split stays as it was." if wait else "No slot move this week."]
         open(os.path.join(target, "learning", "weekly", f"{iso[0]}-W{iso[1]:02d}.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
         if mv:
             notices.append(f"| {day} 09:00 | week/PLAN.md (the split) | one {mv['from']} slot → one {mv['to']} slot | "

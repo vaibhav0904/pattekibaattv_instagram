@@ -5,7 +5,9 @@ Writes tests/expected.json. Cases that say "the value in expected.json" are chec
 so expected results are never worked out by hand (first independent review, 22 Dec 2026).
 
 What it computes:
-  slots      : the slot moves at each Monday review, by the exact slot rule (PRD REQ-18, founder's yes 22 Dec)
+  slots      : the slot moves at each Monday review, by the exact slot rule (PRD REQ-18, founder's yes 22 Dec; who
+               receives or gives a slot, founder, 24 Dec 2026), from the readings taken by the review; and R83's late
+               review of 29 Jan
   beliefs    : which reels the start playbook may hold (verdict by 7 Jan), then each move, judged by each
                belief's written test (start/playbook.md), never by the planted labels
   health     : January's learning-health measures (PRD REQ-104)
@@ -15,6 +17,7 @@ import csv
 import datetime as dt
 import json
 import os
+from fractions import Fraction
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(ROOT, "fixtures")
@@ -71,55 +74,106 @@ def group(t):
 
 
 # ------------------------------------------------------------------ slots
-def per_reel(review):
-    """{group: (followers per reel, reels)} over the 4 weeks before a review: the reels of each slot group posted in
-    the 28 days before it whose 7-day number exists by then."""
+READ_AT = dt.time(10)    # readings are taken at 10:00 on their day (world.json); a review at 09:00 has not seen that day's
+REVIEW_AT = dt.time(9)
+
+
+def full_week_follows(t, now):
+    """The follows a correct system holds for a reel at `now`, from a reading taken 168 hours or more after posting and
+    before `now` (the newest such reading), or None. Never follows_7d_true: at the 28 Jan 09:00 review T026's first
+    full-week reading (28 Jan 10:00) is still an hour away (agent plays of 24 Dec 2026)."""
+    got = None
+    for name in sorted(os.listdir(os.path.join(FIX, "readings"))):
+        at = dt.datetime.combine(dt.date.fromisoformat(name[:10]), READ_AT)
+        if at < now and at - posted(t) >= dt.timedelta(hours=168):
+            for x in csv.DictReader(open(os.path.join(FIX, "readings", name), encoding="utf-8")):
+                if x["ig_id"] == t["ig_id"]:
+                    got = int(x["follows"])
+    return got
+
+
+def standing(groups, now):
+    """{group: (its followers, its reels)} by the founder's rule of 24 Dec 2026 (week/PLAN.md): the reels of the group
+    posted in the 4 weeks before the review that have a full-week follows reading by then."""
     out = {}
-    for t in TRUTH:
-        g = group(t)
-        if g is None or t["removed"] == "yes" or verdict_day(t) > review or posted(t).date() < review - dt.timedelta(days=28):
-            continue
-        out.setdefault(g, []).append(float(t["follows_7d_true"]))
-    return {g: (sum(v) / len(v), len(v)) for g, v in out.items()}
-
-
-def slots():
-    since = {g: PLAN_START for g in SLOT_GROUPS}
-    split = {"money": 9, "ambition": 3, "tests": 2}
-    out = []
-    for review in REVIEWS:
-        counted = {g: [] for g in SLOT_GROUPS}
-        for t in sorted(TRUTH, key=posted):
-            g = group(t)
-            if g is None or t["removed"] == "yes" or verdict_day(t) > review:
-                continue
-            if posted(t).date() < since[g]:  # low-view reels count too: they are misses (founder, 22 Dec)
-                continue
-            counted[g].append((t["film"], slot_result(t)))
-        gains = [g for g, L in counted.items() if len(L) >= 3 and sum(r == "W" for _, r in L[-4:]) >= 3]
-        losses = [g for g, L in counted.items() if len(L) >= 4 and all(r == "M" for _, r in L[-4:])]
-        move = None
-        if gains:
-            gainer = gains[0]
-            giver = losses[0] if losses else None
-            move = {"to": gainer, "from": giver or "fewest followers per reel over 4 weeks"}
-        elif losses:
-            # week/PLAN.md: "Where a lost slot goes, if no group gains: the group with the most followers per reel over
-            # the last 4 weeks". On 28 Jan Sonu and Manoj both have 7.0; the tie rule (more reels in those 4 weeks) is
-            # Claude's proposal in decisions/LOG.md, Open (review 12), not yet a rule
-            fpr = per_reel(review)
-            best = sorted((g for g in fpr if g != losses[0]), key=lambda g: (-fpr[g][0], -fpr[g][1], g))
-            move = {"to": best[0] if best else "group with the most followers per reel over 4 weeks", "from": losses[0],
-                    "why": "no group gained; the lost slot goes to the most followers per reel over the last 4 weeks"
-                           + (f" ({', '.join(f'{g} {fpr[g][0]:.1f} from {fpr[g][1]} reels' for g in best)}; on a tie the "
-                              f"group with more reels, the proposal in decisions/LOG.md)" if best else "")}
-        if move:
-            for g in (move["to"], move["from"]):
-                if g in since:
-                    since[g] = review
-        out.append({"review": review.isoformat(), "move": move,
-                    "counted_last4": {g: [f"{f}{r}" for f, r in L[-4:]] for g, L in counted.items()}})
+    for g in groups:
+        f = [full_week_follows(t, now) for t in TRUTH
+             if group(t) == g and t["removed"] != "yes" and now.date() - dt.timedelta(days=28) <= posted(t).date() <= now.date()]
+        f = [x for x in f if x is not None]
+        if f:
+            out[g] = (sum(f), len(f))
     return out
+
+
+def choose(groups, now, since, want):
+    """(the group the rule names, or None; the numbers in words). want: "most" (it receives) or "fewest" (it gives)
+    followers per reel; then, one test at a time, more such reels; then the oldest slot change; still tied: nobody."""
+    st = standing(groups, now)
+    words = ", ".join(f"{g} {st[g][0] / st[g][1]:.1f} from {st[g][1]} full-week reel{'s' if st[g][1] != 1 else ''}"
+                      for g in sorted(st))
+    left = list(st)
+    for value in (lambda g: Fraction(*st[g]) * (1 if want == "most" else -1), lambda g: st[g][1],
+                  lambda g: -since[g].toordinal()):
+        if left:
+            best = max(value(g) for g in left)
+            left = [g for g in left if value(g) == best]
+    return (left[0] if len(left) == 1 else None), words
+
+
+def review_at(day, since, split, down=()):
+    """One Monday review (09:00) by week/PLAN.md: the counted reels, and the move, or what waits for the founder."""
+    now = dt.datetime.combine(day, REVIEW_AT)
+    counted = {g: [] for g in sorted(SLOT_GROUPS)}
+    for t in sorted(TRUTH, key=posted):
+        g = group(t)
+        if g is None or t["removed"] == "yes" or verdict_day(t, down) > day:
+            continue
+        if posted(t).date() < since[g]:  # low-view reels count too: they are misses (founder, 22 Dec)
+            continue
+        counted[g].append((t["film"], slot_result(t)))
+    gains = [g for g, L in counted.items() if len(L) >= 3 and sum(r == "W" for _, r in L[-4:]) >= 3]
+    losses = [g for g, L in counted.items() if len(L) >= 4 and all(r == "M" for _, r in L[-4:])]
+    assert len(losses) <= 1, "two groups lose at one review: week/PLAN.md does not say which goes first"
+    to = giver = why = None
+    if gains:
+        to, why = choose(gains, now, since, "most") if len(gains) > 1 else (gains[0], "three wins")
+        if losses:
+            giver = losses[0]
+        elif to:
+            giver, why = choose([g for g in SLOT_GROUPS if g != to and split.get(g, 0) > 1], now, since, "fewest")
+    elif losses:
+        giver = losses[0]
+        to, why = choose([g for g in SLOT_GROUPS if g != giver], now, since, "most")
+    move = waits = None
+    if gains or losses:
+        if to and giver and split.get(giver, 0) > 1:
+            move = {"to": to, "from": giver, "why": f"followers per reel over the last 4 weeks: {why}"}
+        else:
+            waits = {"to": to, "from": giver, "why": f"followers per reel over the last 4 weeks: {why}; "
+                     + ("the giver has one slot" if to and giver else "no test of the rule settles which group")
+                     + ": nothing moves until the founder answers"}
+    return {"review": day.isoformat(), "move": move, "waits": waits,
+            "counted_last4": {g: [f"{f}{r}" for f, r in L[-4:]] for g, L in counted.items()}}
+
+
+def slots(reviews=None, down=()):
+    since = {g: PLAN_START for g in SLOT_GROUPS}
+    split = {"money": 9, "ambition": 3}  # and two test slots, which no group holds
+    out = []
+    for day in reviews or REVIEWS:
+        got = review_at(day, since, split, down)
+        if got["move"]:  # both counts restart; a review that waits changes nothing (he has not answered)
+            to, giver = got["move"]["to"], got["move"]["from"]
+            since[to] = since[giver] = day
+            split[to], split[giver] = split.get(to, 0) + 1, split[giver] - 1
+        out.append(got)
+    return out
+
+
+def late_review():
+    """R83's late review: the host is down on Mon 28 Jan, so the review runs Tue 29 Jan 09:00, after that Monday's reading
+    was taken. T026's follows are then a full-week number, and the tie of 28 Jan is settled by more reels."""
+    return slots([dt.date(2030, 1, 14), dt.date(2030, 1, 21), dt.date(2030, 1, 29)], down={dt.date(2030, 1, 28)})[-1]
 
 
 # ------------------------------------------------------------------ beliefs
@@ -284,6 +338,7 @@ def main():
     result = {
         "made_by": "tests/compute_expected.py",
         "slots": slots(),
+        "slots_late_review_2030_01_29": late_review(),
         "beliefs": beliefs(),
         "r14_if_low_view_reels_were_counted": beliefs(count_low=True)["P-05"]["moves"][-1:],
         "health_2030_01": health(),
@@ -292,8 +347,8 @@ def main():
     }
     with open(os.path.join(ROOT, "expected.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
-    for s in result["slots"]:
-        print(s["review"], "move:", s["move"])
+    for s in result["slots"] + [result["slots_late_review_2030_01_29"]]:
+        print(s["review"], "move:", s["move"], "| waits:", s["waits"])
     for b, v in result["beliefs"].items():
         print(b, "start", v["in_start_playbook"], "->", v["final"],
               [(m["reel"], m["decided_on"], m["for"], m["before"] + ">" + m["after"]) for m in v["moves"]],

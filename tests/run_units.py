@@ -673,8 +673,9 @@ def next_week_moves():
 
 
 def r83_marks():
-    """R83's scripted line (review 15, S5): the 28 Jan review's move (ambition to Sonu, `expected.json` slots) lasts only
-    if the weekly job writes it marked, `Sonu (moved 2030-01-28)`. Played on next_week_moves' sandbox with Sunday noon
+    """R83's scripted line (review 15, S5): a review's slot move lasts only if the weekly job writes it marked. The move
+    here is a stand-in, `Sonu (moved 2030-01-28)`: since the founder's rule of 24 Dec 2026 the main world's own 28 Jan
+    review waits (`expected.json`), and only R83's late review of 29 Jan moves the slot. Played on next_week_moves' sandbox with Sunday noon
     (an ambition slot of week/PLAN.md) as the slot moved: marked on the 28 Jan page, the 4 Feb page keeps Sonu; in a late
     review (the host's Tuesday build made the 4 Feb page first) the mark must be on the 4 Feb page too (weekly.md step 5),
     else the 11 Feb page goes back to ambition."""
@@ -716,12 +717,127 @@ def r83_marks():
     kept = plan_cell(p7, "2030-02-17 12:00")
     step5 = next((x for x in open(os.path.join(HERE, "agent", "jobs", "weekly.md"), encoding="utf-8").read().splitlines()
                   if x.startswith("5. ")), "")
-    check("R83 (review 15, S5): the 28 Jan move written `Sonu (moved 2030-01-28)` on the 28 Jan page: the 4 Feb page keeps "
+    check("R83 (review 15, S5): a 28 Jan move (a stand-in) written `Sonu (moved 2030-01-28)` on the 28 Jan page: the 4 Feb page keeps "
           "Sonu with its mark; in a late review, with the 4 Feb page built first, the week after keeps it only if the mark is "
           "on the 4 Feb page too, and weekly.md step 5 says to write it there",
           was == "ambition" and on_time == (mark, mark) and built == "ambition" and lost == "ambition" and kept == mark
           and "written on next week's page too, with the same mark" in step5 and "already existed (a late review" in step5,
           f"was {was}, on time {on_time}, built {built}, lost {lost}, kept {kept}")
+
+
+# ---------------------------------------------------------------- the slot rule's group (founder, 24 Dec 2026; review 18)
+def slot_rule():
+    """week/PLAN.md "How the split changes" on small made-up ledgers, for a review on Mon 28 Jan 2030: who receives or
+    gives a slot. Each reel is (group, posted, 7-day views, follows, reading day); the usual reel is 2,000 throughout."""
+    from io import StringIO
+    root = os.path.join(SB, "slotrule")
+    cols = ["film", "kind", "test", "release_at", "status", "views_7d", "verdict", "verdict_on", "follows", "reading_on"]
+
+    def play(reels, split="9 money, 3 ambition, 2 tests", since=(), plan=None, today="2030-01-28"):
+        shutil.rmtree(root, ignore_errors=True)
+        out = StringIO()
+        w = csv.DictWriter(out, cols, lineterminator="\n")
+        w.writeheader()
+        # 28 old look-pair reels hold the usual reel at 2,000 and belong to no slot group
+        old = [("pad", f"2029-11-{i:02d} 12:00", 2000, 0, "2029-12-20") for i in range(1, 29)]
+        for i, (g, at, v, f, read, *st) in enumerate(old + list(reels)):
+            on = dt.date.fromisoformat(at[:10]) + dt.timedelta(days=8)
+            done = on <= dt.date.fromisoformat(today)
+            w.writerow({"film": f"Z{i:03d}", "kind": g if g in ("money", "ambition") else "money", "release_at": at,
+                        "test": "look-pair:pad" if g == "pad" else f"persona:{g}" if g in ("manoj", "sonu") else "none",
+                        "status": st[0] if st else "confirmed", "views_7d": v if done else "",
+                        "verdict": ("above" if v >= 3000 else "below" if v < 1340 else "usual") + "/pending" if done else "",
+                        "verdict_on": on if done else "", "follows": f, "reading_on": read})
+        mk(os.path.join(root, "data", "ledger.csv"), out.getvalue())
+        page = f"# Week 2030-W05\n\nSplit this week: {split}.\n" if plan is None else (
+            "# Week 2030-W05\n\n| Slot | Film | Kind | Topic score | Test | Pair | Plan | Note |\n|---|---|---|---|---|---|---|---|\n"
+            + "".join(f"| 2030-01-{28 + i // 2:02d} {'12:00' if i % 2 == 0 else '18:00'} | - | - | - | - | - | {k} | - |\n"
+                      for i, k in enumerate(plan)))
+        mk(os.path.join(root, "week", "weeks", "2030-W05.md"), page)
+        r = run([os.path.join(HERE, "_tools", "slot_count.py"), "--root", root, "--today", today,
+                 *[x for s in since for x in ("--since", s)]])
+        return r.stdout + r.stderr
+
+    move = lambda o: next((x for x in o.splitlines() if x.startswith("move:")), "")  # noqa: E731
+    named = lambda o: [g for g in ("money", "ambition", "manoj", "sonu") if re.search(rf"(slot, to|slot, from) {g}\b", move(o))]  # noqa: E731
+    # ambition misses four in a row; his money gets 2 follows a reel
+    base = [("ambition", f"2030-01-{d:02d} 12:00", 900, 0, "2030-01-24") for d in (8, 10, 13, 15)] + \
+           [("money", f"2030-01-{d:02d} 12:00", 2100, 2, "2030-01-24") for d in (7, 9, 11, 14)]
+    manoj = ("manoj", "2030-01-12 18:00", 2100, 7, "2030-01-24")
+    sonu = ("sonu", "2030-01-05 18:00", 2100, 6, "2030-01-24")
+    o = play(base + [manoj, sonu, ("sonu", "2030-01-19 18:00", 2100, 30, "2030-01-24")])
+    check("slot rule: a young reading is not counted (Sonu's 30 follows read on day 5): the slot goes to Manoj, 7.0 to 6.0 "
+          "from 1 reel each", move(o) == "move: ambition loses a slot, to manoj" and "sonu 6.0 from 1 reel," in o, move(o))
+    o = play(base + [manoj, sonu, ("sonu", "2030-01-17 18:00", 2100, 30, "2030-01-24")])
+    check("slot rule: posted Thu 18:00 and read the next Thu 10:00 is 6 days 16 hours, still not a full week",
+          named(o) == ["manoj"] and "sonu 6.0 from 1 reel," in o, move(o))
+    o = play(base + [manoj, sonu, ("sonu", "2029-12-29 18:00", 2100, 90, "2030-01-24")])
+    check("slot rule: a reel posted more than 4 weeks before the review is not counted", named(o) == ["manoj"], move(o))
+    o = play(base + [manoj, sonu, ("sonu", "2030-01-06 18:00", 2100, 90, "2030-01-24", "dropped")])
+    check("slot rule: a dropped reel is not counted", named(o) == ["manoj"], move(o))
+    seven = ("sonu", "2030-01-05 18:00", 2100, 7, "2030-01-24")
+    o = play(base + [manoj, seven, ("sonu", "2030-01-06 18:00", 2100, 7, "2030-01-24")])
+    check("slot rule: a tie at 7.0 goes to the group with more full-week reels (Sonu, 2 to 1)", named(o) == ["sonu"], move(o))
+    a = play(base + [manoj, seven], since=("manoj=2030-01-07", "sonu=2029-12-31"))
+    b = play(base + [manoj, seven], since=("manoj=2029-12-31", "sonu=2030-01-07"))
+    c = play(base + [manoj, seven], since=("manoj=2029-12-31",))
+    check("slot rule: tied on reels too, it goes to the group whose slot count changed longest ago (a group never changed "
+          "before any other)", (named(a), named(b), named(c)) == (["sonu"], ["manoj"], ["sonu"]), " / ".join(map(move, (a, b, c))))
+    o = play(base + [manoj, seven])
+    check("slot rule: a tie the rule cannot break prints WAITS and names no group", "WAITS" in move(o) and not named(o), move(o))
+    # Sonu wins three, nobody lost a slot: the fewest followers per reel gives
+    wins = [("sonu", f"2030-01-{d:02d} 18:00", 4000, 7, "2030-01-24") for d in (5, 10, 12)]
+    amb = lambda f, days=(8, 10, 13): [("ambition", f"2030-01-{d:02d} 12:00", 2100, f, "2030-01-24") for d in days]  # noqa: E731
+    mon = [x for x in base if x[0] == "money"]
+    o = play(wins + mon + amb(1) + [("manoj", "2030-01-12 12:00", 2100, 0, "2030-01-24")])
+    check("slot rule: nobody lost a slot: Sonu's comes from ambition, the fewest followers per reel (1.0 to money's 2.0); "
+          "Manoj, 0.0 but with no slot of its own, gives none", move(o) == "move: sonu gains a slot, from ambition", move(o))
+    o = play(wins + mon + amb(3))
+    check("slot rule: with ambition at 3.0, his money (2.0) gives instead", named(o)[-1:] == ["money"], move(o))
+    o, p = play(wins + mon + amb(2)), play(wins + mon[:2] + amb(2))
+    check("slot rule: a giver tie is the group with more full-week reels (money 4 to 3, then ambition 3 to 2)",
+          (named(o)[-1:], named(p)[-1:]) == (["money"], ["ambition"]), move(o) + " / " + move(p))
+    o = play(wins + mon[:3] + amb(2), since=("money=2029-12-24",))
+    p = play(wins + mon[:3] + amb(2))
+    check("slot rule: a giver tie on reels too: the oldest change gives (ambition, never changed); with no change it WAITS",
+          named(o)[-1:] == ["ambition"] and "WAITS" in move(p), move(o) + " / " + move(p))
+    o = play(wins + mon + amb(1), split="12 money, 1 ambition, 1 tests")
+    check("slot rule: a group with one slot never gives it (ambition fewest, one slot: his money gives)",
+          named(o)[-1:] == ["money"], move(o))
+    o = play(base + [manoj], split="12 money, 1 ambition, 1 tests")
+    check("slot rule: no group below one slot: ambition losing its only slot WAITS for his yes",
+          "WAITS for the founder's yes at the desk: ambition has 1 slot" in o, o.strip().splitlines()[-1])
+    plan = ["money"] * 8 + ["money (house half of a look pair)"] * 2 + ["ambition", "Sonu (moved 2030-01-21)"] + \
+           ["test: look challenger", "test: persona or visual-first"]
+    o = play(base + [manoj], plan=plan)
+    check("slot rule: a real week page has no split line: its Plan column is counted (one ambition slot: WAITS)",
+          "ambition has 1 slot" in o, o.strip().splitlines()[-1])
+    flop = [("manoj", f"2030-01-{d:02d} 18:00", 900, 0, "2030-01-24") for d in (5, 8, 10, 12)]
+    o = play(mon + flop)
+    check("slot rule: a persona with no slot of its own has none to lose: no move", move(o) == "move: no move" and
+          "manoj: four misses in a row, but it has no slot of its own to lose" in o, move(o))
+    o = play(base + flop, split="8 money, 3 ambition, 1 Manoj, 2 tests")
+    check("slot rule: two groups losing at one review: the rule does not say which goes first, so it WAITS", "WAITS" in move(o) and not named(o), move(o))
+
+
+def slot_world():
+    """R08, R09, R83: slot_count.py on the main world, in sandboxes that hold only what was known at each review, equals
+    `slots` and `slots_late_review_2030_01_29` in expected.json, which are worked out from the rule on their own."""
+    exp = json.load(open(os.path.join(HERE, "tests", "expected.json"), encoding="utf-8"))
+    late = exp["slots_late_review_2030_01_29"]
+    for want in exp["slots"] + [late]:
+        sb = os.path.join(SB, "sw" + want["review"][5:].replace("-", ""))
+        for p in (sb, sb + ".case"):
+            shutil.rmtree(p, ignore_errors=True)
+        down = ["--host-down", "2030-01-28"] if want is late else []
+        r = run([os.path.join(HERE, "tests", "agent_sandbox.py"), sb, want["review"], "--time", "09:00", *down])
+        o = run([os.path.join(sb, "_tools", "slot_count.py"), "--root", sb, "--today", want["review"]]).stdout
+        got = {m[0]: m[1].split() if m[1] != "none" else [] for m in re.findall(r"^(\w+): \d+ counted; last 4: (.*)$", o, re.M)}
+        mv = next((x for x in o.splitlines() if x.startswith("move:")), "")
+        ok = (mv == f"move: {want['move']['from']} loses a slot, to {want['move']['to']}" if want["move"] else
+              mv.startswith(f"move: {want['waits']['from']} loses a slot; WAITS") if want["waits"] else mv == "move: no move")
+        check(f"R83 {want['review']}: slot_count.py's counted reels and move equal expected.json", r.returncode == 0 and ok
+              and got == want["counted_last4"], f"{mv}; {[g for g in got if got[g] != want['counted_last4'].get(g)]}{r.stderr[-200:]}")
 
 
 def r60_away():
@@ -789,6 +905,6 @@ def ui3():
 
 if __name__ == "__main__":
     os.makedirs(SB, exist_ok=True)
-    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r83_marks(); r60_away(); ui3()
+    ua1(); uc2(); ue4(); ue5(); ug1(); uf5(os.path.join(SB, "f5")); r01_daily(); r01_made(); late_read(); deadline_one_source(); r02_old(); r87(); r90(); next_week(); next_week_moves(); r83_marks(); slot_rule(); slot_world(); r60_away(); ui3()
     print(f"\n{sum(res)} of {len(res)} passed")
     sys.exit(0 if all(res) else 1)

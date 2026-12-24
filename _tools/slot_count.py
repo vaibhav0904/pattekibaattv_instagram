@@ -16,8 +16,10 @@ if it was posted since its group's last slot change (--since; default: every ree
 whichever is higher. Gain a slot: 3 wins among the last 4 counted (at least 3 counted). Lose a slot: 4 misses in a
 row. At most one move per review. Who receives or gives the slot is named here too: followers per reel over the
 last 4 weeks on full-week numbers only, a tie to more such reels, then to the slot changed longer ago (founder, 24 Dec
-2026); the agent never picks it by hand. Look pairs, follow-ups, trending and visual-first reels are not slot groups.
-It only reads.
+2026); the agent never picks it by hand. It prints WAITS, and names no group, when even that ties, when the group
+losing a slot has only one, and when two groups lose at the same review (the rule does not say which goes first). A
+Manoj or Sonu group with no slot of its own on the week page has none to lose or give. Look pairs, follow-ups, trending
+and visual-first reels are not slot groups. It only reads.
 """
 import argparse
 import csv
@@ -77,27 +79,44 @@ def followers_gained(root, today):
 
 
 def current_split(root):
-    """The split on the latest week page ("Split this week: 9 money, 3 ambition, 2 tests."), as {group: slots}."""
+    """The split on the latest week page, as {group: slots}: its line "Split this week: 9 money, 3 ambition, 2 tests.",
+    else its Plan column counted (`week_page.py build` writes no such line, so on the real pages a group at one slot was
+    never seen; review 18): "money (house half of a look pair)" is money, "Sonu (moved 2030-01-28)" is sonu."""
     import re
     d = os.path.join(root, "week", "weeks")
     pages = sorted(f for f in os.listdir(d) if f.endswith(".md")) if os.path.isdir(d) else []
     for f in reversed(pages):
-        m = re.search(r"Split this week: ([^\n]+?)\.?\s*$", open(os.path.join(d, f), encoding="utf-8").read(), re.M)
+        text = open(os.path.join(d, f), encoding="utf-8").read()
+        m = re.search(r"Split this week: ([^\n]+?)\.?\s*$", text, re.M)
         if m:
             return {name.strip().lower(): int(n) for n, name in re.findall(r"(\d+) ([A-Za-z ]+)", m.group(1))}
+        out, col = {}, None
+        for line in text.splitlines():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if line.startswith("| Slot |"):
+                col = c.index("Plan") if "Plan" in c else None
+            elif col is not None and re.match(r"\| \d{4}-\d\d-\d\d ", line) and len(c) > col:
+                k = re.split(r"[ :(]", c[col].lower())[0]
+                k = "tests" if k == "test" else k
+                out[k] = out.get(k, 0) + 1
+        if any(g in out for g in GROUPS):
+            return out
     return {}
 
 
-def per_reel(rows, g, today, since):
+def per_reel(rows, g, today):
     """(followers per reel, reels) for group g over the last 4 weeks, counting only reels whose follows come from a
-    reading at least 7 days after posting, on or before today (founder, 24 Dec 2026: full-week numbers only)."""
+    reading at least 7 days after posting, on or before today (founder, 24 Dec 2026: full-week numbers only). Seven
+    days are 168 hours to the reading's usual hour, as in ledger.py: a reel of Thu 18:00 read the next Thu 10:00 is
+    six days old (review 18)."""
     vals = []
     for r in rows:
         if group(r) != g or not r.get("reading_on") or r.get("follows") in (None, ""):
             continue
-        posted = L.parse_time(r["release_at"]).date()
+        posted = L.parse_time(r["release_at"])
         read = dt.date.fromisoformat(r["reading_on"][:10])
-        if posted < today - dt.timedelta(days=28) or read > today or read < posted + dt.timedelta(days=7):
+        aged = dt.datetime.combine(read, dt.time(L.DEFAULT_READING_HOUR)) - posted >= dt.timedelta(hours=168)
+        if posted.date() < today - dt.timedelta(days=28) or read > today or not aged:
             continue
         vals.append(L.num(r["follows"]))
     return (sum(vals) / len(vals), len(vals)) if vals else (None, 0)
@@ -107,7 +126,7 @@ def pick(rows, today, since, among, most=True):
     """The group that receives (most=True) or gives (most=False) a slot by week/PLAN.md: followers per reel over 4 weeks
     on full-week numbers; a tie goes to the group with more such reels, then to the one whose slot changed longer ago
     (founder, 24 Dec 2026). (group, why), or (None, why) when no group has a full-week reel or the tie still stands."""
-    scored = [(g, *per_reel(rows, g, today, since)) for g in among]
+    scored = [(g, *per_reel(rows, g, today)) for g in among]
     scored = [x for x in scored if x[1] is not None]
     if not scored:
         return None, "no group has a reel with full-week numbers in the last 4 weeks: the founder decides at the desk"
@@ -155,6 +174,16 @@ def main(argv=None):
     gains = [g for g in GROUPS if len(counted[g]) >= 3 and sum(x == "W" for _, x in counted[g][-4:]) >= 3]
     losses = [g for g in GROUPS if len(counted[g]) >= 4 and all(x == "M" for _, x in counted[g][-4:])]
     split = current_split(a.root)
+    slots = lambda g: split.get(g, 0) if split else 2  # noqa: E731  (no week page yet: nothing is known to be at one)
+    for g in [g for g in losses if slots(g) < 1]:
+        print(f"{g}: four misses in a row, but it has no slot of its own to lose")
+        losses.remove(g)
+    below_one = lambda g: (f"WAITS for the founder's yes at the desk: {g} has 1 slot, so losing one would take it "  # noqa: E731
+                           "below one. Keep the split as it is; ask in the next ping.")
+    if len(losses) > 1:  # week/PLAN.md: one slot moves per review; it does not say which of two losing groups goes first
+        print(f"move: {' and '.join(losses)} each qualify to lose a slot, and only one slot moves per review; WAITS for "
+              "the founder's yes at the desk on which group gives it")
+        return
     if gains:
         gainer = gains[0]
         if len(gains) > 1:
@@ -165,20 +194,21 @@ def main(argv=None):
                 return
         donor = losses[0] if losses else None
         if not donor:
-            donor, why = pick(rows, today, since, [g for g in GROUPS if g != gainer and split.get(g, 2) > 1], most=False)
+            donor, why = pick(rows, today, since, [g for g in GROUPS if g != gainer and slots(g) > 1], most=False)
             print(f"giver: {why}")
         if not donor:
             print(f"move: {gainer} gains a slot; WAITS for the founder's yes at the desk on which group gives it")
             return
         print(f"move: {gainer} gains a slot, from {donor}")
-        if donor and split.get(donor, 2) <= 1:  # week/PLAN.md: no group goes below one slot without the founder's yes
-            print(f"WAITS for the founder's yes at the desk: {donor} has {split[donor]} slot, so losing one would take it "
-                  f"below one. Keep the split as it is; ask in the next ping.")
+        if slots(donor) <= 1:  # week/PLAN.md: no group goes below one slot without the founder's yes
+            print(below_one(donor))
     elif losses:
         to, why = pick(rows, today, since, [g for g in GROUPS if g != losses[0]], most=True)
         print(f"receiver: {why}")
         print(f"move: {losses[0]} loses a slot, to {to}" if to else
               f"move: {losses[0]} loses a slot; WAITS for the founder's yes at the desk on which group gets it")
+        if slots(losses[0]) <= 1:
+            print(below_one(losses[0]))
     else:
         print("move: no move")
 

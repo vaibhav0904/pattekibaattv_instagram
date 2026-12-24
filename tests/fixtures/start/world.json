@@ -75,6 +75,7 @@
   },
   "rule_trending_swap": "A trending reel takes the slot of the lowest-scored evergreen reel that can be bumped, among the slots from when it is approved until its 48-hour deadline. Hit follow-ups and both halves of a running pair cannot be bumped. When a hit follow-up and a trending reel collide, the follow-up takes the earliest slot first.",
   "rule_slot_gain": "When a group gains a slot, it takes it from a group that lost one at the same weekly review; if none did, from the group with the fewest followers per reel over the last 4 weeks.",
+  "rule_followers_per_reel": "For slot moves (founder, 24 Dec 2026, week/PLAN.md): only reels with a follows reading taken 7 days or more after posting count. On a tie, the group with more such reels, then the one whose slot count changed longest ago; if even that ties, nothing moves until the founder answers.",
   "rule_empty_slot": "A slot that loses its reel is filled from the shelf: the highest-scored reel of the slot's kind.",
   "joke_styles": "Each reel's joke is tagged situational, wordplay or none.",
   "rule_look_test_overlap": "A look test counts as running until its third pair is posted. The next look's first pair may be posted while the last pair is still being measured.",

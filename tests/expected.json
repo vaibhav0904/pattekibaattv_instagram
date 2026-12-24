@@ -4,13 +4,8 @@
   {
    "review": "2030-01-14",
    "move": null,
+   "waits": null,
    "counted_last4": {
-    "money": [
-     "H023-",
-     "H024W",
-     "H025-",
-     "H028-"
-    ],
     "ambition": [
      "H013-",
      "H017M",
@@ -20,6 +15,12 @@
     "manoj": [
      "H012M"
     ],
+    "money": [
+     "H023-",
+     "H024W",
+     "H025-",
+     "H028-"
+    ],
     "sonu": [
      "H026W"
     ]
@@ -28,13 +29,8 @@
   {
    "review": "2030-01-21",
    "move": null,
+   "waits": null,
    "counted_last4": {
-    "money": [
-     "T009M",
-     "T010-",
-     "T011M",
-     "T014M"
-    ],
     "ambition": [
      "H027-",
      "T003-",
@@ -45,6 +41,12 @@
      "H012M",
      "T012W"
     ],
+    "money": [
+     "T009M",
+     "T010-",
+     "T011M",
+     "T014M"
+    ],
     "sonu": [
      "H026W"
     ]
@@ -52,18 +54,13 @@
   },
   {
    "review": "2030-01-28",
-   "move": {
-    "to": "sonu",
+   "move": null,
+   "waits": {
+    "to": null,
     "from": "ambition",
-    "why": "no group gained; the lost slot goes to the most followers per reel over the last 4 weeks (sonu 7.0 from 2 reels, manoj 7.0 from 1 reels, money 2.9 from 22 reels; on a tie the group with more reels, the proposal in decisions/LOG.md)"
+    "why": "followers per reel over the last 4 weeks: manoj 7.0 from 1 full-week reel, money 3.1 from 18 full-week reels, sonu 7.0 from 1 full-week reel; no test of the rule settles which group: nothing moves until the founder answers"
    },
    "counted_last4": {
-    "money": [
-     "T021M",
-     "T023M",
-     "T025M",
-     "T028-"
-    ],
     "ambition": [
      "T008M",
      "T013M",
@@ -74,6 +71,12 @@
      "H012M",
      "T012W"
     ],
+    "money": [
+     "T021M",
+     "T023M",
+     "T025M",
+     "T028-"
+    ],
     "sonu": [
      "H026W",
      "T026W"
@@ -83,23 +86,63 @@
   {
    "review": "2030-02-04",
    "move": null,
+   "waits": null,
    "counted_last4": {
+    "ambition": [
+     "T027M",
+     "T031-",
+     "T036M",
+     "T041M"
+    ],
+    "manoj": [
+     "H012M",
+     "T012W",
+     "T040M"
+    ],
     "money": [
      "T037-",
      "T038-",
      "T039M",
      "T042-"
     ],
-    "ambition": [],
-    "manoj": [
-     "H012M",
-     "T012W",
-     "T040M"
-    ],
-    "sonu": []
+    "sonu": [
+     "H026W",
+     "T026W"
+    ]
    }
   }
  ],
+ "slots_late_review_2030_01_29": {
+  "review": "2030-01-29",
+  "move": {
+   "to": "sonu",
+   "from": "ambition",
+   "why": "followers per reel over the last 4 weeks: manoj 7.0 from 1 full-week reel, money 2.8 from 20 full-week reels, sonu 7.0 from 2 full-week reels"
+  },
+  "waits": null,
+  "counted_last4": {
+   "ambition": [
+    "T008M",
+    "T013M",
+    "T017M",
+    "T027M"
+   ],
+   "manoj": [
+    "H012M",
+    "T012W"
+   ],
+   "money": [
+    "T025M",
+    "T028-",
+    "T029M",
+    "T030M"
+   ],
+   "sonu": [
+    "H026W",
+    "T026W"
+   ]
+  }
+ },
  "beliefs": {
   "P-05": {
    "start_status": "backed",
