@@ -1,11 +1,11 @@
 #!/bin/bash
 # The host's one entry point for every scheduled job (agent/HOSTING.md; agent/SYNC.md section 1 has the timetable).
-# Last updated: 23 Dec 2026 · the sync alarm once per outage, at the second failed push; the reel email's row at the run's own time (ag2, R54); a page that needs mending says who mends it (ag2, R52) · the morning adds the old booked reels' rows and rebuilds the week pages (import-booked, week_page.py; review 7) · review 7 (R7-19): the morning audit of rule-page commits made without a pull request (rule_pages.py --audit), and a rule page left over is never committed on the working branch · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
+# Last updated: 24 Dec 2026 · an answer of his reaches the week page at the next 15-minute run, not the next morning (R104, founder) · 23 Dec 2026 · the sync alarm once per outage, at the second failed push; the reel email's row at the run's own time (ag2, R54); a page that needs mending says who mends it (ag2, R52) · the morning adds the old booked reels' rows and rebuilds the week pages (import-booked, week_page.py; review 7) · review 7 (R7-19): the morning audit of rule-page commits made without a pull request (rule_pages.py --audit), and a rule page left over is never committed on the working branch · the pause switch and cost limit gate every AI job (_tools/gate.py) · a job past its limits is held on a branch (job_guard.py, R78) · the sync rules of agent/SYNC.md section 1 (batch 13): a conflict is stopped and alarmed, the clone left as it was (R50); a rule-page change goes to a branch, not main (R51); a page problem is told in the nightly update, never stops the push (R52); GitHub unreachable is kept and told (R54); the sync alarm after two failed pushes · the scoreboard is rebuilt after every agent job (U-A1) · the morning reel email; every message follows reports/PLAIN.md · --reasoning none: with any thinking level Sarvam rejects Hermes's second request (duplicate reasoning_content) · first version
 #
 # usage: bash _tools/host_run.sh morning | alarms | send | agent <job>
 #   morning      08:00: pull, apply events, old booked rows, week pages, ledger fill, scoreboard, the reel email, then send
-#   alarms       hourly 07:00-23:00: the alarm check, then send
-#   send         the chat link only (_tools/send_outbox.py)
+#   alarms       hourly 07:00-23:00: new answers onto the week page, the alarm check, then send
+#   send         every 15 minutes 07:00-23:00: new answers onto the week page, then the chat link (_tools/send_outbox.py)
 #   agent <job>  a fresh Hermes run of agent/jobs/<job>.md at the real time, then send
 # Every task: India time; secrets from ~/.hermes/.env (never printed); one task at a time (a lock);
 # pull first; commit what changed and push (the pre-commit and pre-push hooks still check every commit).
@@ -26,6 +26,16 @@ py() { python3 -X utf8 -I "$@"; }
 send() { py _tools/send_outbox.py --now "$NOW"; }
 # a line for the nightly update's part 7 (agent/jobs/nightly.md lists every outbox row on the nightly channel)
 note() { py _tools/outbox.py --now "$NOW" add --kind update --channel nightly --text "$1"; }
+# his answers and the computer's other events reach the ledger and the week page soon after they are pushed, so a posting
+# run need not wait for the next morning (founder, 24 Dec 2026; R104). Only when data/events/ holds a file this machine has
+# not built a page from: its mark is kept beside the logs, and only after every step worked, so a failure is tried again.
+# Scripts only, no AI. An agent job never does it: its guard (job_guard.py) would count the page as the job's own work.
+seen_events() { ls data/events | grep '^[0-9].*\.json$' | sha1sum; }
+refresh_week() {
+  [ "$(seen_events)" = "$(cat "$LOG/.week-events" 2>/dev/null)" ] && return 0
+  py _tools/ledger.py apply-events && py _tools/week_page.py build --today "$TODAY" \
+    && py _tools/build_scoreboard.py --today "$TODAY" >/dev/null && seen_events > "$LOG/.week-events"
+}
 # a rebase that stopped on a conflict is undone, so the clone is left exactly as it was
 mid_rebase() { [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; }
 
@@ -61,8 +71,10 @@ case "$TASK" in
     py _tools/rule_pages.py --audit --now "$NOW" --outbox
     send ;;
   alarms)
+    refresh_week
     py _tools/alarms.py --now "$NOW"; send ;;
   send)
+    refresh_week
     send ;;
   agent)
     [ -f "agent/jobs/$JOB.md" ] || { echo "no job $JOB"; exit 5; }
