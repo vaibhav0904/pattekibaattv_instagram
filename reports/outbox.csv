@@ -410,3 +410,15 @@ What it is based on: this morning's list of posts from Instagram, compared with 
 What you need to do: check the posts in Meta Business Suite (Content, then Published). If you posted them yourself, tell Claude in the project chat so it adds them; if not, change your Instagram password.
 You will not get this message again for these reels; it comes again only when another such reel appears."
 2026-12-24T08:30-0029,2026-12-24 08:30,update,ping,"The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-24-0836-daily on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-24.md is not on the daily job's Writes list . Tell Claude in the project chat whether to keep it."
+2026-12-24T10:00-0030,2026-12-24 10:00,ping,whatsapp,"Needs your decision: 2 things waiting for your yes (Thu 24 Dec 10:00)
+
+What is waiting for your yes, soonest deadline first:
+1. A change to how the system works: the whole new system: rules, scripts and jobs (its number is PR1). No deadline. Type: YES PR1   or   NO PR1 <why>
+2. A change to how the system works: the slot rule: week/PLAN.md (its number is PR2). No deadline. Type: YES PR2   or   NO PR2 <why>
+
+Also for your information:
+- Still true since 2026-12-23: Only 3 finished reels with your yes are waiting to be posted (S193 · Proof nahi diye, TDS kat gaya? ₹31,200 refund bankar lautega, S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, S195 · Job badli to PF phas gaya? Ek UAN, umar bhar). The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+- The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-24-0836-daily on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-24.md is not on the daily job's Writes list . Tell Claude in the project chat whether to keep it.
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
