@@ -12,6 +12,19 @@
  "failed": [],
  "rule_yes": [],
  "rule_no": [],
- "list_yes": [],
- "last_computer_event": "2026-12-23 17:51"
+ "list_yes": [
+  {
+   "at": "2026-12-23 22:41",
+   "detail": {
+    "list_fp": "sha256:5208c424012b32ff04e1c014b4fbac4dde13132915cc3348a69a67e841181c7a",
+    "date": "2026-12-23",
+    "folders": [
+     "S193 studio/work/S193",
+     "S194 studio/work/S194",
+     "S195 studio/work/S195"
+    ]
+   }
+  }
+ ],
+ "last_computer_event": "2026-12-23 22:42"
 }
