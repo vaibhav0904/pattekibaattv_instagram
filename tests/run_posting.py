@@ -411,11 +411,13 @@ def case_r84(scr):
     # the real case, on a copy of the real folder's pages: S194 (TB-05) given its shelf row, beside S116 (agent/GOLIVE.md)
     rc = os.path.join(scr, "r84_real")
     H.rmtree(rc)
-    for part in ("data/old_booked.csv", "data/ledger.csv", "agent/GOLIVE.md"):
-        os.makedirs(os.path.dirname(os.path.join(rc, part)), exist_ok=True)
-        shutil.copy(os.path.join(HERE, part), os.path.join(rc, part))
-    for part in ("week/weeks", "reels/scripts", "data/events"):
-        shutil.copytree(os.path.join(HERE, part), os.path.join(rc, part))
+    # as it was at noon on 24 Dec 2026: that evening's posting run made these very swaps, so today's pages no longer show the case
+    import io
+    import tarfile
+    ar = subprocess.run(["git", "archive", "35071a4", "data/old_booked.csv", "data/ledger.csv", "agent/GOLIVE.md", "week/weeks",
+                         "reels/scripts", "data/events"], cwd=HERE, capture_output=True)
+    assert ar.returncode == 0, ar.stderr[-300:]
+    tarfile.open(fileobj=io.BytesIO(ar.stdout)).extractall(rc, filter="data")
     led = L.Ledger(rc)
     if not led.get("S194"):
         led.rows.append({**{x: "" for x in L.COLUMNS}, "film": "S194", "title": "CTC 12 lakh", "status": "shelf", "kind": "money",
@@ -424,7 +426,7 @@ def case_r84(scr):
     c4 = run([os.path.join(HERE, "_tools", "week_page.py"), "--root", rc, "compare"])
     g4 = {r[0]: r for r in md_rows(c4.stdout)}
     s113, s116 = g4.get("2026-12-29 18:00", [""] * 7)[6], g4.get("2026-12-28 18:00", [""] * 7)[6]
-    check("R84 (R10-06) on a copy of the real pages with S194's shelf row: S113's archived slot (29 Dec 18:00) is not offered "
+    check("R84 (R10-06) on a copy of the real pages of 24 Dec 2026, noon, with S194's shelf row: S113's archived slot (29 Dec 18:00) is not offered "
           "S194, and S116's row (28 Dec 18:00) says S194 may replace it there only",
           c4.returncode == 0 and "S194" not in s113 and "replace with a new money reel" in s113 and "same topic as S194" in s116,
           s113 + " | " + s116)

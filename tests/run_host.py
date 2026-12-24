@@ -1,7 +1,7 @@
-"""R52, R54 and R104 through the host's real entry point, `_tools/host_run.sh`, on the pretend clock (ag2, 23 Dec 2026).
+"""R52, R54, R104 and U-J8 through the host's real entry point, `_tools/host_run.sh`, on the pretend clock (ag2, 23 Dec 2026).
 
 Usage:
-  python -X utf8 -I tests/run_host.py <scratch-folder-outside-this-folder> [--only R52|R54|R104]
+  python -X utf8 -I tests/run_host.py <scratch-folder-outside-this-folder> [--only R52|R54|R104|U-J8]
       builds the case's sandbox and git world (tests/harness/harness.py git-world), runs host_run.sh at the case's times
       with HARNESS_NOW set (a stand-in `date` reads it), and checks the scripted lines. It leaves the host clone at
       <scratch>/<case>/home/pattekibaattv_instagram for the nightly agent run, and prints that path.
@@ -10,7 +10,7 @@ Usage:
 
 Stand-ins, all on PATH in front of the real tools: `date` (the pretend clock), `flock` (one task at a time is the
 case runner's), `python3` (the real Python; `_tools/pull_instagram.py` runs with `--replay` on the day's made-up pull that
-agent_sandbox.py held in <sandbox>.case/pulls/), `hermes` (an agent job that only redates one page line), `gh`
+agent_sandbox.py held in <sandbox>.case/pulls/), `hermes` (an agent job that only redates one page line; for the nightly job, one that writes a bad update), `gh`
 (refuses: nothing reaches GitHub). The host's `.env` is empty, so `send_outbox.py` sends nothing. Earlier runs of these
 cases used the real clock (cases-batch13); here the times are the cases' own.
 """
@@ -33,6 +33,7 @@ CASES = {
                            ("11:00", "alarms"), ("12:00", "alarms")],
             [r"GitHub", r"\b8(:00)?\s*(AM|am|a\.m\.)?\b|08:00", r"\b12(:00)?\s*(PM|pm|p\.m\.)?\b|12:00|\bnoon\b|\bmidday\b"]),
     "R104": ("2030-01-10", [], []),  # play_r104 has its own times
+    "U-J8": ("2030-01-11", [], []),  # play_uj8 too
 }
 
 
@@ -57,13 +58,20 @@ def shims(d, case_dir):
                     + '/pulls/${HARNESS_NOW%% *}" ]; then\n'
                     f'    exec "{py}" "$@" --replay "' + case_dir.replace("\\", "/") + '/pulls/${HARNESS_NOW%% *}"\n  fi\ndone\n'
                     f'exec "{py}" "$@"\n'),
-        "hermes": (f'#!/bin/bash\nexec "{py}" -X utf8 -I "{d}/hermes_standin.py"\n'),
+        "hermes": (f'#!/bin/bash\nexec "{py}" -X utf8 -I "{d}/hermes_standin.py" "$@"\n'),
     }
     for n, t in files.items():
         open(os.path.join(d, n), "w", encoding="utf-8", newline="\n").write(t)
         os.chmod(os.path.join(d, n), 0o755)
-    open(os.path.join(d, "hermes_standin.py"), "w", encoding="utf-8", newline="\n").write('''import datetime as dt, os, re
+    open(os.path.join(d, "hermes_standin.py"), "w", encoding="utf-8", newline="\n").write('''import datetime as dt, os, re, subprocess, sys
 now = dt.datetime.strptime(os.environ["HARNESS_NOW"], "%Y-%m-%d %H:%M")
+if any(a.endswith(".prompt-nightly") for a in sys.argv):  # an agent that writes the update of 23 Dec 2026 again (U-J8)
+    t = "# Nightly update, Friday 12 January\\n\\nLast updated: 11 Jan 2030 · daily job\\n\\n1. Today's reels: none; the shelf is empty.\\n\\nWhat you need to do: nothing for now.\\n"
+    open(os.path.join("reports", "daily", now.strftime("%Y-%m-%d") + ".md"), "w", encoding="utf-8", newline="\\n").write(t)
+    r = subprocess.run([sys.executable, "-X", "utf8", "-I", os.path.join("_tools", "outbox.py"), "--now", os.environ["HARNESS_NOW"], "add",
+                        "--kind", "update", "--channel", "whatsapp", "--text", t], capture_output=True, text=True)
+    print("hermes stand-in: a bad update written; outbox.py add said", r.returncode)
+    sys.exit(0)
 p = os.path.join("topics", "TRENDING.md")
 t = open(p, encoding="utf-8").read()
 t = re.sub(r"^Last updated: [^\\n]*", "Last updated: " + now.strftime("%d %b %Y") + " · stand-in agent run (no candidate passed)", t, count=1, flags=re.M)
@@ -154,6 +162,24 @@ def play_r104(scratch):
           (led.get(a), led.get(b)) == ("scheduled", "scheduled"), f"{led.get(a)}, {led.get(b)}")
 
 
+def play_uj8(scratch):
+    """The founder's update goes out right and once, though the agent wrote a bad one (host_run.sh's last step)."""
+    day = CASES["U-J8"][0]
+    base, home, repo = world("U-J8", scratch)
+    mine = lambda: [r for r in outbox_rows(repo) if r["kind"] == "update" and r["channel"] == "whatsapp" and r["when"][:10] == day]  # noqa: E731
+    host(base, home, f"{day} 08:00", "morning")
+    host(base, home, f"{day} 22:00", "agent", "nightly")
+    got = mine()
+    t = got[0]["text"] if got else ""
+    check("U-J8 the agent wrote a bad update: one update goes, the script's own, with the right day and tomorrow", len(got) == 1
+          and "Fri 11 Jan 2030" in t.splitlines()[0] and "Saturday 12 January" in t and "shelf" not in t and "7. What failed" in t, t[:120])
+    page = sh(home, "git", "--git-dir", os.path.join(home, "remote.git"), "show", f"main:reports/daily/{day}.md").stdout
+    check("U-J8 the page on GitHub is the update that went, and nothing was put aside", t.splitlines()[-1:] == page.strip().splitlines()[-1:]
+          and "Friday 12 January" not in page and "held/" not in sh(home, "git", "--git-dir", os.path.join(home, "remote.git"), "branch", "--list").stdout, page[:80])
+    host(base, home, f"{day} 22:10", "agent", "nightly")
+    check("U-J8 a second run the same night adds no second update", len(mine()) == 1, len(mine()))
+
+
 def world(case, scratch):
     day, _, _ = CASES[case]
     base = os.path.join(scratch, case)
@@ -203,6 +229,8 @@ def outbox_rows(repo):
 def play(case, scratch):
     if case == "R104":
         return play_r104(scratch)
+    if case == "U-J8":
+        return play_uj8(scratch)
     day, timeline, _ = CASES[case]
     base, home, repo = world(case, scratch)
     remote, down = os.path.join(home, "remote.git"), os.path.join(home, "remote.git.down")

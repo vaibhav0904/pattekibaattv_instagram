@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 24 Dec 2026 · U-J8 the nightly update is right and plain · 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -307,3 +307,14 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
   - [auto] each page has the headline band in the colour for its kind, a labelled section for each of the four parts, a reel card per reel and a "What you need to do" box; the plain text holds the same words
   - [read] on a phone-sized screen each page reads clearly
 
+### U-J8 · The nightly update is right and plain
+
+- **Stories:** J1, J5
+- **Given:** a sandbox at 22:00 on Fri 11 Jan 2030, with the kinds of notes the jobs of 23 Dec 2026 left (a job log, a failure, a page that needs mending); then that night's faults put into the page one at a time (founder, 24 Dec 2026)
+- **Do:** `_tools/nightly.py draft`, `check`, `send`, and `send --or-draft`
+- **Expect:**
+  - [auto] the script's own draft passes its check; its followers equal the pull's; tomorrow's weekday, date and two reels equal the week page's; no job note and no history line is in it; the failure and the page to mend are told
+  - [auto] each fault is refused: a wrong weekday, a wrong posting day, a wrong age, a copied history line, a copied job note, a system word, a file name, a reel without its title, a changed number, a line removed, a line added to part 5, a last line that says nothing is needed while something waits
+  - [auto] a good added line passes and is in the message; the message is sent once a day; `outbox.py add` refuses a nightly update
+  - [auto] an unfit page, or none, never stops the update: the script's draft goes instead, once; also through the host's real `_tools/host_run.sh` when the agent writes a bad update (`tests/run_host.py --only U-J8`)
+  - [auto] on the real folder's data of 24 Dec 2026 the first line, part 5 and the last line agree, and S134's posting day is Wed 16 Dec

@@ -284,6 +284,8 @@ def main():
         rid = ping(args.root, now, args.pr)
         print(f"ping {rid}" if rid else "nothing waiting: no ping")
     elif args.cmd == "add":
+        if args.kind == "update" and args.channel != "nightly" and "nightly update" in (args.text.strip().splitlines() or [""])[0].lower():
+            raise SystemExit("outbox: the nightly update goes only through `_tools/nightly.py send`, which checks it first")
         print("added", add(args.root, now, args.kind, args.channel, args.text))
     elif args.cmd == "changes-check":
         probs = changes_problems(args.root)

@@ -6,7 +6,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 
 ## Totals
 
-145 requirements · 166 stories · 142 cases · not run: 4 · partly: 30 · passed: 132
+145 requirements · 166 stories · 143 cases · not run: 4 · partly: 30 · passed: 132
 
 ## By requirement
 
@@ -86,7 +86,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-57 | V7, V8, Q5 | R31, R32, R33, R74, R97 | passed |
 | REQ-58 | V9 | U-V9 | passed |
 | REQ-59 | V10 | R34 | passed |
-| REQ-60 | J1 | R01, R16, R37, R99 | partly |
+| REQ-60 | J1 | R01, R16, R37, R99, U-J8 | partly |
 | REQ-61 | J2 | R01, R72, R99 | partly |
 | REQ-62 | J3, J4 | R02, R04, R08, R11, R15, R32, U-J4 | partly |
 | REQ-63 | O10, O11 | R63, U-O11 | partly |
@@ -109,7 +109,7 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | REQ-124 | S4, S10 | R42, R48, R49, R90 | passed |
 | REQ-125 | S2, S11 | R104, R42, R48, R91 | passed |
 | REQ-126 | S12, N2 | R103, R28, R53, R92 | partly |
-| REQ-127 | J5 | U-J5 | passed |
+| REQ-127 | J5 | U-J5, U-J8 | passed |
 | REQ-128 | J6 | R99, U-J6 | partly |
 | REQ-129 | J7 | U-J7 | passed |
 | REQ-130 | Z8 | R99 | not run |
@@ -209,11 +209,11 @@ Statuses: **passed** every case passed · **failing** a case failed · **partly*
 | I3 | U-I3 | U-I3 pass | passed |
 | I4 | U-I4 | U-I4 pass | passed |
 | I5 | R23 | R23 pass | passed |
-| J1 | R01, R16, R37, R99 | R01 pass, R16 pass, R37 pass, R99 not run (live) | partly |
+| J1 | R01, R16, R37, U-J8, R99 | R01 pass, R16 pass, R37 pass, U-J8 pass, R99 not run (live) | partly |
 | J2 | R01, R72, R99 | R01 pass, R72 pass, R99 not run (live) | partly |
 | J3 | R02, R04, R08, R11, R15, R32 | R02 pass, R04 pass, R08 partly, R11 pass, R15 pass, R32 pass | partly |
 | J4 | U-J4 | U-J4 partly | partly |
-| J5 | U-J5 | U-J5 pass | passed |
+| J5 | U-J5, U-J8 | U-J5 pass, U-J8 pass | passed |
 | J6 | U-J6, R99 | U-J6 pass, R99 not run (live) | partly |
 | J7 | U-J7 | U-J7 pass | passed |
 | K1 | R30 | R30 pass | passed |
