@@ -1,0 +1,16 @@
+S213 · "Naukri hai, letter nahi" (the old booking S035l, Momo cart: the viral Rs 1 lakh reels, was built for shop owners; this reel takes the number and the slot, and tells a salaried viewer about a paper that is now his by law) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: no letter → the letter is a duty of the company), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: how does the pay come?), P-10 (sent to a colleague), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] बाईस हज़ार की नौकरी है, पर लेटर आज तक नहीं मिला!
+s02_chinki: रुक। सैलरी कैसे आती है?
+s03_kalu: [panicked] बैंक में! पर कागज़ एक भी नहीं! कल बोल दें, तू तो यहाँ काम ही नहीं करता!
+s04_chinki: [teasing] काम तो सच में तू, चाय के बाद ही करता है!
+s05_kalu: [sheepish] वो... मेरी चाय लंबी होती है!
+s06_nana: नए क़ानून में, हर कर्मचारी को लिखित लेटर देना ज़रूरी है।
+s07_chinki: और उसमें लिखी होगी, तेरी पूरी सैलरी, बाईस हज़ार! तेरा पद, और PF भी!
+s08_kalu: [curious] और जब तक लेटर न मिले?
+s09_nana: बैंक में आई सैलरी भी सबूत है। सैलरी स्लिप संभालो, और HR से लेटर, ईमेल पर माँगो।
+s10_kalu: [happy] मतलब मेरी नौकरी, अब कागज़ पर भी पक्की!
+
+Tags: reels/scripts/S213/tags.json.
