@@ -1,0 +1,16 @@
+S201 · "UPI fail, paisa kat gaya" (topic TB-07, reworked after RBI's directions of 24 December 2026) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: money gone → back by the next day, ₹100 a day if late), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-09 (a rule he will need again), P-10 (sending it helps), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] यूपीआई फेल, पर पाँच हज़ार कट गए!
+s02_chinki: रुक। दुकान पर दिए, या किसी इंसान को?
+s03_kalu: [panicked] मकान मालिक को! उसे मिले नहीं, मेरे पास बचे नहीं!
+s04_chinki: [teasing] और तूने क्या किया? फ़ोन उल्टा करके हिलाया?
+s05_kalu: [sheepish] वो... सोचा, अटके हों, तो गिर जाएँ!
+s06_nana: पैसे खोए नहीं, रास्ते में हैं। आरबीआई का नियम है। अगले दिन तक, पैसा अपने आप वापस।
+s07_chinki: और देर हुई, तो बैंक देगा, हर दिन के सौ रुपये! पाँच दिन देर, पाँच सौ!
+s08_kalu: [curious] और दुकान पर फेल हुआ तो?
+s09_nana: तब पाँच दिन तक रुकिए। उसके बाद वही सौ रुपये रोज़, बिना शिकायत के।
+s10_kalu: [happy] मतलब देर बैंक की, और कमाई मेरी!
+
+Tags: reels/scripts/S201/tags.json.

@@ -1,0 +1,7 @@
+beat,start_s,end_s,line,shot
+hook,0.00,2.26,"Kalu: यूपीआई फेल, पर पाँच हज़ार कट गए!","rooftop, phone says payment failed, −₹5,000; a pigeon flies off with the money"
+worry,2.26,8.69,"Chinki: रुक। दुकान पर दिए, या किसी इंसान को? · Kalu: मकान मालिक को! उसे मिले नहीं, मेरे पास बचे नहीं!",shop or person? fall through the failed mark into a storm; the landlord got ₹0
+joke,8.69,15.35,"Chinki: और तूने क्या किया? फ़ोन उल्टा करके हिलाया? · Kalu: वो... सोचा, अटके हों, तो गिर जाएँ!",the phone is turned over and shaken; only a biscuit falls out; down a puddle
+answer,15.35,27.86,"Nana: पैसे खोए नहीं, रास्ते में हैं। आरबीआई का नियम है। अगले दिन तक, पैसा अपने आप वापस। · Chinki: और देर हुई, तो बैंक देगा, हर दिन के सौ रुपये! पाँच दिन देर, पाँच सौ!","blueprint pigeon tower: the pigeon is on its way, home by the next day; gold wave: ₹100 for each late day"
+case,27.86,35.58,"Kalu: और दुकान पर फेल हुआ तो? · Nana: तब पाँच दिन तक रुकिए। उसके बाद वही सौ रुपये रोज़, बिना शिकायत के।","fall through the tower door to a shop: five days, then ₹100 a day"
+relief,35.58,40.07,"Kalu: मतलब देर बैंक की, और कमाई मेरी!","rooftop again, the pigeon is back, keep card"

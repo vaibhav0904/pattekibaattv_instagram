@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T104022_computer_made_S201_RSNX.json",
+ "type": "made",
+ "film": "S201",
+ "at": "2026-12-25 10:40",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:96c918d5c5070150d2ebbb6caec6ee91c23dbfb2b4d1ce7f45f0f54c5ca13fff",
+ "caption_fp": "sha256:3fb2530f8ae7facaa0a4b15cc84c849693596ff6406935fc2d4d57dcc16c9435",
+ "cover_fp": "sha256:bdcdcca18a0dd17763ba427a4ab289193d29a81a514a86be1c3116df32f03c5a"
+}
