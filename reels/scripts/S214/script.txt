@@ -1,0 +1,16 @@
+S214 · "PF pada hai? 8.25% byaaj" (the old booking S078, The wedding gift, is a story on the old look; this reel takes the number and the slot, and shows a salaried viewer what his idle PF earned) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (a PF topic), P-03 (overturn the fear: rotting money → ₹16,500 in a year), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: did you look in your passbook?), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] मेरा PF, दो लाख, बस पड़ा-पड़ा सड़ रहा है!
+s02_chinki: रुक। तूने पासबुक देखी?
+s03_kalu: [panicked] क्या देखूँ! हर महीने सैलरी से कटता है, और अंदर जाकर सो जाता है! मैं तो लुट गया!
+s04_chinki: [teasing] सोता तो तू भी है! पर तुझ पर कोई ब्याज नहीं देता!
+s05_kalu: [sheepish] वो... मैं सोते-सोते बढ़ रहा हूँ!
+s06_nana: PF सोता नहीं है। पिछले साल उस पर, सवा आठ फ़ीसदी ब्याज मिला है।
+s07_chinki: तेरे दो लाख पर, एक साल में, सोलह हज़ार पाँच सौ! बिना कुछ किए!
+s08_kalu: [curious] और पासबुक में न दिखे तो?
+s09_nana: PF पोर्टल पर पासबुक खोलो, ब्याज की लाइन ढूँढो। न मिले, तो वहीं शिकायत डालो। देर से आए, तब भी नुकसान नहीं।
+s10_kalu: [happy] मतलब मैं सोता रहा, और पैसा बढ़ता रहा!
+
+Tags: reels/scripts/S214/tags.json.

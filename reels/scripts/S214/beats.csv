@@ -1,0 +1,7 @@
+beat,start_s,end_s,line,shot
+hook,0.00,3.03,"Kalu: मेरा PF, दो लाख, बस पड़ा-पड़ा सड़ रहा है!","a village courtyard, a sleeping money pot with ₹2,00,000"
+worry,3.03,10.22,"Chinki: रुक। तूने पासबुक देखी? · Kalu: क्या देखूँ! हर महीने सैलरी से कटता है, और अंदर जाकर सो जाता है! मैं तो लुट गया!","did you see the passbook? fall through the pot into a marsh; cut every month, asleep inside, I am robbed"
+joke,10.22,17.18,Chinki: सोता तो तू भी है! पर तुझ पर कोई ब्याज नहीं देता! · Kalu: वो... मैं सोते-सोते बढ़ रहा हूँ!,"he sleeps too, but nobody pays him interest; up into the red moon"
+answer,17.18,27.80,"Nana: PF सोता नहीं है। पिछले साल उस पर, सवा आठ फ़ीसदी ब्याज मिला है। · Chinki: तेरे दो लाख पर, एक साल में, सोलह हज़ार पाँच सौ! बिना कुछ किए!","blueprint mansion: PF does not sleep, 8.25%; gold wave: +₹16,500 in a year"
+case,27.80,38.52,"Kalu: और पासबुक में न दिखे तो? · Nana: PF पोर्टल पर पासबुक खोलो, ब्याज की लाइन ढूँढो। न मिले, तो वहीं शिकायत डालो। देर से आए, तब भी नुकसान नहीं।","through the mansion's door to a home garden: find the interest line, complain if missing, late is no loss"
+relief,38.52,43.23,"Kalu: मतलब मैं सोता रहा, और पैसा बढ़ता रहा!","the courtyard again, the pot has grown; keep card"
