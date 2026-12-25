@@ -1,0 +1,16 @@
+S209 · "Dus tareekh, aur salary nahi aayi?" (the old booking S035i was a lesson for everyone; this reel takes the number and the slot, and gives a salaried viewer a date he can hold his company to in the first week of January) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (a salary topic), P-03 (overturn the fear: 'it will come' → the law has a last date), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: when did last month's salary come?), P-10 (sent to a colleague whose pay is also late), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] दस तारीख़ हो गई, तीस हज़ार सैलरी नहीं आई!
+s02_chinki: रुक। पिछले महीने कब आई थी?
+s03_kalu: [panicked] बारह को! उससे पहले पंद्रह को! किराया सिर पर है, और HR बोले, आ जाएगी!
+s04_chinki: [teasing] कल पक्का तो तू भी बोलता है, नहाने पर!
+s05_kalu: [sheepish] वो... पानी ठंडा था!
+s06_nana: सैलरी की आख़िरी तारीख़ क़ानून में लिखी है। अगले महीने की, सात।
+s07_chinki: सैलरी कम हो या ज़्यादा, सबके लिए! सात तारीख़ तक, तीस हज़ार तेरे खाते में!
+s08_kalu: [curious] और फिर भी न दे तो?
+s09_nana: पहले लिखकर माँगो। फिर लेबर दफ़्तर में दावा करो, तीन साल तक का मौका है।
+s10_kalu: [happy] मतलब सैलरी एहसान नहीं, मेरा हक़ है!
+
+Tags: reels/scripts/S209/tags.json.
