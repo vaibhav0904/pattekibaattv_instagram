@@ -18,7 +18,7 @@ Take-home pay fell by ₹1,200: the new ₹25,000 PF limit. A new topic under th
 ## His case (worked out on screen)
 Basic pay ₹25,000, PF earlier cut on the old limit of ₹15,000. 12% of ₹15,000 = ₹1,800; 12% of ₹25,000 = ₹3,000; ₹1,200 more. The company's 12% rises the same way: ₹1,200 more, of which about ₹367 goes to PF and ₹833 to pension. Together ₹2,400 a month.
 
-Honest limits, in the caption: basic of ₹25,000 is the example, less basic means a smaller rise; people whose PF was already cut on the full basic see no change; most of the company's extra goes to the pension part, not the PF balance; the take-home really is lower each month.
+Honest limits, in the caption: basic of ₹25,000 is the example, less basic means a smaller rise; people whose PF was already cut on the full basic see no change; most of the company's extra goes to the pension part, not the PF balance; the take-home really is lower each month; where the company's PF is counted inside a fixed CTC, his cash pay can fall for the company's share too (Ujjivan Small Finance Bank's page on the new ceiling, read by the parent session on 25 Dec 2026, not opened here).
 
 ## Numbers
 Pages opened and read on 25 Dec 2026.
@@ -61,11 +61,11 @@ The questions-and-answers copy sits on a news site, not on the EPFO's own; its t
 | 7 Every case covered | 1 | as at gate 1 |
 | 8 Answer held back (x2) | 4 | three months of minus ₹1,200 and the samosas run to 14.5 s; the answer starts at 15.4 s |
 | 9 A picture to retell | 2 | two spouts filling one pot |
-| 10 Happy ending | 2 | "पैसा जुड़ रहा है!" and the passbook stamped |
+| 10 Happy ending | 2 | "पैसा जुड़ रहा है!" and the PF and pension slip stamped |
 | **Total** | **21 of 24** | every must-pass met |
 
 Look checklist (`visuals/styles/ek-safar/SKILL.md`): dogs unchanged; ₹ leaves; no text over a face; every world has a job; no empty strip in the falls; the blueprint and gold pots line up; numbers readable in the upload copy.
-Weak points kept: 43 s with the show ending, longer than the 28 to 40 s aimed at for "his money"; "तेरे नाम" covers the pension part too, which is written on the pot, not spoken; the basic of ₹25,000 is on screen, not spoken. Gate 1 was written down after the voices were made. The music is composed in code and nobody had heard it when this was scored; whether the samosa joke is funny is for the founder.
+Weak points kept: 43 s with the show ending, longer than the 28 to 40 s aimed at for "his money"; "तेरे नाम" covers the pension part too, which is written on the pot, not spoken; the basic of ₹25,000 is on screen, not spoken. Second cut, 25 Dec 2026, two cards changed: the last slip is headed "PF + पेंशन" instead of "PF पासबुक", because ₹833 of the ₹2,400 is pension; the red card says "तेरी कटौती नहीं" instead of "तू नहीं देगा". Gate 1 was written down after the voices were made. The music is composed in code and nobody had heard it when this was scored; whether the samosa joke is funny is for the founder.
 
 ## Topic score (proposed, for the bank's owner to settle)
 Take-home fell ₹1,200: the new PF limit: **30 of 35** (27 is the bar).

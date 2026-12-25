@@ -11,7 +11,7 @@ Plates (Z-Image Turbo, local, prompts in `studio/making/S207/film.py`): home 34,
 | 3 | BLUEPRINT | 15.42 to 24.53 | 6 and 7 | glowing line drawing of a pot under two spouts | old and new limit, basic ₹25,000; his ₹1,200 and the company's ₹1,200 | still, so the sum is read |
 | 4 | GOLD | 24.53 to 30.14 | 7 and 8 | the same pot in gold, water pouring in | ₹2,400 a month, PF and pension; leaves rain down | slow push, fall into the pot's mouth |
 | 5 | ONE MORE CASE | 30.14 to 35.14 | 9 | miniature palace garden | two cards: his share is cut, the company's is not; the slip between them | slow push, fall into the pavilion |
-| 6 | HOME AGAIN | 35.14 to 39.33 | 10 | the rooftop again | the passbook plus ₹2,400, stamped जुड़ा; fear crossed out; keep card | slow pull |
+| 6 | HOME AGAIN | 35.14 to 39.33 | 10 | the rooftop again | a PF and pension slip plus ₹2,400, stamped जुड़ा; fear crossed out; keep card | slow pull |
 | 7 | FIXED ENDING | 39.33 to 43.03 | show line | last frame held | "Darr vs Asal" card | slow push |
 
 Cover (`S207-thumb`): the golden pot under two spouts, his ₹1,200 and the company's question mark, both dogs, "सैलरी ₹1,200 कम? / PF में क्या बदला?" in the dark box.
