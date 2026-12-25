@@ -151,8 +151,10 @@ def active(root, now):
                       and r["status"] == "shelf"]
     if len(approved_shelf) < 4:
         k = len(approved_shelf)
-        names = ", ".join(name(f) for f in approved_shelf) or "none"
-        out["shelf-low"] = ("ping", f"Only {k} finished reel{'' if k == 1 else 's'} with your yes {'is' if k == 1 else 'are'} waiting to be posted ({names}). The system likes to keep at least 4, so that a day "
+        names = ", ".join(name(f) for f in approved_shelf)
+        have = (f"Only {k} finished reel{'' if k == 1 else 's'} with your yes {'is' if k == 1 else 'are'} waiting to be posted ({names})"
+                if k else "No finished reel with your yes is waiting to be posted; those already booked on Instagram are not counted")
+        out["shelf-low"] = ("ping", f"{have}. The system likes to keep at least 4, so that a day "
                             "without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your "
                             "computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.")
     # 103k: the folder check

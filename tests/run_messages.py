@@ -114,6 +114,11 @@ def u_j6(scr):
     today = pulls[-1][0].date()
     subj, body = R.build(HERE, today)
     check("U-J6 the reel email is built from the newest pull", subj is not None, body[:80] if subj is None else subj)
+    hist = [r["date"] for r in csv.DictReader(open(os.path.join(HERE, "data", "followers_history.csv"), encoding="utf-8")) if r["followers"]]
+    wk = max(d for d in hist if d <= str(dt.date.fromisoformat(max(x for x in hist if x <= str(today))) - dt.timedelta(days=7)))
+    line = next(x for x in body.splitlines() if x.startswith("Followers:"))
+    check("U-J6 the week's change in followers names the day it is counted from", f"since {dt.date.fromisoformat(wk):%a %d %b}" in line
+          and "last 7 days" not in line, line)
     now_rows, prev_rows = pulls[-1][1], pulls[-2][1]
     recent = {ig: x for ig, x in now_rows.items() if x.get("posted_ist")
               and (today - dt.date.fromisoformat(x["posted_ist"][:10])).days <= 14}
@@ -183,6 +188,24 @@ def u_j7(msgs, reel):
                 probs.append((kind, f"{cards} cards for {n} reels"))
     check("U-J7 each page has its band colour, the labelled parts, the box and a card per reel, with every word of the text",
           bool(samples) and not probs, probs[:4])
+
+
+def u_j9(scr):
+    """What the host's AI may not send him: a reel called live before it posts, and a message saying there is none (25 Dec 2026)."""
+    sb = world(os.path.join(scr, "j9"), "2030-01-11", "09:00")
+    rows = list(csv.DictReader(open(os.path.join(sb, "data", "ledger.csv"), encoding="utf-8-sig")))
+    gone = next(r["film"] for r in rows if r["status"] in ("released", "confirmed"))
+    wait = next(r["film"] for r in rows if r["status"] in ("shelf", "scheduled"))
+    n = len(outbox_rows(sb))
+    ob = [os.path.join(sb, "_tools", "outbox.py"), "--root", sb, "--now", "2030-01-11 09:00"]
+    ping = lambda t: run([*ob, "add", "--kind", "ping", "--channel", "whatsapp", "--text", t])  # noqa: E731
+    note = lambda f: run([*ob, "notice", "--page", "week/weeks/2030-W02.md", "--before", "a request", "--after", f"{f} made and approved",  # noqa: E731
+                          "--because", "it was made", "--status", "done", "--matters", "the follow-up reel is now live"])
+    bad = [ping("No candidate passed today, so no ping needed."), ping(f"{wait} is now live."), note(wait)]
+    check("U-J9 a ping that says no ping is needed, and a ping and a notice calling a reel live before it posts, are refused",
+          all(r.returncode and "not sent" in r.stderr for r in bad) and len(outbox_rows(sb)) == n, [r.stderr[-120:] for r in bad])
+    ok = [ping(f"{gone} is now live."), ping(f"{wait} is not live yet."), note(gone)]
+    check("U-J9 the same words about a reel that has posted go out", all(r.returncode == 0 for r in ok) and len(outbox_rows(sb)) == n + 3, [r.stderr[-160:] for r in ok])
 
 
 def u_j8(scr):
@@ -265,6 +288,13 @@ def u_j8(scr):
     for a in ([], ["--or-draft"]):
         run([tool, "send", "--root", sb, "--now", now, *a])
     check("U-J8 it goes once a day", len(mine()) == 1, len(mine()))
+    was = open(page, encoding="utf-8").read()
+    late = was.replace("\n5. ", "\n- The numbers of 9 January are missing.\n\n5. ", 1)
+    open(page, "w", encoding="utf-8", newline="\n").write(late)
+    run([tool, "send", "--root", sb, "--now", now, "--or-draft"])
+    now_is = open(page, encoding="utf-8").read()
+    check("U-J8 a line put into the page after the sending is taken out again; nothing more is sent (night of 24 Dec 2026)",
+          late != was and "9 January are missing" not in now_is and extra in now_is and len(mine()) == 1, now_is[-300:])
 
     keep = open(os.path.join(sb, "reports", "outbox.csv"), encoding="utf-8").read()
     clean = "".join(keep.partition(got[0]["id"])[:1]) if got else keep
@@ -336,6 +366,7 @@ def main():
     reel = u_j6(scr)
     u_j7(msgs, reel)
     u_j8(scr)
+    u_j9(scr)
     bad = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(bad)} of {len(results)} passed")
     sys.exit(1 if bad else 0)

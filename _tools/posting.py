@@ -89,6 +89,14 @@ def scheduled_now(events, film):
     return cur
 
 
+def yes_due(row, slot, draft_at=None):
+    """The deadline for his yes: the desk's, but 1 hour before a slot he freed with a DRAFT on its own day (founder,
+    25 Dec 2026: S196 at 12:00 the same day)."""
+    if draft_at and draft_at[:10] == f"{slot:%Y-%m-%d}":
+        return slot - dt.timedelta(hours=1)
+    return D.deadline(row, slot)
+
+
 def make_plan(root, now, listed=None):
     """What posting would do. {"schedule": [...], "unschedule": [...], "refused": [(film, why)], "keep": [...]}."""
     led = L.Ledger(root)
@@ -150,11 +158,11 @@ def make_plan(root, now, listed=None):
             plan["refused"].append((f, "the yes did not come from the desk or his chat on the computer (events.founder_origin)"))
             continue
         row = led.get(f) or {"film": f, "kind": "", "why_now": "", "test": ""}
-        due = D.deadline(row, slot)
+        occ = booked.get(want)
+        due = yes_due(row, slot, (dyes.get(occ["film"]) or {}).get("at") if occ else None)
         if L.parse_time(s["yes"]["at"]) > due:
             plan["refused"].append((f, f"its yes came at {s['yes']['at']}, after its deadline {due:%Y-%m-%d %H:%M}; the swap rule decides the slot (week/SWAP.md)"))
             continue
-        occ = booked.get(want)
         replaces = None
         if occ and occ["film"] != f:
             if occ["film"] not in dyes:

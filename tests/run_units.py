@@ -939,6 +939,17 @@ def review19():
     got, t = page()
     check("review 19: DRAFT for a booked reel puts the reel on its topic (agent/GOLIVE.md) in its slot; a request with no reel "
           "made has lapsed the day after its deadline", got == {"12:00": "OLD91", "18:00": "S903"} and "| lapsed |" in t, f"{got} {t[-200:]}")
+    early = ("draft_yes", "OLD92", "2030-01-14 09:30", {"by": "chat", "words": "DRAFT OLD92", "detail": {"slot": "2030-01-14 18:00"}})
+    late = (early[0], early[1], "2030-01-14 17:30", early[3])
+    same = []
+    for e in (late, early):  # the late one first: a page already changed would keep its reel
+        lay([e])
+        tool("week_page.py", "build", "--today", "2030-01-14")
+        same.append(page()[0]["18:00"])
+    check("25 Dec 2026: a DRAFT on the day itself frees the 18:00 slot when it comes 1 hour or more before, and not later",
+          same == ["OLD92", "S903"], same)
+    lay([d2])
+    tool("week_page.py", "build", "--today", "2030-01-10")
     sys.path.insert(0, os.path.join(HERE, "_tools"))
     import week_page as WP
     lapsed = WP.open_request(root)

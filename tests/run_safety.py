@@ -414,6 +414,27 @@ def case_r92(scr):
     check("R11-02: in the audit, a pull request's own commit counts as nothing for its mark: #16's side commit with the exact "
           "mark and #17's with the Kelvin-sign look-alike, merged with no yes, are both named",
           any(marked16 in x and "counts for nothing" in x for x in dl) and any(alike17 in x and "#17" in x for x in dl), r.stdout.strip()[-400:])
+    # 25 Dec 2026, the first live false alarm: a pull request's branch brought up to date by a merge, then approved
+    def updated_pr(n, at, yes):
+        b = f"rule-change/up{n}"
+        t = lambda k: f"2030-01-07T{at}:{k:02d}+05:30"  # noqa: E731
+        git(au, "checkout", "-q", "-b", b)
+        commit("host: a proposal", t(1), f"data/up{n}.csv", "a\n", "host")
+        git(au, "checkout", "-q", "main")
+        commit("computer: a rule page\n\n" + MARK, t(2), "reels/RECIPE.md", f"# Recipe\n\nup{n}\n", "founder-computer")
+        git(au, "checkout", "-q", b)
+        git(au, "merge", "-q", "--no-ff", "-m", "Merge the working branch", "main", date=t(3))
+        up = git(au, "rev-parse", "--short=8", "HEAD").stdout.strip()
+        git(au, "checkout", "-q", "main")
+        if yes:
+            EV.write(au, DT.datetime(2030, 1, 7, *map(int, at.split(":"))), "computer", "rule_yes", f"PR{n}", "desk.py", words=f"YES PR{n}")
+            commit(f"desk: YES PR{n}\n\n" + MARK, t(4), author="founder-computer")
+        git(au, "merge", "-q", "--no-ff", "-m", f"Merge pull request #{n} from host/{b}", b, date=t(5))
+        return up
+    up30, up31 = updated_pr(30, "23:17", True), updated_pr(31, "23:18", False)
+    dl = [x for x in run(aud2).stdout.splitlines() if x.startswith("DIRECT")]
+    check("the audit does not alarm a merge that only brought an approved pull request's branch up to date, and still names "
+          "the same merge in a pull request with no yes", not any(up30 in x for x in dl) and any(up31 in x for x in dl), "; ".join(dl)[-400:])
     # review 11, R11-04: a page changed inside a merge commit (an "evil merge") is seen by the audit and by pre-push
     git(au, "checkout", "-q", "-b", "side2")
     commit("host: data", "2030-01-07T23:20:00+05:30", "data/x.csv", "a\nb\nc\n", "host")
@@ -529,6 +550,19 @@ def case_r93(scr):
     check("every run writes one log line naming each job started or skipped and why",
           len(log) == len(times) and all(("skip" in x or "ran" in x or "still going" in x) for x in log)
           and "outside the starting hours" in log[0] and "ran making (the shelf holds 2 reels, fewer than 4)" in log[3], log[3][:160])
+    # 25 Dec 2026, live: three reels booked on Instagram and one waiting read as a full shelf, so nothing new was made
+    r5 = os.path.join(scr, "r93_booked")
+    H.rmtree(r5)
+    for i, f in enumerate(("T010", "T011", "T012", "T013")):
+        os.makedirs(os.path.join(r5, "studio", "shelf", f))
+        if i:
+            write(os.path.join(r5, "data", "events", f"2030-01-13T20000{i}_computer_scheduled_{f}_ABCD.json"),
+                  json.dumps({"id": f"2030-01-13T20000{i}_computer_scheduled_{f}_ABCD.json", "type": "scheduled", "film": f, "at": "2030-01-13 20:00",
+                              "machine": "computer", "by": "posting", "detail": {"slot": f"2030-01-1{4 + i} 12:00"}}))
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import local_runner as LR5
+    why5 = LR5.make_work(r5)
+    check("three reels booked on Instagram and one waiting: the shelf holds 1, so making is due", why5 == "the shelf holds 1 reels, fewer than 4", why5)
     # 24 Dec 2026: the live hand reading had no browser, wrote nothing, ended with exit 0 and counted as done
     root4 = os.path.join(scr, "r93n")
     H.rmtree(root4)

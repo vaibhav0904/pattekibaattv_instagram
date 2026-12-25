@@ -408,7 +408,10 @@ def replacements(root, have, events, hits, times, today):
     for new, old in same_topic(root).items():
         if old in dyes and slot_of.get(old) and ready(new) and new not in out.values():
             out.setdefault(slot_of[old], new)
-    return {s: f for s, f in out.items() if s[:10] > today.isoformat()}
+    # today's slot too, when his DRAFT for it came 1 hour or more before it (founder, 25 Dec 2026: S196 "live today")
+    in_time = {slot_of[o] for o, e in dyes.items() if slot_of.get(o)
+               and dt.datetime.fromisoformat(slot_of[o]) - dt.datetime.fromisoformat(e["at"]) >= dt.timedelta(hours=1)}
+    return {s: f for s, f in out.items() if s[:10] > today.isoformat() or (s[:10] == today.isoformat() and s in in_time)}
 
 
 FILM_ID = re.compile(r"^[A-Z]{1,3}\d{2,3}(?:R|[a-z])?$")

@@ -71,7 +71,8 @@ def build(root, today, days=14):
             bits.append(f"{f - before[-1][1]:+d} since {before[-1][0]:%a %d %b}")
         week = [h for h in hist if h[0] <= d - dt.timedelta(days=7)]
         if week:
-            bits.append(f"{f - week[-1][1]:+d} in the last 7 days")
+            # the nearest count at least 7 days old: some days have none, so the day itself is named (25 Dec 2026)
+            bits.append(f"{f - week[-1][1]:+d} since {week[-1][0]:%a %d %b}")
         out.append(line + (f" ({', '.join(bits)})." if bits else "."))
     total = sum(L.num(x.get("views")) for x in now_rows.values())
     out.append(f"All your reels together: {n(total)} views, across {len(now_rows)} posts.")

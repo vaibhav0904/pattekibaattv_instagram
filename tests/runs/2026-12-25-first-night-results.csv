@@ -1,0 +1,5 @@
+case,result,date,how,note,case_hash
+U-J9,pass,2026-12-25,script: tests/run_messages.py (a sandbox of 11 Jan 2030),"2 of 2: a ping saying none is needed, and a ping and a notice calling a waiting reel live, are refused; the same words about a posted reel go out",5732aa2bcf2b
+U-J8,pass,2026-12-25,script: tests/run_messages.py and tests/run_host.py --only U-J8,"22 of 22, with a line put into the page after the sending taken out again; first live update, 24 Dec 22:00, was the checked one",0ed625e9b612
+R92,partly,2026-12-25,script: tests/run_safety.py --only R92,"36 of 36 [auto], with the merge that only brings an approved pull request up to date; the [read] lines are checked once, live",4d20770e3481
+R100,pass,2026-12-25,script: tests/run_posting.py case_r100,with the deadline of a slot he freed the same day; the noon swap of 25 Dec rehearsed on a copy of the real folder,fb309dd0240b

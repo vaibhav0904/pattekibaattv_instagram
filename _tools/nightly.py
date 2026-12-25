@@ -484,6 +484,11 @@ def main():
     now = L.parse_time(a.now)
     if a.cmd == "send" and any(is_update(r) and r["when"][:10] == a.now[:10] for r in O.rows(a.root)):
         print("today's nightly update is already on its way: nothing added")
+        # the saved page is the record of what he was sent: lines put in after the sending are taken out (25 Dec 2026)
+        sent = [r for r in O.rows(a.root) if is_update(r) and r["when"][:10] == a.now[:10]][-1]["text"]
+        if a.or_draft and message(a.root, now) != sent:
+            save(a.root, now, sent)
+            print("the page was changed after the sending; it is again what he was sent")
         return
     if a.cmd == "draft":
         head, p, end, notes = facts(a.root, now)

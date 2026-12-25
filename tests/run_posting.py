@@ -613,6 +613,13 @@ def case_r86(scr):
 
 def case_r100(scr):
     """W3 and E6 live: a slot an old booked reel holds takes a new reel only after DRAFT at the desk (review 7, R7-09)."""
+    sys.path.insert(0, os.path.join(HERE, "_tools"))
+    import datetime as DT0
+    import posting as P0
+    noon, r0 = DT0.datetime(2030, 1, 18, 12), {"film": "T023", "kind": "money"}
+    got = [f"{P0.yes_due(r0, noon, x):%d %H:%M}" for x in (None, "2030-01-17 20:00", "2030-01-18 09:45")]
+    check("R100 a noon reel's yes is due at 22:00 the evening before, and at 11:00 in a slot he freed with a DRAFT that same day",
+          got == ["17 22:00", "17 22:00", "18 11:00"], got)
     sb = sandbox(os.path.join(scr, "r100"), "2030-01-15", "17:00", "R100")
     wk = os.path.join(sb, "week", "weeks", "2030-W03.md")
     # the host's swap puts the trending N01R first in a 21:00 row of Fri 18 Jan (a third reel that day), then in OLD811's 18:00
