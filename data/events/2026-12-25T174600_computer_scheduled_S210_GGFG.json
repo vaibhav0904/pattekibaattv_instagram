@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T174600_computer_scheduled_S210_GGFG.json",
+ "type": "scheduled",
+ "film": "S210",
+ "at": "2026-12-25 17:46",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:668284c8e2c505629ae69374368a89fe37292dac366555e82f3d06e6df40ecb7",
+ "caption_fp": "sha256:6ef595f422fc4fa4e74e6e14ef79215a4ac65a69cd9205fd84a9a290cb04d8e5",
+ "cover_fp": "sha256:d1c17b47a27927a2500aeab9d683cf1d2f656afd3315edce0e0ff862f3386ce7",
+ "detail": {
+  "slot": "2027-01-01 18:00",
+  "run_started": "2026-12-25 17:45"
+ }
+}
