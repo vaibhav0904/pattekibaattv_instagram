@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T110900_computer_scheduled_S203_IHSN.json",
+ "type": "scheduled",
+ "film": "S203",
+ "at": "2026-12-25 11:09",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:3eb4afb3aedc624471bf4918c8d64a30bcae3faf40ba57010239b381e6a9aecd",
+ "caption_fp": "sha256:324c16a33738e0ac0697ff1d652240ad992d2c4da0d40fb2a7eccf5ccb4ac90f",
+ "cover_fp": "sha256:263776a81b90f7a144a24e8a82266dc2020a029204a3dada73a28d23b7ddb15a",
+ "detail": {
+  "slot": "2026-12-27 18:00",
+  "run_started": "2026-12-25 10:30"
+ }
+}
