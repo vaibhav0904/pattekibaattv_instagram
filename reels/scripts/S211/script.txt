@@ -1,0 +1,16 @@
+S211 · "Raat 10 baje recovery ka phone?" (the old booking S035j, Momo cart: depreciation, was built for shop owners; this reel takes the number and the slot, and answers a fear of anyone with an EMI in the first two days of the new rule) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: calls at 10 at night → not after 7), P-07 (Kalu at the moment of the fear), P-08 (answer held past 10 s), P-09 (his own case: at what time did they call?), P-10 (sent to a friend who gets such calls), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] रात दस बजे फिर रिकवरी वाले का फ़ोन! चार हज़ार की EMI रह गई है!
+s02_chinki: रुक। फ़ोन कितने बजे आया?
+s03_kalu: [panicked] रात दस बजे, सुबह छह बजे! बोले, माँ को, ऑफ़िस को, सबको बता देंगे!
+s04_chinki: [teasing] सुबह छह बजे? तब तो तुझे, अलार्म भी नहीं उठा पाता!
+s05_kalu: [sheepish] वो... अलार्म धमकी नहीं देता!
+s06_nana: एक जनवरी से नए नियम हैं। धमकी मना है, और तुम्हारे घर वालों को परेशान करना भी मना है।
+s07_chinki: और फ़ोन सिर्फ़ सुबह आठ से! शाम सात के बाद, तेरी मर्ज़ी के बिना, एक भी नहीं!
+s08_kalu: [curious] और रात को फिर फ़ोन आए तो?
+s09_nana: समय लिखो, और बैंक के शिकायत अधिकारी को भेजो। कॉल का रिकॉर्ड, छह महीने रहता है।
+s10_kalu: [happy] मतलब कर्ज़ चुकाऊँगा, पर डरकर नहीं!
+
+Tags: reels/scripts/S211/tags.json.
