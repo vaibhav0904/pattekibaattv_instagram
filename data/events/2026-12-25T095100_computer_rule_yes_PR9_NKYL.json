@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25T095100_computer_rule_yes_PR9_NKYL.json",
+ "type": "rule_yes",
+ "film": "PR9",
+ "at": "2026-12-25 09:51",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR9",
+ "detail": {
+  "head": "01c170e83377f34f0ce604caf6839b07e19672ac"
+ }
+}
