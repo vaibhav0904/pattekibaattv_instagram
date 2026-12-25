@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T120300_computer_scheduled_S206_RDKU.json",
+ "type": "scheduled",
+ "film": "S206",
+ "at": "2026-12-25 12:03",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:191ab61c8e286fd4d143dcc7ba26c0d11d237ef594d1085642f216c525d5dc0b",
+ "caption_fp": "sha256:33e2c2265a1d7b7e93d6909d3d78a16093fd84c49978069600d304f3b7829573",
+ "cover_fp": "sha256:a114248e9531f850209e285762ea08f6c152b38d622742f639705371ee1f2d6b",
+ "detail": {
+  "slot": "2026-12-30 18:00",
+  "run_started": "2026-12-25 10:30"
+ }
+}
