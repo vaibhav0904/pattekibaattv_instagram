@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T123239_computer_made_S208_VIHT.json",
+ "type": "made",
+ "film": "S208",
+ "at": "2026-12-25 12:32",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:15a171d0bfb92762f6a08ee7da6405afaf08363f4e3d4007d868a827d503085e",
+ "caption_fp": "sha256:d056e83d9f4b9de52b47ad4c4f32eeb6bfb8503ef212ad339c68ff018da0911c",
+ "cover_fp": "sha256:96e1da1ee97ed1c4fa22a3bd7def415ffc7d979b30e60526b67f3d3288aebb2a"
+}

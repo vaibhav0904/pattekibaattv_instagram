@@ -1,0 +1,16 @@
+S208 · "₹499 kate, SMS nahi aaya?" (the old booking S066 was a price-trick lesson for everyone; this reel takes the number and the slot, and gives a phone-payment user something that starts the very next day) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: no SMS → every payment still reported by email), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: is your email with the bank?), P-10 (sent to parents and friends who depend on the SMS), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] चार सौ निन्यानवे कट गए, और बैंक का SMS आया ही नहीं!
+s02_chinki: रुक। बैंक में तेरा ईमेल लिखा है?
+s03_kalu: [panicked] पता नहीं! कोई रोज़ चार सौ निन्यानवे निकालेगा, और मुझे ख़बर भी नहीं होगी!
+s04_chinki: [teasing] ख़बर तो तुझे तब भी नहीं होती, जब SMS आता है!
+s05_kalu: [sheepish] वो... मैं बाद में पढ़ता हूँ!
+s06_nana: एक जनवरी से, पाँच सौ तक का SMS ज़रूरी नहीं। पर ईमेल पर, हर पेमेंट की ख़बर आएगी।
+s07_chinki: ईमेल जुड़वा, बैंक ऐप की घंटी चालू कर! एक रुपया भी कटे, तुझे पता चलेगा!
+s08_kalu: [curious] और किसी और ने निकाल लिए तो?
+s09_nana: पाँच दिन के अंदर, बैंक को और उन्नीस सौ तीस पर बताओ। गलती तुम्हारी नहीं, तो नुकसान भी नहीं।
+s10_kalu: [happy] मतलब SMS गया, मेरी नज़र नहीं!
+
+Tags: reels/scripts/S208/tags.json.
