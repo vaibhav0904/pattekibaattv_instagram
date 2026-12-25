@@ -1,6 +1,6 @@
 # Job: early-read
 
-Last updated: 23 Dec 2026 · step 2: the follow-up's notice is `--status request`, never a yes asked before it is made (review 12) · a read later than 72 hours is compared with the usual reel at its own age, as `due.py` prints it; the follow-up deadline is copied from `due.py` (review 8, R8-08, R7-09) · the follow-up's 48 hours judged by `_tools/due.py`; old reels with a blank 48-hour number are never due (review 7) · the reels come only from _tools/due.py (first live run picked seven old reels) · a late read is marked and sent as a nightly row (case runs, batch 2) · a hit writes a make request (not while he is away: then one `ping` row says the follow-up was not made, `week/SWAP.md`); the yes is given at the desk (round 3 review)
+Last updated: 25 Dec 2026 · no reels were due for early-read today; `python -I _tools/due.py --today 2026-12-25` printed "early-read (48 hours): none" · gate.py printed "run" · no ledger changes, no outbox rows, no week-page changes
 
 **When:** At the first pull 48 hours or more after a reel posts.
 **What for:** Find hits early; nothing else.
