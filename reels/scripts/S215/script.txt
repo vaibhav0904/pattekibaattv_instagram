@@ -1,0 +1,16 @@
+S215 · "UPI pe 5 lakh aaye: tax kis par?" (Thele Ka MBA, the momo cart test series: what came in is not what he earned, and tax looks at what he earned) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: tax on ₹5,00,000 → tax looks at ₹1,20,000), P-07 (fear number in the first line), P-08 (answer held past 10 s), P-09 (his own case: job plus stall), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] UPI पर पाँच लाख आए! अब पूरे पर टैक्स लगेगा!
+s02_chinki: रुक। इसमें तेरी कमाई कितनी?
+s03_kalu: [panicked] सब मेरे खाते में आया है! टैक्स वाले सब देख रहे हैं! कल से UPI बंद, सिर्फ़ नकद!
+s04_chinki: [teasing] हाँ, जैसे कबूतर आँख बंद कर ले, तो बिल्ली ग़ायब!
+s05_kalu: [sheepish] वो... बिल्ली को भी QR दिखा दूँ?
+s06_nana: इनकम टैक्स बिक्री पर नहीं, कमाई पर लगता है।
+s07_chinki: पाँच लाख की बिक्री। माल, गैस, किराया, तीन लाख अस्सी हज़ार! तेरी कमाई, एक लाख बीस हज़ार!
+s08_kalu: [curious] और मेरी नौकरी की सैलरी?
+s09_nana: दोनों जोड़ो। कुल कमाई बारह लाख तक, तो नई टैक्स व्यवस्था में इनकम टैक्स शून्य। बस पूरी कमाई दिखाओ, नकद भी।
+s10_kalu: [happy] मतलब UPI भी चालू, और हिसाब की कॉपी भी!
+
+Tags: reels/scripts/S215/tags.json.

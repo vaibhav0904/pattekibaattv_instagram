@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T171818_computer_made_S215_SPUB.json",
+ "type": "made",
+ "film": "S215",
+ "at": "2026-12-25 17:18",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:9ebffacf731f1547259c7bd01d1bfad10301609d43bcf9a791580651db40ede2",
+ "caption_fp": "sha256:3e53e71b4b1ee72b20924474cf661904174e5af0b94a05ae5175783abb7142e1",
+ "cover_fp": "sha256:ce32b260a643b38aa0e2437790e64021a419bd994371a1b2427225bb6e32a4c4"
+}
