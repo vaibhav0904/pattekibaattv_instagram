@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-25T110300_computer_unscheduled_S176_TJAV.json",
+ "type": "unscheduled",
+ "film": "S176",
+ "at": "2026-12-25 11:03",
+ "machine": "computer",
+ "by": "posting",
+ "detail": {
+  "to": "drafts",
+  "slot": "2026-12-27 12:00",
+  "for": "S202",
+  "draft_yes": "2026-12-25T105300_computer_draft_yes_S176_XKBJ.json",
+  "why": "old booked reel replaced, with the founder's DRAFT at the desk",
+  "run_started": "2026-12-25 10:30"
+ }
+}
