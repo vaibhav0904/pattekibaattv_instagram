@@ -1,0 +1,16 @@
+S203 · "Gym ka saal ka pass: ₹12,000 doob jayenge?" (the topic of S077, The yearly gym pass, remade with a new angle) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: 365 days → 48 days), P-07 (Kalu at the moment of a choice, fear number), P-08 (answer held past 10 s), P-09 (his own case: days a week), P-10 (sent to the friend who joins every January), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] बारह हज़ार का जिम पास, पैसे डूब जाएँगे!
+s02_chinki: रुक। हफ़्ते में कितने दिन जाएगा?
+s03_kalu: [panicked] रोज़ तो होगा नहीं! पिछले साल, तीन दिन में छूट गया था!
+s04_chinki: [teasing] और पहले ही दिन, तू शीशे में बॉडी ढूँढ रहा था!
+s05_kalu: [sheepish] वो... शीशा छोटा था!
+s06_nana: रोज़ जाना ज़रूरी नहीं। साल के पास का दाम लो, और एक दिन के दाम से भाग दो।
+s07_chinki: बारह हज़ार, भाग ढाई सौ। बस अड़तालीस दिन! यानी, हफ़्ते में एक दिन!
+s08_kalu: [curious] और तीन महीने में छोड़ दिया तो?
+s09_nana: तो महीने वाला पास सस्ता है। पहले एक महीना जाओ, फिर साल का लो।
+s10_kalu: [happy] मतलब रोज़ नहीं, बस हर रविवार!
+
+Tags: reels/scripts/S203/tags.json.
