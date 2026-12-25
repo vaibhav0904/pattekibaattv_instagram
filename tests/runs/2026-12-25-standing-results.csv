@@ -1,0 +1,2 @@
+case,result,date,how,note,case_hash
+R102,partly,2026-12-25,"script: tests/run_desk.py case_r102, case_standing, case_r102_prs","all [auto] checks pass, with the 3 new ones for the standing go-ahead; result kept as it was before",9ebfcf449796

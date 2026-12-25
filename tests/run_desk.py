@@ -428,6 +428,44 @@ def case_r102(scr):
           (none.stdout + down_d.stdout + down_c.stdout)[-300:])
 
 
+def case_standing(scr):
+    """R102 (founder, 25 Dec 2026): his standing go-ahead covers a shown reel paired with an old booked slot, nothing more."""
+    sb = world(os.path.join(scr, "standing"), "2030-01-10", "20:00")
+    up = os.path.relpath(glob.glob(os.path.join(sb, "studio", "*", "T010", "upload.*"))[0], sb).replace(os.sep, "/")
+    with open(os.path.join(sb, "data", "old_booked.csv"), "w", encoding="utf-8") as f:
+        f.write("slot_ist,film,title,verdict,listed_on\n2030-01-14 18:00,S951,[made-up] old,advice: keep,2030-01-09\n"
+                "2030-02-14 18:00,S952,[made-up] later,advice: keep,2030-01-09\n")
+    with open(os.path.join(sb, "agent", "STANDING.csv"), "w", encoding="utf-8") as f:
+        f.write("id,status,said_on,from,to,covers,words\nSG1,on,2030-01-10,2030-01-10,2030-01-20,made-up,you decide and proceed\n"
+                "SG2,off,2030-01-10,2030-01-10,2030-01-20,made-up,old\n")
+    gp = os.path.join(sb, "agent", "GOLIVE.md")
+    keep = open(gp, encoding="utf-8").read()
+    go = lambda line, sid="SG1", shared=f"T010={up}": run([os.path.join(sb, "_tools", "answer.py"), "--root", sb, "--now", "2030-01-10 20:05",  # noqa: E731
+                                                          "--no-push", "--by", "chat", "--standing", sid, *(["--shared", shared] if shared else []), line])
+    n0 = len(events(sb))
+    unpaired = go("YES T010")
+    open(gp, "w", encoding="utf-8").write(keep + "\n- **T010 is S951's natural replacement**\n")
+    bad = [unpaired, go("YES T010", shared=""), go("DRAFT S952"), go("NO T010 shelf"), go("YES LIST 2030-01-10"), go("YES T010", sid="SG2"), go("YES PR3")]
+    check("R102 the standing go-ahead refuses a reel with no pair, one not shown to him, a slot outside its dates, a NO, a cleanup list, "
+          "a pull request, and a go-ahead that is off; nothing is written", len(events(sb)) == n0 and all(x.returncode == 1 for x in bad),
+          " | ".join((x.stdout + x.stderr).strip()[-90:] for x in bad))
+    ok = [go("YES T010"), go("DRAFT S951")]
+    y, d = events(sb, "yes", "T010"), events(sb, "draft_yes", "S951")
+    check("R102 it records YES T010 and DRAFT S951 with his real words, saying Claude decided under it",
+          all(x.returncode == 0 for x in ok) and len(y) == len(d) == 1 and all(e["words"] == "you decide and proceed"
+          and e["detail"]["standing"] == "SG1" and "Claude" in e["detail"]["decided_by"] for e in y + d) and y[0]["detail"]["shown"] == up,
+          " | ".join((x.stdout + x.stderr).strip()[-160:] for x in ok))
+    import json as J
+    sb2 = world(os.path.join(scr, "standing_no"), "2030-01-10", "20:00")
+    for p in ("data/old_booked.csv", "agent/STANDING.csv", "agent/GOLIVE.md"):
+        shutil.copy(os.path.join(sb, *p.split("/")), os.path.join(sb2, *p.split("/")))
+    chat(sb2, ["CHANGE T010 the ending is slow"], "2030-01-10 20:02", shared=f"T010={up}")
+    r = run([os.path.join(sb2, "_tools", "answer.py"), "--root", sb2, "--now", "2030-01-10 20:05", "--no-push", "--by", "chat",
+             "--standing", "SG1", "--shared", f"T010={up}", "YES T010"])
+    check("R102 after his own CHANGE the standing go-ahead no longer covers that reel", r.returncode == 1 and not events(sb2, "yes", "T010"),
+          (r.stdout + r.stderr)[-200:])
+
+
 def case_r102_prs(scr):
     """Review 13: the desk shows his own open pull requests and records a yes only for the head it showed (SHOULD 3);
     a pull request from a fork or by another user is refused (SHOULD 1, the repo is public); his answer is pushed
@@ -841,7 +879,7 @@ def main():
     os.makedirs(scr, exist_ok=True)
     gh_stub(scr)
     only = os.environ.get("ONLY")
-    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102, case_r102_prs, case_r33_job):
+    for c in (case_r39, case_r89, case_r40, case_r91, case_r95, case_x12, case_outbox, case_r100_desk, case_r102, case_standing, case_r102_prs, case_r33_job):
         if only and c.__name__ not in only.split(","):
             continue
         c(scr)

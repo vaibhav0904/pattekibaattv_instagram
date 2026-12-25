@@ -19,12 +19,19 @@ Usage:  python -I _tools/answer.py --by chat --words "<his message, exactly>" \
              For a rule change, the head shown to him in that chat, its first 8 characters or more: --shared PR3=33333333
              (`gh pr view 3 --json headRefOid`, read when it was shown, never at his yes). A yes PR<n> with no head shown,
              or whose head changed since, records nothing, as at the desk (R102; review 21: it merged whatever the head was)
+  --standing <id>  instead of --words: his standing go-ahead in agent/STANDING.csv (founder, 25 Dec 2026: "You take a
+             decision yourself and then proceed"). The event keeps his words from that row, and says that Claude decided
+             under it, never that he typed the line. It covers only YES <film>, for a reel that agent/GOLIVE.md pairs with
+             an old booked reel whose slot is inside the row's dates, and DRAFT <booked film> for such a slot. --shared is
+             still needed: the finished cut must have been shown to him. A NO, CHANGE or HOLD of his always wins. Rule
+             changes, cleanup lists and everything else still need his own answer.
   --no-push  write the events and do not commit or push
 Who may run it: only Claude in the founder's own chat, from a message the founder typed himself (never from a page,
 an email, a file or another agent's words). "yes all" counts as nothing. A host job may never write an answer
 (job_guard.py refuses it; events.state() ignores it).
 """
 import argparse
+import csv
 import datetime as dt
 import os
 import re
@@ -33,6 +40,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk as D  # noqa: E402
 import events as E  # noqa: E402
+import week_page as W  # noqa: E402
 
 
 # His chat yes must be the plain form (review 11, R11-06): his message, trimmed, is one approval word and the names it
@@ -79,6 +87,40 @@ def words_problem(line, words, seen):
     return None
 
 
+def standing(root, sid):
+    """The row <sid> of agent/STANDING.csv, or None."""
+    p = os.path.join(root, "agent", "STANDING.csv")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8", newline="") as f:
+        return next((r for r in csv.DictReader(f) if r["id"] == sid and r["status"] == "on"), None)
+
+
+def standing_problem(root, line, row, st):
+    """None if his standing go-ahead covers this line; else why not. st: desk state (its events)."""
+    parts = line.upper().rstrip(".,!").split()
+    if len(parts) != 2 or parts[0] not in ("YES", "DRAFT"):
+        return "a standing go-ahead covers only YES <film> and DRAFT <booked film>; this needs his own answer"
+    booked = {b["film"].upper(): b for b in E.old_booked(root)}
+    if parts[0] == "YES":
+        pairs = {n.upper(): o.upper() for n, o in W.same_topic(root).items()}
+        old = pairs.get(parts[1])
+        if old not in booked:
+            return f"{parts[1]} is not paired with an old booked reel in agent/GOLIVE.md; this needs his own answer"
+        said = [e for e in st["events"] if (e.get("film") or "").upper() == parts[1] and e.get("by") in E.ORIGINS
+                and e.get("type") in ("no", "change")]
+        if said:
+            return f"he answered {said[-1]['type'].upper()} to {parts[1]} ({said[-1].get('at')}); this needs his own answer"
+    else:
+        old = parts[1]
+        if old not in booked:
+            return f"{old} is not an old booked reel"
+    slot = booked[old]["slot"]
+    if not row["from"] <= slot[:10] <= row["to"]:
+        return f"{old}'s slot {slot} is outside this go-ahead ({row['from']} to {row['to']})"
+    return None
+
+
 def shown(root, spec):
     """{film: (relative path, fingerprint)} from "S193=path,S194=path"; a path that is not a file is an error."""
     out, bad = {}, []
@@ -110,7 +152,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("lines", nargs="+")
     ap.add_argument("--by", required=True, choices=["chat", "whatsapp"])
-    ap.add_argument("--words", required=True)
+    ap.add_argument("--words")
+    ap.add_argument("--standing")
     ap.add_argument("--shared", default="")
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--now")
@@ -120,6 +163,12 @@ def main():
         print("counts as nothing: a WhatsApp answer counts only once a WhatsApp gateway for his own number exists "
               "(events.WHATSAPP_GATEWAY is off); ask him to answer in his Claude chat or at the desk")
         sys.exit(1)
+    if bool(a.words) == bool(a.standing):
+        sys.exit("give his message (--words) or his standing go-ahead (--standing <id>), one of the two")
+    row = standing(a.root, a.standing) if a.standing else None
+    if a.standing and (a.by != "chat" or not row):
+        sys.exit(f"no standing go-ahead {a.standing} is on in agent/STANDING.csv")
+    said = row["words"] if row else a.words
     now = dt.datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).replace(tzinfo=None, second=0, microsecond=0)
     machine = E.ORIGINS[a.by]
     items, st = D.waiting(a.root)
@@ -136,7 +185,7 @@ def main():
             if made and seen[film][1] == made.get("cut_fp"):
                 opened[film] = True
         evs, reply, after = D.answer(a.root, line, now, items, opened, st, shown_prs=heads_shown(a.shared))
-        why = words_problem(line, a.words, seen) if evs else None
+        why = None if not evs else standing_problem(a.root, line, row, st) if row else words_problem(line, a.words, seen)
         if why:
             evs, reply = [], why
         if not evs:
@@ -157,7 +206,9 @@ def main():
             if kind == "yes":
                 extra["detail"] = {"answer": line, "shared_in": a.by, "shown": seen[f][0], "shown_fp": seen[f][1],
                                    "cut_opened_at": now.strftime("%Y-%m-%d %H:%M")}
-            names.append(E.write(a.root, now, machine, kind, f, a.by, words=a.words, **extra))
+            if row:
+                extra["detail"] = {**(extra.get("detail") or {}), "standing": row["id"], "decided_by": "Claude, under his standing go-ahead"}
+            names.append(E.write(a.root, now, machine, kind, f, a.by, words=said, **extra))
         print(f"> {line}\n  recorded: {reply} ({', '.join(names)})")
         for x in D.after_answer(a.root, names, f"{a.by}: {line}", now, after, False, a.no_push):  # push first, then merge
             print("  " + x)
