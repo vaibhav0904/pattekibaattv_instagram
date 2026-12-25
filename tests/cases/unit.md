@@ -1,6 +1,6 @@
 # Unit cases: one piece at a time
 
-Last updated: 24 Dec 2026 · U-J8 the nightly update is right and plain · 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
+Last updated: 25 Dec 2026 · U-J9 no untrue or empty message · 24 Dec 2026 · U-J8 the nightly update is right and plain · 23 Dec 2026 · review 9: U-J4's order and before/after check (R9-12) · review 8: U-B2's evidence goes to `viewer/EVIDENCE.md`, checked through the host's hooks (R8-04) · review 7: U-I3 on topic ids and line scores (`score_lines.py`) · U-L1: an `AGENTS.md` or rule-page change arrives only as a proposal, and is dated (review 7, R7-17) · 22 Dec 2026 · no browser on the host: insights are read on the computer (founder, 22 Dec) · first version, for the founder's review
 
 These cases test a single page, script or job on its own, for the stories the rehearsal (`rehearsal.md`) does not fully reach. Most run on the made-up data in `../fixtures/`; the cases marked **real** run on the real 53 reels once they are in the ledger, and the cases marked **live** can only run in Phase C, on real Instagram.
 
@@ -306,6 +306,15 @@ Checks: **[auto]** a script decides; **[read]** you or a second fresh agent deci
 - **Expect:**
   - [auto] each page has the headline band in the colour for its kind, a labelled section for each of the four parts, a reel card per reel and a "What you need to do" box; the plain text holds the same words
   - [read] on a phone-sized screen each page reads clearly
+
+### U-J9 · The host's AI sends nothing untrue about a reel's posting, and no empty message
+
+- **Stories:** J1, J5
+- **Given:** a sandbox at 09:00 on Fri 11 Jan 2030, with a posted reel and one that waits; the two messages of 25 Dec 2026 written again for them
+- **Do:** `_tools/outbox.py add` and `notice`
+- **Expect:**
+  - [auto] a ping saying no ping is needed is refused; a ping and a change notice calling a reel live before it posts are refused, with the reason
+  - [auto] the same words about a reel that has posted go out, and so does "not live yet"
 
 ### U-J8 · The nightly update is right and plain
 

@@ -191,6 +191,8 @@ def audit(root, now, ref="HEAD", hours=24):
         when, who, s, parents = (subj.split("\t") + ["", "", "", ""])[:4]
         if c in comp:
             continue  # the computer's own commit (or merge): it carries his yes, given at the desk or in his chat
+        if c not in merges and any(approved(n, t) for n, t in via.get(c, [])):
+            continue  # a plain merge inside a pull request he approved (the branch brought up to date): part of what he saw
         if len(parents.split()) >= 2:  # a merge, with its own changes against its first parent (R11-04)
             n, t = merges.get(c, (None, None))
             if n and approved(n, t):

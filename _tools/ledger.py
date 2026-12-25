@@ -629,10 +629,15 @@ def apply_events(led, root, now):
         lines.append(f"ignored {i}: {why}")
     for b in st["broken"]:
         lines.append(f"broken {b}: does not read as an event")
+
+    def mended(e):  # the same reel's job worked later: an agent reading this page must not tell it as a failure (25 Dec 2026)
+        good = st["films"].get(e["film"], {}).get("last_good")
+        return bool(good and (good["at"], good["id"]) > (e["at"], e["id"]))
     summary = {"refused": refused, "approved": {f: s["yes"]["at"] for f, s in st["films"].items() if s["yes"]},
                "held": st["held"], "ignored": st["ignored"], "broken": st["broken"],
                "away": [{"from": (e.get("detail") or {}).get("from"), "to": (e.get("detail") or {}).get("to"), "id": e["id"]} for e in st["away"]],
-               "failed": [{"film": e["film"], "at": e["at"], "detail": e.get("detail"), "id": e["id"]} for e in st["failed"]],
+               "failed": [{"film": e["film"], "at": e["at"], "detail": e.get("detail"), "id": e["id"]}
+                          for e in st["failed"] if not mended(e)],
                "rule_yes": [e["film"] for e in st["rule_yes"]], "rule_no": [e["film"] for e in st["rule_no"]],
                "list_yes": [{"at": e["at"], "detail": e.get("detail")} for e in st["list_yes"]],
                "last_computer_event": st["last_computer_at"]}

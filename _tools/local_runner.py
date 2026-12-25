@@ -124,7 +124,12 @@ def waiting_to_post(root):
 
 def make_work(root):
     shelf = os.path.join(root, "studio", "shelf")
-    n = len([d for d in os.listdir(shelf) if os.path.isdir(os.path.join(shelf, d))]) if os.path.isdir(shelf) else 0
+    # a reel booked on Instagram keeps its file until it is live, but it no longer waits (25 Dec 2026: three booked reels
+    # and one waiting read as a full shelf, so nothing new was made)
+    import events as EV
+    import posting as P
+    evs = EV.read_all(root)[0]
+    n = len([d for d in os.listdir(shelf) if os.path.isdir(os.path.join(shelf, d)) and not P.scheduled_now(evs, d)]) if os.path.isdir(shelf) else 0
     import week_page as WP
     req = WP.open_request(root)  # an open row, not the words: the table's own heading said "Make requests" (review 19)
     if n < 4:

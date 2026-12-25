@@ -90,6 +90,27 @@ def how_to_decide(after):
     return "Tell Claude in the project chat yes or no, and which change you mean; Claude writes your answer down and makes it. Replying to this email does nothing."
 
 
+LIVE = re.compile(r"\b(?:is|are|was|went|now) (?:now )?(?:live|posted|published)\b|\bwent up\b", re.I)
+NO_NEWS = re.compile(r"\bno (?:ping|message|notice|update) (?:is |was )?needed\b|\bnothing to (?:report|tell)\b", re.I)
+REEL = re.compile(r"\b[A-Z]{1,2}\d{2,3}[a-z]?\b")
+
+
+def not_true(root, text):
+    """Why a message an AI job wrote may not go to him, or None (25 Dec 2026: "the follow-up reel is now live" of a reel
+    booked for 28 Dec, and a ping that said no ping was needed). It checks only these two things, not every claim."""
+    if NO_NEWS.search(text):
+        return "it says that there is nothing to say: send nothing instead"
+    import ledger as L
+    row = {r["film"]: r for r in L.Ledger(root).rows}
+    head = REEL.findall((text.strip().splitlines() or [""])[0])
+    for part in re.split(r"(?<=[.!?;])\s+|\n", text):
+        if LIVE.search(part) and not re.search(r"\bnot\b|\bnothing\b|\bonce\b|\buntil\b|\bwhen\b", part, re.I):
+            for f in REEL.findall(part) or head:
+                if f in row and row[f].get("status") not in ("released", "confirmed"):
+                    return f"it says {f} is live, but {f} has not been posted (its status is {row[f].get('status')})"
+    return None
+
+
 def notice(root, now, page, before, after, because, status, matters=""):
     when = now.strftime("%Y-%m-%d %H:%M")
     if status == "waiting" and is_make_request(after):
@@ -105,6 +126,9 @@ def notice(root, now, page, before, after, because, status, matters=""):
     text = (f"{head}\n\nWhat happened: {after} (before: {before or 'nothing'}). Changed on {now:%a %d %b, %H:%M}; "
             f"written in {page}.\n\nWhy it matters: {matters or 'it changes what the system plans or believes from now on.'}"
             f"\n\nWhat it is based on: {because}\n\nWhat you need to do: {todo}")
+    bad = not_true(root, "\n".join((head, after, because, matters)))  # the job's own words, not the fixed sentences
+    if bad:
+        raise SystemExit("outbox: not sent: " + bad)
     # a notice that needs his yes waits for his return while he is away (week/SWAP.md); one that is only for information is sent
     rid = add(root, now, "notice", "ping" if status != "done" and is_away(root, now) else "whatsapp", text)
     p = os.path.join(root, "reports", "CHANGES.md")
@@ -286,6 +310,9 @@ def main():
     elif args.cmd == "add":
         if args.kind == "update" and args.channel != "nightly" and "nightly update" in (args.text.strip().splitlines() or [""])[0].lower():
             raise SystemExit("outbox: the nightly update goes only through `_tools/nightly.py send`, which checks it first")
+        bad = not_true(args.root, args.text) if args.channel != "nightly" and args.kind != "alarm" else None
+        if bad:
+            raise SystemExit("outbox: not sent: " + bad)
         print("added", add(args.root, now, args.kind, args.channel, args.text))
     elif args.cmd == "changes-check":
         probs = changes_problems(args.root)

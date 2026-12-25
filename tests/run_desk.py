@@ -226,6 +226,17 @@ def case_r89(scr):
           "by 'chat' written on the 'host' machine" in out and "T010" not in st["approved"], out[-300:])
     check("R89 a 'whatsapp' yes is ignored and reported while no WhatsApp gateway exists",
           "no WhatsApp gateway exists yet" in out, out[-300:])
+    # a failure that was put right later is no failure any more (S035g, 24 Dec 2026: the nightly's AI told it again)
+    sys.path.insert(0, os.path.join(sb, "_tools"))
+    import events as E
+    DT = __import__("datetime").datetime
+    failed = lambda: [x["film"] for x in json.load(open(os.path.join(sb, "data", "events", "STATE.json"), encoding="utf-8"))["failed"]]  # noqa: E731
+    E.write(sb, DT(2030, 1, 11, 9), "computer", "failed", "T009", "posting", detail={"step": "move to Drafts"})
+    apply(sb, "2030-01-11 09:01")
+    one = failed()
+    E.write(sb, DT(2030, 1, 11, 9, 3), "computer", "unscheduled", "T009", "posting", detail={"to": "drafts"})
+    apply(sb, "2030-01-11 09:05")
+    check("R89 a job's failure is on STATE.json until the same reel's job works, and then no more", "T009" in one and "T009" not in failed(), one)
 
 
 def chat(sb, lines, now, shared="", by="chat", words=None):
