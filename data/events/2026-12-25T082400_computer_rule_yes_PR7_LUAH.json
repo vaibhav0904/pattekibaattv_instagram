@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25T082400_computer_rule_yes_PR7_LUAH.json",
+ "type": "rule_yes",
+ "film": "PR7",
+ "at": "2026-12-25 08:24",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR7",
+ "detail": {
+  "head": "d6af0052306a60f19941d78fc67652599f9dbdbe"
+ }
+}
