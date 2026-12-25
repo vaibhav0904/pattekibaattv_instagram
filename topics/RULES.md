@@ -1,6 +1,6 @@
 # Topic rules
 
-Last updated: 23 Dec 2026 · a 4 or 5 on why now cites his year (case R81) · 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
+Last updated: 25 Dec 2026 · a test series has its own bar: Thele Ka MBA at 24, 4 to 17 Jan (founder) · 23 Dec 2026 · a 4 or 5 on why now cites his year (case R81) · 22 Dec 2026 · what counts as fresh evidence for a stale topic (batch 6) · a down payment on a loan purchase is a debt topic (founder) · 21 Dec 2026 · first version, from the proposal (sections 4.3 to 4.5) · owner: the founder
 
 ## The three kinds of reel
 
@@ -50,6 +50,14 @@ Each line is scored 1 to 5. **Each score cites evidence:** a search trend, a rea
 | 7 | Follow for more | A stranger would expect ten more reels like this, for him |
 
 **27 or more: made. 21 to 26: reworked. Under 21: dropped.** These are starting values. The monthly review checks each line against results and may propose new weights.
+
+**A test series has its own bar (founder, 25 Dec 2026: "Test at bar 24").** One series at a time may be named here as a test. Its topics are made at 24 or more, not 27. Everything else stays: every filter above, no debt topics, both gates at 18 of 24, two sources for each fact. A test reel shown to the founder says "under 27: test series" beside its scores.
+
+| Test series | Kind | Bar | Runs | How many | Decided |
+|---|---|---|---|---|---|
+| Thele Ka MBA: a business lesson from the momo cart, his own first rupees, no loan | `ambition` | 24 of 35 | Reels posted 4 Jan to 17 Jan 2027 | At most 2 a week, in the ambition slots of `week/PLAN.md`; an ambition slot with no such reel takes a money reel at 27 or more | At the review after its last reel has 7-day numbers, on followers and views against the usual reel. Until the founder decides, the bar goes back to 27 on 18 Jan 2027 |
+
+Why: the bar of 27 was set on salary and PF reels. Lines 1 (in his month) and 6 (why now) hold a business topic to 23 to 26 whatever its quality, so only real numbers can say whether the series earns slots.
 
 ## What every topic carries
 
