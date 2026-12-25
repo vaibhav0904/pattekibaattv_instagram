@@ -122,3 +122,8 @@ id,applied_at,result
 2026-12-25T175400_computer_yes_S212_LDGS.json,2026-12-25 18:00,applied
 2026-12-25T175400_computer_yes_S213_SEQZ.json,2026-12-25 18:00,applied
 2026-12-25T175400_computer_yes_S214_HBFT.json,2026-12-25 18:00,applied
+2026-12-25T180700_computer_scheduled_S212_XMQJ.json,2026-12-25 18:15,applied
+2026-12-25T181100_computer_scheduled_S213_RWZZ.json,2026-12-25 18:15,applied
+2026-12-25T181300_computer_scheduled_S214_UOQX.json,2026-12-25 18:15,applied
+2026-12-25T181400_computer_unscheduled_S078_RAKS.json,2026-12-25 18:15,applied
+2026-12-25T181500_computer_unscheduled_S035l_KCNP.json,2026-12-25 18:15,applied
