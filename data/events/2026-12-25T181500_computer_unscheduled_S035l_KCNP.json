@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-25T181500_computer_unscheduled_S035l_KCNP.json",
+ "type": "unscheduled",
+ "film": "S035l",
+ "at": "2026-12-25 18:15",
+ "machine": "computer",
+ "by": "posting",
+ "detail": {
+  "to": "drafts",
+  "slot": "2027-01-03 12:00",
+  "for": "S213",
+  "draft_yes": "2026-12-25T175400_computer_draft_yes_S035l_NOPL.json",
+  "why": "old booked reel replaced, with the founder's DRAFT at the desk",
+  "run_started": "2026-12-25 17:45"
+ }
+}
