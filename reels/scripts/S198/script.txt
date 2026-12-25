@@ -1,0 +1,17 @@
+S198 · "OTP de diya, ₹20,000 gaye" (TB-08 reworked around RBI's new rule from 1 Jan 2027) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: ₹0 back → ₹17,000 back), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-10 (sending it makes the sender look kind), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after the last line.
+
+s01_kalu: [panicked] ओटीपी दे दिया, बीस हज़ार गए!
+s02_kalu: [worried] गलती मेरी थी! बैंक एक रुपया नहीं देगा!
+s03_chinki: रुक। फ्रॉड हुए कितने दिन हुए?
+s04_kalu: [panicked] आज ही! बोला, केवाईसी बंद हो जाएगा!
+s05_chinki: [teasing] और तू मान गया? नहाने को बोलूँ, तो सबूत माँगता है!
+s06_kalu: [sheepish] वो... उसने मुझे सर बोला था!
+s07_nana: ठगे गए, तब भी रास्ता है। एक जनवरी से आरबीआई का नया नियम। छोटे फ्रॉड में, नुकसान का पचासी प्रतिशत तक वापस।
+s08_chinki: बीस हज़ार में से सत्रह हज़ार! ज़्यादा से ज़्यादा पच्चीस हज़ार।
+s09_kalu: [curious] और करना क्या है?
+s10_nana: पाँच दिन के अंदर, बैंक और उन्नीस सौ तीस, दोनों को बताइए।
+s11_kalu: [happy] मतलब पैसा डूबा नहीं, रस्सी मिल गई!
+
+Tags: reels/scripts/S198/tags.json.
