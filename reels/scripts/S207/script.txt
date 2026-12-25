@@ -1,0 +1,16 @@
+S207 · "Salary ₹1,200 kam aayi: PF mein kya badla?" (the old booking S082, The cinema combo, belongs to the price-trick group that `topics/BANK.md` dropped, so this topic takes the number and the slot) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (a payslip and PF topic), P-03 (overturn the fear: money gone → doubled in his name), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: how much PF was cut?), P-10 (sent to a colleague with the same slip), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] सैलरी बारह सौ कम आई! पैसा कहाँ गया?
+s02_chinki: रुक। स्लिप में PF कितना कटा?
+s03_kalu: [panicked] पहले अठारह सौ, अब सीधे तीन हज़ार! हर महीने पैसा गायब!
+s04_chinki: [teasing] गायब तो मेरे समोसे हुए थे, तेरे पेट में!
+s05_kalu: [sheepish] वो... बस चखे थे!
+s06_nana: पैसा गायब नहीं, तेरे PF में गया है। सितंबर से, PF की सीमा पच्चीस हज़ार हो गई।
+s07_chinki: और कंपनी को भी, बारह सौ ज़्यादा डालने हैं! चौबीस सौ हर महीने, तेरे नाम!
+s08_kalu: [curious] कंपनी अपना हिस्सा, मुझसे काट ले तो?
+s09_nana: वो तेरी कटौती नहीं है। स्लिप में देखो, सिर्फ़ तुम्हारा हिस्सा कटा हो।
+s10_kalu: [happy] मतलब पैसा कटा नहीं, जुड़ रहा है!
+
+Tags: reels/scripts/S207/tags.json.
