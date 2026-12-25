@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T182100_computer_scheduled_S215_WGRF.json",
+ "type": "scheduled",
+ "film": "S215",
+ "at": "2026-12-25 18:21",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:9ebffacf731f1547259c7bd01d1bfad10301609d43bcf9a791580651db40ede2",
+ "caption_fp": "sha256:3e53e71b4b1ee72b20924474cf661904174e5af0b94a05ae5175783abb7142e1",
+ "cover_fp": "sha256:ce32b260a643b38aa0e2437790e64021a419bd994371a1b2427225bb6e32a4c4",
+ "detail": {
+  "slot": "2027-01-05 12:00",
+  "run_started": "2026-12-25 17:45"
+ }
+}
