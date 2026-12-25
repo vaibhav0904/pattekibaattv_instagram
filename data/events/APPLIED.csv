@@ -72,3 +72,5 @@ id,applied_at,result
 2026-12-25T115311_computer_made_S206_EIGB.json,2026-12-25 12:00,applied
 2026-12-25T115400_computer_draft_yes_S080_UWWL.json,2026-12-25 12:00,applied
 2026-12-25T115400_computer_yes_S206_YWLF.json,2026-12-25 12:00,applied
+2026-12-25T120300_computer_scheduled_S206_RDKU.json,2026-12-25 12:05,applied
+2026-12-25T120300_computer_unscheduled_S080_OERW.json,2026-12-25 12:05,applied
