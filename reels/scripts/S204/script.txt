@@ -1,0 +1,16 @@
+S204 · "ITR nahi bhari, ₹20,000 refund gaya?" (the old booking S074, Shrinkflation, could not honestly reach 27 (its price-trick group is dropped in `topics/BANK.md`), so this topic takes the number and the slot) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (tax cut from pay, weakly), P-03 (overturn the fear: refund gone → alive until 31 December), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: was TDS cut?), P-10 (sent to the friend who keeps saying tomorrow), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] बीस हज़ार का रिफ़ंड गया! ITR की तारीख़ निकल गई!
+s02_chinki: रुक। तेरा TDS कटा था?
+s03_kalu: [panicked] हाँ! और अगस्त से रोज़ सोच रहा हूँ, कल भरूँगा!
+s04_chinki: [teasing] तेरा कल तो, पाँच महीने से चल रहा है!
+s05_kalu: [sheepish] वो... कल छुट्टी थी!
+s06_nana: रिफ़ंड अभी ज़िंदा है। इकतीस दिसंबर तक, देर वाली ITR भर सकते हो।
+s07_chinki: कमाई पाँच लाख तक, तो लेट फ़ीस एक हज़ार. बाकी उन्नीस हज़ार तेरे!
+s08_kalu: [curious] और इकतीस के बाद?
+s09_nana: फिर रिफ़ंड का आम रास्ता बंद। और भरकर, तीस दिन में वेरिफ़ाई भी करना।
+s10_kalu: [happy] मतलब पैसा गया नहीं! कल नहीं, आज भरूँगा!
+
+Tags: reels/scripts/S204/tags.json.

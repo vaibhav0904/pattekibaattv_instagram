@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T113027_computer_made_S204_SQBG.json",
+ "type": "made",
+ "film": "S204",
+ "at": "2026-12-25 11:30",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:6d52493ed16c6a8933d225748622eecea69570afd0fd0cf26afadab70abdd816",
+ "caption_fp": "sha256:b01dc6382406f773cf9884d8c8cd2a3b43a14b6f763e767047e67807f6702873",
+ "cover_fp": "sha256:cf8ec00dcd74e6d608b658dd677ebdf3b8149aacfe09ceb3f13e5728be0d03a1"
+}
