@@ -1,6 +1,6 @@
 # The agent
 
-Last updated: 24 Dec 2026 · the old system's booked reels post on their own until 3 Jan, never a surprise (founder) · 23 Dec 2026 · GOLIVE.md, the old jobs and the switch (review 7) · `SECRETS.md`, every secret by name and where it lives (review 7, R7-32) · `local/RUNNER.md`, the local runner (R7-33) · 22 Dec 2026 · the scouting job added (batch 4) · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
+Last updated: 25 Dec 2026 · STANDING.csv · 24 Dec 2026 · the old system's booked reels post on their own until 3 Jan, never a surprise (founder) · 23 Dec 2026 · GOLIVE.md, the old jobs and the switch (review 7) · `SECRETS.md`, every secret by name and where it lives (review 7, R7-32) · `local/RUNNER.md`, the local runner (R7-33) · 22 Dec 2026 · the scouting job added (batch 4) · a verdict that moves nothing sends no notice (batch 3) · no browser on the host: insights are read on the computer (founder, 22 Dec) · anything that costs money needs his yes (founder, 22 Dec) · messages go through the one outbox, `_tools/outbox.py` · one-writer sync (founder's yes, 22 Dec): the computer records events, the host writes shared files; all approvals at the desk
 
 What the agent does, when, and what it may never do.
 
@@ -11,6 +11,7 @@ What the agent does, when, and what it may never do.
 | `jobs/<job>.md` | One file per hosted job: daily, early-read, readings, graph, verdict, weekly, scouting, monthly, nightly, change-notice, pings, questions | Founder |
 | `local/<job>.md` | Jobs on the founder's computer: making, the approval desk, posting, cleanup, hand reading; `local/RUNNER.md`, the runner that starts them by the clock | Founder |
 | `SYNC.md` | How the host and the computer share GitHub: who writes what, events, rule pages | Founder |
+| `STANDING.csv` | The founder's standing go-aheads: his words, the slots and dates they cover, on or off | Founder |
 | `GOLIVE.md` | Going live: the old system's real jobs with a recommendation each, the old booked reels' hand-over, the switch steps | Founder |
 | `HOSTING.md` | How the agent is set up on Agent37 (no secrets) | Founder |
 | `SECRETS.md` | Every secret by name only: what it is for, where it lives, who rotates it | Founder |
@@ -45,6 +46,7 @@ Each of these sends a change notice (`reports/FORMATS.md`), except routine re-ra
 - **A look moving forward:** swatch to pilot, test to house, house to retired.
 - **The cleanup list,** until the founder gives a standing yes.
 - **Moving an old booked reel to Drafts,** one slot at a time: `DRAFT <film>` at the desk, and only once its replacement is ready (`week/SWAP.md`).
+- **For the slots in `STANDING.csv`** the two above are already given: Claude shows him each finished reel and goes on unless he says no (founder, 25 Dec 2026).
 - **A new folder,** or a change to `AGENTS.md`.
 - **Anything that costs money:** a paid plan, a paid API or model, a paid tool. Proposed at the desk with its price and what it is for; never started before his yes (founder, 22 Dec 2026). Free options (for example his free Sarvam API access) are named beside it.
 
