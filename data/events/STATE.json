@@ -10,19 +10,7 @@
  "ignored": [],
  "broken": [],
  "away": [],
- "failed": [
-  {
-   "film": "S035g",
-   "at": "2026-12-24 17:16",
-   "detail": {
-    "step": "move to Drafts",
-    "slot": null,
-    "error": "expected: gone from Scheduled and in Drafts; found: in Drafts (updated 17:13) and no 12:00 booking in the Planner, but its old row still shows under Scheduled for 28 Dec 12:00, marked Failed to publish. S195 is not scheduled; the founder is asked",
-    "run_started": "2026-12-24 17:09"
-   },
-   "id": "2026-12-24T171600_computer_failed_S035g_PJKH.json"
-  }
- ],
+ "failed": [],
  "rule_yes": [
   "PR2",
   "PR1",
@@ -30,7 +18,8 @@
   "PR4",
   "PR5",
   "PR6",
-  "PR7"
+  "PR7",
+  "PR9"
  ],
  "rule_no": [],
  "list_yes": [
@@ -47,5 +36,5 @@
    }
   }
  ],
- "last_computer_event": "2026-12-25 08:59"
+ "last_computer_event": "2026-12-25 09:59"
 }
