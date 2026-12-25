@@ -1,6 +1,6 @@
 # Visual tests
 
-Last updated: 22 Dec 2026 · verdicts need 2 of 3 pairs (founder, 22 Dec) · 21 Dec 2026 · first version, from the build plan (Decision 6) · owner: the founder (the agent proposes)
+Last updated: 25 Dec 2026 · `ek-safar` in pilot (founder) · 22 Dec 2026 · verdicts need 2 of 3 pairs (founder, 22 Dec) · 21 Dec 2026 · first version, from the build plan (Decision 6) · owner: the founder (the agent proposes)
 
 ## Now
 
@@ -8,6 +8,7 @@ Last updated: 22 Dec 2026 · verdicts need 2 of 3 pairs (founder, 22 Dec) · 21 
 |---|---|
 | **House** (the default for new reels) | `madhubani` (founder, 6 Dec 2026) |
 | **In rotation** | `popup-kitaab` (allowed, not the default) |
+| **In pilot** | `ek-safar` (founder, 25 Dec 2026, in chat): one full reel, S196; it had no fixed-scene swatch, an 11-second sample was shown instead |
 | **In test** | none |
 | **Queued** | `flat-2d` against the house look: the first story reels in this look had the lowest skip rate (26.2% against 31.3%) |
 | **Retired** | `antigravity` (4 reels, 0 follows, 34.4% skip; replaced by Madhubani on 6 Dec 2026) |
