@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T182300_computer_scheduled_S216_QGHL.json",
+ "type": "scheduled",
+ "film": "S216",
+ "at": "2026-12-25 18:23",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:91c0c22ef026a9b35bcf111bccd0ee2811ae63312f4d3723cc279e78344d65df",
+ "caption_fp": "sha256:dd3c26615de98fa9935453a0271948fe5987bd76b4a9f6e512284546a27be58e",
+ "cover_fp": "sha256:0cb90e92523ee8403752a9343c802280b72dce9dff0f200547b28e5f0f0e85b7",
+ "detail": {
+  "slot": "2027-01-07 18:00",
+  "run_started": "2026-12-25 17:45"
+ }
+}
