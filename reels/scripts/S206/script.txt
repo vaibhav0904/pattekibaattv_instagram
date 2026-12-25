@@ -1,0 +1,16 @@
+S206 · "₹1 ka trial, ab ₹699 katenge?" (the old booking S080, Status quo bias, was a subscription lesson for everyone; this reel takes the number, the slot and the subscription, and gives a salaried viewer the rule and the way out) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: silent → must be told a day before), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: did you read the bank's message?), P-10 (sent to a friend who took a trial), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] एक रुपये का ट्रायल लिया, अब छह सौ निन्यानवे कटेंगे!
+s02_chinki: रुक। बैंक का मैसेज पढ़ा?
+s03_kalu: [panicked] कौन सा? फ़ोन में दो हज़ार मैसेज पड़े हैं! पैसा तो चुपचाप कट जाएगा!
+s04_chinki: [teasing] और उनमें से आधे, तूने ख़ुद को भेजे हैं!
+s05_kalu: [sheepish] वो... याद रखने के लिए!
+s06_nana: चुपचाप नहीं कट सकता। चौबीस घंटे पहले, बैंक को बताना पड़ता है।
+s07_chinki: कौन, कितना, कब! और रोकने का रास्ता भी। छह सौ निन्यानवे तेरे पास!
+s08_kalu: [curious] और ऐप ही डिलीट कर दूँ तो?
+s09_nana: उससे ऑटोपे बंद नहीं होता। अपने UPI ऐप में जाकर, ऑटोपे रद्द करो।
+s10_kalu: [happy] मतलब ऐप नहीं, ऑटोपे हटाना है!
+
+Tags: reels/scripts/S206/tags.json.
