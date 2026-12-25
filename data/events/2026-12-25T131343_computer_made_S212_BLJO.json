@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T131343_computer_made_S212_BLJO.json",
+ "type": "made",
+ "film": "S212",
+ "at": "2026-12-25 13:13",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:978aa76f34025068355b9e8aa79516fe647d0dd340c21671a43e6e7ba7d30428",
+ "caption_fp": "sha256:1b0450d7b43eb14f8c129f586036f7b63c707dd10e332aea89c9a0fe666104d8",
+ "cover_fp": "sha256:aafc921881ce11879336d37ef30a3fa351440e08c795521ed3db4a2d31590c04"
+}
