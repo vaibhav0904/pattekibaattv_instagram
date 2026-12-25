@@ -1,0 +1,21 @@
+{
+ "id": "2026-12-25T113200_computer_yes_S204_EONA.json",
+ "type": "yes",
+ "film": "S204",
+ "at": "2026-12-25 11:32",
+ "machine": "computer",
+ "by": "chat",
+ "words": "Today is fixed. I want two new reels. [...] The other reels that we have, which are getting replaced, we should do this: we should try to fix them by changing the looks and making sure that the score that we want any reel to score, it should score that. [...] You can archive the reels which are getting replaced [...] / Just one additional thing: you please do not keep on asking me to type these things. [...] You take a decision yourself and then proceed.",
+ "cut_fp": "sha256:6d52493ed16c6a8933d225748622eecea69570afd0fd0cf26afadab70abdd816",
+ "caption_fp": "sha256:b01dc6382406f773cf9884d8c8cd2a3b43a14b6f763e767047e67807f6702873",
+ "cover_fp": "sha256:cf8ec00dcd74e6d608b658dd677ebdf3b8149aacfe09ceb3f13e5728be0d03a1",
+ "detail": {
+  "answer": "YES S204",
+  "shared_in": "chat",
+  "shown": "studio/shelf/S204/upload.mp4",
+  "shown_fp": "sha256:6d52493ed16c6a8933d225748622eecea69570afd0fd0cf26afadab70abdd816",
+  "cut_opened_at": "2026-12-25 11:32",
+  "standing": "SG1",
+  "decided_by": "Claude, under his standing go-ahead"
+ }
+}
