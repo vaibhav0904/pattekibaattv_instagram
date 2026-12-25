@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T114058_computer_made_S205_XIKS.json",
+ "type": "made",
+ "film": "S205",
+ "at": "2026-12-25 11:40",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:56da9defca9056f5a5b79681e7d24c275731fc1c751e4b7b27942a2373851628",
+ "caption_fp": "sha256:69cacec28125532f184b926bc6420159ac52eab8270e4d4314ebb2d6fe5ef621",
+ "cover_fp": "sha256:92d71d2c837a15602a2ac91fc2bd37479dfff069af95d68273633b36ece7ebca"
+}

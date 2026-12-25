@@ -1,0 +1,16 @@
+S205 · "Ek saal ka contract khatam: ₹15,000 gratuity gayi?" (the old booking S035h, Momo cart: a Rs 10 price rise, could not honestly reach 27 for a salaried viewer, so this topic takes the number and the slot) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (a payslip and job topic), P-03 (overturn the fear: five years → one year), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: what does the letter say?), P-10 (sent to a friend on a contract), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] पंद्रह हज़ार की ग्रेच्युटी गई! पाँच साल पूरे नहीं हुए!
+s02_chinki: रुक। तेरे लेटर में क्या लिखा है?
+s03_kalu: [panicked] एक साल का कॉन्ट्रैक्ट! सब बोले, पाँच साल से पहले कुछ नहीं मिलता!
+s04_chinki: [teasing] पाँच साल? तू तो पाँच मिनट, एक कुर्सी पर नहीं बैठता!
+s05_kalu: [sheepish] वो... कुर्सी गरम थी!
+s06_nana: नियम बदल गया है। कंपनी ने तय समय के लिए रखा, तो एक साल काफ़ी है।
+s07_chinki: महीने के छब्बीस हज़ार, तो एक साल के पंद्रह हज़ार. पूरे तेरे!
+s08_kalu: [curious] और पक्की नौकरी हो तो?
+s09_nana: तो अब भी पाँच साल। इसलिए पहले, अपना लेटर देखो।
+s10_kalu: [happy] मतलब मेरा एक साल भी गिना जाएगा!
+
+Tags: reels/scripts/S205/tags.json.
