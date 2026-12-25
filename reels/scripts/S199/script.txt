@@ -1,0 +1,17 @@
+S199 · "Naukri chhodi, aakhri salary 45 din baad?" (new topic in place of TB-10, which could not reach 27 honestly: the last salary after leaving a job) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (salary topic: the last salary), P-03 (overturn the fear: 45 days → 2 working days), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-09 (a rule he will need again), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after the last line.
+
+s01_kalu: [panicked] नौकरी छोड़ी, तीस हज़ार अटक गए!
+s02_kalu: [worried] एचआर बोला, आख़िरी सैलरी पैंतालीस दिन बाद!
+s03_chinki: रुक। तेरा आख़िरी दिन कब था?
+s04_kalu: [panicked] शुक्रवार! और किराया सिर पर है!
+s05_chinki: [teasing] पैंतालीस दिन? इतने में तो तू तीन डाइट शुरू करके छोड़ देता है!
+s06_kalu: [sheepish] वो... चौथी सोमवार से है!
+s07_nana: अब नियम बदल गया है। नौकरी छोड़ें, या निकाले जाएँ, कमाई हुई सैलरी दो वर्किंग डे में।
+s08_chinki: शुक्रवार आख़िरी दिन था, तो तीस हज़ार मंगलवार तक, तेरी जेब में!
+s09_kalu: [curious] और ग्रेच्युटी?
+s10_nana: बनती है, तो तीस दिन में। उसका रास्ता अलग है।
+s11_kalu: [happy] मतलब सैलरी अटकी नहीं, बस दो दिन दूर है!
+
+Tags: reels/scripts/S199/tags.json.
