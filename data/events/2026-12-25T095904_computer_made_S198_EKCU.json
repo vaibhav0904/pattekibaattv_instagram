@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T095904_computer_made_S198_EKCU.json",
+ "type": "made",
+ "film": "S198",
+ "at": "2026-12-25 09:59",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:29b766f2aee637fd9342de2e0ffce463a42f2d66415f2563c79c02251ca74397",
+ "caption_fp": "sha256:af6269007454faa56608fe9954229b65ef6bd589fc1207adb73ecf3648f5861b",
+ "cover_fp": "sha256:c1ddabaef3417b707cb964d59ccb14c69927f9a6c2baffdbe942306a77598027"
+}
