@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-25T124900_computer_unscheduled_S066_IXSW.json",
+ "type": "unscheduled",
+ "film": "S066",
+ "at": "2026-12-25 12:49",
+ "machine": "computer",
+ "by": "posting",
+ "detail": {
+  "to": "drafts",
+  "slot": "2026-12-31 18:00",
+  "for": "S208",
+  "draft_yes": "2026-12-25T123500_computer_draft_yes_S066_IURO.json",
+  "why": "old booked reel replaced, with the founder's DRAFT at the desk",
+  "run_started": "2026-12-25 10:30"
+ }
+}
