@@ -667,3 +667,6 @@ What you need to do: nothing. This change is already made; it is for your inform
 2026-12-25T08:31-0046,2026-12-25 08:31,update,nightly,2026-12-25: no outside finding about what works was added to learning/PLAYBOOK.md today. No change notice sent.
 2026-12-25T08:32-0047,2026-12-25 08:32,update,nightly,"2026-12-25: corrected — the next milestone is 500 followers by 21 Jan 2027, not due today; no checkpoint notice needed."
 2026-12-25T08:45-0048,2026-12-25 08:45,update,ping,"The early-read job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-25-0846-early-read on GitHub. What went past the limit: REFUSED: agent/jobs/early-read.md is not on the early-read job's Writes list . Tell Claude in the project chat whether to keep it."
+2026-12-25T08:52-0049,2026-12-25 08:52,update,nightly,"verdict job 2026-12-25: late pull for S137 and S130; no pull was missed, both due today"
+2026-12-25T08:52-0050,2026-12-25 08:52,update,nightly,"verdict job 2026-12-25: S137 views 1,143 below usual, follows 0 below usual; S130 views 414 below usual, follows 0 below usual"
+2026-12-25T08:52-0051,2026-12-25 08:52,notice,nightly,verdict job 2026-12-25: S137 and S130 verdicts written; no belief moves; no 28-day change; no finished test
