@@ -638,6 +638,21 @@ def case_r93(scr):
           len(booked) == 8 and pl["unschedule"] == [] and pl["keep"] == [], f"{len(booked)} booked; {pl['unschedule']}")
     early = json.loads(run([*PY, os.path.join(sb, "_tools", "posting.py"), "plan", "--root", sb, "--now", "2030-01-10 17:55"]).stdout)
     check("(review 21) before its time a booked reel whose slot is on the week page is kept (T008, 18:00)", early["keep"] == ["T008"] and early["unschedule"] == [], str(early["keep"]))
+    # 25 Dec 2026: reels booked 8 to 13 days ahead were listed "unschedule", and the runner would have mailed him so
+    plan_at = lambda t: json.loads(run([*PY, os.path.join(sb, "_tools", "posting.py"), "plan", "--root", sb, "--now", t]).stdout)  # noqa: E731
+    far = plan_at("2030-01-02 10:30")  # T008's slot is 8 days ahead and on its week page
+    check("(25 Dec 2026) a reel booked further ahead than 7 days is kept, never listed to unschedule",
+          "T008" in far["keep"] and "T008" not in [u["film"] for u in far["unschedule"]], str(far["unschedule"])[:200])
+    wkp = os.path.join(sb, "week", "weeks", "2030-W02.md")
+    wtext = open(wkp, encoding="utf-8").read()
+    os.remove(wkp)
+    nopage = plan_at("2030-01-10 17:55")
+    check("(25 Dec 2026) a booked reel whose week has no page yet is kept", nopage["keep"] == ["T008"] and nopage["unschedule"] == [], str(nopage["unschedule"])[:200])
+    open(wkp, "w", encoding="utf-8", newline="\n").write("\n".join(x for x in wtext.split("\n") if "| T008 |" not in x))
+    off = plan_at("2030-01-10 17:55")
+    check("(25 Dec 2026) a booked reel its own week page no longer holds is still listed to unschedule",
+          [u["film"] for u in off["unschedule"]] == ["T008"], str(off["unschedule"])[:200])
+    open(wkp, "w", encoding="utf-8", newline="\n").write(wtext)
     for e in booked:  # without their `scheduled` events, T001 to T008 are reels with a yes and no slot due
         os.remove(e)
     shelf_yes = LR.waiting_to_post(sb)
