@@ -60,3 +60,6 @@ id,applied_at,result
 2026-12-25T110300_computer_unscheduled_S176_TJAV.json,2026-12-25 11:05,applied
 2026-12-25T110400_computer_draft_yes_S035e_PWCH.json,2026-12-25 11:05,applied
 2026-12-25T110400_computer_yes_S203_MDJX.json,2026-12-25 11:05,applied
+2026-12-25T110731_computer_made_S199_VQES.json,2026-12-25 11:15,applied
+2026-12-25T110900_computer_scheduled_S203_IHSN.json,2026-12-25 11:15,applied
+2026-12-25T110900_computer_unscheduled_S035e_TFXE.json,2026-12-25 11:15,applied
