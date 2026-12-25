@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T103800_computer_scheduled_S196_PUHQ.json",
+ "type": "scheduled",
+ "film": "S196",
+ "at": "2026-12-25 10:38",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:61c99ff34e46a9043dcc8359cae36601e9a2a43ca30cf4bb680c1cf09b35a757",
+ "caption_fp": "sha256:79681b541bde6f76420687c8536d8eb956d9f71025591ccbd54e65b70f0bec1b",
+ "cover_fp": "sha256:238e0e4f922fd4830c5e7d558577c6d7b4537ab8d5d76fa6817b5c4ebf34156c",
+ "detail": {
+  "slot": "2026-12-25 12:00",
+  "run_started": "2026-12-25 10:30"
+ }
+}
