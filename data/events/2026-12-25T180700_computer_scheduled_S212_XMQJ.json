@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T180700_computer_scheduled_S212_XMQJ.json",
+ "type": "scheduled",
+ "film": "S212",
+ "at": "2026-12-25 18:07",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:76a836c340a5581ddc4ae9a8329310008a3d621c2e0263d0686e0674904ab9a1",
+ "caption_fp": "sha256:72fef8b2b11833e0fff5b6d28c3a2483cd120861b8d6bcf9bdc3e0c1400d69bb",
+ "cover_fp": "sha256:bb05d46f40b1ba4ee9a41bdd7709c11b8b2b7752ea5306327f3bc6cf5b21d762",
+ "detail": {
+  "slot": "2027-01-02 18:00",
+  "run_started": "2026-12-25 17:45"
+ }
+}
