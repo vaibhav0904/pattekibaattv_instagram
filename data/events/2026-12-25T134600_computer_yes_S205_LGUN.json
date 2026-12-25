@@ -1,0 +1,21 @@
+{
+ "id": "2026-12-25T134600_computer_yes_S205_LGUN.json",
+ "type": "yes",
+ "film": "S205",
+ "at": "2026-12-25 13:46",
+ "machine": "computer",
+ "by": "chat",
+ "words": "Today is fixed. I want two new reels. [...] The other reels that we have, which are getting replaced, we should do this: we should try to fix them by changing the looks and making sure that the score that we want any reel to score, it should score that. [...] You can archive the reels which are getting replaced [...] / Just one additional thing: you please do not keep on asking me to type these things. [...] You take a decision yourself and then proceed.",
+ "cut_fp": "sha256:6ca523f63ef4e9bb2da86312b61a198bd7b38a952effe32df33401cd830c46ee",
+ "caption_fp": "sha256:dcf811769dd8540f25b495da857b73736acd8be9ed1c61218d3d3b0525f5481d",
+ "cover_fp": "sha256:92d71d2c837a15602a2ac91fc2bd37479dfff069af95d68273633b36ece7ebca",
+ "detail": {
+  "answer": "YES S205",
+  "shared_in": "chat",
+  "shown": "studio/shelf/S205/upload.mp4",
+  "shown_fp": "sha256:6ca523f63ef4e9bb2da86312b61a198bd7b38a952effe32df33401cd830c46ee",
+  "cut_opened_at": "2026-12-25 13:46",
+  "standing": "SG1",
+  "decided_by": "Claude, under his standing go-ahead"
+ }
+}
