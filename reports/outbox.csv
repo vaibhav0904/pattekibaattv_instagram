@@ -649,3 +649,20 @@ Why it matters: rules change only with your yes (agent/SYNC.md section 3). GitHu
 What it is based on: the branch's history of the last day on GitHub, read by _tools/rule_pages.py.
 
 What you need to do: tell Claude in the project chat whether to keep each change; it will undo the ones you do not want by a pull request."
+2026-12-25T08:31-0039,2026-12-25 08:31,update,nightly,"Sources 2026-12-25: read: Official releases: Income Tax Department, EPFO, RBI, NPCI, PIB, SEBI; News: Mint, Economic Times, Business Standard, Times of India, Reuters; Search trends; Large Indian money pages on Instagram; Comments on our own reels; Reels on other pages. Not reached: X (Twitter) (may need a login, which the host will not hold)."
+2026-12-25T08:31-0040,2026-12-25 08:31,update,nightly,"2026-12-25: the 08:00 pull exists (data/pulls/2026-12-25/). The ledger fill and scoreboard rebuild ran today (scoreboard/NOW.md date line 25 Dec 2026). No milestone checkpoint needed: followers 42, milestone 500 by 21 Jan 2027, half is 250; 42 is below 250, so the checkpoint notice is needed."
+2026-12-25T08:31-0041,2026-12-25 08:31,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Fri 25 Dec, 08:31; written in week/weeks/2026-W53.md.
+
+Why it matters: the follow-up reel is now live and the request is complete
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-25T08:31-0042,2026-12-25 08:31,update,nightly,"2026-12-25: bank re-ranked with TB-13 added. All unmade topics score below 27: highest is TB-03 at 26, then TB-08 at 26. No topic was reworked today because the rule says rework only when no unmade topic reaches 27, but we re-ranked anyway. The check_making.py bank check found 7 topics with scores but no evidence on all seven lines: TB-03, TB-08, TB-10, TB-07, TB-09, TB-11, TB-12. They stay unranked until evidence is added."
+2026-12-25T08:31-0043,2026-12-25 08:31,update,nightly,2026-12-25: trending.md has no candidates yet. No candidate passed the four-question gate. The page is dated today: 'Last updated: 25 Dec 2026 · no candidate passed today'.
+2026-12-25T08:31-0044,2026-12-25 08:31,update,nightly,2026-12-25: CALENDAR_CHECKS.md: January check not yet run this year (first run is first daily of January). No rows added.
+2026-12-25T08:31-0045,2026-12-25 08:31,ping,whatsapp,"2026-12-25 08:30: a trending reel candidate would bump the lowest-scored evergreen reel in its window. No candidate passed today, so no ping needed."
+2026-12-25T08:31-0046,2026-12-25 08:31,update,nightly,2026-12-25: no outside finding about what works was added to learning/PLAYBOOK.md today. No change notice sent.
+2026-12-25T08:32-0047,2026-12-25 08:32,update,nightly,"2026-12-25: corrected — the next milestone is 500 followers by 21 Jan 2027, not due today; no checkpoint notice needed."
