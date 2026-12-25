@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25T183000_host_void_S194_GCZS.json",
+ "type": "void",
+ "film": "S194",
+ "at": "2026-12-25 18:30",
+ "machine": "host",
+ "by": "ledger.py",
+ "detail": {
+  "voids": "2026-12-23T154300_computer_yes_S194_ZDAF.json",
+  "why": "re-cut after the yes"
+ }
+}

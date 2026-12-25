@@ -127,3 +127,12 @@ id,applied_at,result
 2026-12-25T181300_computer_scheduled_S214_UOQX.json,2026-12-25 18:15,applied
 2026-12-25T181400_computer_unscheduled_S078_RAKS.json,2026-12-25 18:15,applied
 2026-12-25T181500_computer_unscheduled_S035l_KCNP.json,2026-12-25 18:15,applied
+2026-12-25T181600_computer_yes_S215_MMAR.json,2026-12-25 18:30,applied
+2026-12-25T181600_computer_yes_S216_IFPC.json,2026-12-25 18:30,applied
+2026-12-25T181900_computer_unscheduled_S035k_FNKY.json,2026-12-25 18:30,applied
+2026-12-25T182100_computer_scheduled_S215_WGRF.json,2026-12-25 18:30,applied
+2026-12-25T182300_computer_scheduled_S216_QGHL.json,2026-12-25 18:30,applied
+2026-12-25T182600_computer_made_S194_RCXT.json,2026-12-25 18:30,applied
+2026-12-25T182600_computer_yes_S194_ZOGZ.json,2026-12-25 18:30,applied
+2026-12-25T182700_computer_scheduled_S194_ETOI.json,2026-12-25 18:30,applied
+2026-12-25T183000_host_void_S194_GCZS.json,2026-12-25 18:30,applied
