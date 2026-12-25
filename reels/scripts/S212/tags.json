@@ -14,13 +14,13 @@
  "camera": "layered-depth",
  "pace": "fast",
  "why_now": "yes",
- "title": "Loan ke saath zabardasti beema? Naya niyam",
+ "title": "Khaate ke saath zabardasti beema? Naya niyam",
  "topic_id": "S212",
- "topic_score": "28",
+ "topic_score": "27",
  "forecast_followers": "2",
  "forecast_reason": "P-03; the rule starts the day before",
  "tests_beliefs": "P-03;P-07;P-08;P-09;P-10;P-14",
- "length_s": "44",
+ "length_s": "45",
  "gate1": "21",
  "gate2": "21"
 }

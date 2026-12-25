@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T140307_computer_made_S212_NWEW.json",
+ "type": "made",
+ "film": "S212",
+ "at": "2026-12-25 14:03",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:76a836c340a5581ddc4ae9a8329310008a3d621c2e0263d0686e0674904ab9a1",
+ "caption_fp": "sha256:72fef8b2b11833e0fff5b6d28c3a2483cd120861b8d6bcf9bdc3e0c1400d69bb",
+ "cover_fp": "sha256:bb05d46f40b1ba4ee9a41bdd7709c11b8b2b7752ea5306327f3bc6cf5b21d762"
+}

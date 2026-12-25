@@ -1,16 +1,16 @@
-S212 · "Loan ke saath zabardasti beema?" (the old booking S035k, Momo cart: paying yourself a wage, was built for shop owners; this reel takes the number and the slot, and answers the fear at the loan desk in the first two days of the new rule) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
-Beliefs used: P-03 (overturn the fear: no insurance, no loan → a bank may not say that), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: did you say yes?), P-10 (sent to a friend or parent taking a loan), P-14 (a joke before the big idea)
+S212 · "Khaate ke saath zabardasti beema?" (the old booking S035k, Momo cart: paying yourself a wage, was built for shop owners; this reel takes the number and the slot, and answers the fear at the account desk on the second day of the new rule) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-03 (overturn the fear: no insurance, no account → a bank may not say that), P-07 (Kalu at the moment of the fear, fear number), P-08 (answer held past 10 s), P-09 (his own case: did you say yes?), P-10 (sent to a friend starting a job), P-14 (a joke before the big idea)
 Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
 
-s01_kalu: [panicked] लोन चाहिए, तो पहले बारह हज़ार का बीमा लो! बैंक वाला अड़ गया है!
+s01_kalu: [panicked] खाता खोलना है, तो पहले पाँच हज़ार का बीमा लो! बैंक वाला अड़ गया है!
 s02_chinki: रुक। तूने हाँ बोली क्या?
-s03_kalu: [panicked] बोलनी पड़ेगी! लोन रुका, तो बहन की शादी रुकेगी! और बीमा भी लोन में जुड़ जाएगा!
+s03_kalu: [panicked] बोलनी पड़ेगी! खाता नहीं खुला, तो नई नौकरी की सैलरी कहाँ आएगी? बीमा हर साल कटेगा!
 s04_chinki: [teasing] समोसे के साथ चटनी मिले, तब तो तू नहीं रोता!
 s05_kalu: [sheepish] वो... चटनी फ़्री होती है!
-s06_nana: एक जनवरी से, बैंक ऐसी शर्त नहीं लगा सकता। लोन अलग, बीमा अलग।
-s07_chinki: तेरी साफ़ हाँ के बिना, बीमा नहीं! और गलत बेचा, तो पूरे बारह हज़ार वापस!
+s06_nana: एक जनवरी से, बैंक ऐसी शर्त नहीं लगा सकता। खाता अलग, बीमा अलग।
+s07_chinki: तेरी साफ़ हाँ के बिना, बीमा नहीं! और गलत बेचा, तो पूरे पाँच हज़ार वापस!
 s08_kalu: [curious] और फ़ॉर्म में पहले से टिक लगा हो तो?
 s09_nana: वो टिक नहीं चलेगी। बीमा लेना भी हो, तो किसी भी कंपनी से ले सकते हो।
-s10_kalu: [happy] मतलब लोन मेरा, और मर्ज़ी भी मेरी!
+s10_kalu: [happy] मतलब खाता मेरा, और मर्ज़ी भी मेरी!
 
 Tags: reels/scripts/S212/tags.json.

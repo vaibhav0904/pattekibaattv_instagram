@@ -1,7 +1,7 @@
 beat,start_s,end_s,line,shot
-hook,0.00,3.90,"Kalu: लोन चाहिए, तो पहले बारह हज़ार का बीमा लो! बैंक वाला अड़ गया है!","a bazaar by an old bank, a loan form with the insurance box ticked, ₹12,000"
-worry,3.90,10.93,"Chinki: रुक। तूने हाँ बोली क्या? · Kalu: बोलनी पड़ेगी! लोन रुका, तो बहन की शादी रुकेगी! और बीमा भी लोन में जुड़ जाएगा!","did you say yes? fall through the form's seal into a forest; the loan stops, the sister's wedding stops, the insurance goes into the loan"
-joke,10.93,17.06,"Chinki: समोसे के साथ चटनी मिले, तब तो तू नहीं रोता! · Kalu: वो... चटनी फ़्री होती है!",the free chutney with a samosa; fall into the chutney
-answer,17.06,28.24,"Nana: एक जनवरी से, बैंक ऐसी शर्त नहीं लगा सकता। लोन अलग, बीमा अलग। · Chinki: तेरी साफ़ हाँ के बिना, बीमा नहीं! और गलत बेचा, तो पूरे बारह हज़ार वापस!","blueprint scales: from 1 January no such condition, loan in one pan, insurance in the other; gold wave: sold wrongly, ₹12,000 back"
-case,28.24,36.26,"Kalu: और फ़ॉर्म में पहले से टिक लगा हो तो? · Nana: वो टिक नहीं चलेगी। बीमा लेना भी हो, तो किसी भी कंपनी से ले सकते हो।","through the pillar's jewel to a lotus garden: the box ticked beforehand, and any company he likes"
-relief,36.26,40.50,"Kalu: मतलब लोन मेरा, और मर्ज़ी भी मेरी!","the bazaar again, the insurance box empty, stamped; keep card"
+hook,0.00,4.02,"Kalu: खाता खोलना है, तो पहले पाँच हज़ार का बीमा लो! बैंक वाला अड़ गया है!","a bazaar by an old bank, an account form with the insurance box ticked, ₹5,000"
+worry,4.02,11.47,"Chinki: रुक। तूने हाँ बोली क्या? · Kalu: बोलनी पड़ेगी! खाता नहीं खुला, तो नई नौकरी की सैलरी कहाँ आएगी? बीमा हर साल कटेगा!","did you say yes? fall through the form's seal into a forest; no account, no place for the salary, ₹5,000 every year"
+joke,11.47,17.67,"Chinki: समोसे के साथ चटनी मिले, तब तो तू नहीं रोता! · Kalu: वो... चटनी फ़्री होती है!",the free chutney with a samosa; fall into the chutney
+answer,17.67,28.83,"Nana: एक जनवरी से, बैंक ऐसी शर्त नहीं लगा सकता। खाता अलग, बीमा अलग। · Chinki: तेरी साफ़ हाँ के बिना, बीमा नहीं! और गलत बेचा, तो पूरे पाँच हज़ार वापस!","blueprint scales: from 1 January no such condition, account in one pan, insurance in the other; gold wave: sold wrongly, ₹5,000 back"
+case,28.83,36.85,"Kalu: और फ़ॉर्म में पहले से टिक लगा हो तो? · Nana: वो टिक नहीं चलेगी। बीमा लेना भी हो, तो किसी भी कंपनी से ले सकते हो।","through the pillar's jewel to a lotus garden: the box ticked beforehand, and any company he likes"
+relief,36.85,41.13,"Kalu: मतलब खाता मेरा, और मर्ज़ी भी मेरी!","the bazaar again, the insurance box empty, stamped; keep card"
