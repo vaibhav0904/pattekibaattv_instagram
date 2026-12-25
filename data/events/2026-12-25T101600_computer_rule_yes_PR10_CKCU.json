@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25T101600_computer_rule_yes_PR10_CKCU.json",
+ "type": "rule_yes",
+ "film": "PR10",
+ "at": "2026-12-25 10:16",
+ "machine": "computer",
+ "by": "chat",
+ "words": "yes PR10",
+ "detail": {
+  "head": "5c4c4e1c5f368c80790460939de45bc8a3b8096b"
+ }
+}
