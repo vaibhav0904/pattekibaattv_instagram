@@ -1,0 +1,21 @@
+{
+ "id": "2026-12-25T123500_computer_yes_S208_VMHI.json",
+ "type": "yes",
+ "film": "S208",
+ "at": "2026-12-25 12:35",
+ "machine": "computer",
+ "by": "chat",
+ "words": "Today is fixed. I want two new reels. [...] The other reels that we have, which are getting replaced, we should do this: we should try to fix them by changing the looks and making sure that the score that we want any reel to score, it should score that. [...] You can archive the reels which are getting replaced [...] / Just one additional thing: you please do not keep on asking me to type these things. [...] You take a decision yourself and then proceed.",
+ "cut_fp": "sha256:15a171d0bfb92762f6a08ee7da6405afaf08363f4e3d4007d868a827d503085e",
+ "caption_fp": "sha256:d056e83d9f4b9de52b47ad4c4f32eeb6bfb8503ef212ad339c68ff018da0911c",
+ "cover_fp": "sha256:96e1da1ee97ed1c4fa22a3bd7def415ffc7d979b30e60526b67f3d3288aebb2a",
+ "detail": {
+  "answer": "YES S208",
+  "shared_in": "chat",
+  "shown": "studio/shelf/S208/upload.mp4",
+  "shown_fp": "sha256:15a171d0bfb92762f6a08ee7da6405afaf08363f4e3d4007d868a827d503085e",
+  "cut_opened_at": "2026-12-25 12:35",
+  "standing": "SG1",
+  "decided_by": "Claude, under his standing go-ahead"
+ }
+}
