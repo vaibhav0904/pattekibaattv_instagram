@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T104800_computer_scheduled_S197_KTGU.json",
+ "type": "scheduled",
+ "film": "S197",
+ "at": "2026-12-25 10:48",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:31d46b41a750b63c7d81cfbc5e78217b687e52c12bff0056db317c0b617894ac",
+ "caption_fp": "sha256:63a53421c4693f6fa3acef3f5ec0e9c15ce528a333d204c86e45f13949cb5c7b",
+ "cover_fp": "sha256:e23ea7d7fc8b0b46ba506673e0eb642822abb7fff82687b61923e5352bde4cbb",
+ "detail": {
+  "slot": "2026-12-26 12:00",
+  "run_started": "2026-12-25 10:30"
+ }
+}
