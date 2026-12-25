@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-25T105154_computer_made_S202_MUWS.json",
+ "type": "made",
+ "film": "S202",
+ "at": "2026-12-25 10:51",
+ "machine": "computer",
+ "by": "making",
+ "cut_fp": "sha256:f74c35a2edcbf269d52a06a240f6fa8c7181fb1384cd9497920a7e411cb3447a",
+ "caption_fp": "sha256:d2e7cab8798980087a7df9beffed90506f01e42b93fa67d1f162b5df2fa87f42",
+ "cover_fp": "sha256:c7dad404d6e5b5e27632fbef9d6128ee9f0269674bfaece3a9a0fdddf5aacd7f"
+}

@@ -1,0 +1,16 @@
+S202 · "Pehli salary: ₹2,100 kisne kaate?" (the topic of S176, First salary: who took the tax?, remade) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (salary slip, tax and PF), P-03 (overturn the fear: tax ₹2,100 → tax ₹0), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-09 (his own case: his yearly salary), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] पहली सैलरी, और इक्कीस सौ टैक्स कट गया!
+s02_chinki: रुक। तेरी महीने की सैलरी कितनी है?
+s03_kalu: [panicked] पैंतीस हज़ार! हर महीने कटेगा, तो बचेगा क्या?
+s04_chinki: [teasing] सैलरी आने से पहले ही, तूने नौ लोगों को पार्टी बोल दी थी!
+s05_kalu: [sheepish] वो... दस। मैं ख़ुद को गिनना भूल गया!
+s06_nana: ये टैक्स नहीं है। नए टैक्स रिजीम में, साल की पौने तेरह लाख तक की सैलरी पर, टैक्स शून्य।
+s07_chinki: ये इक्कीस सौ तेरा पीएफ है। और उतना ही कंपनी ने डाला! बयालीस सौ, तेरे नाम!
+s08_kalu: [curious] और ये मुझे मिलेगा कब?
+s09_nana: नौकरी बदलो, तो साथ चलता है। ज़रूरत पर निकलता है, और ब्याज भी जुड़ता है।
+s10_kalu: [happy] मतलब कटा नहीं, मेरी गुल्लक में गया!
+
+Tags: reels/scripts/S202/tags.json.
