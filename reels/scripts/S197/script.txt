@@ -1,0 +1,17 @@
+S197 · "PF ka paisa 58 tak band?" (TB-03 reworked: from "loan ke badle PF advance" to "PF 58 tak band hai"; no loan in the reel) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (salary-slip topic: PF), P-03 (overturn the fear: all ₹2 lakh locked → only ₹50,000 stays), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-09 (a rule he will need again), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after the last line.
+
+s01_kalu: [panicked] पीएफ के दो लाख अट्ठावन तक बंद!
+s02_kalu: [worried] मेरा ही पैसा, और मैं छू भी नहीं सकता!
+s03_chinki: रुक। तेरी नौकरी को एक साल हुआ?
+s04_kalu: [panicked] तीन साल! पर ताला तो पूरे पैसे पर है!
+s05_chinki: [teasing] तूने हड्डी भी ऐसे ही गाड़ी थी। आज तक मिली?
+s06_kalu: [sheepish] वो... मैं नक्शा भी खा गया था!
+s07_nana: ताला पूरे पर नहीं, सिर्फ़ चौथाई पर है। बाकी तीन हिस्से, ज़रूरत पर निकल सकते हैं।
+s08_chinki: दो लाख में से डेढ़ लाख तक! पचास हज़ार वहीं, ब्याज के साथ।
+s09_kalu: [curious] और ज़रूरत मतलब?
+s10_nana: बीमारी, शादी, पढ़ाई, या घर। नौकरी चलते हुए भी।
+s11_kalu: [happy] मतलब पैसा जेल में नहीं, मेरी तिजोरी में है!
+
+Tags: reels/scripts/S197/tags.json.
