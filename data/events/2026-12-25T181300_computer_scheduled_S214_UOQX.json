@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T181300_computer_scheduled_S214_UOQX.json",
+ "type": "scheduled",
+ "film": "S214",
+ "at": "2026-12-25 18:13",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:db235d7538b45e49944f8da837d5ba58f139d58d3ae00533b719b0094edb1aaf",
+ "caption_fp": "sha256:2ac1834d8a1c3f613dc8f91b40d2793026545470dbbc59c045de366aa3187c37",
+ "cover_fp": "sha256:843b8bf2acd1d651b3d1e7904bf79916d486fdd22187e3da2e5ba7b6a6a6c5e6",
+ "detail": {
+  "slot": "2027-01-03 18:00",
+  "run_started": "2026-12-25 17:45"
+ }
+}
