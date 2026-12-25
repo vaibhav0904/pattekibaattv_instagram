@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-25T140300_computer_scheduled_S205_YHEJ.json",
+ "type": "scheduled",
+ "film": "S205",
+ "at": "2026-12-25 14:03",
+ "machine": "computer",
+ "by": "posting",
+ "cut_fp": "sha256:6ca523f63ef4e9bb2da86312b61a198bd7b38a952effe32df33401cd830c46ee",
+ "caption_fp": "sha256:dcf811769dd8540f25b495da857b73736acd8be9ed1c61218d3d3b0525f5481d",
+ "cover_fp": "sha256:92d71d2c837a15602a2ac91fc2bd37479dfff069af95d68273633b36ece7ebca",
+ "detail": {
+  "slot": "2026-12-30 12:00",
+  "run_started": "2026-12-25 10:30"
+ }
+}
