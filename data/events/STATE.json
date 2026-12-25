@@ -28,7 +28,8 @@
   "PR3",
   "PR4",
   "PR5",
-  "PR6"
+  "PR6",
+  "PR7"
  ],
  "rule_no": [],
  "list_yes": [
@@ -45,5 +46,5 @@
    }
   }
  ],
- "last_computer_event": "2026-12-24 19:26"
+ "last_computer_event": "2026-12-25 08:25"
 }

@@ -27,3 +27,6 @@ id,applied_at,result
 2026-12-24T173800_computer_unscheduled_S113_XNUH.json,2026-12-24 17:45,applied
 2026-12-24T173900_computer_scheduled_S193_TSYS.json,2026-12-24 17:45,applied
 2026-12-24T192600_computer_rule_yes_PR6_JDYL.json,2026-12-24 19:30,applied
+2026-12-25T082200_computer_look_pick_look_RPIW.json,2026-12-25 08:30,applied
+2026-12-25T082400_computer_rule_yes_PR7_LUAH.json,2026-12-25 08:30,applied
+2026-12-25T082513_computer_made_S196_MHXY.json,2026-12-25 08:30,applied
