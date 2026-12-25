@@ -1,6 +1,6 @@
 # Going live: the old jobs and the switch
 
-Last updated: 25 Dec 2026 · a pair for every old booked slot to 3 Jan · 25 Dec 2026 · S196 takes S035d's slot, 25 Dec 12:00, and a Christmas reel S177's, 18:00 (founder) · 24 Dec 2026 · S193 takes S113's slot, 29 Dec 18:00 (founder) · 23 Dec 2026 · every old-folder job deleted at his word (23 Dec 22:45) · the switch: 24 Dec; four old jobs off on 23 Dec 22:35 at his yes · the repeat filter knows the old booked reels: `week_page.py` reads the S194 line below (review 10, R10-06) · S194 is S116's natural replacement; step 9, day 1's checks (review 9, R9-12) · the two comment-reply jobs paused by Claude with the founder's yes; the status as of tonight; step 7 checked by `switch_list.py morning` (review 8, R8-09, R8-14) · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
+Last updated: 25 Dec 2026 · S199 takes S035j's slot, 2 Jan 12:00, in place of S211 (stopped: a debt topic) · 25 Dec 2026 · a pair for every old booked slot to 3 Jan · 25 Dec 2026 · S196 takes S035d's slot, 25 Dec 12:00, and a Christmas reel S177's, 18:00 (founder) · 24 Dec 2026 · S193 takes S113's slot, 29 Dec 18:00 (founder) · 23 Dec 2026 · every old-folder job deleted at his word (23 Dec 22:45) · the switch: 24 Dec; four old jobs off on 23 Dec 22:35 at his yes · the repeat filter knows the old booked reels: `week_page.py` reads the S194 line below (review 10, R10-06) · S194 is S116's natural replacement; step 9, day 1's checks (review 9, R9-12) · the two comment-reply jobs paused by Claude with the founder's yes; the status as of tonight; step 7 checked by `switch_list.py morning` (review 8, R8-09, R8-14) · first version: the old system's real jobs, found read-only on the founder's computer (review 7, R7-38); the switch steps; the old booked reels' hand-over (R7-39)
 
 The old system (`OtherLLMS\YouTube Channel`, read-only) makes and posts nothing new since 23 Dec 2026, but some of its jobs still run. This page lists every one, what it does, where it overlaps with this system, and Claude's recommendation. **Which jobs go off, and when, is the founder's decision** (stories Z2, Z6). Claude changes a scheduled task only with the founder's yes for that task, given in chat, and writes it in `decisions/LOG.md` (23 Dec 2026: the two comment-reply jobs, paused at his yes); otherwise the founder does each step himself.
 
@@ -52,12 +52,11 @@ The old system left 23 reels booked in Meta Business Suite from 23 Dec 2026 to 3
   - **S208 is S066's natural replacement** (31 Dec 2026 18:00)
   - **S209 is S035i's natural replacement** (1 Jan 2027 12:00)
   - **S210 is S120's natural replacement** (1 Jan 2027 18:00)
-  - **S211 is S035j's natural replacement** (2 Jan 2027 12:00)
+  - **S199 is S035j's natural replacement** (2 Jan 2027 12:00; the reel first planned here, S211 on loan recovery agents, was stopped on 25 Dec 2026 as a debt topic: `topics/RULES.md`, no debt topics)
   - **S212 is S035k's natural replacement** (2 Jan 2027 18:00)
   - **S213 is S035l's natural replacement** (3 Jan 2027 12:00)
   - **S214 is S078's natural replacement** (3 Jan 2027 18:00)
   - **S198 is S077's natural replacement** (26 Dec 2026 18:00, if S201 is not good enough)
-  - **S199 is S176's natural replacement** (27 Dec 2026 12:00, if S202 is not good enough)
 - These pairs are not always the same topics; the pairing only tells `_tools/week_page.py` which slot the new reel takes, and it goes in only after his `DRAFT` for the booked one.
 - **A replacement goes in only after his yes, per slot:** the reel is made and approved (`YES <film>`), the host puts it in the slot on the week page, the founder types `DRAFT <booked film>` at the desk, and posting moves the booked reel to Drafts and schedules the new one in the same run (`agent/local/posting.md`). A booked reel is never deleted.
 
