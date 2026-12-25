@@ -1,0 +1,7 @@
+beat,start_s,end_s,line,shot
+hook,0.00,2.38,"Kalu: आठ हज़ार का क्रिसमस वाउचर, टैक्स कटेगा!","Christmas courtyard, the ₹8,000 voucher, a tax stamp lands on it"
+worry,2.38,8.79,"Chinki: रुक। इस साल और कितने गिफ़्ट मिले? · Kalu: दिवाली पर छह हज़ार! सुना है, पाँच हज़ार से ऊपर सब पर टैक्स!","Chinki asks how many gifts this year; fall into the snow globe; two gift boxes stand over the old ₹5,000 line"
+joke,8.79,13.89,Chinki: और तूने तो सांता से भी बिल माँगा था! · Kalu: वो... वारंटी के लिए!,"Santa's bill unrolls, a warranty stamp; fall into Santa's sack"
+answer,13.89,24.50,"Nana: वो नियम पुराना है। अब साल के सारे गिफ़्ट मिलाकर, पंद्रह हज़ार से कम, तो टैक्स शून्य। · Chinki: छह और आठ, चौदह हज़ार। टैक्स, शून्य!","blueprint tree: the star is ₹15,000; ₹6,000 and ₹8,000 fill it to ₹14,000; gold wave"
+case,24.50,31.80,"Kalu: और कैश मिला तो? · Nana: कैश सैलरी है, उस पर टैक्स लगता है। छूट गिफ़्ट और वाउचर पर है।","fall into a bauble: two palace pavilions, cash is taxed, gifts are free"
+relief,31.80,36.27,"Kalu: मतलब सांता का पूरा गिफ़्ट, मेरा है!","home again, the whole ₹14,000 is his, keep card"

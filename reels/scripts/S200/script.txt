@@ -1,0 +1,16 @@
+S200 · "Christmas voucher par bhi tax?" (new topic for Christmas Day: tax on the office's Christmas gift voucher) · look ek-safar (one unbroken journey through painted worlds) · 25 Dec 2026
+Beliefs used: P-01 (salary topic: tax on what the office gives), P-03 (overturn the fear: tax on ₹14,000 of gifts → ₹0), P-07 (Kalu at the moment, fear number), P-08 (answer held past 10 s), P-09 (a limit he will need every Diwali and Christmas), P-14 (a joke before the big idea)
+Voices: Kalu, Chinki and Nana (studio/engine/production/sound/voice-settings.md), eleven_v4, hi, speed 1.1. The fixed ending (Darr vs Asal show line) is cut in after.
+
+s01_kalu: [panicked] आठ हज़ार का क्रिसमस वाउचर, टैक्स कटेगा!
+s02_chinki: रुक। इस साल और कितने गिफ़्ट मिले?
+s03_kalu: [panicked] दिवाली पर छह हज़ार! सुना है, पाँच हज़ार से ऊपर सब पर टैक्स!
+s04_chinki: [teasing] और तूने तो सांता से भी बिल माँगा था!
+s05_kalu: [sheepish] वो... वारंटी के लिए!
+s06_nana: वो नियम पुराना है। अब साल के सारे गिफ़्ट मिलाकर, पंद्रह हज़ार से कम, तो टैक्स शून्य।
+s07_chinki: छह और आठ, चौदह हज़ार। टैक्स, शून्य!
+s08_kalu: [curious] और कैश मिला तो?
+s09_nana: कैश सैलरी है, उस पर टैक्स लगता है। छूट गिफ़्ट और वाउचर पर है।
+s10_kalu: [happy] मतलब सांता का पूरा गिफ़्ट, मेरा है!
+
+Tags: reels/scripts/S200/tags.json.
