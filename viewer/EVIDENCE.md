@@ -12,3 +12,4 @@ A data page, not a rule page (agent/SYNC.md section 3): the host's verdict job a
 | What worries him | S123 | above usual | usual | for | 2026-12-24 |
 | What worries him | S137 | below usual | below usual | against | 2026-12-25 |
 | What worries him | S130 | below usual | below usual | against | 2026-12-25 |
+| What worries him | S186 | above usual | above usual | for | 2026-12-26 |
