@@ -2693,3 +2693,143 @@ Of the 14 newer reels, still in their first week: doing best so far S182 (3.0 ti
 
 What you need to do: nothing. This is for your information; it comes every morning after Instagram's numbers arrive.
 Instagram does not tell this system how many followers each reel brought. That number appears only where it was read by hand, so it is missing for most reels."
+2026-12-26T08:32-0190,2026-12-26 08:32,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0191,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:32-0192,2026-12-26 08:32,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0193,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0194,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0195,2026-12-26 08:30,ping,whatsapp,"Needs your decision: 4 things waiting for your yes (Sat 26 Dec 08:30)
+
+What is waiting for your yes, soonest deadline first:
+1. The reel S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, planned to post Mon 28 Dec at 18:00. Your yes is needed by Mon 28 Dec 14:00; without it the reel does not post.
+   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.
+   Type: YES S194   or   NO S194 shelf <why>
+2. The reel S198 · OTP de diya, ₹20,000 gaye? 5 din mein bank aur 1930 ko batao: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S198   or   NO S198 shelf <why>
+3. The reel S211 · Raat 10 baje recovery ka phone? Niyam kya hai: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S211   or   NO S211 shelf <why>
+4. A list of 21 finished-reel folder(s) on your computer that can be deleted, because those reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST 2026-12-25
+
+Also for your information:
+- Still true since 2026-12-23: No finished reel with your yes is waiting to be posted; those already booked on Instagram are not counted. The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
+2026-12-26T08:30-0196,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0197,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0198,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-26T08:30-0199,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0200,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0201,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0202,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0203,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0204,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0205,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0206,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-26T08:30-0207,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0208,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0209,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0210,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0211,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0212,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0213,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0214,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0215,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0216,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0217,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0218,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0219,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0220,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0221,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0222,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0223,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0224,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0225,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0226,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0227,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0228,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0229,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-26T08:30-0230,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0231,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0232,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0233,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0234,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0235,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0236,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0237,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0238,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0239,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0240,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0241,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-26T08:30-0242,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0243,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0244,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0245,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0246,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0247,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0248,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0249,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0250,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0251,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0252,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0253,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-26T08:30-0254,2026-12-26 08:30,update,nightly,Sources 2026-12-26: read: Large Indian money pages on Instagram; not reached: none
+2026-12-26T08:30-0255,2026-12-26 08:30,alarm,nightly,data/pulls/2026-12-26/ exists and is not empty
+2026-12-26T08:30-0256,2026-12-26 08:30,update,nightly,Trending: no candidate passed today
+2026-12-26T08:30-0257,2026-12-26 08:30,update,nightly,"Bank re-ranked: TB-10, TB-09, TB-11, TB-12 flagged for missing evidence; TB-04 to TB-08 kept; no topic scored 27 or more"
+2026-12-26T08:30-0258,2026-12-26 08:30,update,nightly,Milestone check: today is not a milestone due date
+2026-12-26T08:30-0259,2026-12-26 08:30,update,nightly,No outside finding about what works to add to learning/PLAYBOOK.md today
+2026-12-26T08:30-0260,2026-12-26 08:30,update,nightly,Topics BANK.md and TRENDING.md dated 2026-12-26
+2026-12-26T08:30-0261,2026-12-26 08:30,update,nightly,No shelf reel stale for 8 weeks; no dropped topic to clean
+2026-12-26T08:30-0262,2026-12-26 08:30,update,nightly,Playbook: no new guess added today
+2026-12-26T08:30-0263,2026-12-26 08:30,update,nightly,Today: no trending candidate passed; no make request; no ping to founder
+2026-12-26T08:30-0264,2026-12-26 08:30,update,nightly,"Daily run complete: pull checked, ledger filled, bank re-ranked, no trending pass, no milestone due"
+2026-12-26T08:30-0265,2026-12-26 08:30,notice,whatsapp,"Changed: S195 made and approved, follow-up lapsed
+
+What happened: S195 made and approved, follow-up lapsed (before: S182 follow-up request). Changed on Sat 26 Dec, 08:30; written in week/weeks/2026-W52.md.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: S195 was made and approved; the 48-hour deadline for S182's follow-up passed at 2026-12-25 08:00
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."

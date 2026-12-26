@@ -1,6 +1,6 @@
 # The evergreen bank
 
-Last updated: 25 Dec 2026 · added TB-13; re-ranked, order unchanged · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
+Last updated: 26 Dec 2026 · daily run; made, out of the ranking: TB-03 (S197), TB-08 (S198), TB-07 (S201); re-ranked, order unchanged · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
 
 Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made. 21 to 26: reworked. Under 21: dropped.**
 
@@ -10,13 +10,10 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 
 | Rank | ID | Topic: the fear → the real answer | Kind | Viewer · profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Status | Forecast |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | TB-03 | "Paise chahiye to personal loan hi rasta hai" → a PF advance for illness, marriage or a house is his own money, with no interest | money | salaried · What worries him | 3 | 3 | 4 | 4 | 5 | 2 | 5 | **26** | rework: keep it far from debt (P-04) | 1: P-01, against P-04 |
-| 2 | TB-08 | "UPI fraud ho gaya, paisa gaya" → reported within 3 working days, his loss can be zero (RBI) | money | salaried · What worries him | 3 | 4 | 4 | 5 | 5 | 2 | 3 | **26** | rework: the "unless you shared the OTP" case must not turn it into bad news (P-02) | 1: P-10 |
-| 3 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
-| 4 | TB-07 | "UPI fail hua, paisa kat gaya, wapas nahi aayega" → failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check) | money | salaried · What he does today | 5 | 4 | 3 | 4 | 4 | 2 | 3 | **25** | rework: facts to check | 0.5: no belief yet |
-| 5 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
-| 6 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
-| 7 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
+| 1 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
+| 2 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
+| 3 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
+| 4 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
 
 ## The evidence behind each score
 
@@ -57,3 +54,6 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 | TB-05 | "CTC 12 lakh, haath mein itna kam? Company kha gayi" → most of the gap is still his: both PF shares, gratuity; the tax is smaller than he fears | S194 | 5 | 5 | 4 | 5 | 4 | 4 | 5 | 32 |
 | TB-01 | "Job badli to purana PF phas gaya" → one UAN carries it; the transfer is online and the years count together | S195 | 3 | 4 | 4 | 5 | 5 | 3 | 5 | 29 |
 | TB-02 | "PF mein bas mera aur company ka paisa hai" → part of the company's share builds a pension from 58 (EPS) | S196 | 3 | 3 | 5 | 3 | 4 | 2 | 5 | 25 |
+| TB-03 | "Paise chahiye to personal loan hi rasta hai" → a PF advance for illness, marriage or a house is his own money, with no interest | S197 | 3 | 3 | 4 | 4 | 5 | 2 | 5 | 26 |
+| TB-08 | "UPI fraud ho gaya, paisa gaya" → reported within 3 working days, his loss can be zero (RBI) | S198 | 3 | 4 | 4 | 5 | 5 | 2 | 3 | 26 |
+| TB-07 | "UPI fail hua, paisa kat gaya, wapas nahi aayega" → failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check) | S201 | 5 | 4 | 3 | 4 | 4 | 2 | 3 | 25 |
