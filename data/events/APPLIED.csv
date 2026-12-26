@@ -136,3 +136,5 @@ id,applied_at,result
 2026-12-25T182600_computer_yes_S194_ZOGZ.json,2026-12-25 18:30,applied
 2026-12-25T182700_computer_scheduled_S194_ETOI.json,2026-12-25 18:30,applied
 2026-12-25T183000_host_void_S194_GCZS.json,2026-12-25 18:30,applied
+2026-12-26T174500_computer_listed_cleanup_SYCI.json,2026-12-26 18:00,applied
+2026-12-26T174500_computer_old_folder_none_ZMWI.json,2026-12-26 18:00,applied
