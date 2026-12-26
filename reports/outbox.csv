@@ -2695,3 +2695,21 @@ What you need to do: nothing. This is for your information; it comes every morni
 Instagram does not tell this system how many followers each reel brought. That number appears only where it was read by hand, so it is missing for most reels."
 2026-12-26T08:30-0190,2026-12-26 08:30,update,ping,"The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-26-0836-daily on GitHub. What went past the limit: REFUSED: 6 change notices added (limit 5) . Tell Claude in the project chat whether to keep it."
 2026-12-26T08:47-0191,2026-12-26 08:47,update,nightly,late: none
+2026-12-26T10:02-0192,2026-12-26 10:02,ping,whatsapp,"Needs your decision: 4 things waiting for your yes (Sat 26 Dec 10:02)
+
+What is waiting for your yes, soonest deadline first:
+1. The reel S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, planned to post Mon 28 Dec at 18:00. Your yes is needed by Mon 28 Dec 14:00; without it the reel does not post.
+   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.
+   Type: YES S194   or   NO S194 shelf <why>
+2. The reel S198 · OTP de diya, ₹20,000 gaye? 5 din mein bank aur 1930 ko batao: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S198   or   NO S198 shelf <why>
+3. The reel S211 · Raat 10 baje recovery ka phone? Niyam kya hai: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S211   or   NO S211 shelf <why>
+4. A list of 21 finished-reel folder(s) on your computer that can be deleted, because those reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST 2026-12-25
+
+Also for your information:
+- Still true since 2026-12-23: No finished reel with your yes is waiting to be posted; those already booked on Instagram are not counted. The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+- The daily job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-26-0836-daily on GitHub. What went past the limit: REFUSED: 6 change notices added (limit 5) . Tell Claude in the project chat whether to keep it.
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
