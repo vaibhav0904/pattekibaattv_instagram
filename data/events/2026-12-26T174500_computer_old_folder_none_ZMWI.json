@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-26T174500_computer_old_folder_none_ZMWI.json",
+ "type": "old_folder",
+ "film": "",
+ "at": "2026-12-26 17:45",
+ "machine": "computer",
+ "by": "old_folder.py",
+ "detail": {
+  "count": 1,
+  "changes": [
+   {
+    "path": "common/production/render/.heavy_lock/owner",
+    "kind": "changed",
+    "before": "2026-12-25 17:39",
+    "after": "2026-12-26 17:45"
+   }
+  ]
+ }
+}
