@@ -5,7 +5,7 @@ description: Use this when a reel is one unbroken journey: the camera follows on
 
 # ek-safar
 
-Last updated: 25 Dec 2026 · first version · status: **pilot** · owner: the founder (the making job and the agent propose changes, each with a change notice)
+Last updated: 26 Dec 2026 · S196's build scripts moved to `studio/engine/examples/` · 25 Dec 2026 · first version · status: **pilot** · owner: the founder (the making job and the agent propose changes, each with a change notice)
 
 **One line:** no cuts. We follow one ₹ leaf through a round opening into a new hand-painted world each time the story turns.
 
@@ -35,7 +35,7 @@ First film: S196 "PF se ₹2,083 gayab?". Not the house look: `madhubani` stays 
 
 ## Where the parts are (studio)
 
-`studio/engine/production/render/popup/src/films/S196.jsx`: `Dive` (the fall), `Paint`, `Rush`, `Hero` (the leaf) and the worlds. Copy it for a new film. Plate prompts: `studio/making/S196/paint.py`. The blueprint is the painting's own ink lines: `studio/making/LEAF1/prep.py`.
+`studio/engine/production/render/popup/src/films/S196.jsx`: `Dive` (the fall), `Paint`, `Rush`, `Hero` (the leaf) and the worlds. Copy it for a new film. Plate prompts: `studio/engine/examples/S196/paint.py`. The blueprint is the painting's own ink lines: `studio/making/LEAF1/prep.py`.
 
 ## Checklist for a finished reel
 

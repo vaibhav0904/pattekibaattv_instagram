@@ -1431,6 +1431,89 @@ def case_r103(scr):
 
 
 # ------------------------------------------------------------------ U-O8
+def uo8_space(scr):
+    """Founder, 26 Dec 2026: what is scheduled goes by itself; the shelf copy only once live with its link; under 3 GB."""
+    import events as EV
+    import ledger as LG
+    w = os.path.join(scr, "o8g")
+    H.rmtree(w)
+    films = {"T001": "scheduled", "T002": "shelf", "T003": "scheduled", "T004": "confirmed", "T005": "confirmed", "T006": "scheduled"}
+    for f in films:
+        for rel, n in ((f"studio/shelf/{f}/upload.mp4", 3000), (f"studio/shelf/{f}/cover.png", 300), (f"studio/making/{f}/out/full.mp4", 5000),
+                       (f"studio/comfy/output/pkb/{f}_tree_5_00001_.png", 200),
+                       (f"studio/engine/production/render/popup/public/madhubani/{f}/tree.jpg", 200), *((f"reels/scripts/{f}/{x}", 5) for x in LG.TEXT_FILES)):
+            os.makedirs(os.path.dirname(os.path.join(w, rel)), exist_ok=True)
+            open(os.path.join(w, rel), "wb").write(os.urandom(n))
+    outside = os.path.join(w, "keep", "T001", "out", "full.mp4")
+    write(outside, "not in studio")
+    rows = [{"film": f, "status": s, "confirmed_on": "2030-01-06" if s == "confirmed" else "",
+             "link": "https://www.instagram.com/reel/MADEUP/" if f == "T004" else ""} for f, s in films.items()]
+    write(os.path.join(w, "data", "ledger.csv"), ",".join(LG.COLUMNS) + "\n" + "".join(
+        ",".join(r_.get(c, "") for c in LG.COLUMNS) + "\n" for r_ in rows))
+
+    def ev(t, kind, film, **x):
+        n = f"{t.replace(' ', 'T').replace(':', '')}00_computer_{kind}_{film}_ABCD.json"
+        write(os.path.join(w, "data", "events", n), json.dumps({"id": n, "type": kind, "film": film, "at": t, "machine": "computer", **{"by": "posting.py", **x}}))
+
+    for f in films:
+        if f != "T005":  # an old reel, not made here: the engine keeps its pictures
+            ev("2030-01-06 12:00", "made", f)
+    for f in ("T001", "T003", "T006"):
+        cut = EV.fingerprint(os.path.join(w, "studio", "shelf", f, "upload.mp4"))
+        ev("2030-01-07 12:00", "scheduled", f, slot="2030-01-09 18:00", cut_fp=cut if f != "T003" else "sha256:" + "0" * 64)
+    ev("2030-01-07 12:30", "unscheduled", "T006", slot="2030-01-09 18:00")
+    has = lambda f, part: os.path.isdir(os.path.join(w, "studio", part, f))  # noqa: E731
+    pic = lambda f: os.path.isfile(os.path.join(w, "studio", "comfy", "output", "pkb", f + "_tree_5_00001_.png"))  # noqa: E731
+    cl = [*PY, os.path.join(HERE, "_tools", "cleanup.py"), "delete", "--root", w, "--now", "2030-01-07 14:30"]
+    r = run(cl)
+    check("no standing row and no desk yes: nothing goes, not even a scheduled reel's working files or pictures",
+          r.returncode != 0 and all(has(f, "making") and has(f, "shelf") and pic(f) for f in films), r.stderr.strip()[-160:])
+    eng = lambda f: os.path.isfile(os.path.join(w, "studio", "engine", "production", "render", "popup", "public", "madhubani", f, "tree.jpg"))  # noqa: E731
+    head = "id,status,said_on,from,to,covers,words\n"
+    write(os.path.join(w, "agent", "STANDING.csv"), head + 'SG2,on,2030-01-07,2030-01-07,,"cleanup: made up","made up"\n')
+    import answer as AN
+    check("answer.py cannot use the cleanup row for a yes to a reel", AN.standing(w, "SG2") is None)
+    r = run(cl)
+    out = r.stdout
+    check("under his standing row the scheduled reel T001's working files and pictures go; its shelf video and cover stay",
+          r.returncode == 0 and not has("T001", "making") and has("T001", "shelf") and not pic("T001") and not eng("T001"), out.strip()[-300:])
+    check("a finished reel that is not scheduled (T002), or was taken off again (T006), keeps its working files and is named WAIT",
+          has("T002", "making") and has("T006", "making") and pic("T002") and "WAIT   T002" in out and "WAIT   T006" in out, out.strip()[-300:])
+    check("a reel whose shelf video is not the cut that was scheduled (T003) is kept whole and said so",
+          has("T003", "making") and has("T003", "shelf") and pic("T003") and "not the cut that was scheduled" in out)
+    check("a live reel with its link (T004) goes whole; one with no link yet (T005) keeps its shelf copy",
+          not has("T004", "making") and not has("T004", "shelf") and not has("T005", "making") and has("T005", "shelf"))
+    check("the engine's pictures of a reel not made here (T005) stay: later films use some of them", eng("T005") and not eng("T004"))
+    check("nothing outside studio/ is touched, and the text files stay",
+          os.path.isfile(outside) and all(os.path.isfile(os.path.join(w, "reels", "scripts", f, x)) for f in films for x in LG.TEXT_FILES))
+    st = EV.state(w, set(films))
+    check("the working files' event is not taken for the reel's own deletion; the live reel's is",
+          st["films"]["T001"]["deleted"] is None and st["films"]["T004"]["deleted"] is not None)
+    os.makedirs(os.path.join(w, "studio", "making", "T001"))
+    ev("2030-01-07 15:00", "no", "cleanup", by="desk.py", words="NO LIST 2030-01-07", detail={"list_fp": "x"})
+    r = run(cl)
+    check("a NO on the cleanup given after the standing row stops it", r.returncode != 0 and has("T001", "making"), r.stderr.strip()[-120:])
+    # the 3 GB limit
+    import space as SP
+    g = os.path.join(scr, "o8size")
+    H.rmtree(g)
+    for f in ("T010", "T011"):
+        write(os.path.join(g, "studio", "making", f, "a.txt"), "x")
+    write(os.path.join(g, "studio", "making", "_dryrun", "a.txt"), "x")
+    check("space.py: with two reels in the making a third may not start, and one already started may go on",
+          SP.problem(g, "T012") is not None and SP.problem(g, "T010") is None and SP.problem(g) is None, SP.problem(g, "T012") or "")
+    old = SP.size
+    try:
+        H.rmtree(os.path.join(g, "studio", "making", "T011"))
+        SP.size = lambda _: 2_400_000_000
+        a = (SP.problem(g, "T012"), SP.problem(g, "T010"), SP.problem(g))
+        SP.size = lambda _: 2_600_000_000
+        b = SP.problem(g)
+    finally:
+        SP.size = old
+    check("space.py: at 2.4 GB no new reel starts but a render may; at 2.6 GB no render starts", bool(a[0] and a[1] is None and a[2] is None and b), f"{a} {b}")
+
+
 def case_uo8(scr):
     CASE[0] = "U-O8"
     root = os.path.join(scr, "o8")
@@ -1521,7 +1604,7 @@ def case_uo8(scr):
           "stays and is named as waiting for his yes to the dated list",
           r.returncode == 0 and not os.path.exists(os.path.join(w2, "studio", "making", "T002"))
           and os.path.isfile(os.path.join(w2, "studio", "work", "T001", "out", "t001_full.mp4"))
-          and "WAIT   T001  (a leftover of a reel not yet live: the standing yes never covers it" in r.stdout, r.stdout.strip()[-240:])
+          and "WAIT   T001  (a leftover of a reel not scheduled: the standing yes never covers it" in r.stdout, r.stdout.strip()[-240:])
     fp2 = [x for x in run([*PY, os.path.join(HERE, "_tools", "cleanup.py"), "list", "--root", w2]).stdout.splitlines()
            if "list sha256:" in x][0].split("list ")[-1]
     write(os.path.join(w2, "data", "events", "2030-01-07T174000_computer_list_yes_cleanup_DTED.json"), json.dumps(
@@ -1532,8 +1615,9 @@ def case_uo8(scr):
           r.returncode == 0 and not os.path.exists(os.path.join(w2, "studio", "work", "T001"))
           and os.path.isfile(os.path.join(w2, "studio", "shelf", "T001", "upload.mp4")), r.stdout.strip()[-200:])
     mk = open(os.path.join(HERE, "reels", "MAKING.md"), encoding="utf-8").read()
+    uo8_space(scr)
     check("reels/MAKING.md names studio/work/ (working copies) and that its leftovers go on the cleanup list",
-          "`studio/work/<film>/`" in mk and "cleanup list" in mk.split("`studio/work/<film>/`", 1)[1][:600])
+          "`studio/work/<film>/`" in mk and "cleanup list" in mk.split("`studio/work/<film>/`", 1)[1][:1200])
     step = [x for x in mk.splitlines() if x.startswith("| 11 |")]
     check("MAKING.md step 11 moves exactly upload.mp4 and the cover, and a lost reel is remade from reels/scripts/<film>/",
           step and "exactly two files" in step[0] and "`upload.mp4`" in step[0] and "cover" in step[0] and "cleanup.py shelf" in step[0]

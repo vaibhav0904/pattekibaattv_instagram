@@ -51,7 +51,9 @@ import sys
 from email.message import EmailMessage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cleanup as CL  # noqa: E402
 import events as E  # noqa: E402
+import space as S  # noqa: E402
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 # LATE: the Claude app may start a scheduled task up to about 15 minutes after its time, so 20 minutes late still counts
@@ -180,6 +182,24 @@ def no_reading_note(root, state_dir, now):
                  f"extension on and Instagram logged in as Patte Ki Baat. {again}")
 
 
+def tidy(root, state_dir, now, state):
+    """At every run: the working files of scheduled and live reels go (cleanup.py, under his standing yes only), then the
+    folder's size is checked; above the render line he is told once a day. The 17:30 cleanup job pushes the events."""
+    said = "cleanup: no standing yes"
+    if CL.standing_row(root):
+        r = subprocess.run([sys.executable, "-X", "utf8", "-I", "-B", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cleanup.py"),
+                            "delete", "--root", root, "--now", now.strftime("%Y-%m-%d %H:%M")], capture_output=True, text=True, encoding="utf-8")
+        last = (r.stdout.strip().splitlines() or r.stderr.strip().splitlines() or ["no output"])[-1]
+        said = f"cleanup: {last[:120]}" + (f" (exit {r.returncode})" if r.returncode else "")
+    why = S.problem(root)
+    if why and state.get("space_told") != now.strftime("%Y-%m-%d"):
+        state["space_told"] = now.strftime("%Y-%m-%d")
+        alarm(root, state_dir, now, f"ALARM: this folder is too large\n\nWhat happened: {why}.\n\nWhy it matters: no new reel and no "
+              "render starts until there is room.\n\nWhat it is based on: the local runner measured the folder after the cleanup."
+              "\n\nWhat you need to do: tell Claude in the project chat; it will find what can go.")
+    return said + (f"; {why}" if why else "")
+
+
 def decide(root, now, state):
     """[(job, reason)] due at this run, and [(job, why not)]."""
     slot = slot_of(now)
@@ -216,7 +236,8 @@ def decide(root, now, state):
                 due.append((job, posting_text(w)))
         elif job == "making":
             why = make_work(root)
-            (due if why else skip).append((job, why or "the shelf is full and no make request waits"))
+            room = S.problem(root, (S.in_making(root) or [""])[0]) if why else None  # the folder stays under 3 GB (founder, 26 Dec 2026)
+            (due if why and not room else skip).append((job, room or why or "the shelf is full and no make request waits"))
         elif job == "cleanup":
             if slot.time() != LAST:
                 skip.append((job, "only at the 17:30 run"))
@@ -467,6 +488,8 @@ def main():
     else:
         key, due, skip = decide(a.root, now, state)
         parts += [f"skip {j}: {w}" for j, w in skip]
+    if a.start and key:
+        parts.append(tidy(a.root, sd, now, state))
     try:
         parts.append(watch(a.root, sd, now, state, a.quiet_hours, a.remote_ref, not a.no_fetch))
     except Exception as e:  # the watcher must never stop the jobs
@@ -475,6 +498,8 @@ def main():
     # write back an older watcher state over this one (a second alarm for the same silence)
     disk = load(sp, {})
     disk["watch"] = state.get("watch", {})
+    if state.get("space_told"):
+        disk["space_told"] = state["space_told"]
     json.dump(disk, open(sp, "w", encoding="utf-8"), indent=1)
     for job, why in due:
         if job == "posting":  # never started unattended: a desk note and a mail-queue item instead (R9-02)

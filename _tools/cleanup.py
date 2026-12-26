@@ -13,10 +13,10 @@ upload.mp4 (same size, then the same SHA-256), listed as COPY (review 8, R8-03).
 The deletion runs only with the founder's yes from the desk (agent/local/cleanup.md, round 4 review): a
 `list_yes` event in data/events/ written by desk.py whose `detail.list_fp` is this list's fingerprint, or a
 standing yes (`detail` "standing", from `YES STANDING CLEANUP`) not voided since. No flag stands in for it.
-A standing yes never deletes a leftover (review 9, R9-07): the working copies and full-size renders of a reel not yet
-live go only with his yes to that dated list (its fingerprint, or its folders kept in the yes), until he decides
-whether a master is kept until a reel is live (decisions/LOG.md). Once the reel is confirmed live its folders are
-ordinary lines, and the standing yes covers them.
+His standing yes is either that event or the row of agent/STANDING.csv whose `covers` starts with "cleanup:" (founder,
+26 Dec 2026: "Delete whichever is scheduled, only keep the links of the files"). A NO or a void on the cleanup given
+after it stops it. It covers a live reel, and the working files of a reel scheduled on Instagram. It never covers a
+leftover of a reel that is not scheduled (review 9, R9-07): that needs his yes to the dated list.
 Each deleted reel gets a `deleted` event; the host fills files_deleted_on from it (agent/SYNC.md: this
 computer job never writes the ledger).
 
@@ -28,13 +28,18 @@ What is listed (agent/local/cleanup.md):
   - leftovers of a finished reel already on the shelf (studio/shelf/<film>/upload.mp4 exists): its studio/work/<film>/
     (working copies: voice, plates, builds, full-size renders; reels/MAKING.md "studio/work/") and studio/making/<film>/.
     The shelf folder itself stays until the reel is live (review 8, R8-03: 2.4 GB in studio/work/ on 23 Dec 2026 was
-    on no list). Their `deleted` event says `leftover`, so the host never takes it for the reel's own deletion.
+    on no list). Their `deleted` event says `leftover`, so the host never takes it for the reel's own deletion. A reel
+    counts as scheduled only while posting's `scheduled` event holds and its cut_fp is the shelf video's fingerprint;
+    a booked reel whose shelf video is another cut is kept, and said so;
+  - with a scheduled or live reel's files: its pictures in studio/comfy/output/ (names starting with "<film>_")
+    and the render engine's copies of them (popup/public/madhubani/<film>/), only for a reel made here.
 What is never listed:
   - anything outside studio/;
   - a reel whose four text files are not all in reels/scripts/<film>/;
-  - a reel not yet confirmed live.
+  - the shelf video and cover of a reel not yet confirmed live, or live but with no link in the ledger yet.
 """
 import argparse
+import csv
 import datetime as dt
 import glob
 import hashlib
@@ -48,12 +53,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import events as E  # noqa: E402
 import ledger as L  # noqa: E402
+import posting as P  # noqa: E402
 
 
 def plan(root):
     led = L.Ledger(root)
     studio = os.path.realpath(os.path.join(root, "studio"))
     todo, refused = [], []
+    events = E.read_all(root)[0]
     for r in led.rows:
         film = r["film"]
         folders = [os.path.join(studio, part, film) for part in ("making", "work", "shelf")]
@@ -71,6 +78,11 @@ def plan(root):
         if missing:
             refused.append((film, "text files missing in reels/scripts: " + ", ".join(missing)))
             continue
+        if r["status"] == "confirmed" and not (r.get("link") or "").strip():
+            shelf = [f for f in folders if os.path.basename(os.path.dirname(f)) == "shelf"]
+            if shelf:
+                refused.append((film, "live, but its Instagram link is not in the ledger yet: the shelf copy stays"))
+                folders = [f for f in folders if f not in shelf]
         for f in folders:
             real = os.path.realpath(f)
             if not real.startswith(studio + os.sep):
@@ -98,9 +110,58 @@ def plan(root):
                 refused.append((film, f"{f} is outside studio/"))
                 continue
             size = sum(os.path.getsize(os.path.join(d, x)) for d, _, xs in os.walk(real) for x in xs)
+            sch = P.scheduled_now(events, film)
+            if sch:
+                if booked_cut(root, film, sch):
+                    todo.append((film, real, size, f"{SCHEDULED} working files; its video and cover stay on the shelf until it is live"))
+                else:
+                    refused.append((film, f"studio/{part}/{film}: scheduled, but the shelf video is not the cut that was scheduled"))
+                continue
             todo.append((film, real, size, f"leftover: working copies of a finished reel; {film} is on the shelf "
                                            f"(studio/shelf/{film}/upload.mp4), which stays until it is live"))
     return led, todo, refused
+
+
+SCHEDULED = "scheduled on Instagram:"
+ENGINE_PICTURES = ("studio", "engine", "production", "render", "popup", "public", "madhubani")
+
+
+def booked_cut(root, film, sch):
+    """Whether the shelf video is the very cut its `scheduled` event names."""
+    return bool(sch.get("cut_fp")) and sch["cut_fp"] == E.fingerprint(os.path.join(root, "studio", "shelf", film, "upload.mp4"))
+
+
+def pictures(root, led):
+    """[(film, path, bytes)]: the pictures of reels that are live, or scheduled with the shelf video's cut: those ComfyUI
+    made, and the render engine's copies. Only reels made here (a `made` event): the engine still uses some old ones."""
+    base = os.path.join(root, "studio", "comfy", "output")
+    films = {r["film"] for r in led.rows if r["status"] == "confirmed" and r["confirmed_on"]}
+    events = E.read_all(root)[0]
+    shelf = os.path.join(root, "studio", "shelf")
+    for film in os.listdir(shelf) if os.path.isdir(shelf) else []:
+        sch = P.scheduled_now(events, film)
+        if sch and os.path.isfile(os.path.join(shelf, film, "upload.mp4")) and booked_cut(root, film, sch):
+            films.add(film)
+    films &= {e.get("film") for e in events if e["type"] == "made"}
+    out = []
+    for film in sorted(films):
+        for d, _, xs in os.walk(os.path.join(root, *ENGINE_PICTURES, film)):
+            out += [(film, os.path.join(d, x), os.path.getsize(os.path.join(d, x))) for x in sorted(xs)]
+    for d, _, xs in os.walk(base):
+        for x in sorted(xs):
+            film = x.split("_", 1)[0]
+            if "_" in x and film in films and not os.path.islink(os.path.join(d, x)):
+                out.append((film, os.path.join(d, x), os.path.getsize(os.path.join(d, x))))
+    return out
+
+
+def standing_row(root):
+    """His standing yes to the cleanup in agent/STANDING.csv, or None."""
+    try:
+        with open(os.path.join(root, "agent", "STANDING.csv"), encoding="utf-8", newline="") as f:
+            return next((r for r in csv.DictReader(f) if r["status"] == "on" and r["covers"].startswith("cleanup:")), None)
+    except OSError:
+        return None
 
 
 def list_fp(root, todo):
@@ -110,7 +171,8 @@ def list_fp(root, todo):
 
 def desk_yes(root, fp):
     """The latest cleanup answer from the desk: a yes for exactly this list, or a standing yes not voided."""
-    yes = None
+    row = standing_row(root)
+    yes = {"detail": "standing", "at": row["said_on"]} if row else None
     for p in sorted(glob.glob(os.path.join(root, "data", "events", "*.json"))):
         try:
             e = json.load(open(p, encoding="utf-8"))
@@ -121,7 +183,7 @@ def desk_yes(root, fp):
         if e.get("type") == "list_yes" and (e.get("detail") == "standing" or (e.get("detail") or {}) == {"list_fp": fp}
                                              or (isinstance(e.get("detail"), dict) and e["detail"].get("list_fp") == fp)):
             yes = e
-        elif e.get("type") in ("void", "no"):
+        elif e.get("type") in ("void", "no") and not (row and (e.get("at") or "")[:10] < row["said_on"]):
             yes = None
     return yes
 
@@ -241,35 +303,42 @@ def main():
     for film, why in refused:
         print(f"KEEP   {film}  ({why})")
     fp = list_fp(a.root, todo)
+    pics = pictures(a.root, led)
+    if pics:
+        print(f"PICTURES  {len(pics)} pictures of scheduled or live reels (ComfyUI's and the engine's copies), {sum(n for *_, n in pics) / 1e6:.1f} MB")
     print(f"{len(todo)} folders to delete, {sum(s for *_, s, _ in todo) / 1e6:.1f} MB; {len(refused)} kept; list {fp}")
     if a.cmd == "list" and a.record and todo and not desk_yes(a.root, fp) and not listed_before(a.root, fp):
         write_event(a.root, a.now, "listed", "cleanup", {"list_fp": fp, "date": a.now[:10],
                                                           "folders": sorted(f"{f} {os.path.relpath(p, a.root).replace(os.sep, '/')}" for f, p, _, _ in todo)})
         print("listed: a `listed` event written, for the host's ping")
     if a.cmd == "delete":
-        if not todo:
-            print("nothing to delete")
-            return
         yes = desk_yes(a.root, fp)
+        if pics and yes and yes.get("detail") == "standing":
+            for _, path, _ in pics:
+                os.remove(path)
+            print(f"deleted {len(pics)} pictures")
+        if not todo:
+            print("nothing to delete" if not pics else "no folders to delete")
+            return
         dated = approved_part(a.root, todo)
         if yes and yes.get("detail") != "standing":
             go = todo
-        elif yes:  # the standing yes: never a leftover of a reel not yet live (R9-07)
+        elif yes:  # the standing yes: never a leftover of a reel that is not scheduled (R9-07)
             go = [t for t in todo if not t[3].startswith("leftover")] + [t for t in dated if t[3].startswith("leftover")]
         else:
             go = dated
         if not go:
             sys.exit("cleanup: refusing to delete: no yes from the desk for this list"
-                     + (" (the standing yes never covers a leftover of a reel not yet live: it needs his yes to the dated list)" if yes else ""))
+                     + (" (the standing yes never covers a leftover of a reel not scheduled: it needs his yes to the dated list)" if yes else ""))
         for film, path, _, why in todo:
             if (film, path) not in {(f, p) for f, p, _, _ in go}:
-                print(f"WAIT   {film}  (" + ("a leftover of a reel not yet live: the standing yes never covers it; it needs his yes to "
+                print(f"WAIT   {film}  (" + ("a leftover of a reel not scheduled: the standing yes never covers it; it needs his yes to "
                                              "today's dated list" if yes and why.startswith("leftover") else
                                              "not on the list he said yes to; it goes on today's list for a new yes") + ")")
         for film, path, _, why in go:
             shutil.rmtree(path)
             rel = os.path.relpath(path, a.root).replace(os.sep, "/")
-            write_event(a.root, a.now, "deleted", film, {"folder": rel, **({"leftover": True} if why.startswith("leftover") else {})})
+            write_event(a.root, a.now, "deleted", film, {"folder": rel, **({"leftover": True} if why.startswith(("leftover", SCHEDULED)) else {})})
         print("deleted; one `deleted` event per reel written to data/events/")
 
 
