@@ -2934,3 +2934,35 @@ Instagram does not tell this system how many followers each reel brought. That n
 2026-12-27T08:33-0209,2026-12-27 08:33,update,nightly,2026-12-27: what failed: check_making failed 6 times before evidence was added; bank.py rank had to be rerun 3 times after each evidence addition; final pass after evidence lines were added to topics/BANK.md
 2026-12-27T08:33-0210,2026-12-27 08:33,update,nightly,"2026-12-27: what I did: checked pull folder (exists, no FAILED file); checked ledger fill and scoreboard rebuild (both done by 08:00 job; scoreboard/NOW.md dated 27 Dec); read SOURCES.md; re-ranked topics/BANK.md; ran check_making.py bank (passed); updated topics/TRENDING.md date; no candidates passed; no milestone below half; no new playbook guess; no week page changes; no shelf changes"
 2026-12-27T08:47-0211,2026-12-27 08:47,update,nightly,test
+2026-12-27T10:01-0212,2026-12-27 10:01,ping,whatsapp,"Needs your decision: 5 things waiting for your yes (Sun 27 Dec 10:01)
+
+What is waiting for your yes, soonest deadline first:
+1. The reel S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, planned to post Mon 28 Dec at 18:00. Your yes is needed by Mon 28 Dec 14:00; without it the reel does not post.
+   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.
+   Type: YES S194   or   NO S194 shelf <why>
+2. The reel S198 · OTP de diya, ₹20,000 gaye? 5 din mein bank aur 1930 ko batao: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S198   or   NO S198 shelf <why>
+3. The reel S211 · Raat 10 baje recovery ka phone? Niyam kya hai: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S211   or   NO S211 shelf <why>
+4. A list of 23 finished-reel folder(s) on your computer that can be deleted, because those reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST 2026-12-26
+5. A change to how the system works: the whole new system: rules, scripts and jobs (its number is PR1). No deadline. Type: YES PR1   or   NO PR1 <why>
+
+Also for your information:
+- The pings job wrote more than its job allows, so its work was not made live; it was put aside on the branch held/2026-12-26-2004-pings on GitHub. What went past the limit: REFUSED: reports/daily/2026-12-26.md is not on the pings job's Writes list . Tell Claude in the project chat whether to keep it.
+- Still true since 2026-12-23: No finished reel with your yes is waiting to be posted; those already booked on Instagram are not counted. The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
+2026-12-27T10:01-0213,2026-12-27 10:01,ping,whatsapp,"Needs your decision: 4 things waiting for your yes (Sun 27 Dec 10:01)
+
+What is waiting for your yes, soonest deadline first:
+1. The reel S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, planned to post Mon 28 Dec at 18:00. Your yes is needed by Mon 28 Dec 14:00; without it the reel does not post.
+   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.
+   Type: YES S194   or   NO S194 shelf <why>
+2. The reel S198 · OTP de diya, ₹20,000 gaye? 5 din mein bank aur 1930 ko batao: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S198   or   NO S198 shelf <why>
+3. The reel S211 · Raat 10 baje recovery ka phone? Niyam kya hai: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S211   or   NO S211 shelf <why>
+4. A list of 23 finished-reel folder(s) on your computer that can be deleted, because those reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST 2026-12-26
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
