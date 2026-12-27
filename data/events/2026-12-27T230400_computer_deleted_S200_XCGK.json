@@ -1,0 +1,13 @@
+{
+ "id": "2026-12-27T230400_computer_deleted_S200_XCGK.json",
+ "type": "deleted",
+ "film": "S200",
+ "at": "2026-12-27 23:04",
+ "machine": "computer",
+ "by": "cleanup",
+ "detail": {
+  "folder": "studio/making/S200",
+  "approved_words": "I want cleanup",
+  "approved_in": "his Claude chat, 27 Dec 2026, answering Claude's list of these files"
+ }
+}
