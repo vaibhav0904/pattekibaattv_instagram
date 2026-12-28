@@ -1,0 +1,16 @@
+{
+ "id": "2026-12-28T174400_computer_listed_cleanup_VHIE.json",
+ "type": "listed",
+ "film": "cleanup",
+ "at": "2026-12-28 17:44",
+ "machine": "computer",
+ "by": "cleanup",
+ "detail": {
+  "list_fp": "sha256:c7072efe7e6c0a9bdc19d3fb0c7bec02f24fce62795c0a428d4fd5b18813c017",
+  "date": "2026-12-28",
+  "folders": [
+   "S202 studio/shelf/S202",
+   "S203 studio/shelf/S203"
+  ]
+ }
+}
