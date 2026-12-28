@@ -14,3 +14,12 @@ What it is based on: this morning's list of posts from Instagram, compared with 
 
 What you need to do: check the posts in Meta Business Suite (Content, then Published). If you posted them yourself, tell Claude in the project chat so it adds them; if not, change your Instagram password.
 You will not get this message again for these reels; it comes again only when another such reel appears.",2026-12-24 08:05,2026-12-24 11:05,fixed
+no-yes-S194,whatsapp,"Needs your decision: S194 has no yes; it is due by Mon 28 Dec 14:00
+
+What happened: S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi is planned to post Mon 28 Dec at 18:00, and you have not said yes yet. The deadline for your yes is Mon 28 Dec 14:00, under 2 hours from now.
+
+Why it matters: A reel is never posted without your yes. If you do nothing, it does not post, and another reel you have approved takes its time, if there is one.
+
+What it is based on: the week's posting plan and your answers on the approval screen.
+
+What you need to do: watch the reel, then say yes or no. To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type YES S194  (or NO S194 shelf <why>), then DONE. Replying to this email does nothing.",2026-12-28 12:05,2026-12-28 12:05,open
