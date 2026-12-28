@@ -1,6 +1,6 @@
 # The evergreen bank
 
-Last updated: 27 Dec 2026 · re-ranked after check_making fix; evidence added for TB-07, TB-08, TB-09, TB-10, TB-11, TB-12; re-ranked, order unchanged; re-ranked, order unchanged · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
+Last updated: 28 Dec 2026 · daily run; re-ranked, order unchanged; re-ranked TB-10 · 23 Dec 2026 · version 1: unmade topics from the old `instagram/topics/TOPICS.md` (21 Dec 2026), re-scored for the new viewer, plus three follow-ups the old `LEARNINGS.md` proposed · owner: the agent (re-ranked every morning)
 
 Score lines (`RULES.md`): 1 in his month · 2 the fear is widely held · 3 the gap surprises · 4 a named person to send it to · 5 worth saving · 6 why now · 7 follow for more. **27 or more: made. 21 to 26: reworked. Under 21: dropped.**
 
@@ -10,7 +10,7 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 
 | Rank | ID | Topic: the fear → the real answer | Kind | Viewer · profile line | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total | Status | Forecast |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → a split that saves something every month | ambition | salaried · His money | 4 | 4 | 3 | 4 | 4 | 2 | 4 | **25** | rework | 1: P-15 (guess) |
+| 1 | TB-10 | "Pehli salary ₹25,000, itne mein kya bachega?" → the real split: tax, PF and the actual take-home | ambition | salaried · His money | 4 | 4 | 4 | 4 | 4 | 3 | 4 | **27** | rework | 1: P-15 (guess); 3: S182 and S195 show the first-salary split gap surprises viewers (3 follows each); 6: appraisal season January to March, first-salary splits matter most when he negotiates |
 | 2 | TB-09 | "Job pakki, bas ₹2,000 registration fee do" → a real employer never takes a fee; where to report (1930) | money | salaried · What worries him | 3 | 3 | 3 | 5 | 3 | 4 | 3 | **24** | rework | 0.5: P-10 |
 | 3 | TB-11 | Sonu: the pani puri stall's "free ek puri" that gives away the margin | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 (444 views) |
 | 4 | TB-12 | Sonu: the college chai stall's busy hour that loses money | ambition | sonu · (test group) | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **23** | rework; a Sonu test reel | 0.5: S191 |
@@ -24,7 +24,7 @@ Forecasts are follows from the reel by day 7. Today the usual reel brings 0.26 (
 - **TB-07.** Old I22; failed payments are reversed in fixed days, with a daily payment if late (RBI rule to check). 1: not in his month; 2: widely held; 3: gap is small; 4: named person; 5: worth saving; 6: why now (check RBI); 7: lower because not salary-slip.
 - **TB-08.** D1; reported within 3 working days, loss can be zero (RBI). 1: not in his month; 2: widely held; 3: gap surprises; 4: named person; 5: worth saving; 6: why now (RBI); 7: lower because not salary-slip.
 - **TB-09.** D5; a real employer never takes a fee; where to report (1930). 1: not in his month; 2: widely held; 3: gap is small; 4: named person; 5: worth saving; 6: why now (check 1930); 7: lower because not salary-slip.
-- **TB-10.** SH1; a split that saves something every month. 1: in his month; 2: widely held; 3: gap is small; 4: named person; 5: worth saving; 6: why now (appraisal season); 7: lower because not salary-slip.
+- **TB-10.** SH1; the real split: tax, PF and the actual take-home. 1: in his month; 2: widely held; 3: S182 and S195 show the first-salary split gap surprises viewers (3 follows each); 4: named person; 5: worth saving; 6: appraisal season January to March, first-salary splits matter most when he negotiates; 7: lower because not salary-slip.
 - **TB-11, TB-12.** Old MB7 and MB1, for the Sonu test group, which has one reel so far (`viewer/TEST_GROUPS.md`). TB-11: 1: in his month (Sonu); 2: widely held (Sonu); 3: gap surprises; 4: named person; 5: worth saving; 6: why now (test group); 7: lower because Sonu test. TB-12: 1: in his month (Sonu); 2: widely held (Sonu); 3: gap surprises; 4: named person; 5: worth saving; 6: why now (test group); 7: lower because Sonu test.
 
 ## Not in the bank
