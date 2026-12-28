@@ -3207,3 +3207,615 @@ Instagram does not tell this system how many followers each reel brought. That n
 2026-12-28T08:30-0219,2026-12-28 08:30,update,nightly,"Sources 2026-12-28: read: none; not reached: Official releases: Income Tax Department, EPFO, RBI, NPCI, PIB, SEBI (not tested yet); News: Mint, Economic Times, Business Standard, Times of India, Reuters (not tested yet); Search trends (not tested yet); X (Twitter) (not tested yet; may need a login, which the host will not hold); Large Indian money pages on Instagram (not tested yet); Comments on our own reels (through the insights reading); Reels on other pages (not tested yet)."
 2026-12-28T08:30-0220,2026-12-28 08:30,update,nightly,"Bank re-ranked today; TB-10 reworked from 25 to 27, now at the top of the bank."
 2026-12-28T08:30-0221,2026-12-28 08:30,update,nightly,Trending: no candidate passed the gate today.
+2026-12-28T09:00-0222,2026-12-28 09:00,summary,whatsapp,test
+2026-12-28T09:00-0223,2026-12-28 09:00,ping,whatsapp,"Needs your decision: 4 things waiting for your yes (Mon 28 Dec 09:00)
+
+What is waiting for your yes, soonest deadline first:
+1. The reel S194 · CTC ₹12 lakh, haath mein ₹85,600? Company ne khaya nahi, planned to post Mon 28 Dec at 18:00. Your yes is needed by Mon 28 Dec 14:00; without it the reel does not post.
+   What changed: the reel was made again after you said yes, so your earlier yes no longer counts. Please look at the new version.
+   Type: YES S194   or   NO S194 shelf <why>
+2. The reel S198 · OTP de diya, ₹20,000 gaye? 5 din mein bank aur 1930 ko batao: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S198   or   NO S198 shelf <why>
+3. The reel S211 · Raat 10 baje recovery ka phone? Niyam kya hai: finished and waiting, with no posting time yet, so no deadline.
+   Type: YES S211   or   NO S211 shelf <why>
+4. A list of 25 finished-reel folder(s) on your computer that can be deleted, because those reels are now live on Instagram (their scripts are kept). No deadline. Type: YES LIST 2026-12-27
+
+Also for your information:
+- Still true since 2026-12-23: No finished reel with your yes is waiting to be posted; those already booked on Instagram are not counted. The system likes to keep at least 4, so that a day without your computer costs nothing, because a waiting reel can fill any empty time. New reels are made on your computer and offered to you on the approval screen; nothing for you to do beyond your usual yes.
+
+
+To answer: on your computer, open PowerShell in the Patte Ki Baat folder, run python -I _tools/desk.py, type the line shown for each item, then DONE. Replying to this email does nothing."
+2026-12-28T09:00-0224,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: it changes what the system plans or believes from now on.
+
+What it is based on: weekly job run
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0225,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0226,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2027-W01.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2027 page
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0227,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0228,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 update
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0229,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-27). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0230,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-26). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0231,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-25). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0232,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-24). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0233,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-23). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0234,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-22). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0235,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0236,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-21). Changed on Mon 28 Dec, 09:00; written in 2027-W01.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2027-W01
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0237,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0238,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final2
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0239,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final3
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0240,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final4
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0241,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final5
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0242,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final6
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0243,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final7
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0244,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final8
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0245,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final9
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0246,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final10
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0247,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final11
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0248,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final12
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0249,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final13
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0250,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final14
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0251,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final15
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0252,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final16
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0253,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final17
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0254,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final18
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0255,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final19
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0256,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final20
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0257,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final21
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0258,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final22
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0259,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final23
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0260,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final24
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0261,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final25
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0262,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final26
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0263,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final27
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0264,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final28
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0265,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final29
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0266,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final30
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0267,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final31
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0268,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final32
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0269,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final33
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0270,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final34
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0271,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final35
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0272,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final36
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0273,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final37
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0274,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final38
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0275,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final39
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0276,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final40
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0277,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final41
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0278,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final42
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0279,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final43
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0280,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final44
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0281,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final45
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0282,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final46
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0283,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final47
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0284,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final48
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0285,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final49
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0286,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final50
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0287,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final51
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0288,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final52
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
+2026-12-28T09:00-0289,2026-12-28 09:00,notice,whatsapp,"Changed: 2026-12-28
+
+What happened: 2026-12-28 (before: 2026-12-28). Changed on Mon 28 Dec, 09:00; written in 2026-W53.
+
+Why it matters: what changed
+
+What it is based on: weekly job run 2026-W53 final53
+
+What you need to do: nothing. This change is already made; it is for your information. If you disagree, tell Claude in the project chat and it is undone."
