@@ -1,0 +1,13 @@
+{
+ "id": "2026-12-30T103200_computer_unscheduled_S208_FABT.json",
+ "type": "unscheduled",
+ "film": "S208",
+ "at": "2026-12-30 10:32",
+ "machine": "computer",
+ "by": "posting",
+ "detail": {
+  "slot": "2026-12-31 18:00",
+  "why": "founder, 29 Dec 2026: every scheduled reel to Drafts; moved in Business Suite 29 Dec 22:34-22:41",
+  "run_started": "2026-12-30 10:32"
+ }
+}
