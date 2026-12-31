@@ -93,7 +93,8 @@ def standing(root, sid):
     if not os.path.exists(p):
         return None
     with open(p, encoding="utf-8", newline="") as f:
-        return next((r for r in csv.DictReader(f) if r["id"] == sid and r["status"] == "on"), None)
+        return next((r for r in csv.DictReader(f) if r["id"] == sid and r["status"] == "on"
+                     and not r["covers"].startswith("cleanup:")), None)  # that row is read only by cleanup.py
 
 
 def standing_problem(root, line, row, st):

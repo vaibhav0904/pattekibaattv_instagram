@@ -1,5 +1,5 @@
 # Kit for camera-always-moves
 
-Kit parts (old folder): `common/production/render/popup/src/madhubani/kit.jsx`.
+Kit parts: `studio/engine/production/render/popup/src/madhubani/kit.jsx`.
 
-The heavy render engine is copied into `studio/engine/` in build Phase D; until then reels are made with the engine in the old folder (`OtherLLMS\YouTube Channel`, read-only). Small text files (prompt templates, parameters) for this skill go here.
+The heavy render engine is in `studio/engine/` on the founder's computer (never on GitHub). Small text files (prompt templates, parameters) for this skill go here.
