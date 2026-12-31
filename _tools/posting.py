@@ -97,6 +97,12 @@ def yes_due(row, slot, draft_at=None):
     return D.deadline(row, slot)
 
 
+def week_page_of(root, slot):
+    """True if the week page that would hold this slot ("YYYY-MM-DD HH:MM") exists."""
+    y, w, _ = L.parse_time(slot).isocalendar()
+    return os.path.exists(os.path.join(root, "week", "weeks", f"{y}-W{w:02d}.md"))
+
+
 def make_plan(root, now, listed=None):
     """What posting would do. {"schedule": [...], "unschedule": [...], "refused": [(film, why)], "keep": [...]}."""
     led = L.Ledger(root)
@@ -131,6 +137,10 @@ def make_plan(root, now, listed=None):
         if cur and have and L.parse_time(have) <= now:
             continue  # its booked time has passed: it has posted, so there is nothing to unschedule (review 21: every reel
             # posted this way was then listed "unschedule", which would have moved a live reel to Drafts)
+        if cur and s["yes"] and have and slots.get(f) in (None, L.parse_time(have)) \
+                and (L.parse_time(have) > horizon or not week_page_of(root, have)):
+            plan["keep"].append(f)  # booked further ahead than this plan looks, or for a week with no page yet: no page
+            continue  # moved it (25 Dec 2026: S199 and S212 to S216, booked 8 to 13 days ahead, were listed "unschedule")
         if cur and (not s["yes"] or have != want):
             why = "its yes was cancelled (no, change or void)" if not s["yes"] else "the week page moved its slot"
             plan["unschedule"].append({"film": f, "why": why, "slot": have})
